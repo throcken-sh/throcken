@@ -3,6 +3,7 @@
 
 import '../assets/brand/tokens.css';
 import '../styles/site.css';
+import Analytics from '../components/Analytics.astro';
 import heroWide from '../assets/brand/diagrams/checkout-example.svg?raw';
 import heroNarrow from '../assets/brand/diagrams/checkout-example-narrow.svg?raw';
 
@@ -25,6 +26,7 @@ const canonical = site ? new URL('/', site).href : undefined;
     <link rel="icon" href="/brand/logo/w-mark-favicon-light.svg" type="image/svg+xml" media="(prefers-color-scheme: light)" />
     <link rel="icon" href="/brand/logo/w-mark-favicon-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <Analytics />
   </head>
   <body class="lp">
     <div class="lp-wrap">
@@ -60,9 +62,9 @@ const canonical = site ? new URL('/', site).href : undefined;
         </p>
         <p class="lp-note">The gate works today. Nectar and Quorum are on <code>main</code> but not in a release yet, and each part of the hive says where it stands.</p>
         <div class="lp-actions">
-          <a class="lp-btn primary" href="/docs/">Read the docs</a>
-          <a class="lp-btn" href="/docs/quick-start/">Quick start</a>
-          <a class="lp-btn" href="/docs/hive/">Meet the hive</a>
+          <a class="lp-btn primary" href="/docs/" data-track="cta_clicked:docs">Read the docs</a>
+          <a class="lp-btn" href="/docs/quick-start/" data-track="cta_clicked:quick_start">Quick start</a>
+          <a class="lp-btn" href="/docs/hive/" data-track="cta_clicked:hive">Meet the hive</a>
         </div>
         </div>
       </header>
@@ -213,6 +215,7 @@ const canonical = site ? new URL('/', site).href : undefined;
     <footer class="lp-wrap lp-foot">
       <p><a href="/docs/why-waggle/">Why Waggle: questions from teams</a></p>
       <p>The <code>waggle</code> CLI is Apache-2.0. The templates <code>waggle init</code> writes into your repo are MIT-0.</p>
+      <p><a href="/privacy/">Privacy</a>: what this site counts and how to opt out.</p>
       <p>Copyright 2026 Level 19 Enterprises, LLC.</p>
     </footer>
   </body>

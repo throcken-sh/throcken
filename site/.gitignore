@@ -4,3 +4,6 @@ dist/
 .astro/
 .env
 src/content/docs/
+dist-e2e/
+test-results/
+playwright-report/

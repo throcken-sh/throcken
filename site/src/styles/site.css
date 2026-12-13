@@ -408,3 +408,12 @@
 .lp-tag.soon {
   color: var(--wg-wait);
 }
+
+/* Privacy page (T-164) */
+.lp-prose {
+  max-width: 42rem;
+  padding: calc(var(--wg-space) * 4) 0;
+}
+.lp-prose h2 {
+  margin-top: calc(var(--wg-space) * 4);
+}
