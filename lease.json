@@ -7,10 +7,11 @@
   "directories": [
     "site"
   ],
-  "claimed_at": "2026-12-13T02:06:29Z",
-  "expires_at": "2026-12-20T02:06:29Z",
+  "claimed_at": "2026-12-13T23:09:05Z",
+  "expires_at": "2026-12-14T01:09:05Z",
   "branches": [
     "t-164-site",
-    "t-164-ci"
+    "t-164-ci",
+    "t-164-key"
   ]
 }
