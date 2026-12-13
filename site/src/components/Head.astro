@@ -1,0 +1,10 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+
+// Starlight's Head with the site analytics added to every docs page (T-164).
+import Default from '@astrojs/starlight/components/Head.astro';
+import Analytics from './Analytics.astro';
+---
+
+<Default><slot /></Default>
+<Analytics />

@@ -1,0 +1,11 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+
+// Loads the privacy-first site analytics (src/analytics/client.ts, T-164).
+// Astro bundles the script; posthog-js is a separate chunk fetched only when
+// analytics starts.
+---
+
+<script>
+  import '../analytics/client';
+</script>

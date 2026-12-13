@@ -28,6 +28,11 @@ export default defineConfig({
         { tag: 'link', attrs: { rel: 'icon', href: '/brand/logo/w-mark-favicon-dark.svg', type: 'image/svg+xml', media: '(prefers-color-scheme: dark)' } },
       ],
       disable404Route: true,
+      // Head adds the privacy-first analytics, Footer the privacy link (T-164).
+      components: {
+        Head: './src/components/Head.astro',
+        Footer: './src/components/Footer.astro',
+      },
       customCss: ['./src/assets/brand/tokens.css', './src/styles/site.css'],
       sidebar: [
         { label: 'Overview', slug: 'docs' },
