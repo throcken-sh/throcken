@@ -52,6 +52,14 @@ jobs:
           ASTRO_TELEMETRY_DISABLED: "1"
         run: npm ci && npm run build && npm run check-links
 
+      # The analytics privacy gate (T-164): a test build with a fake key sends only
+      # to a stubbed /ingest, never *.posthog.com, stores nothing and sends no @.
+      - name: Analytics privacy gate
+        working-directory: site
+        env:
+          ASTRO_TELEMETRY_DISABLED: "1"
+        run: npx playwright install --with-deps chromium && npm run test:analytics
+
   deploy:
     name: deploy
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
