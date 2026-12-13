@@ -1,0 +1,80 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// What getwaggle.dev counts (T-164). Keep in step with src/analytics/config.ts.
+
+import '../assets/brand/tokens.css';
+import '../styles/site.css';
+import Analytics from '../components/Analytics.astro';
+
+const title = 'Privacy | Waggle';
+const description = 'What getwaggle.dev counts, what it does not, and how to opt out.';
+const site = import.meta.env.SITE;
+const canonical = site ? new URL('/privacy/', site).href : undefined;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/brand/logo/w-mark-favicon-light.svg" type="image/svg+xml" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href="/brand/logo/w-mark-favicon-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)" />
+    <Analytics />
+  </head>
+  <body class="lp">
+    <div class="lp-wrap">
+      <nav class="lp-nav" aria-label="Main">
+        <a class="mark" href="/">
+          <img class="mark-img light-only" src="/brand/logo/w-mark-light.svg" alt="" width="24" height="24" />
+          <img class="mark-img dark-only" src="/brand/logo/w-mark-dark.svg" alt="" width="24" height="24" />
+          Waggle
+        </a>
+        <a href="/docs/">Docs</a>
+      </nav>
+      <main class="lp-prose">
+        <h1>Privacy</h1>
+        <p>
+          This site counts visits so we can tell which pages people read. It uses PostHog (PostHog Inc., US), set up so
+          that nothing identifies you and nothing is stored on your device.
+        </p>
+
+        <h2 id="counted">What is counted</h2>
+        <p>
+          The page you view (its path, without any query string or <code>#</code> part), when you leave it, the time, your
+          browser and device type, your country and region, and a click on one of the three buttons at the top of the start
+          page. To count unique visitors, PostHog makes a daily ID on its own servers from a salted hash. It changes every
+          day and is never stored on your device.
+        </p>
+
+        <h2 id="not-counted">What is not counted</h2>
+        <p>
+          No cookies, and nothing in local or session storage. No IP address: PostHog drops it on arrival. No city or exact
+          location. Nothing you type, no element text, no general click tracking, no session recordings and no heatmaps.
+          No profile of you, no ads and no sale or sharing with anyone else. This page covers getwaggle.dev only: the
+          <code>waggle</code> CLI, the gate and the GitHub Action do not load this analytics.
+        </p>
+
+        <h2 id="opt-out">How to opt out</h2>
+        <p>
+          Turn on Global Privacy Control or Do Not Track in your browser. With either one on, the analytics script does not
+          start and nothing is sent. Blocking scripts or using an ad blocker works too; the site works the same without it.
+        </p>
+
+        <h2 id="contact">Questions</h2>
+        <p>
+          Events are kept for PostHog's retention period, at most two years. Ask us to delete what was counted, or anything
+          else about this page, at <a href="mailto:privacy@l19.ltd">privacy@l19.ltd</a>.
+        </p>
+        <p class="lp-note">Last updated December 12, 2026.</p>
+      </main>
+    </div>
+    <footer class="lp-wrap lp-foot">
+      <p><a href="/">Waggle</a>, <a href="/docs/">Docs</a></p>
+      <p>Copyright 2026 Level 19 Enterprises, LLC.</p>
+    </footer>
+  </body>
+</html>
