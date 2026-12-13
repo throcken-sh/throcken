@@ -11,7 +11,7 @@
  * by design: it can only send events. Empty means no analytics anywhere.
  * PUBLIC_POSTHOG_KEY overrides it at build time (the Playwright gate uses that).
  */
-export const POSTHOG_PROJECT_KEY = '';
+export const POSTHOG_PROJECT_KEY = 'phc_wK3VQZT5yXJ9VKC6FZpMi8ZjTphGJbrKJjTSLZqSJC3d';
 
 /** The only host that sends events. Previews, localhost and *.cloudfront.net do not. */
 export const PRODUCTION_HOST = 'getwaggle.dev';
