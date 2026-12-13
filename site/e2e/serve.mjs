@@ -6,7 +6,7 @@
 
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { extname, join, normalize, resolve, dirname } from 'node:path';
+import { extname, join, normalize, resolve, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(resolve(dirname(fileURLToPath(import.meta.url)), '..'), 'dist-e2e');
@@ -24,9 +24,15 @@ const types = {
 };
 
 createServer((req, res) => {
-  const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  let path;
+  try {
+    path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  } catch {
+    res.writeHead(400).end();
+    return;
+  }
   let file = join(root, path);
-  if (!file.startsWith(root)) {
+  if (file !== root && !file.startsWith(root + sep)) {
     res.writeHead(400).end();
     return;
   }

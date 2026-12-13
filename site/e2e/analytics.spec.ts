@@ -8,6 +8,7 @@
 
 import { gunzipSync } from 'node:zlib';
 import { expect, test, type Page, type Request } from '@playwright/test';
+import { BASE_PROPS, EVENTS, PAGELEAVE_PROPS } from '../src/analytics/config';
 
 interface Seen {
   ingest: Request[];
@@ -74,6 +75,18 @@ test('page views go to /ingest only, with nothing stored and no @ in any payload
   expect(all).toContain('quick_start');
   expect(seen.posthogHost).toEqual([]);
   for (const body of seen.bodies) expect(body, 'payload contains @').not.toContain('@');
+
+  // Every property that left the page is on the allow list.
+  for (const body of seen.bodies) {
+    const json = JSON.parse(body.slice(body.indexOf('\n') + 1));
+    for (const e of json.batch ?? [json]) {
+      const named: Record<string, unknown> = Object.hasOwn(EVENTS, e.event) ? EVENTS[e.event as keyof typeof EVENTS] : {};
+      for (const k of Object.keys(e.properties ?? {})) {
+        const ok = BASE_PROPS.has(k) || (e.event === '$pageleave' && PAGELEAVE_PROPS.has(k)) || Object.hasOwn(named, k);
+        expect(ok, `${e.event} sent ${k}`).toBe(true);
+      }
+    }
+  }
 
   const cookies = await context.cookies();
   expect(cookies.map((c) => c.name).filter((n) => /^ph_/i.test(n))).toEqual([]);

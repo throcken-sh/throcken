@@ -4,7 +4,7 @@
 // has loaded, only when shouldInit says yes, and wires the named events in
 // EVENTS to elements marked data-track="<event>:<value>".
 
-import { EVENTS, posthogOptions, resolveKey, scrubEvent, shouldInit, type EventName } from './config';
+import { EVENTS, isEventName, posthogOptions, resolveKey, scrubEvent, shouldInit } from './config';
 
 const loopback = import.meta.env.PUBLIC_ANALYTICS_LOOPBACK === '1';
 
@@ -32,8 +32,8 @@ async function start(): Promise<void> {
     const spec = el?.getAttribute('data-track');
     if (!spec) return;
     const [name, value] = spec.split(':');
-    if (!(name in EVENTS)) return;
-    const allowed = EVENTS[name as EventName];
+    if (!isEventName(name)) return;
+    const allowed = EVENTS[name];
     const [prop] = Object.keys(allowed) as (keyof typeof allowed)[];
     if (!(allowed[prop] as readonly string[]).includes(value)) return;
     // The click navigates away, so send now by beacon rather than wait for the batch.

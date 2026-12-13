@@ -60,7 +60,73 @@ export function cleanUrl(value: unknown): unknown {
   }
 }
 
-const URL_PROPS = ['$current_url', '$referrer', '$prev_pageview_pathname', '$pathname', '$initial_referrer'];
+/** URL-bearing properties: kept only with the query string and hash removed. */
+const URL_PROPS = new Set(['$current_url', '$pathname', '$prev_pageview_pathname']);
+
+/**
+ * Every property any event may carry. Anything else, including any property a
+ * later posthog-js adds, is deleted before the event leaves the page.
+ */
+export const BASE_PROPS = new Set([
+  // Identity and transport. Cookieless: distinct_id is the fixed $posthog_cookieless.
+  'token',
+  'distinct_id',
+  '$cookieless_mode',
+  '$process_person_profile',
+  '$is_identified',
+  '$device_id',
+  '$session_id',
+  '$window_id',
+  '$insert_id',
+  '$time',
+  '$pageview_id',
+  '$lib',
+  '$lib_version',
+  '$lib_custom_api_host',
+  '$lib_rate_limit_remaining_tokens',
+  '$sdk_dist_channel',
+  '$config_defaults',
+  // Browser and device type, coarse.
+  '$os',
+  '$os_version',
+  '$browser',
+  '$browser_version',
+  '$browser_type',
+  '$browser_language',
+  '$browser_language_prefix',
+  '$device_type',
+  '$raw_user_agent',
+  '$timezone',
+  '$timezone_offset',
+  '$screen_height',
+  '$screen_width',
+  '$viewport_height',
+  '$viewport_width',
+  // The page, cleaned.
+  '$current_url',
+  '$host',
+  '$pathname',
+  'title',
+]);
+
+/** Extra properties for $pageleave: how long and how far the page was read. */
+export const PAGELEAVE_PROPS = new Set([
+  '$prev_pageview_id',
+  '$prev_pageview_pathname',
+  '$prev_pageview_duration',
+  '$prev_pageview_last_scroll',
+  '$prev_pageview_last_scroll_percentage',
+  '$prev_pageview_max_scroll',
+  '$prev_pageview_max_scroll_percentage',
+  '$prev_pageview_last_content',
+  '$prev_pageview_last_content_percentage',
+  '$prev_pageview_max_content',
+  '$prev_pageview_max_content_percentage',
+]);
+
+export function isEventName(name: string): name is EventName {
+  return Object.hasOwn(EVENTS, name);
+}
 
 interface Captured {
   event: string;
@@ -71,25 +137,24 @@ interface Captured {
 
 /**
  * Runs on every event before it leaves the page: drops events outside the
- * allow list, drops any property not on the event's list, strips query
- * strings and hashes, and drops person properties.
+ * allow list, deletes every property not on BASE_PROPS or the event's own
+ * list, keeps a named event's property only at one of its fixed values,
+ * strips query strings and hashes from URL properties, and drops person
+ * properties.
  */
 export function scrubEvent<T extends Captured>(event: T | null): T | null {
   if (!event) return null;
   const name = event.event;
   const builtIn = name === '$pageview' || name === '$pageleave';
-  if (!builtIn && !(name in EVENTS)) return null;
-  const props = { ...(event.properties ?? {}) };
-  if (!builtIn) {
-    const allowed = EVENTS[name as EventName] as Record<string, readonly string[]>;
-    for (const [k, v] of Object.entries(props)) {
-      if (k.startsWith('$') || k === 'token' || k === 'distinct_id') continue;
-      if (!(k in allowed) || !allowed[k].includes(v as string)) delete props[k];
+  if (!builtIn && !isEventName(name)) return null;
+  const named = builtIn ? null : (EVENTS[name as EventName] as Record<string, readonly string[]>);
+  const props: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(event.properties ?? {})) {
+    if (BASE_PROPS.has(k) || (name === '$pageleave' && PAGELEAVE_PROPS.has(k))) {
+      props[k] = URL_PROPS.has(k) ? cleanUrl(v) : v;
+    } else if (named && Object.hasOwn(named, k) && typeof v === 'string' && named[k].includes(v)) {
+      props[k] = v;
     }
-  }
-  for (const k of URL_PROPS) if (k in props) props[k] = cleanUrl(props[k]);
-  for (const k of Object.keys(props)) {
-    if (k.startsWith('$set')) delete props[k];
   }
   const out = { ...event, properties: props };
   delete out.$set;
