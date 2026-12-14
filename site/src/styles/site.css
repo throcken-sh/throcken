@@ -122,21 +122,10 @@
   text-decoration: none;
   margin-right: auto;
 }
+/* No display here: .light-only and .dark-only below pick the one mark to show. */
 .lp-nav .mark img {
   width: 1.75rem;
   height: 1.75rem;
-  display: block;
-}
-.lp-nav .mark-dark {
-  display: none;
-}
-@media (prefers-color-scheme: dark) {
-  .lp-nav .mark-light {
-    display: none;
-  }
-  .lp-nav .mark-dark {
-    display: block;
-  }
 }
 .lp-nav a:not(.mark) {
   font-size: var(--wg-text-small);
