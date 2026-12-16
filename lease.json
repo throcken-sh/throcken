@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "ticket_id": "T-166",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "full",
+  "directories": [
+    "docs/claims.md",
+    "docs/direction.md",
+    "docs/multi-keeper.md"
+  ],
+  "claimed_at": "2026-12-16T03:51:00Z",
+  "expires_at": "2026-12-18T03:51:00Z",
+  "branches": [
+    "docs/coordination-refresh"
+  ]
+}
