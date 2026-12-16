@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Agent guide
 
+For this repository, follow the ticket rules below. For cooperative issue claims, [try the local example](examples/claims/README.md). A gated pull request needs a separate ticket lease.
+
 This file is for agents working in this repository.
 
 ## Install

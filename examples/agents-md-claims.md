@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # AGENTS.md section: claim a task before you work on it
 
+For cooperative issue claims, [try the local example](../examples/claims/README.md). A gated pull request needs a separate ticket lease.
+
 Copy everything between the two marker lines into your own `AGENTS.md`. It needs only `gh`. The full spec, including the Waggle layer that makes this atomic and expiring, is in [docs/claims.md](../docs/claims.md).
 
 <!-- BEGIN COPY -->
