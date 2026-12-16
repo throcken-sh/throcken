@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "ticket_id": "T-165",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "full",
+  "directories": [
+    "AGENTS.md",
+    "INSTALL-AGENT.md",
+    "README.md",
+    "examples"
+  ],
+  "claimed_at": "2026-12-16T03:50:56Z",
+  "expires_at": "2026-12-18T03:50:56Z",
+  "branches": [
+    "docs/coordination-refresh"
+  ]
+}
