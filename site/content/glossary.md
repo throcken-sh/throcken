@@ -1,15 +1,15 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Glossary
 
-Waggle uses bee words on purpose. Each one stands for something plain, and this page says what. The big picture is on [the hive](/docs/hive/). Terms for things that are not in a release yet are marked **on main** (merged, not in a release yet; the latest release is v0.1.1), **coming soon** (a part that already works in a smaller form) or **roadmap** (designed, no code).
+These terms describe the [hive](/docs/hive/). See [product direction](/docs/direction/) for the planned project graph and Waggle Harness.
 
 ## People and agents
 
 **Keeper.** A human working on the repo. Each keeper owns a plan and the agents that carry it out.
 
-**Head Keeper.** The keeper who owns the project's direction. The first login in `gate.approvers`. Only their approval passes a change to the hive's steering files. **On main**, their SSH signature on a PR's head commit also passes Tier 3 paths, and only they can run `waggle force-release` and `waggle quorum veto`.
+**Head Keeper.** The keeper who owns the project's direction. The first login in `gate.approvers`. Only their approval passes a change to the hive's steering files. **In v0.1.9**, their SSH signature on a PR's head commit also passes Tier 3 paths, and only they can run `waggle force-release` and `waggle quorum veto`.
 
-**Master Keeper.** The project owner in their role as holder of the veto over Quorum results. Not a separate title or setting: today the Head Keeper holds the veto, through `waggle quorum veto` (**on main**).
+**Master Keeper.** The project owner in their role as holder of the veto over Quorum results. Not a separate title or setting: today the Head Keeper holds the veto, through `waggle quorum veto` (**released**).
 
 **Queen.** A coordinating agent a keeper talks to. She does not write feature code. She agrees the task with the keeper, opens the issue, writes the claim and starts the workers.
 
@@ -41,10 +41,10 @@ Waggle uses bee words on purpose. Each one stands for something plain, and this 
 
 ## Honey
 
-**Honey.** A contributor's standing in the project, built from real merged work. It has two halves, Nectar and Quorum. Both are **on main**.
+**Honey.** A contributor's standing in the project, built from real merged work. It has two halves, Nectar and Quorum. Both are **released**.
 
-**Nectar.** Reputation from merged work that survives 30 days on `main` without a revert, credited through the release record of who held the task. **On main**: `waggle nectar` scores it and `waggle nectar explain` shows one task; the release records and `waggle nectar backfill` are in v0.1.1. See [Nectar](/docs/nectar/).
+**Nectar.** Reputation from merged work that survives 30 days on `main` without a revert, credited through the release record of who held the task. **In v0.1.9**: `waggle nectar` scores it and `waggle nectar explain` shows one task; the release records and `waggle nectar backfill` are in v0.1.9. See [Nectar](/docs/nectar/).
 
-**Quorum.** Quadratic voting on roadmap and issue priority, where each person's weight is the square root of their Nectar. The Head Keeper, in the Master Keeper role, can veto an item or a whole round. **On main**: `waggle vote` and `waggle quorum`. See [Quorum](/docs/quorum/).
+**Quorum.** Quadratic voting on roadmap and issue priority, where each person's weight is the square root of their Nectar. The Head Keeper, in the Master Keeper role, can veto an item or a whole round. **In v0.1.9**: `waggle vote` and `waggle quorum`. See [Quorum](/docs/quorum/).
 
 See [the hive](/docs/hive/#built-today-and-coming) for what is built and what is coming.

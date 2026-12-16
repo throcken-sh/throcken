@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <svg xmlns="http://www.w3.org/2000/svg" class="wg" viewBox="0 0 1120 490" width="1120" height="490" role="img" aria-labelledby="wg-ex-t wg-ex-d">
-<title id="wg-ex-t">Example: a forager's PR through the Waggle Gate</title>
-<desc id="wg-ex-d">Example. The ticket Add Apple Pay to checkout has a lease written by the queen before work starts: src/checkout/ and src/payments/. The forager opens a PR with four commits. The gate, Waggle Gate, checks each commit against the lease. 3f9a1c changes src/checkout/ApplePayButton.tsx, 8b27e4 changes src/payments/applePay.ts and 5ce6a9 changes src/checkout/checkout.test.ts; all three are inside the lease and pass. d41f07 changes infra/prod/database.tf, outside the lease, so it is must-fix and the PR is blocked. The PR merges only when every commit passes.</desc>
+<title id="wg-ex-t">Example: a builder's PR through the Waggle Gate</title>
+<desc id="wg-ex-d">Example. The ticket Add Apple Pay to checkout has a lease written by the queen before work starts: src/checkout/ and src/payments/. The builder opens a PR with four commits. The gate, Waggle Gate, checks each commit against the lease. 3f9a1c changes src/checkout/ApplePayButton.tsx, 8b27e4 changes src/payments/applePay.ts and 5ce6a9 changes src/checkout/checkout.test.ts; all three are inside the lease and pass. d41f07 changes infra/prod/database.tf, outside the lease, so it is must-fix and the PR is blocked. The PR merges only when every commit passes.</desc>
 <style>.wg{--wg-page:#FFFFFF;--wg-surface:#F4F5F7;--wg-ink:#181B1E;--wg-muted:#575B60;--wg-rule:#D5D8DB;--wg-pass:#1A7F37;--wg-block:#CF222E;--wg-wait:#9A6700}
 @media (prefers-color-scheme:dark){.wg{--wg-page:#101214;--wg-surface:#181B1E;--wg-ink:#ECEFF1;--wg-muted:#A0A5AB;--wg-rule:#323639;--wg-pass:#3FB950;--wg-block:#F85149;--wg-wait:#D29922}}
 [data-theme="light"] .wg{--wg-page:#FFFFFF;--wg-surface:#F4F5F7;--wg-ink:#181B1E;--wg-muted:#575B60;--wg-rule:#D5D8DB;--wg-pass:#1A7F37;--wg-block:#CF222E;--wg-wait:#9A6700}
@@ -24,9 +24,9 @@
 <text x="68" y="156" class="mono f-ink">src/payments/</text>
 <text x="52" y="200" class="sm f-muted">May change only these paths.</text>
 <text x="32" y="252" class="sm b f-ink">The queen writes it.</text>
-<text x="32" y="270" class="sm b f-ink">Never the forager.</text>
+<text x="32" y="270" class="sm b f-ink">Never the builder.</text>
 <text x="32" y="292" class="sm f-muted">It exists before the work starts.</text>
-<text x="304" y="36" class="sm b f-muted">2. The forager opens a PR</text>
+<text x="304" y="36" class="sm b f-muted">2. The builder opens a PR</text>
 <text x="304" y="72" class="b f-ink">PR #1042, 4 commits</text>
 <text x="304" y="90" class="sm f-muted">From the coding agent, or a person with a branch.</text>
 <line x1="308" y1="140" x2="308" y2="332" class="s-ink" stroke-width="1.5"/>
@@ -64,6 +64,6 @@
 <rect x="689" y="396" width="250" height="40" class="f-page s-block" stroke-width="1.5"/>
 <text x="705" y="421" class="b f-block">Blocked: d41f07 left the lease.</text>
 <text x="689" y="456" class="sm f-muted">Fix the commit or widen the lease.</text>
-<text x="689" y="473" class="sm f-muted">It merges when every commit passes.</text>
+<text x="689" y="473" class="sm f-muted">Review is still required by the team.</text>
 <text x="32" y="421" class="sm b f-muted">4. One must-fix blocks the PR</text>
 </svg>

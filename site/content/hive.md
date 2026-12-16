@@ -3,7 +3,7 @@
 
 Waggle is for many people, each running their own agent team, working on one repository without stepping on each other. Coding speed is not the hard part any more. Review time, merge coordination and keeping agents inside the paths they were given are. Waggle is the system that handles those, and it speaks in bees on purpose. Every term below gets a short plain gloss, and the [glossary](/docs/glossary/) lists them all in one place.
 
-**The gate is the first piece you can use today, not the whole product.** This page lays out the whole product and marks what exists now and what is still coming.
+Start with task claims, then add the gate and independent review. [Product direction](/docs/direction/) explains the planned project graph and Waggle Harness.
 
 ## The idea in one picture
 
@@ -43,7 +43,7 @@ We ship the gate first because its records are what the rest is built on. A clai
 
 ## Honey: Nectar and Quorum
 
-**Honey** has two halves, and both are on `main` but not in a release yet: `waggle nectar` scores Nectar, and `waggle vote` and `waggle quorum` run Quorum rounds. The release records Nectar reads, and `waggle nectar backfill`, are in v0.1.1.
+**Honey** has two halves, and both are available in v0.1.9: `waggle nectar` scores Nectar, and `waggle vote` and `waggle quorum` run Quorum rounds. The release records Nectar reads, and `waggle nectar backfill`, are in v0.1.9.
 
 **Nectar** is reputation earned from merged work that lasts. A commit counts only if it survives 30 days on `main` without being reverted. Nectar is attributed through the release record written when the claim is given back, so the record of who held the task is what credits them. If the work is reverted, the credit goes with it. [Nectar](/docs/nectar/) has the rules.
 
@@ -63,16 +63,16 @@ The **Master Keeper veto** sits on top of Quorum. The Master Keeper is a role, n
 | Role templates | Queen, scout, forager, builder and guard instructions, written by `waggle init` | Built |
 | Release records | `waggle release` records who held each task; `--co` shares the credit; `waggle nectar backfill` fills in older merges | Built |
 | Guidance for many keepers on one repo | Identity, contention, stale claims and review between keepers, in the [multi-keeper guide](https://github.com/waggle-sh/waggle/blob/main/docs/multi-keeper.md) | Built |
-| `waggle force-release` | The Head Keeper clears a stuck or malformed claim, in two runs, with an audit record | On main |
-| Signed Head Keeper approval | The Head Keeper's SSH signature on a PR's head commit passes Tier 3 paths | On main |
-| Case-folded claim overlap | Claims whose directories differ only in letter case overlap; `waggle status` warns about older pairs | On main |
-| Nectar | Reputation from merged work that survives 30 days on `main`, scored by `waggle nectar` | On main |
-| Quorum | Quadratic voting on roadmap and issue priority, weight is the square root of Nectar | On main |
-| Master Keeper veto | `waggle quorum veto`: a veto over Quorum results, held by the project owner (the Head Keeper today) | On main |
-| Contributors without push access claiming for themselves | Today a maintainer writes the claim for a fork | Coming soon |
+| `waggle force-release` | The Head Keeper clears a stuck or malformed claim, in two runs, with an audit record | Built |
+| Signed Head Keeper approval | The Head Keeper's SSH signature on a PR's head commit passes Tier 3 paths | Built |
+| Case-folded claim overlap | Claims whose directories differ only in letter case overlap; `waggle status` warns about older pairs | Built |
+| Nectar | Reputation from merged work that survives 30 days on `main`, scored by `waggle nectar` | Built |
+| Quorum | Quadratic voting on roadmap and issue priority, weight is the square root of Nectar | Built |
+| Master Keeper veto | `waggle quorum veto`: a veto over Quorum results, held by the project owner (the Head Keeper today) | Built |
+| Contributors without push access claiming for themselves | Today a maintainer writes the claim for a fork | Roadmap |
 | Queens opening issues from keeper conversations | Today a queen can do this with the GitHub tools she already has; Waggle does not do it itself | Roadmap |
 
-"Built" means in the latest release, v0.1.1. "On main" means merged to `main` but not in a release yet; build from source to use it. "Coming soon" means the next steps on a part that already works in a smaller form. "Roadmap" means designed on paper, with a plan and no code. Dates are not promised.
+"Built" means included in v0.1.9. Roadmap items are plans without promised dates.
 
 ## Where to go next
 

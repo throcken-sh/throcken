@@ -7,9 +7,9 @@ import Analytics from '../components/Analytics.astro';
 import heroWide from '../assets/brand/diagrams/checkout-example.svg?raw';
 import heroNarrow from '../assets/brand/diagrams/checkout-example-narrow.svg?raw';
 
-const title = 'Waggle: when contributors run agents, the agents collide';
+const title = 'Waggle | Coordinate coding agents in Git';
 const description =
-  'Several people, each running an AI coding agent, means overlapping edits, duplicated work, and conflicting pull requests. Waggle is a hive for them: each keeper and their queen get a claim for every task, and a gate on GitHub blocks any merge outside it.';
+  'Claim tasks, see who owns each change and check every commit against a ticket lease. Explore agent review and plans for the project graph and Waggle Harness.';
 const site = import.meta.env.SITE;
 const canonical = site ? new URL('/', site).href : undefined;
 ---
@@ -21,6 +21,10 @@ const canonical = site ? new URL('/', site).href : undefined;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {canonical && <meta property="og:url" content={canonical} />}
     {canonical && <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/brand/logo/w-mark-favicon-light.svg" type="image/svg+xml" media="(prefers-color-scheme: light)" />
@@ -54,13 +58,11 @@ const canonical = site ? new URL('/', site).href : undefined;
           alt="Walt, the Waggle mascot: a round apricot bee with two dark stripes, soft wings and a small smile."
         />
         <div class="lp-hero-copy">
-        <h1>When contributors run agents, the agents collide.</h1>
+        <h1>Give each coding agent a clear task.</h1>
         <p class="lede">
-          Overlapping edits, the same work done twice, pull requests that conflict, and nobody who can say who is on what.
-          Waggle is a hive for many people and their agent teams on one repository. Each keeper (a human in charge) talks with a
-          queen (an agent that plans the work). She writes each task a lane, called a claim, and the gate fails a merge that leaves it.
+          Claim work in Git so teammates can see who’s changing what. Review the result and use the GitHub gate to check every commit against the directories you agreed on.
         </p>
-        <p class="lp-note">The gate works today. Nectar and Quorum are on <code>main</code> but not in a release yet, and each part of the hive says where it stands.</p>
+        <p class="lp-note">Available in v0.1.9. Start with cooperative claims or require the gate on pull requests.</p>
         <div class="lp-actions">
           <a class="lp-btn primary" href="/docs/" data-track="cta_clicked:docs">Read the docs</a>
           <a class="lp-btn" href="/docs/quick-start/" data-track="cta_clicked:quick_start">Quick start</a>
@@ -70,10 +72,9 @@ const canonical = site ? new URL('/', site).href : undefined;
       </header>
 
       <section aria-labelledby="how">
-        <h2 id="how">How it works, with an example</h2>
+        <h2 id="how">One checkout change, four commits</h2>
         <p>
-          A forager (the coding agent doing the work) opens a pull request. The gate, our merge check, reads the lease (the
-          directories the task may change) and tests every commit against it. One commit outside the lease blocks the merge.
+          A team adds Apple Pay. The ticket covers checkout and payments. A change outside those directories fails the gate, even if another commit undoes it. A reviewer still needs to check that payment works.
         </p>
       </section>
       <figure class="lp-diagram" style="margin-inline: 0">
@@ -81,11 +82,18 @@ const canonical = site ? new URL('/', site).href : undefined;
         <div class="narrow" set:html={heroNarrow} />
       </figure>
 
+      <section aria-labelledby="direction">
+        <h2 id="direction">What happens after review?</h2>
+        <p>Did a checkout fix reduce duplicate orders? Today the team checks that separately. A planned permission-aware project graph would connect goals and decisions to tasks, changes, reviews, releases and outcomes.</p>
+        <p>Waggle Harness is planned to carry work across models and machines when quota runs out, pacing tasks and reviews around shared plan resets.</p>
+        <p><a href="/docs/direction/">Follow a checkout fix through the current workflow and the plans</a></p>
+      </section>
+
       <section aria-labelledby="hive">
         <h2 id="hive">Meet the hive</h2>
         <p>
           Waggle talks in bees on purpose. Every role is a plain job underneath, so here is each one in a line. Most of the work
-          comes from the agent team: keepers talk with their queens, and the queens open the GitHub issues and write the claims.
+          comes from the agent team: keepers talk with their queens, and the queens write the claims.
           A person can also write an issue.
         </p>
         <div class="lp-roles-grid">
@@ -95,11 +103,11 @@ const canonical = site ? new URL('/', site).href : undefined;
           </article>
           <article class="lp-role">
             <h3>Queen</h3>
-            <p>An agent you talk with. She plans the work, opens the issue and writes the claim. She does not write feature code.</p>
+            <p>An agent you talk with. She coordinates work and writes the claim. She does not write feature code.</p>
           </article>
           <article class="lp-role">
             <h3>Forager</h3>
-            <p>The coding agent doing the work. It goes out, changes the files and brings a pull request back. It never writes its own claim.</p>
+            <p>A worker that reproduces bugs, writes failing tests and maps the directories a task needs.</p>
           </article>
           <article class="lp-role">
             <h3>Guard</h3>
@@ -111,7 +119,7 @@ const canonical = site ? new URL('/', site).href : undefined;
           </article>
           <article class="lp-role">
             <h3>Scout</h3>
-            <p>A planner that searches ahead and writes the task brief. The instructions ship, but Waggle does not run scouts for you yet. <span class="lp-tag soon">Coming soon</span></p>
+            <p>A planner that searches ahead and writes the task brief. The instructions ship, but Waggle does not run scouts for you yet. <span class="lp-tag soon">Planned</span></p>
           </article>
         </div>
         <p>
@@ -138,25 +146,25 @@ const canonical = site ? new URL('/', site).href : undefined;
       </section>
 
       <section aria-labelledby="fix">
-        <h2 id="fix">The first piece you can use today: the gate</h2>
+        <h2 id="fix">How the gate checks a ticket</h2>
         <div class="lp-grid">
           <div>
             <h3>A claim</h3>
             <p>
               A record of one task: the directories it may change and the branches its pull request may come from. You talk
-              with your queen and she writes the claim. The forager doing the work never writes its own. A queen opening
-              issues straight from your conversation is <span class="lp-tag soon">Coming soon</span>; a person can also write an issue.
+              with your queen and she writes the claim. The builder doing the work never writes its own. A queen opening
+              issues straight from your conversation is <span class="lp-tag soon">Planned</span>; a person can also write an issue.
               <a href="/docs/claims-and-leases/">Claims and leases</a>
             </p>
           </div>
           <div>
             <h3>A lease</h3>
-            <p>Those directories. That is the lane the forager is supposed to stay inside, like a bee on its own comb.</p>
+            <p>Those directories. That is the lane the builder is supposed to stay inside, like a bee on its own comb.</p>
           </div>
           <div>
             <h3>The gate</h3>
             <p>
-              A GitHub merge check, <code>verify-leases-and-tiers</code>. It fails a pull request whose commits change a path outside the lease, or whose claim
+              A GitHub merge check, <code>verify-leases-and-tiers</code>. In guard mode it fails a pull request whose commits change a path outside the lease, or whose claim
               does not name that pull request's branch. It checks every commit, not only the final diff.
               <a href="/docs/gate/">The gate spec</a>
             </p>
@@ -165,7 +173,7 @@ const canonical = site ? new URL('/', site).href : undefined;
             <h3>A keeper stays in control</h3>
             <p>
               A keeper is the person who works with the queen. Paths you list as protected still need an approver's approval.
-              Control files such as workflows fail no matter what the claim says. Waggle does not run your foragers; it guards the hive they work in.
+              A lease cannot grant permission to change workflows. See the rules for signed Head Keeper approval.
               <a href="/docs/gate/#5-risk-tiers-and-protected-paths">Protected paths</a>
             </p>
           </div>
@@ -185,10 +193,7 @@ const canonical = site ? new URL('/', site).href : undefined;
           <div>
             <h2 id="who">Who it's for</h2>
             <p>
-              Teams, and open-source projects, where more than one keeper runs an agent team on the same repository. Today
-              the gate holds the line for all of them. Next comes
-              <strong>honey</strong>: a contributor's standing, earned from merged work that lasts, with Nectar (reputation)
-              and Quorum (voting on priorities). Both are <span class="lp-tag soon">On main</span>, not in a release yet.
+              Teams, and open-source projects, where more than one keeper runs an agent team on the same repository. Teams can also use Nectar to score lasting contributions and Quorum to vote on priorities.
               If that sounds like your hive, the <a href="/docs/quick-start/">quick start</a> is the place to begin.
             </p>
           </div>
@@ -200,7 +205,7 @@ const canonical = site ? new URL('/', site).href : undefined;
       <div class="lp-wrap">
         <h2>What it does not do</h2>
         <p>
-          It does not schedule or run foragers, and it is not a sandbox. It binds only on PRs that must pass the check, an
+          The gate does not run workers, and it is not a sandbox. It binds only on PRs that must pass the check, an
           admin bypass merges without it, and the required check can be forged by a workflow or token with the right
           permissions. The limits are written down, with the tests that show them, in
           <a href="/docs/gate/#10-limits-and-known-bypasses">the gate spec</a>.

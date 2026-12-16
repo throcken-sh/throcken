@@ -3,7 +3,7 @@
 
 Waggle lets many **keepers** (the humans who own work on a repo), each with their own team of AI agents, work on one repository without stepping on each other. One person with one agent can keep the plan in their head. Five people with five agents cannot.
 
-The full vision has three parts. **Claims and leases** say who is working on what. The **gate** is a merge check that holds every pull request to its claim. **Honey** is how contributors earn a say: **Nectar** (reputation from merged work that survives on `main`) and **Quorum** (weighted voting on what gets picked up next, with a veto for the project owner). The gate is the first piece you can use today. Nectar and Quorum are on `main` but not in a release yet, and claims for contributors without push access are coming soon. This page marks each one as it comes up.
+Claims record ownership. A required gate checks each commit against a ticket lease. A review agent can compare the change with the task brief. [See how these fit together](/docs/direction/), including plans to trace a decision through release and measure its outcome.
 
 ## The problem
 
@@ -22,10 +22,10 @@ Waggle borrows its vocabulary from a beehive. Each term means one plain thing:
 
 - **Hive:** the repo's shared Waggle setup, with the keepers and agents working in it. Its records live under `.waggle/`.
 - **Keeper:** a human who owns work on the repo. The **Head Keeper** is the first login in `gate.approvers`.
-- **Queen:** the coordinating agent a keeper talks to. She does not write code. She writes claims, and will open issues from the conversation (coming soon).
+- **Queen:** the coordinating agent a keeper talks to. She does not write code. She writes claims, and will open issues from the conversation (planned).
 - **Forager, builder, scout:** worker agents. A forager does triage, repro and lease mapping, a builder implements a task, and a scout writes briefs and specs.
 - **Guard:** a reviewer agent that checks a builder's work, on a different model than the builder's.
-- **Honey:** Nectar plus Quorum, both on `main` but not in a release yet.
+- **Honey:** Nectar plus Quorum, both available in v0.1.9.
 - **Walt:** our bee mascot.
 
 ## How is this different from branch protection or CODEOWNERS?
@@ -40,7 +40,7 @@ They work together. The gate needs branch protection (or a ruleset) to require p
 
 The keeper's queen, or another trusted coordinator. Never the forager or builder doing the work.
 
-In the full Waggle setup, each keeper talks with their own queen. The keeper and the queen agree on the task. Today the queen writes the claim and starts a worker with `waggle dispatch`, which records the claim before the worker runs. **Coming soon:** the queen opening GitHub issues from the keeper's conversation. That is not built yet, and Waggle does not open issues today. The worker never writes its own claim.
+In the full Waggle setup, each keeper talks with their own queen. The keeper and the queen agree on the task. Today the queen writes the claim and starts a worker with `waggle dispatch`, which records the claim before the worker runs. **Roadmap:** the queen opening GitHub issues from the keeper's conversation. That is not built yet, and Waggle does not open issues today. The worker never writes its own claim.
 
 People can also skip the queen entirely. Open an issue by hand, write the claim yourself with `waggle claim`, and point any agent at it:
 
@@ -68,7 +68,7 @@ T-123: path is outside the claim directories
 
 It checks each commit, so a later commit that reverts the stray edit does not hide it. A pull request from a branch the claim does not list fails too, with `claim does not name this pull request's branch`, and a commit that names no task fails closed.
 
-Some paths fail no matter what the claim says. Workflows under `.github/workflows/`, `.gitlab-ci.yml`, `.devcontainer/`, Waggle's own `.waggle/` config, and Go's `go.mod`, `go.sum` and `vendor/` are hardcoded control paths. No claim can lease them and no approval passes them; only an admin merge does, or, on `main` but not in a release yet, the Head Keeper's SSH signature on the pull request's head commit.
+No claim can lease control paths such as workflows, the Waggle configuration and Go module files. See the [protected path rules](/docs/gate/#5-risk-tiers-and-protected-paths).
 
 If you run workers through `waggle dispatch`, it also checks the worker's changes against the claim when the run ends, so you hear about a stray edit early. Then you choose: widen the claim if the task needs it, or have the agent back the change out.
 
@@ -80,7 +80,7 @@ GitHub does not let you approve your own pull request, so an approver who opened
 
 The first login in `gate.approvers` is the Head Keeper, the keeper who leads the hive. Only the Head Keeper's approval passes a change under `.waggle/hive/`, the shared files that steer every later agent. The gate reads both lists from the base branch, so a pull request cannot add its author as an approver.
 
-An approval never passes the hardcoded control paths above. Those need an admin merge, on purpose. On `main`, not in a release yet, the Head Keeper can pass them instead by signing the pull request's head commit with an SSH key listed in `.waggle/control/allowed_signers` on the base branch. The full rules are in [Approvers](/docs/gate/#6-approvers).
+For Tier 3 changes the Head Keeper can sign the pull request head commit with an SSH key listed in `.waggle/control/allowed_signers` on the base branch. See [Approvers](/docs/gate/#6-approvers).
 
 ## Does it work with Claude Code and other agents?
 
@@ -96,11 +96,11 @@ A few limits to know: Waggle supports GitHub only, the gate does not run in GitH
 
 Outside contributors, including anyone opening a pull request from a fork, cannot write claim refs to your repo. Today a maintainer writes the claim for them, naming the fork's branch as `<owner>/<repo>:<branch>`. The gate always reads claims from your repo, never from the fork.
 
-**Coming soon:** a way for contributors without push access to request and hold their own claims. It is not built yet. Guidance for many keepers sharing one repo is written up in the [multi-keeper guide](https://github.com/waggle-sh/waggle/blob/main/docs/multi-keeper.md).
+**Roadmap:** a way for contributors without push access to request and hold their own claims. It is not built yet. Guidance for many keepers sharing one repo is written up in the [multi-keeper guide](https://github.com/waggle-sh/waggle/blob/main/docs/multi-keeper.md).
 
 ## What are Nectar and Quorum?
 
-Both are on `main` but not in a release yet, so the install script does not get them; build from source to try them. They are the other half of the vision, and they build on the gate's records.
+Both ship in v0.1.9 and build on the gate’s records.
 
 - **[Nectar](/docs/nectar/)** is reputation earned from merged work that survives 30 days on `main` without a revert. `waggle nectar` scores it from the merge history and the release records written when claims are given back. Anyone with a clone gets the same number.
 - **[Quorum](/docs/quorum/)** is weighted voting on what gets picked up next. `waggle vote` casts a signed ballot, and each voter's weight is the square root of their Nectar. The project owner (the Head Keeper today) holds a veto, `waggle quorum veto`; that veto role is called the Master Keeper.

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # CLI reference
 
-`waggle <command> [flags]`. Usage lines and flag help below are the ones the source on `main` defines (`cmd/waggle/`); `waggle <command> -h` prints the same for your build. Commands and flags marked **on main** are merged but not in a release yet (the latest is v0.1.1), so the install script does not get them; build from source to use them. The commands you need for the gate are `init --gate-only`, `claim`, `release`, `gate` and `doctor`. The rest serve the full **hive** workflow (the hive is the repo's shared Waggle setup; its **keepers** are the humans, its **queen** the coordinating agent they talk to).
+Run `waggle <command> -h` for your build. This reference covers v0.1.9 and two **main only** changes. On main, `waggle init --claims` sets up cooperative claims and `waggle next` can infer the GitHub repository from the claims remote. In v0.1.9 provide `GITHUB_TOKEN` and set `GITHUB_REPOSITORY=owner/repo` when reading GitHub issues with `next`. See the [claims specification](https://github.com/waggle-sh/waggle/blob/main/docs/claims.md).
 
 ## Exit codes
 
@@ -18,6 +18,9 @@ Scaffold Waggle into the current directory.
 | Flag | Default | Meaning |
 | :--- | :--- | :--- |
 | `--gate-only` | off | Write only `.github/workflows/waggle-gate.yml`, a small `.waggle/control/config.yaml` and `.waggle/hive/DECISIONS.md`. |
+| `--mode` | prompts on a terminal, otherwise `guard` | Seed `guard`, `open` or `hold`. See [configuration](/docs/config/). |
+| `--claims` | off | Main only. Set up cooperative claims without installing a gate. |
+| `--no-labels` | off | Main only. With `--claims`, print the label commands instead of creating labels. |
 | `--profile` | `cli` | Project profile (v0.1: `cli`). |
 | `--delivery` | `installed` | `installed` or `hosted`. |
 | `--forge` | `github` | Forge adapter (v0.1: `github`). |
@@ -65,7 +68,7 @@ Give back your claim once its branch has merged. The release also records who he
 
 ### `waggle force-release`
 
-**On main.**
+Available in v0.1.9.
 
 ```
 waggle force-release <task> | --ref <ref> [--oid <id> --reason <text>] [--owner <id>] [--repo <dir>] [--json]
@@ -108,7 +111,7 @@ The merge-gate checks CI runs against a pull request. Each compares `merge-base(
 waggle doctor [--repo <dir>] [--no-write]
 ```
 
-Checks that claim refs can be pushed and the gate is a required check. It reports `claim-refs`, `required-gate` and `up-to-date`. On main it also prints an informational `claims` finding, which names the first malformed claim and the `waggle force-release --ref` line that clears it, and says who may run `force-release`; it never changes the exit code. `--no-write` skips the temporary refs it would otherwise push under `refs/waggle/probe/`. It does not check that PRs are required, required reviews, code-owner review, or which app may post the check. See [the gate spec](/docs/gate/#12-install-and-waggle-doctor).
+Checks that claim refs can be pushed and the gate is a required check. It reports `claim-refs`, `required-gate` and `up-to-date`. It also prints an informational `claims` finding, which names the first malformed claim and the `waggle force-release --ref` line that clears it, and says who may run `force-release`; it never changes the exit code. `--no-write` skips the temporary refs it would otherwise push under `refs/waggle/probe/`. It does not check that PRs are required, required reviews, code-owner review, or which app may post the check. See [the gate spec](/docs/gate/#12-install-and-waggle-doctor).
 
 ### `waggle telemetry`
 
@@ -126,12 +129,12 @@ These serve the full Waggle hive workflow: roles (a **forager** triages and maps
 
 | Command | Usage | Purpose |
 | :--- | :--- | :--- |
-| `waggle status` | `waggle status [--repo <dir>]` | Active claims, daemon state and per-ticket token use. On main it also names malformed claims with the `force-release` line that clears them, and warns about two claims whose directories differ only in letter case. It syncs claims once per run, and the table and the warnings read that one sync. |
+| `waggle status` | `waggle status [--repo <dir>]` | Active claims, daemon state and per-ticket token use. It also names malformed claims with the `force-release` line that clears them, and warns about two claims whose directories differ only in letter case. It syncs claims once per run, and the table and the warnings read that one sync. |
 | `waggle claims` | `waggle claims [--mine] [--check <key>] [--owner <id>] [--repo <dir>] [--json]` | List held claims and hive leases. `--mine` lists only yours. `--check <key>` exits 0 only if you still hold the key's live claim, as this clone last wrote it. |
 | `waggle next` | `waggle next [--claim] [--source backlog\|github\|hive] [--label <l>]... [--paths a,b] [--lead <name>] [--owner <login>] [--max-per-holder <n>] [--repo <dir>] [--json]` | Print the top task nobody holds, from Backlog.md, GitHub issues and hive tasks. Without `--claim` it writes nothing. `--claim` claims the task and tries the next one on a lost race. |
 | `waggle scope` | `waggle scope <key> --paths <a,b> [--owner <id>] [--repo <dir>] [--json]` | Set the paths your live claim on a key touches, or clear them with `--paths ""`. A scope that loses an overlap is reverted and the claim stays. |
 | `waggle renew` | `waggle renew --mine [--ttl <duration>] [--owner <id>] [--repo <dir>] [--json]` | Renew every claim you hold in one push, then re-check overlaps. `--mine` is required. |
-| `waggle sweep` | `waggle sweep [--remote <name>] [--repo <owner/repo>] [--dry-run] [--json]` | On main, not in a release yet. Delete claims past expiry and grace (at most 10 a run, each logged), re-render the issues of the claims left, and remember the claims it saw in `refs/waggle/sweep-state`. It never deletes a hive `ticket-<n>` ref or a malformed claim. `--dry-run` prints the plan and writes nothing. Run it from a timer on your own host (see [Claims and leases](/docs/claims-and-leases/)). |
+| `waggle sweep` | `waggle sweep [--remote <name>] [--repo <owner/repo>] [--dry-run] [--json]` | Delete claims past expiry and grace (at most 10 a run, each logged), re-render the issues of the claims left, and remember the claims it saw in `refs/waggle/sweep-state`. It never deletes a hive `ticket-<n>` ref or a malformed claim. `--dry-run` prints the plan and writes nothing. Run it from a timer on your own host (see [Claims and leases](/docs/claims-and-leases/)). |
 | `waggle hives` | `waggle hives status [--registry <file>] [--json]`, `waggle hives plan new\|add\|show\|list\|check\|brief\|rm` | A read-only view across several hives listed in a registry file, and cross-repo plans. |
 | `waggle decide` | `waggle decide --file <path \| -> [--repo <dir>] [--dry-run]` | Append one decision entry to `.waggle/hive/DECISIONS.md` from a JSON file. `--dry-run` validates and prints the entry and writes nothing. |
 | `waggle dispatch` | `waggle dispatch <ticket> --role builder\|forager --dir <path>... --gate light\|full --no-cell` | Claim a ticket, run a worker in a worktree and check its changes against the claim. Run `waggle dispatch <ticket> --help` for every flag. |
@@ -152,7 +155,7 @@ These serve the full Waggle hive workflow: roles (a **forager** triages and maps
 
 ## Nectar and Quorum
 
-[Nectar](/docs/nectar/) is the reputation score and [Quorum](/docs/quorum/) the priority rounds weighted by it. `waggle nectar backfill` is in v0.1.1. Every other command here is **on main**.
+[Nectar](/docs/nectar/) scores reputation and [Quorum](/docs/quorum/) uses it to weight priority votes. Both ship in v0.1.9.
 
 | Command | Usage | Purpose |
 | :--- | :--- | :--- |

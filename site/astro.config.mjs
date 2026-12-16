@@ -16,7 +16,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'Waggle',
-      description: 'Task claims and a merge gate for AI coding agents on Git.',
+      description: 'Coordinate coding agents with Git claims, review changes and require ticket checks on GitHub.',
       favicon: '/favicon.svg',
       logo: {
         light: './src/assets/brand/mark/w-mark-light.svg',
@@ -37,6 +37,7 @@ export default defineConfig({
       sidebar: [
         { label: 'Overview', slug: 'docs' },
         { label: 'Why Waggle', slug: 'docs/why-waggle' },
+        { label: 'Product direction', slug: 'docs/direction' },
         { label: 'The hive', slug: 'docs/hive' },
         { label: 'Glossary', slug: 'docs/glossary' },
         { label: 'Quick start', slug: 'docs/quick-start' },

@@ -10,7 +10,7 @@
     "sync": "node scripts/sync-docs.mjs",
     "dev": "npm run sync && astro dev",
     "build": "npm run sync && astro build && node scripts/legacy-redirects.mjs",
-    "check-links": "node scripts/check-links.mjs",
+    "check-links": "node scripts/check-links.mjs && node scripts/check-direction.mjs",
     "preview": "astro preview",
     "test:analytics": "npm run sync && PUBLIC_POSTHOG_KEY=phc_gatetestnotarealkey0000 PUBLIC_ANALYTICS_LOOPBACK=1 astro build --outDir dist-e2e && playwright test"
   },
