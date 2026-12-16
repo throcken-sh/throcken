@@ -19,8 +19,12 @@ The pilot is scoped to a read-only index. Source records stay authoritative. The
 
 ## Planned Waggle Harness
 
-The execution plan spans models and machines. If a model hits its quota halfway through the retry test, the Harness would save the branch, last test result and remaining work. An authorized worker on another machine could recheck the claim and current head, then resume with an allowed model. If capacity is unavailable, the task would wait for a reset.
+What if Alex claims the retry test but no worker starts it? The Harness would set a deadline to check for progress. Before any retry, it would verify who owns the task, look for a running test and check what the first attempt changed. It would respect existing holds and avoid launching a second copy. If ownership or progress remained unclear at the deadline, it would ask the team to investigate.
+
+To mark the task complete, the Harness would check the test result against the goal. Did the shopper’s retry succeed with exactly one order?
+
+If a model hits its quota halfway through the retry test, the Harness would save the branch, last test result and remaining work. An authorized worker on another machine could recheck the claim and current head, then resume with an allowed model. If capacity is unavailable, the task would wait for a reset.
 
 For teams sharing a plan, the aim is to spread useful work across the week and use the included allowance close to reset without paying for overages. Plan for review time, run independent tests while a model is unavailable and defer lower-priority work when the budget is tight. A handoff would preserve permissions and required approvals.
 
-These are plans. The claims pilot evaluates coordination. It does not establish that the graph, quota recovery or scheduling are available.
+These are plans. The claims pilot evaluates coordination. It does not establish that the graph, task recovery or scheduling are available.
