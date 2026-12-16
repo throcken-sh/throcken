@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "ticket_id": "T-167",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "full",
+  "directories": [
+    "site/astro.config.mjs",
+    "site/content",
+    "site/package.json",
+    "site/scripts",
+    "site/src"
+  ],
+  "claimed_at": "2026-12-16T03:52:32Z",
+  "expires_at": "2026-12-18T03:52:32Z",
+  "branches": [
+    "docs/site-direction"
+  ]
+}
