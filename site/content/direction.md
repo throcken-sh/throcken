@@ -19,6 +19,10 @@ The pilot is scoped to a read-only index. The planned graph would link back to a
 
 ## Planned Waggle Harness
 
+What if Alex claims the retry test but no worker starts it? The Harness would set a deadline to check for progress. Before any retry, it would verify who owns the task, look for a running test and check what the first attempt changed. It would respect existing holds and avoid launching a second copy. If ownership or progress remained unclear at the deadline, it would ask the team to investigate.
+
+To mark the task complete, the Harness would check the test result against the goal. Did the shopper’s retry succeed with exactly one order?
+
 If a model hits its quota during the retry test, the Harness would preserve the branch, last result and remaining steps. An authorized worker on another machine could verify the claim and commit before continuing with an approved model. If none is available, the task would wait for a reset.
 
 For teams sharing a plan, the aim is to pace useful work across machines throughout the week. The Harness would schedule independent tests while a model is unavailable, leave time for review and use the included allowance close to reset without incurring overages. Handoffs would preserve permissions and approvals.
