@@ -5,13 +5,11 @@
   "role": "builder",
   "gate": "full",
   "directories": [
-    "site"
+    "site/e2e/analytics.spec.ts"
   ],
-  "claimed_at": "2026-12-14T00:16:57Z",
-  "expires_at": "2026-12-20T02:01:57Z",
+  "claimed_at": "2026-12-16T03:52:29Z",
+  "expires_at": "2026-12-20T02:02:29Z",
   "branches": [
-    "t-164-site",
-    "t-164-ci",
-    "t-164-mark"
+    "t-164-ci"
   ]
 }
