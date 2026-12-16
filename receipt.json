@@ -1,24 +1,24 @@
 {
   "version": 1,
   "source": "release",
-  "ticket_id": "T-167",
+  "ticket_id": "T-041",
   "keeper_id": "paulternate",
   "co_keepers": [],
   "role": "builder",
   "gate": "full",
-  "claimed_at": "2026-12-16T03:52:32Z",
+  "claimed_at": "2026-11-18T14:28:55Z",
   "branches": [
-    "docs/site-direction"
+    "t-041-site"
   ],
-  "base_sha": null,
-  "merged_sha": null,
-  "merged_at": null,
+  "base_sha": "7e8ac02f3f749561d1682321377ee1c410047004",
+  "merged_sha": "74a8fca75f58bacd3f573e6d4c642ce66301ddf6",
+  "merged_at": "2026-11-19T03:26:41Z",
   "pr_number": null,
   "pr_author": null,
   "head_branch": null,
   "approvers": [],
   "released_by": "paulternate",
-  "status": "unmerged",
+  "status": "merged",
   "incomplete": false,
-  "merge_proof": "none"
+  "merge_proof": "binding"
 }
