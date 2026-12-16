@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Waggle claims: specification
 
-**Status:** this is a spec for the claims layer being built (T-127 onward). The record and log entry rules of sections 2 and 3 are built in T-127 phase `t-127`, and the overlap, holder cap and order rules of sections 5, 7 and 7b in phase `t-127b`. Nothing in it ships until those tickets merge, except the Level 0 convention in [examples/agents-md-claims.md](../examples/agents-md-claims.md), which needs only `gh`. Where the design is silent, this page says "not specified here; T-127 decides". The design is the approved T-124 brief (D-417).
+**Release status.** v0.1.9 includes cooperative claims for GitHub issues and Backlog.md, renewal, scope changes, listing, release, task selection and reconciliation. [Run a local example](../examples/claims/README.md). A ticket lease is still required for the [gate](gate.md). The two main-only changes here are claims setup and remote inference for `next`. See [product direction](direction.md) for longer-term plans.
 
 Backlog.md (or a GitHub issue, or a hive task) says what the work is. Waggle says who holds it now, until when, and what it touches.
 
@@ -187,7 +187,7 @@ Failure modes: clock skew (grace and the read-side cap); a zombie holder after a
 - `claim` takes over a key whose claim is past expiry and grace: a child commit of the old claim and a `taken-over` entry in the log. In grace or live, the claim is `already_claimed`.
 - A hash-shaped argument (`#<digits>`, `gh-<digits>`) is refused with `invalid_key` unless it is a GitHub issue number (1 to 9 digits, no leading zero), and so is a hand-typed `bl-` or `h-` key that is not a valid key as listed.
 
-**Planned, built by T-132:** the settings below are not read by any released binary. `claims.max_per_holder` is planned and not read: today the cap is `--max-per-holder` (default 5) and lease length is `--ttl`.
+**Proposed configuration.** The sweep command ships in v0.1.9. The settings below describe design goals. `claims.max_per_holder` is planned and not read: today the cap is `--max-per-holder` (default 5) and lease length is `--ttl`.
 
 Put a `claims:` block in a root `waggle.yml` for a claims-only repo, or in `.waggle/control/config.yaml` for a hive repo. The loader reads exactly one and fails if both exist (the approved Q-T124-10 recommendation).
 
@@ -204,11 +204,13 @@ Only `claims.sources` and `claims.max_per_holder` are named in the design. The o
 
 ### Set up with `waggle init --claims`
 
+**Main only.** In v0.1.9, use the CLI directly and provide `GITHUB_TOKEN` and set `GITHUB_REPOSITORY=owner/repo` for GitHub issue discovery with `next`. Main can infer this from the claims remote.
+
 `waggle init --claims [--no-labels]` sets up a repo for claims only. It adds no hive, no gate and no ruleset. It works in the current directory and has no `--repo` flag. It prints `Initializing Waggle claims...` and then one line per step. It commits nothing.
 
 What it writes:
 
-- `waggle.yml` at the repo root, seeded with `version: 1` and a `claims:` block of `sources: backlog, github` and `max_per_holder: 5`. This is the file the loader reads for a claims-only repo. It prints `[create] waggle.yml`.
+- `waggle.yml` at the repo root, seeded with `version: 1` and a `claims:` block of `sources: backlog, github` and `max_per_holder: 5`. This seeds the file for a claims-only repo. Keep using CLI flags for the holder cap and lease length. It prints `[create] waggle.yml`.
 - One block in `AGENTS.md`, between the marker lines `<!-- waggle:claims:start -->` and `<!-- waggle:claims:end -->`. The block tells agents how to claim with only `gh`, how to claim Backlog.md tasks with `waggle claim`, and who owns steering files. A new file prints `[create] AGENTS.md (waggle block)`. An existing file prints `[edit  ] AGENTS.md (waggle block)`, and only the text between the markers changes. Malformed markers and a symlink are refused before anything is written.
 - If the repo has a `CLAUDE.md`, it prints a note that Claude Code reads `CLAUDE.md` and not `AGENTS.md`. It does not edit `CLAUDE.md`.
 
