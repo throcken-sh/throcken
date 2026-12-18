@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Install Waggle (for agents)
 
+For cooperative issue claims, [try the local example](examples/claims/README.md). A gated pull request needs a separate ticket lease.
+
 Follow these steps in the repository you are working in. They work with any agent that has a shell, including Claude Code, Cursor, Codex, and Aider.
 
 ## 1. Install the CLI
