@@ -1,0 +1,29 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+
+// The landing-page header (T-169): the Throcken line mark beside the name, then
+// the page links. Pass `full` for the start page's complete link list.
+import ThrockenMark from './ThrockenMark.astro';
+
+interface Props {
+  full?: boolean;
+}
+const { full = false } = Astro.props;
+---
+
+<nav class="lp-nav" aria-label="Main">
+  <a class="mark" href="/"><ThrockenMark class="mark-svg" />Throcken</a>
+  <a href="/docs/">Docs</a>
+  {
+    full && (
+      <>
+        <a href="/docs/quick-start/">Quick start</a>
+        <a href="/docs/gate/">Gate</a>
+        <a href="/docs/claims-and-leases/">Claims</a>
+        <a href="/docs/config/">Config</a>
+        <a href="/docs/cli/">CLI</a>
+        <a href="/docs/recipes/">Recipes</a>
+      </>
+    )
+  }
+</nav>

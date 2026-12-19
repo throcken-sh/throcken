@@ -1,0 +1,33 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+
+// Shared <head> tags for the landing pages (T-169): title, description, social
+// metadata and the Throcken icons. Pages add their own analytics and robots tags.
+interface Props {
+  title: string;
+  description?: string;
+  path?: string;
+}
+const { title, description, path } = Astro.props;
+const site = import.meta.env.SITE;
+const canonical = site && path ? new URL(path, site).href : undefined;
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#091728" />
+<title>{title}</title>
+{description && <meta name="description" content={description} />}
+{canonical && <link rel="canonical" href={canonical} />}
+<meta property="og:site_name" content="Throcken" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content={title} />
+{description && <meta property="og:description" content={description} />}
+{canonical && <meta property="og:url" content={canonical} />}
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content={title} />
+{description && <meta name="twitter:description" content={description} />}
+<link rel="icon" href="/brand/throcken/throcken-favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/brand/throcken/throcken-favicon-32.png" type="image/png" sizes="32x32" />
+<link rel="apple-touch-icon" href="/brand/throcken/throcken-apple-touch-icon.png" />

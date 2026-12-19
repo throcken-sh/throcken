@@ -1,0 +1,24 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+
+// The Throcken line mark (T-169): mountains and a moon, drawn in currentColor so
+// one SVG serves every color scheme. public/brand/throcken/throcken-mark.svg is the
+// same drawing as a file, and the favicons are drawn from it.
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<svg
+  class={className}
+  viewBox="0 0 40 40"
+  width="40"
+  height="40"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2.6"
+  stroke-linecap="round"
+  aria-hidden="true"
+  focusable="false"
+><path d="M4 29 15 9l6 11 5-8 11 17M11 31l5-9 5 9 5-8 4 8" /><circle cx="30" cy="6" r="3" fill="currentColor" stroke="none" /></svg>
