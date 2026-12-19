@@ -1,90 +1,65 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
 
-import '../assets/brand/tokens.css';
 import '../styles/site.css';
 import Analytics from '../components/Analytics.astro';
+import LandingHead from '../components/LandingHead.astro';
+import LandingNav from '../components/LandingNav.astro';
 import heroWide from '../assets/brand/diagrams/checkout-example.svg?raw';
 import heroNarrow from '../assets/brand/diagrams/checkout-example-narrow.svg?raw';
 
-const title = 'Waggle: when contributors run agents, the agents collide';
+const title = 'Throcken: when contributors run agents, the agents collide';
 const description =
-  'Several people, each running an AI coding agent, means overlapping edits, duplicated work, and conflicting pull requests. Waggle is a hive for them: each keeper and their queen get a claim for every task, and a gate on GitHub blocks any merge outside it.';
-const site = import.meta.env.SITE;
-const canonical = site ? new URL('/', site).href : undefined;
+  'Throcken coordinates coding agents on one Git repository. Each task gets a claim that names the files it may change, and a GitHub merge check blocks any pull request that leaves it.';
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    {canonical && <link rel="canonical" href={canonical} />}
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/brand/logo/w-mark-favicon-light.svg" type="image/svg+xml" media="(prefers-color-scheme: light)" />
-    <link rel="icon" href="/brand/logo/w-mark-favicon-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <LandingHead title={title} description={description} path="/" />
     <Analytics />
   </head>
   <body class="lp">
     <div class="lp-wrap">
-      <nav class="lp-nav" aria-label="Main">
-        <a class="mark" href="/">
-          <img class="mark-img light-only" src="/brand/logo/w-mark-light.svg" alt="" width="24" height="24" />
-          <img class="mark-img dark-only" src="/brand/logo/w-mark-dark.svg" alt="" width="24" height="24" />
-          Waggle
-        </a>
-        <a href="/docs/">Docs</a>
-        <a href="/docs/quick-start/">Quick start</a>
-        <a href="/docs/gate/">Gate</a>
-        <a href="/docs/claims-and-leases/">Claims</a>
-        <a href="/docs/config/">Config</a>
-        <a href="/docs/cli/">CLI</a>
-        <a href="/docs/recipes/">Recipes</a>
-      </nav>
+      <LandingNav full />
 
       <header class="lp-hero">
-        <img
-          class="walt"
-          src="/brand/mascot/walt-vector-normalized.svg"
-          width="200"
-          height="160"
-          alt="Walt, the Waggle mascot: a round apricot bee with two dark stripes, soft wings and a small smile."
-        />
+        <img class="lp-sky" src="/brand/throcken/moonlit-landscape.svg" width="1000" height="580" alt="" aria-hidden="true" />
         <div class="lp-hero-copy">
-        <h1>When contributors run agents, the agents collide.</h1>
-        <p class="lede">
-          Overlapping edits, the same work done twice, pull requests that conflict, and nobody who can say who is on what.
-          Waggle is a hive for many people and their agent teams on one repository. Each keeper (a human in charge) talks with a
-          queen (an agent that plans the work). She writes each task a lane, called a claim, and the gate fails a merge that leaves it.
-        </p>
-        <p class="lp-note">The gate works today. Nectar and Quorum are on <code>main</code> but not in a release yet, and each part of the hive says where it stands.</p>
-        <div class="lp-actions">
-          <a class="lp-btn primary" href="/docs/" data-track="cta_clicked:docs">Read the docs</a>
-          <a class="lp-btn" href="/docs/quick-start/" data-track="cta_clicked:quick_start">Quick start</a>
-          <a class="lp-btn" href="/docs/hive/" data-track="cta_clicked:hive">Meet the hive</a>
-        </div>
+          <p class="lp-kicker">Coordination for coding agents</p>
+          <h1>When contributors run agents, <em>the agents collide.</em></h1>
+          <p class="lede">
+            Overlapping edits, the same work done twice, pull requests that conflict, and nobody who can say who is on what.
+            Throcken is a hive for many people and their agent teams on one repository. Each keeper (a human in charge) talks with a
+            queen (an agent that plans the work). She writes each task a lane, called a claim, and the gate fails a merge that leaves it.
+          </p>
+          <p class="lp-note">The gate works today. Nectar and Quorum are on <code>main</code> but not in a release yet, and each part of the hive says where it stands.</p>
+          <div class="lp-actions">
+            <a class="lp-btn primary" href="/docs/" data-track="cta_clicked:docs">Read the docs</a>
+            <a class="lp-btn" href="/docs/quick-start/" data-track="cta_clicked:quick_start">Quick start</a>
+            <a class="lp-btn" href="/docs/hive/" data-track="cta_clicked:hive">Meet the hive</a>
+          </div>
         </div>
       </header>
 
       <section aria-labelledby="how">
+        <p class="lp-kicker">Example</p>
         <h2 id="how">How it works, with an example</h2>
         <p>
           A forager (the coding agent doing the work) opens a pull request. The gate, our merge check, reads the lease (the
           directories the task may change) and tests every commit against it. One commit outside the lease blocks the merge.
         </p>
       </section>
-      <figure class="lp-diagram" style="margin-inline: 0">
+      <figure class="lp-diagram">
         <div class="wide" set:html={heroWide} />
         <div class="narrow" set:html={heroNarrow} />
       </figure>
 
       <section aria-labelledby="hive">
+        <p class="lp-kicker">The hive</p>
         <h2 id="hive">Meet the hive</h2>
         <p>
-          Waggle talks in bees on purpose. Every role is a plain job underneath, so here is each one in a line. Most of the work
+          Throcken talks in bees on purpose. Every role is a plain job underneath, so here is each one in a line. Most of the work
           comes from the agent team: keepers talk with their queens, and the queens open the GitHub issues and write the claims.
           A person can also write an issue.
         </p>
@@ -111,7 +86,7 @@ const canonical = site ? new URL('/', site).href : undefined;
           </article>
           <article class="lp-role">
             <h3>Scout</h3>
-            <p>A planner that searches ahead and writes the task brief. The instructions ship, but Waggle does not run scouts for you yet. <span class="lp-tag soon">Coming soon</span></p>
+            <p>A planner that searches ahead and writes the task brief. The instructions ship, but Throcken does not run scouts for you yet. <span class="lp-tag soon">Coming soon</span></p>
           </article>
         </div>
         <p>
@@ -145,7 +120,7 @@ const canonical = site ? new URL('/', site).href : undefined;
             <p>
               A record of one task: the directories it may change and the branches its pull request may come from. You talk
               with your queen and she writes the claim. The forager doing the work never writes its own. A queen opening
-              issues straight from your conversation is <span class="lp-tag soon">Coming soon</span>; a person can also write an issue.
+              issues straight from your conversation is <span class="lp-tag soon">Coming soon</span>; a person can also write an issue.{' '}
               <a href="/docs/claims-and-leases/">Claims and leases</a>
             </p>
           </div>
@@ -157,7 +132,7 @@ const canonical = site ? new URL('/', site).href : undefined;
             <h3>The gate</h3>
             <p>
               A GitHub merge check, <code>verify-leases-and-tiers</code>. It fails a pull request whose commits change a path outside the lease, or whose claim
-              does not name that pull request's branch. It checks every commit, not only the final diff.
+              does not name that pull request's branch. It checks every commit, not only the final diff.{' '}
               <a href="/docs/gate/">The gate spec</a>
             </p>
           </div>
@@ -165,7 +140,7 @@ const canonical = site ? new URL('/', site).href : undefined;
             <h3>A keeper stays in control</h3>
             <p>
               A keeper is the person who works with the queen. Paths you list as protected still need an approver's approval.
-              Control files such as workflows fail no matter what the claim says. Waggle does not run your foragers; it guards the hive they work in.
+              Control files such as workflows fail no matter what the claim says. Throcken does not run your foragers; it guards the hive they work in.{' '}
               <a href="/docs/gate/#5-risk-tiers-and-protected-paths">Protected paths</a>
             </p>
           </div>
@@ -173,20 +148,12 @@ const canonical = site ? new URL('/', site).href : undefined;
       </section>
 
       <section aria-labelledby="who">
-        <div class="lp-who">
-          <img
-            class="walt-small"
-            src="/brand/mascot/walt-vector-normalized.svg"
-            width="100"
-            height="80"
-            alt="Walt the bee."
-            loading="lazy"
-          />
+        <div class="lp-panel">
           <div>
             <h2 id="who">Who it's for</h2>
             <p>
               Teams, and open-source projects, where more than one keeper runs an agent team on the same repository. Today
-              the gate holds the line for all of them. Next comes
+              the gate holds the line for all of them. Next comes{' '}
               <strong>honey</strong>: a contributor's standing, earned from merged work that lasts, with Nectar (reputation)
               and Quorum (voting on priorities). Both are <span class="lp-tag soon">On main</span>, not in a release yet.
               If that sounds like your hive, the <a href="/docs/quick-start/">quick start</a> is the place to begin.
@@ -202,18 +169,18 @@ const canonical = site ? new URL('/', site).href : undefined;
         <p>
           It does not schedule or run foragers, and it is not a sandbox. It binds only on PRs that must pass the check, an
           admin bypass merges without it, and the required check can be forged by a workflow or token with the right
-          permissions. The limits are written down, with the tests that show them, in
+          permissions. The limits are written down, with the tests that show them, in{' '}
           <a href="/docs/gate/#10-limits-and-known-bypasses">the gate spec</a>.
         </p>
         <p>
-          Waggle is pre-1.0 and supports GitHub only. The spec describes what the code does today, and the recipes have not
+          Throcken is pre-1.0 and supports GitHub only. The spec describes what the code does today, and the recipes have not
           been run end to end with each tool.
         </p>
       </div>
     </section>
 
     <footer class="lp-wrap lp-foot">
-      <p><a href="/docs/why-waggle/">Why Waggle: questions from teams</a></p>
+      <p><a href="/docs/why-waggle/">Why Throcken: questions from teams</a></p>
       <p>The <code>waggle</code> CLI is Apache-2.0. The templates <code>waggle init</code> writes into your repo are MIT-0.</p>
       <p><a href="/privacy/">Privacy</a>: what this site counts and how to opt out.</p>
       <p>Copyright 2026 Level 19 Ventures, LLC.</p>

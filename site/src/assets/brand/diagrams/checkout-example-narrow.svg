@@ -1,60 +1,59 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<svg xmlns="http://www.w3.org/2000/svg" class="wg" viewBox="0 0 360 830" width="360" height="830" role="img" aria-labelledby="wg-exn-t wg-exn-d">
-<title id="wg-exn-t">Example: a forager's PR through the Waggle Gate</title>
-<desc id="wg-exn-d">Example. The ticket Add Apple Pay to checkout has a lease written by the queen before work starts: src/checkout/ and src/payments/. The forager opens a PR with four commits. The gate, Waggle Gate, checks each commit against the lease. 3f9a1c changes src/checkout/ApplePayButton.tsx, 8b27e4 changes src/payments/applePay.ts and 5ce6a9 changes src/checkout/checkout.test.ts; all three are inside the lease and pass. d41f07 changes infra/prod/database.tf, outside the lease, so it is must-fix and the PR is blocked. The PR merges only when every commit passes.</desc>
-<style>.wg{--wg-page:#FFFFFF;--wg-surface:#F4F5F7;--wg-ink:#181B1E;--wg-muted:#575B60;--wg-rule:#D5D8DB;--wg-pass:#1A7F37;--wg-block:#CF222E;--wg-wait:#9A6700}
-@media (prefers-color-scheme:dark){.wg{--wg-page:#101214;--wg-surface:#181B1E;--wg-ink:#ECEFF1;--wg-muted:#A0A5AB;--wg-rule:#323639;--wg-pass:#3FB950;--wg-block:#F85149;--wg-wait:#D29922}}
-[data-theme="light"] .wg{--wg-page:#FFFFFF;--wg-surface:#F4F5F7;--wg-ink:#181B1E;--wg-muted:#575B60;--wg-rule:#D5D8DB;--wg-pass:#1A7F37;--wg-block:#CF222E;--wg-wait:#9A6700}
-[data-theme="dark"] .wg{--wg-page:#101214;--wg-surface:#181B1E;--wg-ink:#ECEFF1;--wg-muted:#A0A5AB;--wg-rule:#323639;--wg-pass:#3FB950;--wg-block:#F85149;--wg-wait:#D29922}
+<svg xmlns="http://www.w3.org/2000/svg" class="wg wg-n" viewBox="0 0 360 920" width="360" height="920" role="img" aria-labelledby="wg-exn-t wg-exn-d">
+<title id="wg-exn-t">Example: a forager's PR through the gate</title>
+<desc id="wg-exn-d">Example. The ticket Add Apple Pay to checkout has a lease written by the queen before work starts: src/checkout/ and src/payments/. The forager opens a PR with four commits. The gate checks each commit against the lease. 3f9a1c changes src/checkout/ApplePayButton.tsx, 8b27e4 changes src/payments/applePay.ts and 5ce6a9 changes src/checkout/checkout.test.ts; all three are inside the lease and pass. d41f07 changes infra/prod/database.tf, outside the lease, so it is must-fix and the PR is blocked. The PR merges only when every commit passes.</desc>
+<style>.wg{--wg-page:#102338;--wg-surface:#0c1c2f;--wg-ink:#f6f7ed;--wg-muted:#c0d0e2;--wg-rule:#40566b;--wg-pass:#badac3;--wg-block:#ffb3bf;--wg-wait:#a7c5e9}
 .wg .bg{fill:var(--wg-page)}.wg .sf{fill:var(--wg-surface)}
 .wg .s-ink{stroke:var(--wg-ink)}.wg .s-muted{stroke:var(--wg-muted)}.wg .s-rule{stroke:var(--wg-rule)}
 .wg .s-pass{stroke:var(--wg-pass)}.wg .s-block{stroke:var(--wg-block)}.wg .s-wait{stroke:var(--wg-wait)}
 .wg .f-ink{fill:var(--wg-ink)}.wg .f-muted{fill:var(--wg-muted)}.wg .f-page{fill:var(--wg-page)}
 .wg .f-pass{fill:var(--wg-pass)}.wg .f-block{fill:var(--wg-block)}.wg .f-wait{fill:var(--wg-wait)}
-.wg text{font-family:'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;font-size:13px}
-.wg .mono{font-family:'Martian Mono', ui-monospace, 'SF Mono', Menlo, monospace;font-stretch:87.5%;font-size:12px}
-.wg .sm{font-size:12px}.wg .b{font-weight:600}.wg .mono.b{font-weight:500}.wg .title{font-size:15px;font-weight:600}</style>
-<rect class="bg" width="360" height="830"/>
-<rect x="268" y="6" width="72" height="22" class="f-page s-muted" stroke-width="1.5"/><text x="304" y="21" text-anchor="middle" class="sm b f-muted">Example</text>
-<text x="20" y="28" class="sm b f-muted">1. The lease, written first</text>
-<rect x="20" y="44" width="320" height="132" class="f-page s-ink" stroke-width="1.5"/>
-<text x="36" y="74" class="b f-ink">Add Apple Pay to checkout</text>
-<path d="M44 90H36V150H44M316 90H324V150H316" fill="none" class="s-ink" stroke-width="2" stroke-linecap="square"/>
-<text x="52" y="115" class="mono f-ink">src/checkout/</text>
-<text x="52" y="137" class="mono f-ink">src/payments/</text>
-<text x="36" y="166" class="sm b f-ink">The queen writes it. Never the forager.</text>
-<text x="20" y="212" class="sm b f-muted">2. The forager opens a PR</text>
-<text x="20" y="234" class="b f-ink">PR #1042, 4 commits</text>
-<circle cx="24" cy="262" r="5" class="f-page s-ink" stroke-width="1.5"/>
-<text x="40" y="266" class="mono f-muted">3f9a1c</text>
-<text x="40" y="286" class="mono f-ink">src/checkout/ApplePayButton.tsx</text>
-<circle cx="24" cy="314" r="5" class="f-page s-ink" stroke-width="1.5"/>
-<text x="40" y="318" class="mono f-muted">8b27e4</text>
-<text x="40" y="338" class="mono f-ink">src/payments/applePay.ts</text>
-<rect x="32" y="372" width="308" height="26" class="f-page s-block" stroke-width="2"/>
-<circle cx="24" cy="366" r="5" class="f-page s-block" stroke-width="1.5"/>
-<text x="40" y="370" class="mono b f-block">d41f07</text>
-<text x="40" y="390" class="mono b f-block">infra/prod/database.tf</text>
-<circle cx="24" cy="418" r="5" class="f-page s-ink" stroke-width="1.5"/>
-<text x="40" y="422" class="mono f-muted">5ce6a9</text>
-<text x="40" y="442" class="mono f-ink">src/checkout/checkout.test.ts</text>
-<line x1="24" y1="267" x2="24" y2="413" class="s-ink" stroke-width="1.5"/>
-<line x1="20" y1="486" x2="340" y2="486" class="s-ink" stroke-width="3" stroke-linecap="square"/>
-<text x="20" y="510" class="sm b f-muted">3. The gate (Waggle Gate) checks every commit</text>
-<text x="20" y="528" class="sm f-muted">against the lease, read from its claim</text>
-<text x="20" y="562" class="mono f-muted">3f9a1c</text>
-<text x="84" y="562" class="f-muted">inside the lease</text>
-<rect x="286" y="546" width="54" height="24" class="f-page s-pass" stroke-width="1.5"/><text x="313" y="562" text-anchor="middle" class="mono b f-pass">pass</text>
-<text x="20" y="606" class="mono f-muted">8b27e4</text>
-<text x="84" y="606" class="f-muted">inside the lease</text>
-<rect x="286" y="590" width="54" height="24" class="f-page s-pass" stroke-width="1.5"/><text x="313" y="606" text-anchor="middle" class="mono b f-pass">pass</text>
-<text x="20" y="650" class="mono b f-block">d41f07</text>
-<text x="84" y="650" class="b f-block">outside the lease</text><text x="84" y="668" class="sm f-muted">infra/ is not in this claim</text>
-<rect x="253" y="634" width="87" height="24" class="f-page s-block" stroke-width="1.5"/><text x="296.5" y="650" text-anchor="middle" class="mono b f-block">must-fix</text>
-<text x="20" y="712" class="mono f-muted">5ce6a9</text>
-<text x="84" y="712" class="f-muted">inside the lease</text>
-<rect x="286" y="696" width="54" height="24" class="f-page s-pass" stroke-width="1.5"/><text x="313" y="712" text-anchor="middle" class="mono b f-pass">pass</text>
-<rect x="20" y="744" width="320" height="40" class="f-page s-block" stroke-width="1.5"/>
-<text x="36" y="769" class="b f-block">Blocked: d41f07 left the lease.</text>
-<text x="20" y="808" class="sm f-muted">It merges when every commit passes.</text>
+.wg.wg-n text{font-family:'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;font-size:17px}
+.wg.wg-n .mono{font-family:'Martian Mono', ui-monospace, 'SF Mono', Menlo, monospace;font-stretch:87.5%;font-size:16px}
+.wg.wg-n .sm{font-size:16px}.wg .b{font-weight:600}.wg .mono.b{font-weight:500}.wg.wg-n .title{font-size:18px;font-weight:600}</style>
+<rect class="bg" width="360" height="920"/>
+<rect x="268" y="6" width="72" height="26" class="f-page s-muted" stroke-width="1.5"/><text x="304" y="24" text-anchor="middle" class="sm b f-muted">Example</text>
+<text x="20" y="26" class="sm b f-muted">1. The lease, written first</text>
+<rect x="20" y="44" width="320" height="140" class="f-page s-ink" stroke-width="1.5"/>
+<text x="36" y="76" class="b f-ink">Add Apple Pay to checkout</text>
+<path d="M44 94H36V158H44M316 94H324V158H316" fill="none" class="s-ink" stroke-width="2" stroke-linecap="square"/>
+<text x="52" y="120" class="mono f-ink">src/checkout/</text>
+<text x="52" y="146" class="mono f-ink">src/payments/</text>
+<text x="20" y="212" class="sm b f-ink">The queen writes it.</text>
+<text x="20" y="234" class="sm b f-ink">Never the forager.</text>
+<text x="20" y="272" class="sm b f-muted">2. The forager opens a PR</text>
+<text x="20" y="298" class="b f-ink">PR #1042, 4 commits</text>
+<circle cx="24" cy="322" r="5" class="f-page s-ink" stroke-width="1.5"/>
+<text x="40" y="327" class="mono f-muted">3f9a1c</text>
+<text x="40" y="350" class="mono f-ink">src/checkout/ApplePayButton.tsx</text>
+<circle cx="24" cy="376" r="5" class="f-page s-ink" stroke-width="1.5"/>
+<text x="40" y="381" class="mono f-muted">8b27e4</text>
+<text x="40" y="404" class="mono f-ink">src/payments/applePay.ts</text>
+<circle cx="24" cy="430" r="5" class="f-page s-block" stroke-width="1.5"/>
+<text x="40" y="435" class="mono b f-block">d41f07</text>
+<rect x="32" y="440" width="308" height="28" class="f-page s-block" stroke-width="2"/>
+<text x="40" y="459" class="mono b f-block">infra/prod/database.tf</text>
+<circle cx="24" cy="490" r="5" class="f-page s-ink" stroke-width="1.5"/>
+<text x="40" y="495" class="mono f-muted">5ce6a9</text>
+<text x="40" y="518" class="mono f-ink">src/checkout/checkout.test.ts</text>
+<line x1="24" y1="327" x2="24" y2="485" class="s-ink" stroke-width="1.5"/>
+<line x1="20" y1="550" x2="340" y2="550" class="s-ink" stroke-width="3" stroke-linecap="square"/>
+<text x="20" y="580" class="sm b f-muted">3. The gate checks every commit</text>
+<text x="20" y="602" class="sm f-muted">against the lease, read from its claim</text>
+<text x="20" y="642" class="mono f-muted">3f9a1c</text>
+<text x="84" y="642" class="f-muted">inside the lease</text>
+<rect x="282" y="623" width="58" height="28" class="f-page s-pass" stroke-width="1.5"/><text x="311" y="642" text-anchor="middle" class="mono b f-pass">pass</text>
+<text x="20" y="692" class="mono f-muted">8b27e4</text>
+<text x="84" y="692" class="f-muted">inside the lease</text>
+<rect x="282" y="673" width="58" height="28" class="f-page s-pass" stroke-width="1.5"/><text x="311" y="692" text-anchor="middle" class="mono b f-pass">pass</text>
+<text x="20" y="742" class="mono b f-block">d41f07</text>
+<text x="84" y="742" class="b f-block">outside the lease</text>
+<text x="84" y="766" class="sm f-muted">infra/ is not in this claim</text>
+<rect x="250" y="723" width="90" height="28" class="f-page s-block" stroke-width="1.5"/><text x="295" y="742" text-anchor="middle" class="mono b f-block">must-fix</text>
+<text x="20" y="808" class="mono f-muted">5ce6a9</text>
+<text x="84" y="808" class="f-muted">inside the lease</text>
+<rect x="282" y="789" width="58" height="28" class="f-page s-pass" stroke-width="1.5"/><text x="311" y="808" text-anchor="middle" class="mono b f-pass">pass</text>
+<rect x="20" y="836" width="320" height="44" class="f-page s-block" stroke-width="1.5"/>
+<text x="34" y="864" class="b f-block">Blocked: d41f07 left the lease.</text>
+<text x="20" y="906" class="sm f-muted">It merges when every commit passes.</text>
 </svg>

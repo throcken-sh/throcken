@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 
+/* The landing pages (/, /privacy/, the 404) use landing.css: one night palette scoped to body.lp (T-169). */
+@import './landing.css';
+
 /* Fonts: Inter and JetBrains Mono, self-hosted from the @fontsource-variable packages (OFL-1.1, see
    src/assets/brand/SOURCE.md). The brand diagrams name 'Public Sans' and 'Martian Mono' in their own
    styles and are byte copies, so those two names are local aliases for the new files. */
@@ -39,7 +42,7 @@
   --wg-font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   --wg-mono-stretch: 100%; /* JetBrains Mono has no width axis */
 
-  /* Starlight's palette, drawn from the Waggle tokens. Color is for verdicts only, so the accent is ink. */
+  /* Starlight's palette, drawn from the site tokens. Text accents stay ink; the accent is sage (T-169). */
   --sl-font: var(--wg-font-sans);
   --sl-font-mono: var(--wg-font-mono);
   --sl-text-body: 1.0625rem;
@@ -52,11 +55,9 @@
   --sl-color-gray-6: var(--wg-surface);
   --sl-color-gray-7: var(--wg-surface);
   --sl-color-black: var(--wg-page);
-  --wg-blue: #506afd;
-  --wg-apricot: #ffa161;
-  --sl-color-accent-low: color-mix(in srgb, var(--wg-blue) 16%, var(--wg-page));
-  --sl-color-accent: var(--wg-blue);
-  --sl-color-accent-high: var(--wg-blue);
+  --sl-color-accent-low: color-mix(in srgb, var(--wg-sage) 16%, var(--wg-page));
+  --sl-color-accent: var(--wg-sage);
+  --sl-color-accent-high: var(--wg-sage);
   --sl-color-text-accent: var(--wg-ink);
   --sl-color-green: var(--wg-pass);
   --sl-color-red: var(--wg-block);
@@ -86,323 +87,21 @@
   overflow-x: auto;
 }
 
-/* Landing page */
-.lp {
-  background: var(--wg-page);
-  color: var(--wg-ink);
-  font-family: var(--wg-font-sans);
-  font-size: var(--wg-text-body);
-  line-height: 1.55;
-  margin: 0;
-}
-.lp a {
-  color: inherit;
-  text-decoration-thickness: var(--wg-line);
-  text-underline-offset: 0.2em;
-}
-.lp-wrap {
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 0 calc(var(--wg-space) * 3);
-}
-.lp-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--wg-space) * 3);
-  align-items: center;
-  padding: calc(var(--wg-space) * 3) 0;
-  border-bottom: var(--wg-line) solid var(--wg-rule);
-}
-.lp-nav .mark {
-  display: inline-flex;
-  align-items: center;
-  gap: calc(var(--wg-space) * 1);
-  font-weight: 600;
-  font-size: 1.25rem;
-  text-decoration: none;
-  margin-right: auto;
-}
-/* No display here: .light-only and .dark-only below pick the one mark to show. */
-.lp-nav .mark img {
-  width: 1.75rem;
-  height: 1.75rem;
-}
-.lp-nav a:not(.mark) {
-  font-size: var(--wg-text-small);
-}
-.lp-hero {
-  padding: calc(var(--wg-space) * 8) 0 calc(var(--wg-space) * 4);
-}
-.lp-hero-row {
-  display: flex;
-  align-items: flex-start;
-  gap: calc(var(--wg-space) * 4);
-}
-.lp-walt {
-  width: 7.25rem;
-  height: auto;
-  flex: 0 0 auto;
-}
-.lp-roles {
-  margin: 0 0 calc(var(--wg-space) * 4);
-}
-.lp-roles img {
-  display: block;
-  width: min(100%, 48rem);
-  height: auto;
-}
-.lp-roles figcaption {
-  color: var(--wg-muted);
-  font-size: var(--wg-text-small);
-  max-width: var(--wg-measure);
-  margin-top: calc(var(--wg-space) * 2);
-}
-.lp h1 {
-  font-size: var(--wg-text-h1);
-  line-height: 1.15;
-  margin: 0 0 calc(var(--wg-space) * 2);
-  max-width: 20ch;
-  letter-spacing: -0.02em;
-}
-.lp h2 {
-  font-size: var(--wg-text-h2);
-  line-height: 1.2;
-  margin: 0 0 calc(var(--wg-space) * 2);
-}
-.lp h3 {
-  font-size: var(--wg-text-h3);
-  margin: 0 0 var(--wg-space);
-}
-.lp p {
-  max-width: var(--wg-measure);
-  margin: 0 0 calc(var(--wg-space) * 2);
-}
-.lp .lede {
-  color: var(--wg-muted);
-  font-size: 1.25rem;
-}
-.lp code {
-  font-family: var(--wg-font-mono);
-  font-size: var(--wg-text-code);
-  background: var(--wg-surface);
-  padding: 0.1em 0.35em;
-}
-.lp-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--wg-space) * 2);
-  margin-top: calc(var(--wg-space) * 3);
-}
-.lp-btn {
-  display: inline-block;
-  padding: calc(var(--wg-space) * 1.5) calc(var(--wg-space) * 3);
-  border: var(--wg-line) solid var(--wg-ink);
-  border-radius: var(--wg-radius);
-  font-weight: 600;
-  text-decoration: none !important;
-}
-.lp-btn.primary {
-  background: var(--wg-ink);
-  color: var(--wg-page);
-}
-.lp-diagram {
-  margin: calc(var(--wg-space) * 4) 0;
-  border: var(--wg-line) solid var(--wg-rule);
-  background: var(--wg-page);
-}
-.lp-diagram svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.lp-diagram .narrow {
-  display: none;
-  max-width: 28rem;
-  margin: 0 auto;
-}
-@media (max-width: 760px) {
-  .lp-diagram .wide {
-    display: none;
-  }
-  .lp-diagram .narrow {
-    display: block;
-  }
-  .lp h1 {
-    font-size: var(--wg-text-h1-sm);
-  }
-  .lp-hero-row {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .lp-walt {
-    width: 4.75rem;
-  }
-}
-.lp-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  gap: calc(var(--wg-space) * 3);
-  padding: calc(var(--wg-space) * 4) 0;
-}
-.lp-grid > div {
-  border-top: var(--wg-line) solid var(--wg-ink);
-  padding-top: calc(var(--wg-space) * 2);
-}
-.lp-limits {
-  background: var(--wg-surface);
-  padding: calc(var(--wg-space) * 4) 0;
-  margin-top: calc(var(--wg-space) * 4);
-}
-.lp-foot {
-  padding: calc(var(--wg-space) * 4) 0 calc(var(--wg-space) * 6);
-  color: var(--wg-muted);
-  font-size: var(--wg-text-small);
-}
-.lp-foot p {
-  margin: 0 0 var(--wg-space);
-}
-
-/* Walt and the brand accents (apricot and blue from waggle-tokens.css; verdict colors stay for verdicts) */
-:root {
-  --wg-apricot: #ffa161;
-  --wg-blue: #506afd;
+/* Docs accents (T-169): the muted sage replaces the old blue and apricot, and waiting and caution use the moonlit
+   blue in place of the amber of tokens.css, so no rule in use is orange. Light and dark keep their own values:
+   sage 6.8 and waiting 6.7 on the light page, 12.4 and 10.6 on the dark one (WCAG 2.2 AA needs 4.5). */
+:root,
+:root[data-theme='light'] {
+  --wg-sage: #2f6646;
+  --wg-wait: #2f5f8f;
 }
 :root[data-theme='dark'] {
-  --wg-blue: #8497ff;
+  --wg-sage: #badac3;
+  --wg-wait: #a7c5e9;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --wg-blue: #8497ff;
+    --wg-sage: #badac3;
+    --wg-wait: #a7c5e9;
   }
-}
-.lp-nav .mark {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--wg-space);
-}
-.mark-img {
-  display: block;
-}
-.dark-only {
-  display: none;
-}
-:root[data-theme='dark'] .light-only {
-  display: none;
-}
-:root[data-theme='dark'] .dark-only {
-  display: block;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .light-only {
-    display: none;
-  }
-  :root:not([data-theme='light']) .dark-only {
-    display: block;
-  }
-}
-.lp-hero {
-  display: flex;
-  align-items: center;
-  gap: calc(var(--wg-space) * 6);
-}
-.lp-hero .walt {
-  flex: none;
-  width: 12.5rem;
-  height: auto;
-}
-.lp-hero-copy {
-  min-width: 0;
-}
-.lp-who {
-  display: flex;
-  align-items: center;
-  gap: calc(var(--wg-space) * 3);
-}
-.walt-small {
-  flex: none;
-  width: 6.25rem;
-  height: auto;
-}
-.lp-who p {
-  margin-bottom: 0;
-}
-@media (max-width: 760px) {
-  .lp-hero {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: calc(var(--wg-space) * 2);
-    padding-top: calc(var(--wg-space) * 4);
-  }
-  .lp-hero .walt {
-    width: 8.75rem;
-  }
-  .lp-who {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-}
-.lp-grid > div {
-  border-top-color: var(--wg-apricot);
-  border-top-width: 3px;
-}
-.lp-limits {
-  border-top: 3px solid var(--wg-apricot);
-}
-.lp-btn:hover,
-.lp-btn:focus-visible {
-  border-color: var(--wg-blue);
-}
-.lp-btn.primary:hover {
-  background: var(--wg-blue);
-  color: var(--wg-page);
-}
-.lp a:not(.lp-btn):hover {
-  color: var(--wg-blue);
-}
-
-/* Meet the hive */
-.lp-note {
-  font-size: var(--wg-text-small);
-  color: var(--wg-muted);
-}
-.lp-roles-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  gap: calc(var(--wg-space) * 2);
-  padding: calc(var(--wg-space) * 2) 0;
-}
-.lp-role {
-  border: var(--wg-line) solid var(--wg-rule);
-  border-top: 3px solid var(--wg-apricot);
-  background: var(--wg-surface);
-  padding: calc(var(--wg-space) * 2);
-}
-.lp-role h3 {
-  margin-top: 0;
-}
-.lp-role p {
-  margin-bottom: 0;
-}
-.lp-tag {
-  display: inline-block;
-  font-size: var(--wg-text-small);
-  font-weight: 600;
-  padding: 0 0.45em;
-  border: var(--wg-line) solid currentColor;
-  white-space: nowrap;
-}
-.lp-tag.live {
-  color: var(--wg-pass);
-}
-.lp-tag.soon {
-  color: var(--wg-wait);
-}
-
-/* Privacy page (T-164) */
-.lp-prose {
-  max-width: 42rem;
-  padding: calc(var(--wg-space) * 4) 0;
-}
-.lp-prose h2 {
-  margin-top: calc(var(--wg-space) * 4);
 }

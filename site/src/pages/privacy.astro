@@ -3,39 +3,24 @@
 
 // What getwaggle.dev counts (T-164). Keep in step with src/analytics/config.ts.
 
-import '../assets/brand/tokens.css';
 import '../styles/site.css';
 import Analytics from '../components/Analytics.astro';
+import LandingHead from '../components/LandingHead.astro';
+import LandingNav from '../components/LandingNav.astro';
 
-const title = 'Privacy | Waggle';
+const title = 'Privacy | Throcken';
 const description = 'What getwaggle.dev counts, what it does not, and how to opt out.';
-const site = import.meta.env.SITE;
-const canonical = site ? new URL('/privacy/', site).href : undefined;
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    {canonical && <link rel="canonical" href={canonical} />}
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/brand/logo/w-mark-favicon-light.svg" type="image/svg+xml" media="(prefers-color-scheme: light)" />
-    <link rel="icon" href="/brand/logo/w-mark-favicon-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)" />
+    <LandingHead title={title} description={description} path="/privacy/" />
     <Analytics />
   </head>
   <body class="lp">
     <div class="lp-wrap">
-      <nav class="lp-nav" aria-label="Main">
-        <a class="mark" href="/">
-          <img class="mark-img light-only" src="/brand/logo/w-mark-light.svg" alt="" width="24" height="24" />
-          <img class="mark-img dark-only" src="/brand/logo/w-mark-dark.svg" alt="" width="24" height="24" />
-          Waggle
-        </a>
-        <a href="/docs/">Docs</a>
-      </nav>
+      <LandingNav />
       <main class="lp-prose">
         <h1>Privacy</h1>
         <p>
@@ -74,7 +59,7 @@ const canonical = site ? new URL('/privacy/', site).href : undefined;
       </main>
     </div>
     <footer class="lp-wrap lp-foot">
-      <p><a href="/">Waggle</a>, <a href="/docs/">Docs</a></p>
+      <p><a href="/">Throcken</a>, <a href="/docs/">Docs</a></p>
       <p>Copyright 2026 Level 19 Ventures, LLC.</p>
     </footer>
   </body>

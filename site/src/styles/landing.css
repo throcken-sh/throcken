@@ -1,0 +1,418 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* Landing pages (/, /privacy/ and the 404), T-169. One night palette, the same under both prefers-color-scheme
+   values, so there is no light and dark pair here. Every token is scoped to body.lp so the docs keep their own
+   light and dark schemes. Contrast on --wg-page (#091728) and --wg-surface (#102338), WCAG 2.2:
+   ink 16.7 and 14.7, muted 11.5 and 10.1, sage 11.9 and 10.5, moonlit blue 10.1 and 8.9, link blue 12.2 and 10.8,
+   block 10.7 and 9.4. The primary button's midnight text is 11.9 on sage and 16.7 on its ink hover, and the sage
+   focus ring is 11.9 on the page. Rules (#40566b) are decoration only. */
+:root:has(> body.lp) {
+  background: #091728;
+  color-scheme: dark;
+  overflow-x: clip; /* the landscape bleeds to the window edge; nothing scrolls sideways */
+}
+body.lp {
+  --wg-page: #091728;
+  --wg-surface: #102338;
+  --wg-ink: #f6f7ed;
+  --wg-muted: #c0d0e2;
+  --wg-rule: #40566b;
+  --wg-pass: #badac3;
+  --wg-focus: #badac3;
+  --wg-wait: #a7c5e9;
+  --wg-blue: #b8d7ff;
+  --wg-block: #ffb3bf;
+  --wg-on-sage: #091728;
+
+  --wg-font-serif: Georgia, 'Times New Roman', serif;
+  --wg-text-h1: 64px;
+  --wg-text-h1-sm: 40px;
+  --wg-text-h2: 32px;
+  --wg-text-h3: 20px;
+  --wg-text-body: 17px;
+  --wg-text-small: 14px;
+  --wg-text-code: 14px;
+  --wg-measure: 68ch;
+  --wg-space: 8px;
+  --wg-line: 1.5px;
+  --wg-radius: 10px;
+  --wg-gutter: calc(var(--wg-space) * 3);
+
+  background: var(--wg-page);
+  color: var(--wg-ink);
+  font-family: var(--wg-font-sans);
+  font-size: var(--wg-text-body);
+  line-height: 1.55;
+  margin: 0;
+  overflow-x: clip;
+}
+.lp a {
+  color: var(--wg-blue);
+  text-decoration-thickness: var(--wg-line);
+  text-underline-offset: 0.2em;
+}
+.lp a:hover {
+  color: var(--wg-ink);
+}
+.lp :focus-visible {
+  outline: 3px solid var(--wg-focus);
+  outline-offset: 3px;
+}
+.lp-wrap {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 var(--wg-gutter);
+}
+
+/* Header: the line mark in sage beside the name, then the links. */
+.lp-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wg-space) calc(var(--wg-space) * 3);
+  align-items: center;
+  padding: calc(var(--wg-space) * 3) 0;
+  border-bottom: 1px solid var(--wg-rule);
+}
+.lp-nav a {
+  color: var(--wg-ink);
+  font-size: var(--wg-text-small);
+  font-weight: 500;
+  text-decoration: none;
+}
+.lp-nav a:hover {
+  text-decoration: underline;
+}
+.lp-nav .mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  font-family: var(--wg-font-serif);
+  font-size: 1.625rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.lp-nav .mark-svg {
+  display: block;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--wg-pass);
+}
+
+/* Hero: the copy on the left, the moonlit landscape behind it on the right. */
+.lp-hero {
+  position: relative;
+  isolation: isolate;
+  min-height: 30rem;
+  padding: calc(var(--wg-space) * 8) 0 calc(var(--wg-space) * 6);
+}
+.lp-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0 -10%;
+  background: linear-gradient(90deg, var(--wg-page) 18%, #091728c4 48%, transparent 72%);
+  z-index: -1;
+}
+.lp-sky {
+  position: absolute;
+  z-index: -2;
+  top: 0;
+  right: calc((100% - 100vw) / 2);
+  width: 62.5rem;
+  height: 36.25rem;
+  max-width: none;
+  -webkit-mask-image: linear-gradient(#0000, #000 14%, #000 82%, #0000);
+  mask-image: linear-gradient(#0000, #000 14%, #000 82%, #0000);
+}
+.lp-hero-copy {
+  max-width: 36rem;
+}
+.lp h1,
+.lp h2 {
+  font-family: var(--wg-font-serif);
+  font-weight: 400;
+}
+.lp h1 {
+  font-size: var(--wg-text-h1);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  margin: 0 0 calc(var(--wg-space) * 3);
+  max-width: 14ch;
+  text-wrap: balance;
+}
+.lp h1 em {
+  color: var(--wg-pass);
+  font-style: italic;
+}
+.lp h2 {
+  font-size: var(--wg-text-h2);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  margin: 0 0 calc(var(--wg-space) * 2);
+}
+.lp h3 {
+  font-size: var(--wg-text-h3);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  margin: 0 0 var(--wg-space);
+}
+.lp p {
+  max-width: var(--wg-measure);
+  margin: 0 0 calc(var(--wg-space) * 2);
+}
+.lp p,
+.lp li {
+  color: var(--wg-muted);
+}
+.lp .lede {
+  font-size: 1.25rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.lp-note {
+  font-size: var(--wg-text-small);
+}
+.lp code {
+  font-family: var(--wg-font-mono);
+  font-size: var(--wg-text-code);
+  color: var(--wg-ink);
+  background: var(--wg-surface);
+  border: 1px solid var(--wg-rule);
+  border-radius: 4px;
+  padding: 0.05em 0.35em;
+}
+.lp-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 calc(var(--wg-space) * 1.5);
+  font: 12px/1.5 var(--wg-font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--wg-pass);
+}
+.lp-kicker::before {
+  content: '';
+  width: 21px;
+  border-top: 1px solid;
+}
+
+/* Buttons: sage primary with midnight text, outlined secondaries. */
+.lp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--wg-space) * 1.5);
+  margin-top: calc(var(--wg-space) * 3);
+}
+.lp a.lp-btn {
+  display: inline-block;
+  padding: calc(var(--wg-space) * 1.5) calc(var(--wg-space) * 2.5);
+  border: var(--wg-line) solid var(--wg-ink);
+  border-radius: var(--wg-radius);
+  color: var(--wg-ink);
+  background: transparent;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.lp a.lp-btn:hover {
+  border-color: var(--wg-pass);
+  color: var(--wg-pass);
+}
+.lp a.lp-btn.primary {
+  background: var(--wg-pass);
+  border-color: var(--wg-pass);
+  color: var(--wg-on-sage);
+}
+.lp a.lp-btn.primary:hover {
+  background: var(--wg-ink);
+  border-color: var(--wg-ink);
+  color: var(--wg-on-sage);
+}
+
+/* Sections and cards. */
+.lp section {
+  padding: calc(var(--wg-space) * 4) 0 0;
+}
+.lp-panel {
+  border: 1px solid var(--wg-rule);
+  border-radius: 20px;
+  background: var(--wg-surface);
+  padding: calc(var(--wg-space) * 3.5) calc(var(--wg-space) * 4);
+  box-shadow: 0 22px 70px #050f1d55;
+}
+.lp-panel p:last-child {
+  margin-bottom: 0;
+}
+.lp-roles-grid,
+.lp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: calc(var(--wg-space) * 2);
+  padding: calc(var(--wg-space) * 2) 0;
+}
+.lp-role {
+  border: 1px solid var(--wg-rule);
+  border-radius: 14px;
+  background: var(--wg-surface);
+  padding: calc(var(--wg-space) * 2.5);
+}
+.lp-role h3 {
+  margin-top: 0;
+}
+.lp-role p {
+  margin-bottom: 0;
+}
+.lp-grid > div {
+  border-top: 1px solid var(--wg-rule);
+  padding-top: calc(var(--wg-space) * 2);
+}
+.lp-grid > div h3::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin: 0 10px 0.2em 0;
+  border-radius: 100%;
+  background: var(--wg-pass);
+  box-shadow: 0 0 0 4px #badac31a;
+}
+.lp-tag {
+  display: inline-block;
+  font-size: var(--wg-text-small);
+  font-weight: 600;
+  padding: 0 0.5em;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.lp-tag.live {
+  color: var(--wg-pass);
+}
+.lp-tag.soon {
+  color: var(--wg-wait);
+}
+
+/* The example diagram. Its smallest labels are 12 user units in the wide drawing and 16 in the narrow one, so the
+   wide one is shown only at its full 1120 px and the narrow one is never drawn narrower than 285 px. */
+.lp-diagram {
+  max-width: 30rem;
+  margin: calc(var(--wg-space) * 3) auto 0;
+  border: 1px solid var(--wg-rule);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--wg-surface);
+}
+.lp-diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.lp-diagram .wide {
+  display: none;
+}
+@media (min-width: 1170px) {
+  .lp-diagram {
+    width: 1122px;
+    max-width: none;
+    margin-inline: calc((100% - 1122px) / 2);
+  }
+  .lp-diagram .wide {
+    display: block;
+  }
+  .lp-diagram .narrow {
+    display: none;
+  }
+}
+
+/* What it does not do, and the footer. */
+.lp-limits {
+  margin-top: calc(var(--wg-space) * 6);
+  padding: calc(var(--wg-space) * 5) 0 calc(var(--wg-space) * 2);
+  background: var(--wg-surface);
+  border-top: 1px solid var(--wg-rule);
+  border-bottom: 1px solid var(--wg-rule);
+}
+.lp-foot {
+  padding: calc(var(--wg-space) * 4) var(--wg-gutter) calc(var(--wg-space) * 6);
+  font-size: var(--wg-text-small);
+}
+.lp-foot p {
+  margin: 0 0 var(--wg-space);
+}
+
+/* Privacy and other prose pages. */
+.lp-prose {
+  max-width: 42rem;
+  padding: calc(var(--wg-space) * 5) 0;
+}
+.lp-prose h1 {
+  font-size: var(--wg-text-h1-sm);
+}
+.lp-prose h2 {
+  margin-top: calc(var(--wg-space) * 4);
+  font-size: 1.625rem;
+}
+
+@media (max-width: 970px) {
+  .lp-sky {
+    width: 41.875rem;
+    height: 24.3125rem;
+    top: 3.75rem;
+    right: -19%;
+  }
+  .lp-hero-copy {
+    max-width: 26rem;
+  }
+}
+@media (max-width: 760px) {
+  body.lp {
+    --wg-gutter: calc(var(--wg-space) * 2.5);
+  }
+  .lp-nav {
+    gap: var(--wg-space) calc(var(--wg-space) * 2);
+  }
+  .lp-nav .mark {
+    font-size: 1.3125rem;
+    gap: 6px;
+    flex-basis: 100%;
+  }
+  .lp-nav .mark-svg {
+    width: 1.875rem;
+    height: 1.875rem;
+  }
+  .lp-hero {
+    min-height: 0;
+    padding: calc(var(--wg-space) * 4) 0 70vw;
+  }
+  .lp-hero::before {
+    display: none;
+  }
+  .lp-sky {
+    width: 135vw;
+    height: 78.3vw;
+    top: auto;
+    bottom: 0;
+    right: -5.5vw;
+    -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 85%, transparent);
+    mask-image: linear-gradient(transparent, #000 22%, #000 85%, transparent);
+  }
+  .lp h1 {
+    font-size: var(--wg-text-h1-sm);
+  }
+  .lp .lede {
+    font-size: 1.0625rem;
+  }
+  .lp-panel {
+    padding: calc(var(--wg-space) * 2.5);
+    border-radius: 15px;
+  }
+}
+@media (max-width: 400px) {
+  body.lp {
+    --wg-gutter: calc(var(--wg-space) * 2);
+  }
+  .lp h1 {
+    font-size: 2.25rem;
+  }
+}
