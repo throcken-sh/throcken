@@ -13,3 +13,6 @@
 /LICENSE                        @paulternate
 /NOTICE                         @paulternate
 /LICENSES/                      @paulternate
+/site/package.json              @paulternate
+/site/package-lock.json         @paulternate
+/site/vercel.json               @paulternate
