@@ -129,3 +129,13 @@ T-121 · Receipts list an approver only when the review body names the merged he
 - Lanes (`int-<release>-<n>`): frozen until a user needs shared Light-gate review.
 - `waggled` / run.sock: frozen while dispatch + gate cover the path.
 - Full Cell runtime (T-024): remains cut per D-231 unless a typed reverse card lands; lease-to-sandbox-settings stays the substitute for dispatch.
+
+### Throcken rebrand (Paul, Dec 18 2026, Oy item 261; laptop only, through the gate with the Head Keeper)
+
+T-169 · Throcken site: name, header mark and moonlit design on the landing pages · M · proposed · rebrand · product
+T-170 · Throcken docs sweep: README, CONTRIBUTING, INSTALL-AGENT, AGENTS and docs · S · proposed · rebrand · docs
+T-171 · Throcken CLI help text and install messages, binary unchanged · S · proposed, after T-170 · rebrand · product
+T-172 · Throcken site content sweep, the 28 guide pages · S · proposed, after T-169 and T-170 · rebrand · docs
+T-173 · Decision: the Throcken domain and the old hosts · S · blocked on Paul (money) · rebrand · ops
+T-174 · Decision: rename the GitHub org and repository · S · blocked on Paul · rebrand · ops
+T-175 · Decision: command name, npm package, store and trademark checks · S · blocked on Paul · rebrand · ops
