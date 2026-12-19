@@ -130,12 +130,14 @@ T-121 · Receipts list an approver only when the review body names the merged he
 - `waggled` / run.sock: frozen while dispatch + gate cover the path.
 - Full Cell runtime (T-024): remains cut per D-231 unless a typed reverse card lands; lease-to-sandbox-settings stays the substitute for dispatch.
 
-### Throcken rebrand (Paul, Dec 18 2026, Oy item 261; laptop only, through the gate with the Head Keeper)
+### Throcken rebrand (the Head Keeper, Dec 18 2026, Orca item 261 e17941, e17954, e17959; laptop only, through the gate with the Head Keeper)
 
-T-169 · Throcken site: name, header mark and moonlit design on the landing pages · M · proposed · rebrand · product
+T-169 · Throcken site: name, header mark and moonlit design on the landing pages · M · proposed, after T-168 · rebrand · product
 T-170 · Throcken docs sweep: README, CONTRIBUTING, INSTALL-AGENT, AGENTS and docs · S · proposed · rebrand · docs
-T-171 · Throcken CLI help text and install messages, binary unchanged · S · proposed, after T-170 · rebrand · product
-T-172 · Throcken site content sweep, the 28 guide pages · S · proposed, after T-169 and T-170 · rebrand · docs
-T-173 · Decision: the Throcken domain and the old hosts · S · blocked on Paul (money) · rebrand · ops
-T-174 · Decision: rename the GitHub org and repository · S · blocked on Paul · rebrand · ops
-T-175 · Decision: command name, npm package, store and trademark checks · S · blocked on Paul · rebrand · ops
+T-171 · Throcken CLI help text, binary unchanged · S · superseded by T-175 · rebrand · product
+T-172 · Throcken site content sweep, the eight site-only guide pages · S · proposed, after T-169 and T-170 · rebrand · docs
+T-173 · Throcken domain: register, make primary, redirect getwaggle.dev · S · proposed, after T-169, T-170 and T-172; domain and price confirmed before purchase · rebrand · ops
+T-174 · Follow the throcken-sh/throcken rename: module path, install script, links · M · proposed, after the org rename · rebrand · ops
+T-175 · Rename the command to throcken with a waggle shim for one release · M · proposed, after T-174 · rebrand · product
+T-176 · Rename .waggle/ to .throcken/ with a migrate command · M · proposed, after T-175 · rebrand · product
+T-177 · Rename claim refs, trailers, approve comment and check name, old names read for one release · M · proposed, after T-176 · rebrand · gate
