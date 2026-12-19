@@ -21,7 +21,7 @@ Each Keeper claims a task before work starts. The claim names an owner, the dire
 1. Give them push access to the repository. Today that is what lets them write `refs/waggle/claims/*`.
 2. They clone the repo and set `keeper_id` in `.waggle/control/local.yaml` to their GitHub login. The seeded file says `keeper_id: local-keeper`, which is refused once the repo has a remote.
 3. They run `waggle doctor`. Its `claim-refs` finding says whether this clone can push claim refs.
-4. If they will review protected paths, the Head Keeper adds their login to `gate.approvers`. That file is under `.waggle/control/`, a Tier 3 path, so the change merges only with an admin bypass or the Head Keeper's SSH signature on the PR head commit ([gate spec](gate.md) section 6, Signed Head Keeper approval). The signature route is on main, not in a release yet.
+4. If they will review protected paths, the Head Keeper adds their login to `gate.approvers`. That file is under `.waggle/control/`, a Tier 3 path, so the change merges only with an admin bypass or the Head Keeper's SSH signature on the PR head commit ([gate spec](gate.md) section 6, Signed Head Keeper approval).
 5. Turn on a required review in the branch ruleset if it is not on already (section 5).
 
 Each Keeper runs their own agents with their own credentials. Keep agent credentials unable to push claim refs, so an agent cannot write or widen its own lease (gate spec L3).
@@ -94,7 +94,7 @@ Ana and Ben share `example/shop`. Both logins are in `gate.approvers`; Ana is fi
 
 ## 7. Nectar and Quorum across Keepers
 
-Both are on main, not in a release yet (the latest release is v0.1.1).
+Both ship in v0.1.9.
 
 - **Nectar** credits each merged task to the Keeper in its release record: `keeper_id`, plus up to 4 `--co` keepers who share the credit. `waggle release` writes the record, and so do `waggle nectar backfill` and the gate's optional post-merge job, so a release no longer loses who held the task. `waggle nectar` scores every Keeper from `main` and those records, and anyone with a clone gets the same number. A self merge in a repo with several Keepers earns less review credit. See [Nectar](nectar.md).
 - **Quorum** orders the backlog by quadratic votes weighted by `sqrt(Nectar)`. Each voter signs ballots with an SSH key listed under their `keeper_id` in `.waggle/control/keepers`, a protected path. The rule is one person, one `keeper_id`. The Head Keeper can veto an item or a whole round, citing a decision. See [Quorum](quorum.md).

@@ -58,17 +58,19 @@ echo "first file" >src/a.txt
 git add src/a.txt
 git commit --quiet -s -m "T-001: add src/a.txt"
 
-step "waggle gate verify --base main --head t-001"
+step "waggle gate verify --base main --head t-001 --branch t-001"
 status=0
-"$waggle" gate verify --base main --head t-001 || status=$?
+"$waggle" gate verify --base main --head t-001 --branch t-001 || status=$?
 echo "exit $status"
+[ "$status" -eq 0 ] || exit 1
 
 step "commit T-001: touch README.md, outside the leased src/"
 echo "demo" >README.md
 git add README.md
 git commit --quiet -s -m "T-001: touch README.md"
 
-step "waggle gate verify --base main --head t-001"
+step "waggle gate verify --base main --head t-001 --branch t-001"
 status=0
-"$waggle" gate verify --base main --head t-001 || status=$?
+"$waggle" gate verify --base main --head t-001 --branch t-001 || status=$?
 echo "exit $status"
+[ "$status" -eq 1 ] || exit 1

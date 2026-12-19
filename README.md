@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Waggle
 
-When several people, each running their own agent team, work on one repository, they collide. Two leads pick up the same task, or two tasks edit the same files, and the clash shows up late, as a duplicate pull request or a merge conflict. Nothing on the task says that someone already holds it.
+Waggle helps people and coding agents share a Git repository. Claim a task before editing, check who holds nearby paths and review each change against the work you agreed to do.
 
-Backlog.md says what the work is; Waggle says who holds it now, until when, and what it touches.
+Start with cooperative claims for Backlog.md or GitHub issues. For enforcement, use ticket leases and require the GitHub gate. A guard can review the implementation separately. [Follow a checkout fix from claim to review](docs/direction.md), then see the plans for a permission-aware project graph and Waggle Harness.
 
 ## Claim a task today: the Level 0 convention
 
@@ -23,19 +23,20 @@ Claims are cooperative. A claim stops honest agents and people from colliding. I
 | The Level 0 convention (`gh` only, above) | Ships today |
 | The gate: a required GitHub check that fails a PR whose commits change paths outside the claim of the task they name | Ships today; see the [quick start](#quick-start) |
 | `waggle claim` and `waggle release` for task ids such as `T-001` | Ships today; see [Writing a claim](#writing-a-claim) |
-| The claims layer: claims for Backlog.md tasks and GitHub issues, with `scope`, `renew`, `release`, `claims`, `next` and `sweep`, expiry and a path overlap check | In progress (T-127 onward). The spec is [docs/claims.md](docs/claims.md). Its new commands do not exist yet |
+| Backlog.md and GitHub issue claims, including `scope`, `renew`, `release`, `claims`, `next` and `sweep` | Shipped in v0.1.9 or earlier. [Try a local example](examples/claims/README.md). |
+| `waggle init --claims` and GitHub repository inference from the remote for `next` | Main only. These changes are outside v0.1.9. |
 
 The gate is a required check named `verify-leases-and-tiers`. It works with any agent that pushes a branch and opens a PR. Each person runs their own agents on their own plan, so nobody shares agent credentials.
 
 ## Documentation
 
 Start at [getwaggle.dev](https://getwaggle.dev) and its [docs](https://getwaggle.dev/docs). In this repo:
-
+- [Claims spec](docs/claims.md) and [product direction](docs/direction.md)
 - [Claims spec](docs/claims.md): the claims layer in progress
 - [Glossary](docs/glossary.md): the project's own words, such as hive, queen and Nectar
 - [Gate spec](docs/gate.md)
 - [Several keepers on one repo](docs/multi-keeper.md)
-- [Nectar: the reputation score](docs/nectar.md) and [Quorum: priority rounds](docs/quorum.md) (on main, not in a release yet)
+- [Nectar: the reputation score](docs/nectar.md) and [Quorum: priority rounds](docs/quorum.md)
 - [Recipes](docs/recipes/README.md)
 - [Troubleshooting: the failure lines the gate, doctor and claim print](docs/troubleshooting.md)
 - [Gate walkthrough: a runnable pass and fail, no GitHub needed](examples/gate-walkthrough/README.md)
@@ -50,24 +51,24 @@ curl -fsSL https://raw.githubusercontent.com/waggle-sh/waggle/main/install.sh | 
 waggle version
 ```
 
-The script downloads the latest release archive for your OS and CPU, checks it against the release's `SHA256SUMS`, and installs `waggle` to `~/.local/bin` (or `/usr/local/bin` when that is not writable). Set `WAGGLE_VERSION=0.1.0` to pin a release or `WAGGLE_INSTALL_DIR` to choose the directory. With Go installed, `go install github.com/waggle-sh/waggle/cmd/waggle@latest` works too; that build prints a `-dev` version, since only release builds stamp it. On Windows, download the `.zip` from the [releases page](https://github.com/waggle-sh/waggle/releases).
+The script downloads the latest release archive for your OS and CPU, checks it against the release's `SHA256SUMS`, and installs `waggle` to `~/.local/bin` (or `/usr/local/bin` when that is not writable). Set `WAGGLE_VERSION=0.1.9` to pin a release or `WAGGLE_INSTALL_DIR` to choose the directory. With Go installed, `go install github.com/waggle-sh/waggle/cmd/waggle@latest` works too; that build prints a `-dev` version, since only release builds stamp it. On Windows, download the `.zip` from the [releases page](https://github.com/waggle-sh/waggle/releases).
 
 Then gate your own GitHub repo:
 
 ```sh
 cd your-repo
-waggle init --gate-only     # writes the gate workflow, a small config and DECISIONS.md
+waggle init --gate-only --mode guard     # writes the gate workflow, a small config and DECISIONS.md
 git add .github .waggle && git commit -m "Add Waggle gate" && git push
 # on GitHub: require the check verify-leases-and-tiers, and PRs, on your default branch
 waggle doctor               # checks claim refs can be pushed and the check is required
 waggle claim T-001 --dirs src --gate light --branch t-001 --owner <your-github-login>
 ```
 
-Now a PR from branch `t-001` whose commits start with `T-001: ` passes while they change only `src/`, and fails once one touches anything else. The install commit changes `.github/workflows/` and `.waggle/`, which the gate always protects, so if you push it as a PR it fails its own gate and needs an admin merge. [Install](#install) has the details, and [Writing a claim](#writing-a-claim) covers the flags.
+Now a PR from branch `t-001` whose commits start with `T-001: ` passes while they change only `src/`, and fails once one touches anything else. The install commit changes `.github/workflows/` and `.waggle/`, which the gate always protects, so if you push it as a PR coordinate installation with the repository owner before requiring the check. [Install](#install) has the details, and [Writing a claim](#writing-a-claim) covers the flags.
 
 ## Status
 
-"Built" means in the latest release, v0.1.1. "On main" means merged to `main` but not in a release yet: the install script does not get it, so build from source to use it. "Roadmap" means designed on paper, with a plan and no code. "Coming soon" means the next steps on a part that already works in a smaller form. Dates are not promised. Waggle is pre-1.0.
+"Built" means included in v0.1.9. Roadmap items are plans without promised dates.
 
 | Piece | Status |
 | --- | --- |
@@ -75,13 +76,13 @@ Now a PR from branch `t-001` whose commits start with `T-001: ` passes while the
 | `waggle dispatch` (claims a task, runs a worker in its own worktree, checks its changes against the claim) | Built, runs Claude Code today |
 | Release records (`waggle release` records who held each task, and `--co` shares the credit) and `waggle nectar backfill` | Built |
 | Guidance for many keepers on one repo | Built: the [multi-keeper guide](docs/multi-keeper.md) covers identity, contention, stale claims and review between keepers |
-| `waggle force-release` (the Head Keeper clears a stuck or malformed claim, with an audit record) | On main |
-| Signed Head Keeper approval (an SSH signature on the PR head commit passes Tier 3 paths) | On main |
-| Claim overlap compared with letter case folded, and a `waggle status` warning for older claims that differ only in case | On main |
-| Nectar scoring: [`waggle nectar`](docs/nectar.md), `nectar explain`, and receipts written after a merge by `nectar gate-receipt` | On main |
-| Quorum: [`waggle vote` and `waggle quorum`](docs/quorum.md) | On main |
-| Master Keeper veto | On main, as `waggle quorum veto`, held by the Head Keeper |
-| Contributors without push access claiming for themselves | Coming soon. Today a maintainer writes the claim for a fork |
+| `waggle force-release` (the Head Keeper clears a stuck or malformed claim, with an audit record) | Built |
+| Signed Head Keeper approval (an SSH signature on the PR head commit passes Tier 3 paths) | Built |
+| Claim overlap compared with letter case folded, and a `waggle status` warning for older claims that differ only in case | Built |
+| Nectar scoring: [`waggle nectar`](docs/nectar.md), `nectar explain`, and receipts written after a merge by `nectar gate-receipt` | Built |
+| Quorum: [`waggle vote` and `waggle quorum`](docs/quorum.md) | Built |
+| Master Keeper veto | Built, as `waggle quorum veto`, held by the Head Keeper |
+| Contributors without push access claiming for themselves | Roadmap. Today a maintainer writes the claim for a fork |
 | Queens opening issues from keeper conversations | Roadmap. Today a queen can use the GitHub tools she already has |
 
 The [gate spec](docs/gate.md) describes what the gate code does today. The recipes have not been run end to end with each tool.
@@ -92,7 +93,7 @@ Each check links the [gate spec](docs/gate.md) section that cites the code behin
 
 1. **Each commit names its task, and the task's claim names this PR's branch.** A commit names its task by a `T-<id>: ` subject, a `Waggle-Ticket:` trailer, or a `waggle/T-<id>` or `t-<id>` branch; a commit naming none, or two different tasks, fails. The task is chosen by the commit's author, so the claim's branch list is what ties it to the PR: a commit fails unless its task's claim lists the PR's head branch, and a claim that names no branch fails every commit that names its task whenever the PR's head branch is known ([binding](docs/gate.md#2-binding-a-commit-to-a-task), [branch check](docs/gate.md#3-the-claims-branch-check)).
 2. **Each commit stays inside its task's lease.** The lease is the directory list in the task's claim. Every commit is checked, not only the final diff, with exact case and no new symlink or submodule; only a merge from the base branch is accepted ([lease check](docs/gate.md#4-the-per-commit-lease-check)). The gate does not check who wrote a claim or when, so a person or the orchestrator writes it, with its branch list, before the work, never from the agent's credentials.
-3. **Protected paths.** Control paths (`.github/workflows/`, `.gitlab-ci.yml`, `.devcontainer/`, `.waggle/`, `go.mod`, `go.sum`, `go.work`, `go.work.sum` and `vendor/`) fail whatever the claim says. An approval does not pass them, except that the Head Keeper (the first entry of `gate.approvers`) can approve a change under `.waggle/hive/`; an admin can bypass the check. On main, not in a release yet, the Head Keeper's SSH signature on the PR head commit also passes every Tier 3 path, once `.waggle/control/allowed_signers` on the base branch holds the Head Keeper's key ([signed approval](docs/gate.md#signed-head-keeper-approval)). Paths your repo lists in `gate.protected_paths` fail too, unless a listed approver approved the PR at its exact head commit (a review or comment that includes the line `waggle-approve <sha>`; a plain Approve no longer counts since v0.1.3) and someone with Write re-ran the failed check ([approvers](docs/gate.md#6-approvers)), or an admin bypasses ([protected paths](docs/gate.md#5-risk-tiers-and-protected-paths)). A forged check can also merge them ([limits](#what-the-gate-does-not-do)).
+3. **Protected paths.** Control paths (`.github/workflows/`, `.gitlab-ci.yml`, `.devcontainer/`, `.waggle/`, `go.mod`, `go.sum`, `go.work`, `go.work.sum` and `vendor/`) fail whatever the claim says. An approval does not pass them, except that the Head Keeper (the first entry of `gate.approvers`) can approve a change under `.waggle/hive/`; an admin can bypass the check. In v0.1.9, the Head Keeper's SSH signature on the PR head commit also passes every Tier 3 path, once `.waggle/control/allowed_signers` on the base branch holds the Head Keeper's key ([signed approval](docs/gate.md#signed-head-keeper-approval)). Paths your repo lists in `gate.protected_paths` fail too, unless a listed approver approved the PR at its exact head commit (a review or comment that includes the line `waggle-approve <sha>`; a plain Approve no longer counts since v0.1.3) and someone with Write re-ran the failed check ([approvers](docs/gate.md#6-approvers)), or an admin bypasses ([protected paths](docs/gate.md#5-risk-tiers-and-protected-paths)). A forged check can also merge them ([limits](#what-the-gate-does-not-do)).
 4. **Intent Packet trailers.** `Waggle-Ticket`, `Waggle-Risk-Tier` and `Waggle-Verdict` in the last paragraph of the PR description are compared with the commits and changed paths, as warnings only. They never fail the gate ([trailers](docs/gate.md#7-trailers)).
 5. **Decisions log.** `.waggle/hive/DECISIONS.md` accepts only appended, well-formed entries, judged on the PR's net change. No claim can lease `.waggle/`, so an append also needs the Head Keeper's approval at the PR's exact head commit and a re-run of the failed check, or an admin merge, unless the check is forged. The approval never passes an edit to an existing entry ([limits](#what-the-gate-does-not-do); [decisions log](docs/gate.md#8-the-decisions-log)).
 
@@ -112,7 +113,7 @@ It does not schedule or run agents, and it is not a sandbox. The limits below ar
 
 1. Get `waggle`. The [Quick start](#quick-start) script installs a release: tagged releases carry `waggle_<version>_<os>_<arch>` archives and a `SHA256SUMS` file, and the script checks the download against its `SHA256SUMS` line. To build from source instead, use a clean clone of a pushed commit, checked out at `<commit-sha>`: `go build -o <path outside the clone>/waggle ./cmd/waggle`. Run `init` and `upgrade` from that build. `waggle version` prints the version you have.
 2. In your repo, run `waggle init --gate-only`. It writes `.github/workflows/waggle-gate.yml`, `.waggle/control/config.yaml` and `.waggle/hive/DECISIONS.md`, and refuses a forge other than GitHub. On a terminal it asks whether this is a solo repo, where you are the only one who merges: yes seeds `gate.mode: open`, which reports gate findings as warnings and lets the merge go ahead; no (the default) seeds `guard`, which fails the check on them. `--mode guard|open|hold` answers without the question, and with no terminal it writes `guard`.
-3. Commit those files. The install PR changes the workflow and `.waggle/`, so it fails its own gate. If a rule already requires the check, it needs an admin merge.
+3. Commit those files. The install PR changes the workflow and `.waggle/`, so it fails its own gate. If a rule already requires the check, stop and coordinate installation with the repository owner.
 4. Require the check `verify-leases-and-tiers`, and PRs, on your default branch.
 5. Run `waggle doctor`. It checks that this clone can push claim refs and that a rule requires the check with up-to-date branches. It does not check that PRs are required, required reviews, code-owner review, or which app may post the check, and the required check can still be forged ([L11](docs/gate.md#10-limits-and-known-bypasses)).
 
@@ -132,15 +133,15 @@ These are the usage lines `waggle claim -h`, `waggle release -h` and `waggle for
 - `--branch` names a PR branch the claim accepts; repeat it, up to 4. With none, a new claim records `t-<nnn>`. Given flags replace the stored list, and a same-owner renewal without flags keeps it. A re-claim after the claim expired starts a new list, so repeat every `--branch`.
 - A claim write does not trigger the workflow: after the list changes, re-run the failed check.
 - A claim with no branch fails with `<id>: claim names no branch; renew it with waggle claim --branch`. Renew it with `--branch` and re-run the check.
-- A claim is refused when its directories overlap another active claim. On main, not in a release yet, that comparison folds ASCII letter case, so `Internal/Comb` overlaps `internal/comb`, as it does on a macOS or Windows checkout, and `waggle status` warns about two older claims that differ only in case. `waggle status` syncs claims once per run, and the claims table and the case warning read that one sync.
-- On main, not in a release yet, a claim for a Backlog.md task on a github.com remote also opens a window issue titled `[<id>] <title>` (label `waggle-task`). Its body is the task file read at the default branch head, not your working tree, under the banner `Mirrored from <file> at <sha>. Edit the file. Edits made here are overwritten.` and shown as quoted text, cut at 60000 bytes. A later claim, scope or takeover reopens a closed window and re-renders it when the file changed; a release closes it once the task reaches its last status or leaves `tasks/`. If the task's `references` name exactly one issue of this repo, that issue is the window and its body is never edited. If the file cannot be read or the issue cannot be written, the claim still succeeds and prints a warning ([spec](docs/claims.md#6-the-issue-mirror)).
+- A claim is refused when its directories overlap another active claim. In v0.1.9, that comparison folds ASCII letter case, so `Internal/Comb` overlaps `internal/comb`, as it does on a macOS or Windows checkout, and `waggle status` warns about two older claims that differ only in case. `waggle status` syncs claims once per run, and the claims table and the case warning read that one sync.
+- In v0.1.9, a claim for a Backlog.md task on a github.com remote also opens a window issue titled `[<id>] <title>` (label `waggle-task`). Its body is the task file read at the default branch head, not your working tree, under the banner `Mirrored from <file> at <sha>. Edit the file. Edits made here are overwritten.` and shown as quoted text, cut at 60000 bytes. A later claim, scope or takeover reopens a closed window and re-renders it when the file changed; a release closes it once the task reaches its last status or leaves `tasks/`. If the task's `references` name exactly one issue of this repo, that issue is the window and its body is never edited. If the file cannot be read or the issue cannot be written, the claim still succeeds and prints a warning ([spec](docs/claims.md#6-the-issue-mirror)).
 - `waggle release` deletes the claim and records who held the task, which Nectar reads. `--co <id>` names another keeper who shares the credit, up to 4.
-- `waggle force-release` (on main, not in a release yet) clears a stuck or malformed claim. Only the first login in `gate.approvers`, read from main on the remote, can run it. The first run only prints what it would delete and the exact second command; the second, with `--oid` and `--reason`, deletes the ref if it has not moved and records who cleared it and why in `refs/waggle/audit/force-releases` ([multi-keeper guide](docs/multi-keeper.md#4-stale-claims-and-expiry)).
+- `waggle force-release` clears a stuck or malformed claim. Only the first login in `gate.approvers`, read from main on the remote, can run it. The first run only prints what it would delete and the exact second command; the second, with `--oid` and `--reason`, deletes the ref if it has not moved and records who cleared it and why in `refs/waggle/audit/force-releases` ([multi-keeper guide](docs/multi-keeper.md#4-stale-claims-and-expiry)).
 - A `light` claim fails on Tier 2 paths (`CLAUDE.md`, `AGENTS.md`, `.waggle/hive/`); use `full` for those ([gate spec](docs/gate.md#5-risk-tiers-and-protected-paths)). Claims must stay until the PR merges. After a squash or rebase merge, run `waggle release T-<id> --unmerged`.
 
 ## Recipes
 
-How to run the gate under the agent you already use, in [docs/recipes](docs/recipes/README.md): [Claude Code agent teams](docs/recipes/claude-code-agent-teams.md), [GitHub Copilot cloud agent](docs/recipes/copilot-cloud-agent.md), and [gate-run receipts after a merge](docs/recipes/gate-run-receipts.md) (on main, not in a release yet).
+How to run the gate under the agent you already use, in [docs/recipes](docs/recipes/README.md): [Claude Code agent teams](docs/recipes/claude-code-agent-teams.md), [GitHub Copilot cloud agent](docs/recipes/copilot-cloud-agent.md), and [gate-run receipts after a merge](docs/recipes/gate-run-receipts.md).
 
 ## License
 Waggle, the `waggle` CLI, is licensed under the Apache License 2.0 (`LICENSE`, `NOTICE`). The templates `waggle init` writes into your repository (everything from `internal/scaffold/templates/`: your `.waggle/` files and `.github/workflows/waggle-gate.yml`) are licensed under MIT-0 (`LICENSES/MIT-0.txt`): use, change and relicense them with no attribution. Copyright 2026 Level 19 Enterprises, LLC. Contributions are accepted under the Developer Certificate of Origin (see `CONTRIBUTING.md`).
