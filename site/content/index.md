@@ -1,15 +1,24 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Documentation
 
-Welcome to the hive. Waggle is for many **keepers** (the humans who own work on a repo), each with their own team of AI agents, working on one repository without stepping on each other. The **gate** (claims, leases, risk tiers and a merge check) is the first piece you can use today. It is not the whole product: **honey**, made of **Nectar** (reputation from merged work that survives on `main`) and **Quorum** (weighted voting, with a veto for the project owner). Both are on `main` but not in a release yet: [Nectar](/docs/nectar/) scores with `waggle nectar`, and [Quorum](/docs/quorum/) runs rounds with `waggle vote` and `waggle quorum`.
+Throcken coordinates contributors and their coding agents in a shared Git repository. A coordinator records which directories each task may change. The merge gate checks every commit against that record.
 
-In a hive, a keeper talks with their **queen** (the coordinating agent a keeper talks to), and the queen writes each task's claim. The worker does not. These pages are the spec, the reference, and the recipes. New here? Start with the [quick start](/docs/quick-start/). The [landing page](/) is the short version. [Why Waggle](/docs/why-waggle/) explains the problem and every term.
+Start with the [quick start](/docs/quick-start/) to install the gate. The current release still uses the `waggle` command, `.waggle/` directory and `refs/waggle/` namespace. Copy commands and configuration keys exactly as shown.
 
-- [Why Waggle](/docs/why-waggle/)
-- [Quick start](/docs/quick-start/)
-- [The gate](/docs/gate/)
-- [Claims and leases](/docs/claims-and-leases/)
-- [Nectar](/docs/nectar/) and [Quorum](/docs/quorum/)
+## Plan work
+
+- [Why Throcken](/docs/why-waggle/) explains how claims complement branch protection.
+- [Project roles](/docs/hive/) describes who plans, implements and approves changes.
+- [Claims and leases](/docs/claims-and-leases/) covers task ownership and file boundaries.
+
+## Run the gate
+
+- [Gate specification](/docs/gate/)
 - [Configuration](/docs/config/)
-- [CLI](/docs/cli/)
+- [CLI reference](/docs/cli/)
 - [Recipes](/docs/recipes/)
+- [Troubleshooting](/docs/troubleshooting/)
+
+## Set priorities
+
+The development branch includes [reputation scoring](/docs/nectar/) and [priority voting](/docs/quorum/). These features are still awaiting release.

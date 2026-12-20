@@ -5,7 +5,7 @@ A **claim** is the record that a task is being worked on. A **lease** is the lis
 
 ## Who writes a claim
 
-The worker agent (a **forager** or **builder**) never writes its own claim. A trusted coordinator writes it, with the **keeper** (the human who owns the work) in control. In a **hive** (the repo's shared Waggle setup) the keeper talks with their **queen**, the coordinating agent, and the queen writes the claim: the task, its allowed directories and its allowed branches. Today the queen writes the claim when she dispatches a worker (`waggle dispatch` acquires it). Turning the keeper's conversation into GitHub issues is coming soon; it is not built yet. A person opening a GitHub issue directly is a secondary path, and a trusted coordinator still writes the claim. A gate-only install has no queen, so there you or your own orchestrator run `waggle claim`.
+A coordinator records the task, directories and branches before assigning a worker. A worker never authorizes its own changes. `waggle dispatch` acquires the claim as part of dispatch. In a gate-only installation, you or your orchestrator run `waggle claim` directly.
 
 ## What a claim holds
 
@@ -18,11 +18,11 @@ A claim is a git ref, `refs/waggle/claims/ticket-<n>`, in the repo's remote. It 
 - the lease: up to `leases.max_directories_per_claim` directories (5 by default),
 - the branch list: up to 4 PR branches the claim accepts.
 
-The gate does not check who wrote a claim or when. The queen or another trusted coordinator writes it, with its branch list, before the work, and never from the agent's credentials: anyone who can push `refs/waggle/claims/*` can write a lease.
+The gate does not check who wrote a claim or when. Use separate credentials to write claims. Remember that anyone who can push `refs/waggle/claims/*` can write a lease.
 
 ## Writing and giving back a claim
 
-The queen runs these commands, or a trusted person does when there is no queen.
+The coordinator runs these commands, or a trusted person does when there is no coordinator.
 
 ```
 waggle claim <task> --dirs <a,b> --gate light|full [--branch <name>]... [--ttl <duration>] [--owner <id>] [--base <rev>] [--repo <dir>] [--json]
@@ -36,7 +36,7 @@ waggle release <task> [--branch <name>] [--unmerged] [--owner <id>] [--repo <dir
 - Claims must stay until the PR merges. After a squash or rebase merge, run `waggle release T-<id> --unmerged`.
 - A claim is refused when its directories overlap another active claim's, compared on whole path segments: `internal` overlaps `internal/comb`, and `internal/comb` does not overlap `internal/combx`. On main, not in a release yet, the comparison folds ASCII letter case, so `Internal/Comb` overlaps `internal/comb`, and `waggle status` warns about two older claims that differ only in case.
 - On main, not in a release yet, a claim for a Backlog.md task on a github.com remote also opens a window issue titled `[<id>] <title>`, labelled `waggle-task`. Its body is the task file read at the default branch head, not your working tree, under the banner `Mirrored from <file> at <sha>. Edit the file. Edits made here are overwritten.` and shown as quoted text, cut at 60000 bytes. A later claim, scope or takeover reopens a closed window and re-renders it when the file changed. A release closes it once the task reaches its last status or leaves `tasks/`. If the task's `references` name exactly one issue of this repo, that issue is the window and its body is never edited. If the file cannot be read or the issue cannot be written, the claim still succeeds and prints a warning.
-- `waggle release` also records who held the task, which [Nectar](/docs/nectar/) reads. `--co <id>` names another keeper who shares the credit, up to 4.
+- `waggle release` also records who held the task, which [Reputation](/docs/nectar/) reads. `--co <id>` names another contributor who shares the credit, up to 4.
 
 A claim whose owner is gone, or a malformed claim ref, blocks its task until it is cleared. On main, not in a release yet, the first login in `gate.approvers` clears it with `waggle force-release`, which looks first and deletes on a second run that is recorded in an audit ref. See [`waggle force-release`](/docs/cli/#waggle-force-release).
 

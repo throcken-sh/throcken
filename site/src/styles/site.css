@@ -42,7 +42,7 @@
   --wg-font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   --wg-mono-stretch: 100%; /* JetBrains Mono has no width axis */
 
-  /* Starlight's palette, drawn from the site tokens. Text accents stay ink; the accent is sage (T-169). */
+  /* Starlight's palette, drawn from the site tokens. Text accents stay ink; links use sage on midnight blue. */
   --sl-font: var(--wg-font-sans);
   --sl-font-mono: var(--wg-font-mono);
   --sl-text-body: 1.0625rem;
@@ -58,7 +58,7 @@
   --sl-color-accent-low: color-mix(in srgb, var(--wg-sage) 16%, var(--wg-page));
   --sl-color-accent: var(--wg-sage);
   --sl-color-accent-high: var(--wg-sage);
-  --sl-color-text-accent: var(--wg-ink);
+  --sl-color-text-accent: var(--wg-sage);
   --sl-color-green: var(--wg-pass);
   --sl-color-red: var(--wg-block);
   --sl-color-orange: var(--wg-wait);

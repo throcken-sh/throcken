@@ -34,8 +34,27 @@ for (const f of authored) routes.set(`site/content/${f}`, f.replace(/\.md$/, '')
 
 // Repo files a published page links to that the site does not publish itself. A link to one points at
 // the file on GitHub's main branch. Any other unpublished target still fails the build.
-const repoBlob = 'https://github.com/waggle-sh/waggle/blob/main/';
+const repoBlob = 'https://github.com/throcken-sh/throcken/blob/main/';
 const repoLinks = new Set(['docs/RFC-0005-nectar.md', 'docs/RFC-0006-quorum.md']);
+
+// Incoming links to the old headings still need a target after a title change.
+const legacySections = {
+  'cli': { 'Project commands': 'hive-commands', 'Reputation and Quorum': 'nectar-and-quorum' },
+  'gate': { 'Signed project owner approval': 'signed-head-keeper-approval' },
+  'glossary': { 'Contributor standing': 'honey' },
+  'hive': {
+    'From task to merge': 'the-idea-in-one-picture',
+    'The merge gate': 'layer-one-the-gate',
+    'Reputation and voting': 'honey-nectar-and-quorum',
+  },
+  'nectar': { 'Score contributions': 'waggle-nectar', 'Explain a task score': 'waggle-nectar-explain' },
+  'why-waggle': {
+    'Project roles': 'meet-the-hive',
+    'What does a contributor approve?': 'what-does-a-keeper-approve',
+    'What are Reputation and Quorum?': 'what-are-nectar-and-quorum',
+    'What Throcken does not do': 'what-waggle-does-not-do',
+  },
+};
 
 const errors = [];
 
@@ -68,6 +87,28 @@ function routeFromPath(pathname) {
     if (bare === route || bare === asDir) return route;
   }
   return null;
+}
+
+// The repo reference and the installed CLI still use the previous vocabulary.
+// Update prose and the Action origin. Keep literal commands, paths and diagnostics.
+function referenceCopy(markdown) {
+  return markdown.split(/(```[\s\S]*?```|`[^`\n]*`|\]\([^)]+\))/g).map((part, i) => {
+    if (i % 2) return part.replaceAll('waggle-sh/waggle/gate@', 'throcken-sh/throcken/gate@');
+    return part
+      .replace(/^## waggle nectar explain$/gm, '## Explain a task score')
+      .replace(/^## waggle nectar$/gm, '## Score contributions')
+      .replace('a **forager**', 'an **investigator**')
+      .replace("The keeper's **queen** (the coordinating agent a keeper talks to), or another trusted coordinator,", "A trusted coordinator")
+      .replace('the queen or another trusted coordinator', 'a trusted coordinator')
+      .replace(/\bWaggle\b/g, 'Throcken')
+      .replace(/\bHead Keeper\b/g, 'project owner')
+      .replace(/\bkeepers?\b/gi, (role) => role.endsWith('s') ? 'contributors' : 'contributor')
+      .replace(/\bqueen\b/gi, 'coordinator')
+      .replace(/\bforager\b/gi, 'investigator')
+      .replace(/\bhive\b/gi, 'project')
+      .replace(/\bNectar\b/g, 'reputation')
+      .replace(/\. reputation /g, '. Reputation ');
+  }).join('');
 }
 
 function rewriteLinks(text, srcPath) {
@@ -119,6 +160,7 @@ for (const [src, route] of routes) {
     errors.push(`${src}: source file is missing`);
     continue;
   }
+  if (src.startsWith('docs/')) text = referenceCopy(text);
   const lines = text.split('\n');
   if (!lines[0].startsWith('<!-- SPDX-License-Identifier:')) {
     errors.push(`${src}: line 1 must be the SPDX comment`);
@@ -131,9 +173,13 @@ for (const [src, route] of routes) {
   }
   const title = lines[h1].slice(2).trim().replace(/"/g, '\\"');
   const body = rewriteLinks(lines.slice(h1 + 1).join('\n').replace(/^\n+/, ''), src);
+  const linkedBody = body.replace(/^#{2,3} (.+)$/gm, (heading, title) => {
+    const id = legacySections[route]?.[title];
+    return id ? `<span id="${id}"></span>\n\n${heading}` : heading;
+  });
   const out = join(outDir, 'docs', route + '.md');
   mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, `---\ntitle: "${title}"\n---\n\n${body}`);
+  writeFileSync(out, `---\ntitle: "${title}"\n---\n\n${linkedBody}`);
 }
 
 // Starlight's built-in /404 route looks up a docs entry with id 404; without one it logs a warning.

@@ -14,9 +14,9 @@ test('an unlisted property is removed from $pageview and $pageleave', () => {
       event,
       properties: {
         ...base,
-        $current_url: 'https://getwaggle.dev/docs/?q=a@b.example#x',
+        $current_url: 'https://throcken.dev/docs/?q=a@b.example#x',
         $prev_pageview_pathname: '/docs/?email=a@b.example',
-        $prev_pageview_future_url: 'https://getwaggle.dev/?leak=1',
+        $prev_pageview_future_url: 'https://throcken.dev/?leak=1',
         $referrer: 'https://example.com/?u=a@b.example',
         $set: { email: 'a@b.example' },
         anything: 'a@b.example',
@@ -25,7 +25,7 @@ test('an unlisted property is removed from $pageview and $pageleave', () => {
     });
     expect(out).not.toBeNull();
     const props = out!.properties!;
-    expect(props.$current_url).toBe('https://getwaggle.dev/docs/');
+    expect(props.$current_url).toBe('https://throcken.dev/docs/');
     expect(props.$prev_pageview_future_url).toBeUndefined();
     expect(props.$referrer).toBeUndefined();
     expect(props.$set).toBeUndefined();
@@ -54,10 +54,10 @@ test('prototype names and unknown events are dropped', () => {
 });
 
 test('shouldInit refuses GPC, DNT and other hosts', () => {
-  expect(shouldInit({ hostname: 'getwaggle.dev', loopback: false })).toBe(true);
-  expect(shouldInit({ hostname: 'getwaggle.dev', globalPrivacyControl: true, loopback: false })).toBe(false);
-  expect(shouldInit({ hostname: 'getwaggle.dev', doNotTrack: '1', loopback: false })).toBe(false);
-  expect(shouldInit({ hostname: 'www.getwaggle.dev', loopback: false })).toBe(false);
+  expect(shouldInit({ hostname: 'throcken.dev', loopback: false })).toBe(true);
+  expect(shouldInit({ hostname: 'throcken.dev', globalPrivacyControl: true, loopback: false })).toBe(false);
+  expect(shouldInit({ hostname: 'throcken.dev', doNotTrack: '1', loopback: false })).toBe(false);
+  expect(shouldInit({ hostname: 'www.throcken.dev', loopback: false })).toBe(false);
   expect(shouldInit({ hostname: 'localhost', loopback: false })).toBe(false);
   expect(shouldInit({ hostname: 'localhost', loopback: true })).toBe(true);
 });
