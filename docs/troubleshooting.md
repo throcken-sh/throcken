@@ -75,7 +75,7 @@ Exit 3. `claim`, `release` and `doctor` read `forge.remote` from `.waggle/contro
 
 ### `pass --owner <your GitHub login> or create .waggle/control/local.yaml with keeper_id: <your GitHub login>`
 
-Exit 2. Waggle does not know who holds the claim. Pass `--owner <your GitHub login>`, or put `keeper_id: <your GitHub login>` in `.waggle/control/local.yaml`.
+Exit 2. Throcken does not know who holds the claim. Pass `--owner <your GitHub login>`, or put `keeper_id: <your GitHub login>` in `.waggle/control/local.yaml`.
 
 ### `comb: directories overlap an active lease`
 
@@ -105,15 +105,15 @@ Exit is unchanged. The run could not tell whether GitHub lets a rule require the
 
 ### `gate.mode hold works, but a stronger mode is available: this repo can require the gate check.`
 
-Exit is unchanged. A manual merge click lands first and is detected after, where a required check would block it. Ask the Head Keeper to move `gate.mode` to `guard` and add a ruleset that requires `verify-leases-and-tiers`. `waggle doctor` never changes the mode.
+Exit is unchanged. A manual merge click lands first and is detected after, where a required check would block it. Ask the project owner to move `gate.mode` to `guard` and add a ruleset that requires `verify-leases-and-tiers`. `waggle doctor` never changes the mode.
 
 ### `gate.mode guard cannot be enforced here: no rule can require the gate check. Recommended: hold.`
 
-Exit is unchanged by this line. A pull request can merge without the gate passing, and no setting on this repo can fix that. Ask the Head Keeper to consider `gate.mode` `hold`. `waggle merge` and the audit workflow are not in this build yet. `waggle doctor` never changes the mode.
+Exit is unchanged by this line. A pull request can merge without the gate passing, and no setting on this repo can fix that. Ask the project owner to consider `gate.mode` `hold`. `waggle merge` and the audit workflow are not in this build yet. `waggle doctor` never changes the mode.
 
 ### `gate.mode open records findings and holds nothing, and no rule can require a check here. Recommended: hold.`
 
-Exit is unchanged by this line. A pull request can merge whatever the gate finds. The fix is the same as for `guard` on this repo: ask the Head Keeper to consider `gate.mode` `hold`.
+Exit is unchanged by this line. A pull request can merge whatever the gate finds. The fix is the same as for `guard` on this repo: ask the project owner to consider `gate.mode` `hold`.
 
 ### `Could not tell which mode fits (capability unknown).`
 

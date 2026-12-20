@@ -40,14 +40,12 @@ const repoLinks = new Set(['docs/RFC-0005-nectar.md', 'docs/RFC-0006-quorum.md']
 // Incoming links to the old headings still need a target after a title change.
 const legacySections = {
   'cli': { 'Project commands': 'hive-commands', 'Reputation and Quorum': 'nectar-and-quorum' },
-  'gate': { 'Signed project owner approval': 'signed-head-keeper-approval' },
   'glossary': { 'Contributor standing': 'honey' },
   'hive': {
     'From task to merge': 'the-idea-in-one-picture',
     'The merge gate': 'layer-one-the-gate',
     'Reputation and voting': 'honey-nectar-and-quorum',
   },
-  'nectar': { 'Score contributions': 'waggle-nectar', 'Explain a task score': 'waggle-nectar-explain' },
   'why-waggle': {
     'Project roles': 'meet-the-hive',
     'What does a contributor approve?': 'what-does-a-keeper-approve',
@@ -87,28 +85,6 @@ function routeFromPath(pathname) {
     if (bare === route || bare === asDir) return route;
   }
   return null;
-}
-
-// The repo reference and the installed CLI still use the previous vocabulary.
-// Update prose and the Action origin. Keep literal commands, paths and diagnostics.
-function referenceCopy(markdown) {
-  return markdown.split(/(```[\s\S]*?```|`[^`\n]*`|\]\([^)]+\))/g).map((part, i) => {
-    if (i % 2) return part.replaceAll('waggle-sh/waggle/gate@', 'throcken-sh/throcken/gate@');
-    return part
-      .replace(/^## waggle nectar explain$/gm, '## Explain a task score')
-      .replace(/^## waggle nectar$/gm, '## Score contributions')
-      .replace('a **forager**', 'an **investigator**')
-      .replace("The keeper's **queen** (the coordinating agent a keeper talks to), or another trusted coordinator,", "A trusted coordinator")
-      .replace('the queen or another trusted coordinator', 'a trusted coordinator')
-      .replace(/\bWaggle\b/g, 'Throcken')
-      .replace(/\bHead Keeper\b/g, 'project owner')
-      .replace(/\bkeepers?\b/gi, (role) => role.endsWith('s') ? 'contributors' : 'contributor')
-      .replace(/\bqueen\b/gi, 'coordinator')
-      .replace(/\bforager\b/gi, 'investigator')
-      .replace(/\bhive\b/gi, 'project')
-      .replace(/\bNectar\b/g, 'reputation')
-      .replace(/\. reputation /g, '. Reputation ');
-  }).join('');
 }
 
 function rewriteLinks(text, srcPath) {
@@ -160,7 +136,6 @@ for (const [src, route] of routes) {
     errors.push(`${src}: source file is missing`);
     continue;
   }
-  if (src.startsWith('docs/')) text = referenceCopy(text);
   const lines = text.split('\n');
   if (!lines[0].startsWith('<!-- SPDX-License-Identifier:')) {
     errors.push(`${src}: line 1 must be the SPDX comment`);

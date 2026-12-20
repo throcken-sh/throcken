@@ -3,9 +3,8 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
-// The public URL. SITE_URL overrides it (see .env.example); the deploy workflow sets
-// https://getwaggle.dev, which is also the default so canonical URLs and the sitemap always build.
-const site = process.env.SITE_URL || 'https://getwaggle.dev';
+// The deploy workflow overrides the public origin until the T-173 cutover.
+const site = process.env.SITE_URL || 'https://throcken.dev';
 
 // Starlight serves src/content/docs/ from the site root and has no docs-only base.
 // Astro's base would also move the landing page (src/pages/index.astro) and the
@@ -15,13 +14,13 @@ export default defineConfig({
   site,
   integrations: [
     starlight({
-      title: 'Waggle',
+      title: 'Throcken',
       description: 'Task claims and a merge gate for AI coding agents on Git.',
       favicon: '/favicon.svg',
       logo: {
         light: './src/assets/brand/mark/w-mark-light.svg',
         dark: './src/assets/brand/mark/w-mark-dark.svg',
-        alt: 'Waggle [W] mark',
+        alt: '', // The adjacent title already names the product.
       },
       head: [
         { tag: 'link', attrs: { rel: 'icon', href: '/brand/logo/w-mark-favicon-light.svg', type: 'image/svg+xml', media: '(prefers-color-scheme: light)' } },
@@ -36,8 +35,8 @@ export default defineConfig({
       customCss: ['./src/assets/brand/tokens.css', './src/styles/site.css'],
       sidebar: [
         { label: 'Overview', slug: 'docs' },
-        { label: 'Why Waggle', slug: 'docs/why-waggle' },
-        { label: 'The hive', slug: 'docs/hive' },
+        { label: 'Why Throcken', slug: 'docs/why-waggle' },
+        { label: 'Project roles', slug: 'docs/hive' },
         { label: 'Glossary', slug: 'docs/glossary' },
         { label: 'Quick start', slug: 'docs/quick-start' },
         {
@@ -45,7 +44,7 @@ export default defineConfig({
           items: [
             { label: 'The gate', slug: 'docs/gate' },
             { label: 'Claims and leases', slug: 'docs/claims-and-leases' },
-            { label: 'Nectar', slug: 'docs/nectar' },
+            { label: 'Reputation', slug: 'docs/nectar' },
             { label: 'Quorum', slug: 'docs/quorum' },
           ],
         },

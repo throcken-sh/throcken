@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Reputation score
 
-`waggle nectar` prints a reputation score for each keeper, computed from the merge history of `main` and the release records. Anyone with a clone can run it. It calls no hosted service and no forge API, and it changes no tracked file. A fetch updates the release record ref and `refs/remotes/<remote>/main`, and each run writes a cache file at `<git common dir>/waggle/nectar/1.json`. The design is in [RFC-0005](RFC-0005-nectar.md).
+`waggle nectar` prints a reputation score for each contributor, computed from the merge history of `main` and the release records. Anyone with a clone can run it. It calls no hosted service and no forge API, and it changes no tracked file. A fetch updates the release record ref and `refs/remotes/<remote>/main`, and each run writes a cache file at `<git common dir>/waggle/nectar/1.json`. The design is in [RFC-0005](RFC-0005-nectar.md).
 
 Two commands read the score:
 
-- `waggle nectar` prints the table for every keeper, every count of a rule that gave less than full credit, and the exact inputs it was scored at.
+- `waggle nectar` prints the table for every contributor, every count of a rule that gave less than full credit, and the exact inputs it was scored at.
 - `waggle nectar explain <task>` shows why one task earned what it did.
 
 ## The number
@@ -14,7 +14,7 @@ Each merged task is one unit. A unit's weight is `tier x size x review`:
 
 - `tier` comes from the risk tier of the paths the task changed.
 - `size` grows with the changed lines. Code lines count in full and docs lines count at half. A task under the configured minimum counts as a minimal unit, never zero.
-- `review` is 1, or lower when a rule gave less than full review credit (a self merge in a repo with several keepers).
+- `review` is 1, or lower when a rule gave less than full review credit (a self merge in a repo with several contributors).
 
 A unit's weight counts as `pending` until it matures, then as `matured`. The score is `matured` minus `clawed_back`, never below zero. Pending weight is never part of it.
 
@@ -26,9 +26,9 @@ A revert before the end of the window drops the unit. A revert after it claws ba
 
 ## Who is credited
 
-A unit is credited to the keeper in its release record. Records come from three sources:
+A unit is credited to the contributor in its release record. Records come from three sources:
 
-- `waggle release`, run by the keeper after the merge.
+- `waggle release`, run by the contributor after the merge.
 - `waggle nectar backfill`, for tasks that merged before records existed.
 - The gate's post-merge job, which writes a `gate_run` record for a merged task that still has a live claim.
 
@@ -45,18 +45,20 @@ Nothing is excluded silently. The `counts:` line prints every count, zeros inclu
 | `orphaned` | recorded merges that left `main` |
 | `unmerged` | tasks whose records name no merge |
 | `incomplete` | records written offline, so forge facts are missing |
-| `third_party` | records released by someone other than the keeper |
-| `fork_mismatch` | the pull request author differs from the credited keeper |
+| `third_party` | records released by someone other than the contributor |
+| `fork_mismatch` | the pull request author differs from the credited contributor |
 | `direct_push` | units with no pull request recorded |
-| `self_merge` | units the keeper merged themselves in a repo with several keepers |
+| `self_merge` | units the contributor merged themselves in a repo with several contributors |
 | `carried` | units whose weight carries past the daily cap |
 | `unconfirmed_revert` | commits that look like reverts but name no reverted commit |
 
-The `excluded:` line lists keepers dropped by `nectar.exclude_keepers` with their weight. That setting is not read from `config.yaml` yet, so the line prints `none` until it ships. The `reciprocal pairs:` line lists keeper pairs that approve each other's work with their share. Both print `none` when empty.
+The `excluded:` line lists contributors dropped by `nectar.exclude_keepers` with their weight. That setting is not read from `config.yaml` yet, so the line prints `none` until it ships. The `reciprocal pairs:` line lists contributor pairs that approve each other's work with their share. Both print `none` when empty.
 
 The `scored:` line names the inputs: `main` and `receipts` object ids in full (`receipts none` when there are no records), `rules_version`, the time it was scored at, the repo, and `local only` when this clone was scored without a fetch or a fetch failed, or `receipts rewound` when the remote record chain was rewound. The same inputs always give the same score.
 
-## waggle nectar
+<a id="waggle-nectar"></a>
+
+## Score contributions
 
 ```
 waggle nectar [--repo <dir>] [--keeper <id>] [--now <rfc3339>] [--main <oid>] [--receipts <oid>] [--no-fetch] [--recompute] [--json]
@@ -65,7 +67,7 @@ waggle nectar [--repo <dir>] [--keeper <id>] [--now <rfc3339>] [--main <oid>] [-
 | Flag | Meaning |
 | :--- | :--- |
 | `--repo <dir>` | repository directory; default is the current work tree root |
-| `--keeper <id>` | show only this keeper's table row; the counts stay whole; not allowed with `--json` |
+| `--keeper <id>` | show only this contributor's table row; the counts stay whole; not allowed with `--json` |
 | `--now <rfc3339>` | score as of this time; default is the current time |
 | `--main <oid>` | score at this `main` commit, a full hex id |
 | `--receipts <oid>` | score with the release records up to this commit, or all zeros for none |
@@ -80,9 +82,11 @@ Exit codes:
 - `0`: scored, no finding.
 - `1`: a finding: any `orphaned` or `unattributed` unit, or `receipts rewound`. The output is complete.
 - `2`: usage: an unknown flag, an extra argument, a bad `--now`, an invalid `--keeper`, a malformed `--main` or `--receipts`, or `--keeper` with `--json`.
-- `3`: not a Waggle repo, invalid config, relay mode, a pin that does not resolve, or any error after the fetches.
+- `3`: not a Throcken repo, invalid config, relay mode, a pin that does not resolve, or any error after the fetches.
 
-## waggle nectar explain
+<a id="waggle-nectar-explain"></a>
+
+## Explain a task score
 
 ```
 waggle nectar explain <task> [--repo <dir>] [--now <rfc3339>] [--main <oid>] [--receipts <oid>] [--no-fetch] [--json]
@@ -93,7 +97,7 @@ It reads the same inputs as `waggle nectar` with the same flags (there is no `--
 - `task`, `kind` and `state`: `pending`, `matured`, `clawed_back`, `dropped`, `orphaned` (with `rewritten` or `missing`) or `unattributed`.
 - `commits`, `merged_sha`, `base_sha`, `merged_at`, `first_seen` and `matures_at`.
 - `weight` with its risk `tier`, `size` factor and `review` factor, then `changed_lines`, `code_lines`, `docs_lines` and each excluded file.
-- `keeper_id` with `pr_author` beside it, the keeper's `keeper_share`, each `co_keepers` share, `alive_ratio`, `clawed_back` and `carried`. `keeper_share` and the `co_keepers` shares sum to the weight.
+- `keeper_id` with `pr_author` beside it, the contributor's `keeper_share`, each `co_keepers` share, `alive_ratio`, `clawed_back` and `carried`. `keeper_share` and the `co_keepers` shares sum to the weight.
 - The chosen release record: `oid`, `source`, `status`, `merge_proof`, `incomplete`, `released_by`, `pr_number`, `head_branch` and `approvers`.
 - Each flag that is set: `third_party` (with `released by a maintainer` when the releaser is a configured approver), `relay`, `fork_mismatch`, `direct_push` and `self_merge`.
 - Each reason code with one sentence. A code with no sentence prints bare.
