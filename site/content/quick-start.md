@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Quick start
 
-Waggle lets many **keepers** (humans who own work on a repo) and their agent teams share one repo without colliding. Its first usable piece is the gate, a GitHub merge check for repos where AI agents write code; Nectar scoring and Quorum voting are on `main` but not in a release yet, and claims for contributors without push access are coming soon. This page takes a repo from nothing to a required check in about ten minutes. Waggle is pre-1.0: the [gate spec](/docs/gate/) describes what the code does today, and the [recipes](/docs/recipes/) have not been run end to end with each agent tool.
+Set up Throcken as a required GitHub check. The current release still names its executable `waggle`. Keep that name in the commands below.
 
 ## What you get
 
@@ -10,10 +10,19 @@ On a repo where the check is required and PRs are required, the gate fails a PR 
 ## Before you start
 
 - A GitHub repo you administer. v0.1 supports GitHub only (`waggle init` refuses any other forge).
-- Go, to build `waggle` from source, or a tagged release archive (`waggle_<version>_<os>_<arch>`) if one exists for the version you want.
-- A clean clone of a **pushed** commit of Waggle, so the Action ref the installer writes exists on GitHub.
+- For a release install on macOS or Linux, use the [installer](/install.sh). Windows users can download the ZIP from [GitHub releases](https://github.com/throcken-sh/throcken/releases).
+- For a source build, use Go and a clean clone of a **pushed** commit of Throcken. The Action ref written by `init` must exist on GitHub.
 
 ## Install
+
+On macOS or Linux, save the [installer](/install.sh) as `install.sh` and inspect it before running it.
+
+```sh
+less install.sh
+sh install.sh
+```
+
+The installer checks the release archive against `SHA256SUMS` before installing the CLI. Continue at step 2 if you installed a release.
 
 1. Build `waggle` from a clean clone of a pushed commit, checked out at `<commit-sha>`: `go build -o <path outside the clone>/waggle ./cmd/waggle`. Build outside the clone: an untracked binary inside it makes the next build stamp a modified tree, and `init --gate-only` then refuses. Tagged releases carry `waggle_<version>_<os>_<arch>` archives and a `SHA256SUMS` file; check a download against its `SHA256SUMS` line.
 2. In your repo, run `waggle init --gate-only`. It writes `.github/workflows/waggle-gate.yml`, `.waggle/control/config.yaml` and `.waggle/hive/DECISIONS.md`.
@@ -25,7 +34,7 @@ The full workflow is in the [gate spec](/docs/gate/#13-the-calling-workflow). A 
 
 ## Write a claim
 
-Before an agent starts a task, a trusted coordinator writes its claim, never the agent doing the work. In a **hive** (the repo's shared Waggle setup) that is your **queen**, the coordinating agent you talk to as keeper. Today she writes the claim when she dispatches a **forager** or **builder** (worker agents); turning your conversation into GitHub issues is coming soon. Without a queen, you or your orchestrator run the command:
+Before starting a worker, you or a trusted coordinator record the directories and branch it can use.
 
 ```
 waggle claim T-123 --dirs internal/parser,docs --gate light --owner <your GitHub login> --branch t-123
@@ -36,7 +45,7 @@ Then the agent works on branch `t-123` and names the task in every commit subjec
 - a commit that touches `cmd/main.go` fails with `path is outside the claim directories`, because `cmd` is not in the lease;
 - a PR from branch `fix-parser` fails with `claim does not name this pull request's branch`, because the claim lists only `t-123`.
 
-When the PR merges, give the claim back: `waggle release T-123` (after a squash or rebase merge, `waggle release T-123 --unmerged`). The release records who held the task, which is what [Nectar](/docs/nectar/) scores. See [Claims and leases](/docs/claims-and-leases/) for every rule.
+When the PR merges, give the claim back: `waggle release T-123` (after a squash or rebase merge, `waggle release T-123 --unmerged`). The release records who held the task, which is what [Reputation](/docs/nectar/) scores. See [Claims and leases](/docs/claims-and-leases/) for every rule.
 
 ## What it does not do
 

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Brand asset sources
 
-Studio commit: `47a73e740ed256c358048d710fe2955b78631a3d`, directory `products/waggle/`. Each studio file below is a byte for byte copy.
+Studio commit: `47a73e740ed256c358048d710fe2955b78631a3d`, directory `products/waggle/`. The hashes below identify the original studio files. The site now adapts the dark palette and uses the Throcken mark and icons from `site/public/brand/throcken/`.
 
 | Copy | Studio path | sha256 |
 | :--- | :--- | :--- |
@@ -29,10 +29,8 @@ Each package carries the family's `OFL-1.1` text in its `LICENSE` file (sha256 `
 
 Reserved Font Name: neither copyright line names a reserved name. The `@font-face` family names `Inter` and `JetBrains Mono` are the upstream names. `Public Sans` and `Martian Mono` are also declared in `site/src/styles/site.css`, as local aliases for the same two files, because the byte-copied diagrams name those two families in their own styles.
 
-The Walt kit named in the site brief was not available in this repository; this site keeps the studio's Lease tokens (`tokens.css`) and swaps only the two font families.
-
 ## License
 
 Diagrams, marks and tokens are under Apache-2.0 like the product files, covered by the repository `LICENSE`. Apache-2.0 section 6 grants no trademark right, so the mark stays protected as a mark. The fonts are under OFL-1.1, with each license text in its npm package and copied to `site/public/fonts/`.
 
-The Starlight header logo uses `site/src/assets/brand/mark/w-mark-light.svg` and `w-mark-dark.svg`, byte copies of the files of the same name in `site/public/brand/logo/`. Starlight reads logo files from `src/`, and `site/src/assets/brand/mark/` is the exempt path for copied marks.
+The Starlight header uses the Throcken mark in sage on dark and green on light. The filenames match the existing Starlight configuration.

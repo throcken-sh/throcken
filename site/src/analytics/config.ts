@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Privacy-first PostHog for getwaggle.dev (T-164). The rules are the L19
+// Privacy-first PostHog for throcken.dev (T-164). The rules are the L19
 // analytics standard: cookieless, nothing stored on the device, no IP kept,
 // no autocapture, no replay or heatmaps, page views plus the named events in
 // EVENTS, sent to /ingest on this host. The privacy page (src/pages/privacy.astro)
 // says the same in plain words; change both together.
 
 /**
- * The PostHog project key for getwaggle.dev. A project key (phc_...) is public
+ * The PostHog project key for throcken.dev. A project key (phc_...) is public
  * by design: it can only send events. Empty means no analytics anywhere.
  * PUBLIC_POSTHOG_KEY overrides it at build time (the Playwright gate uses that).
  */
 export const POSTHOG_PROJECT_KEY = 'phc_wK3VQZT5yXJ9VKC6FZpMi8ZjTphGJbrKJjTSLZqSJC3d';
 
 /** The only host that sends events. Previews, localhost and *.cloudfront.net do not. */
-export const PRODUCTION_HOST = 'getwaggle.dev';
+export const PRODUCTION_HOST = 'throcken.dev';
 
 /** First-party ingest path. CloudFront forwards it to PostHog US (l19-infra stacks/waggle-site). */
 export const API_HOST = '/ingest';
@@ -23,7 +23,7 @@ const KEY_RE = /^phc_[A-Za-z0-9_-]{10,}$/;
 
 /** Named events and their allowed properties. Every value is a fixed string. */
 export const EVENTS = {
-  cta_clicked: { target: ['docs', 'quick_start', 'hive'] },
+  cta_clicked: { target: ['docs', 'quick_start', 'roles'] },
 } as const;
 
 export type EventName = keyof typeof EVENTS;

@@ -25,10 +25,10 @@ const oldPaths = [
   'recipes/copilot-cloud-agent',
 ];
 
-const origin = 'https://getwaggle.dev';
+const origin = process.env.SITE_URL || 'https://throcken.dev';
 
 function refreshPage(target) {
-  const canonical = origin + target;
+  const canonical = new URL(target, origin).href;
   return `<!doctype html>
 <html lang="en">
 <head>
