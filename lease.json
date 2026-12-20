@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "ticket_id": "T-172",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "full",
+  "directories": [
+    "site/.env.example",
+    "site/astro.config.mjs",
+    "site/scripts/sync-docs.mjs",
+    "site/src/middleware.ts"
+  ],
+  "claimed_at": "2026-12-20T20:16:06Z",
+  "expires_at": "2026-12-20T22:16:06Z",
+  "branches": [
+    "throcken-phase2-sources"
+  ]
+}
