@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Recipe: Claude Code agent teams
 
-Read [what every recipe assumes](README.md) first. Not run end to end by Waggle. The L-numbers are the limits in [the gate spec](../gate.md#10-limits-and-known-bypasses).
+Read [what every recipe assumes](README.md) first. Not run end to end by Throcken. The L-numbers are the limits in [the gate spec](../gate.md#10-limits-and-known-bypasses).
 
 ## What the tool does
 
@@ -16,7 +16,7 @@ The pages above do not say where teammates work. This recipe infers that teammat
 
 ## Who claims, and when
 
-The queen, or whoever coordinates the team for the keeper (never a teammate doing the work), writes one claim per task before the teammates start, each with the PR branch:
+Before teammates start work, the coordinator writes a claim for each task and names its PR branch:
 
 ```
 waggle claim T-<id> --dirs <a,b> --gate full --owner <your GitHub login> --branch <the PR branch>
