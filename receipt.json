@@ -1,12 +1,12 @@
 {
   "version": 1,
   "source": "release",
-  "ticket_id": "T-170",
+  "ticket_id": "T-172",
   "keeper_id": "paulternate",
   "co_keepers": [],
   "role": "builder",
   "gate": "full",
-  "claimed_at": "2026-12-20T20:16:02Z",
+  "claimed_at": "2026-12-20T20:16:06Z",
   "branches": [
     "throcken-phase2-sources"
   ],
