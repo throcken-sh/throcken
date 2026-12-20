@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "ticket_id": "T-170",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "full",
+  "directories": [
+    "docs/gate.md",
+    "docs/nectar.md",
+    "docs/quorum.md",
+    "docs/recipes",
+    "docs/troubleshooting.md"
+  ],
+  "claimed_at": "2026-12-20T20:16:02Z",
+  "expires_at": "2026-12-20T22:16:02Z",
+  "branches": [
+    "throcken-phase2-sources"
+  ]
+}
