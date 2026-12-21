@@ -1,14 +1,14 @@
 {
   "version": 1,
   "source": "release",
-  "ticket_id": "T-196",
+  "ticket_id": "T-192",
   "keeper_id": "paulternate",
   "co_keepers": [],
   "role": "builder",
-  "gate": "full",
-  "claimed_at": "2026-12-21T17:59:38Z",
+  "gate": "light",
+  "claimed_at": "2026-12-21T17:14:54Z",
   "branches": [
-    "t-196"
+    "t-192"
   ],
   "base_sha": null,
   "merged_sha": null,
