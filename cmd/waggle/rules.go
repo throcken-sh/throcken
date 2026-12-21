@@ -19,6 +19,7 @@ import (
 
 const rulesUsage = `Usage: waggle rules <command> [--repo <dir>]
   list [--class a|b|c|d] [--json]  Show rules in merge order
+  add [--layer project|<extra-path>] [--dry-run] (--file <rule.json> | --id <id> ...)
   check                            Validate rules (0 clean, 1 problems, 2 cannot load)
   summary                          Count layers, classes and statuses and list unread sources
   explain <id>                     Show a rule's origin and how it applies
@@ -36,6 +37,7 @@ func runRules(args []string, out, errOut io.Writer, getenv func(string) string) 
 	fs.SetOutput(errOut)
 	fs.Usage = func() { fmt.Fprintln(errOut, rulesUsage) }
 	repo := fs.String("repo", "", "repository root")
+	var add ruleAdd
 	var class string
 	var asJSON bool
 	want := 0
@@ -46,6 +48,8 @@ func runRules(args []string, out, errOut io.Writer, getenv func(string) string) 
 	case "list":
 		fs.StringVar(&class, "class", "", "filter by class")
 		fs.BoolVar(&asJSON, "json", false, "print JSON")
+	case "add":
+		add.flags(fs)
 	case "check", "summary":
 	case "explain":
 		want = 1
@@ -79,23 +83,16 @@ func runRules(args []string, out, errOut io.Writer, getenv func(string) string) 
 	}
 	template, templateFindings := loadRuleTemplate(root)
 	opts.Template = template
+	if cmd == "add" {
+		return add.run(fs, opts, templateFindings, out, errOut)
+	}
 	reg, findings := rules.Load(opts)
 	findings = append(findings, templateFindings...)
-	code := 0
-	for _, f := range findings {
-		if f.Code == "E01" {
-			code = 2
-		} else if code == 0 {
-			code = 1
-		}
-		if cmd == "check" {
-			printRuleFinding(out, f)
-		} else if f.Code == "E01" {
-			printRuleFinding(errOut, f)
-		}
+	if cmd == "check" {
+		return reportRules(out, findings, true)
 	}
-	if cmd == "check" || code == 2 {
-		return code
+	if reportRules(errOut, findings, false) == 2 {
+		return 2
 	}
 	rows := make([]ruleRow, 0, len(reg.Rules))
 	for _, e := range reg.Rules {
@@ -247,4 +244,19 @@ func printRuleSummary(w io.Writer, rows []ruleRow, sources []rules.Entry) {
 			fmt.Fprintln(w, "Unread:", s.String("path"))
 		}
 	}
+}
+
+func reportRules(out io.Writer, findings []rules.Finding, all bool) int {
+	code := 0
+	for _, f := range findings {
+		if f.Code == "E01" {
+			code = 2
+		} else if code == 0 {
+			code = 1
+		}
+		if all || f.Code == "E01" {
+			printRuleFinding(out, f)
+		}
+	}
+	return code
 }
