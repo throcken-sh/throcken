@@ -33,4 +33,4 @@ Reserved Font Name: neither copyright line names a reserved name. The `@font-fac
 
 Diagrams, marks and tokens are under Apache-2.0 like the product files, covered by the repository `LICENSE`. Apache-2.0 section 6 grants no trademark right, so the mark stays protected as a mark. The fonts are under OFL-1.1, with each license text in its npm package and copied to `site/public/fonts/`.
 
-The Starlight header uses the Throcken mark in sage on dark and green on light. The filenames match the existing Starlight configuration.
+The Starlight header uses the Throcken face mark (the traced mascot head, see `site/public/brand/README.md`) in both color schemes. The filenames match the existing Starlight configuration.
