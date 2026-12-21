@@ -1,0 +1,117 @@
+{
+  "$schema": "https://raw.githubusercontent.com/throcken-sh/throcken/main/internal/rules/rules.schema.json",
+  "_doc": "Fixture: every class, every impl form, moved ranks 1 and 2, a limits block, an unread source and an unknown top-level key that must survive a round trip.",
+  "x-owner-note": "unknown keys are kept",
+  "version": 1,
+  "limits": {
+    "max_prose": 3
+  },
+  "sources": [
+    {
+      "path": "docs/STYLE.md",
+      "status": "mapped"
+    },
+    {
+      "path": "notes/editor-habits.md",
+      "status": "unread",
+      "note": "Not yet mapped into the registry."
+    }
+  ],
+  "checks": {
+    "no-direct-main-push": {
+      "impl": "hook:deny-main-push",
+      "note": "blocks a push to the main branch"
+    },
+    "link-check": {
+      "impl": "builtin:link-check"
+    },
+    "index-check": {
+      "impl": "exec:scripts/index-check.sh",
+      "note": "project script, exit 1 on a break"
+    },
+    "legacy-check": {
+      "impl": "scripts/legacy-check.sh",
+      "note": "bare path, read as exec: for compatibility"
+    },
+    "screenshot-check": {
+      "impl": null,
+      "note": "proposed, no code yet"
+    }
+  },
+  "rules": [
+    {
+      "id": "no-direct-main-push",
+      "moved": 1,
+      "source": "docs/STYLE.md:12",
+      "class": "a",
+      "check": "no-direct-main-push",
+      "status": "enforced",
+      "summary": "Changes reach main through a pull request."
+    },
+    {
+      "id": "links-resolve",
+      "moved": 2,
+      "source": "docs/STYLE.md:20",
+      "class": "a",
+      "check": "link-check",
+      "status": "drafted",
+      "summary": "Every internal link in the docs resolves."
+    },
+    {
+      "id": "generated-index-untouched",
+      "source": "docs/STYLE.md:30",
+      "class": "a",
+      "check": "index-check",
+      "status": "enforced",
+      "summary": "The generated index is rebuilt, never edited."
+    },
+    {
+      "id": "bare-path-style",
+      "source": "docs/STYLE.md:31",
+      "class": "a",
+      "check": "legacy-check",
+      "status": "enforced",
+      "summary": "A rule whose check uses a bare path."
+    },
+    {
+      "id": "screenshots-current",
+      "source": "docs/STYLE.md:40",
+      "class": "a",
+      "check": "screenshot-check",
+      "status": "proposed",
+      "summary": "Screenshots match the current release."
+    },
+    {
+      "id": "changelog-entry",
+      "source": "docs/STYLE.md:50",
+      "class": "b",
+      "clause": "changelog",
+      "summary": "Each change adds a changelog entry."
+    },
+    {
+      "id": "alt-text",
+      "source": "docs/STYLE.md:51",
+      "class": "b",
+      "clause": "alt-text",
+      "summary": "Every image has alt text."
+    },
+    {
+      "id": "short-pages",
+      "source": "docs/STYLE.md:60",
+      "class": "c",
+      "summary": "Prefer short pages."
+    },
+    {
+      "id": "one-topic",
+      "source": "docs/STYLE.md:61",
+      "class": "c",
+      "summary": "One topic per page."
+    },
+    {
+      "id": "old-theme-note",
+      "source": "docs/STYLE.md:70",
+      "class": "d",
+      "reason": "The theme it describes was replaced."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "keep-it-short",
+      "source": "docs/POLICY.md:1",
+      "class": "c",
+      "summary": "Keep prose rules short."
+    }
+  ]
+}

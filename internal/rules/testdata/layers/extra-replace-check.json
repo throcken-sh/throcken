@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "checks": {
+    "hook-a": {
+      "impl": "hook:deny-other"
+    }
+  },
+  "rules": []
+}

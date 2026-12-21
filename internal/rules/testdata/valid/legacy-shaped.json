@@ -1,0 +1,127 @@
+{
+  "_doc": "Fixture shaped like an operator registry written before typed impl values: version 1, bare-path impl values, moved ranks across classes a and b, an unread source. Content is fictional.",
+  "version": 1,
+  "sources": [
+    {
+      "path": "docs/STYLE.md",
+      "status": "mapped"
+    },
+    {
+      "path": "home:notes/*.md",
+      "status": "unread",
+      "note": "Lives outside the repo and is mapped by adding entries here."
+    }
+  ],
+  "checks": {
+    "publish-gate": {
+      "impl": "scripts/publish.py",
+      "note": "one command for every publish: assemble, lint, push, log"
+    },
+    "publish-lint": {
+      "impl": "scripts/publish.py",
+      "note": "front matter present, paths exist"
+    },
+    "edit-guard": {
+      "impl": "hooks/edit-guard.py",
+      "note": "pre-tool-use hook"
+    },
+    "link-ledger": {
+      "impl": "scripts/link_ledger.py",
+      "note": "link results recorded per build"
+    },
+    "deploy-refusals": {
+      "impl": "scripts/deploy-check",
+      "note": "freeze file, build match"
+    },
+    "archive-wrapper": {
+      "impl": null,
+      "note": "proposed: wrapper that checks a file list digest against an approval"
+    }
+  },
+  "rules": [
+    {
+      "id": "no-raw-publish",
+      "moved": 1,
+      "source": "docs/STYLE.md:3",
+      "class": "a",
+      "check": "edit-guard",
+      "status": "drafted",
+      "summary": "Pages publish only through the publish command."
+    },
+    {
+      "id": "named-section-and-owner",
+      "moved": 2,
+      "source": "docs/STYLE.md:9",
+      "class": "a",
+      "check": "publish-gate",
+      "status": "enforced",
+      "summary": "Every publish names one section and one owner."
+    },
+    {
+      "id": "front-matter-complete",
+      "moved": 3,
+      "source": "docs/STYLE.md:14",
+      "class": "a",
+      "check": "publish-lint",
+      "status": "enforced",
+      "summary": "Front matter fields are checked before publish."
+    },
+    {
+      "id": "links-checked-per-build",
+      "source": "docs/STYLE.md:18",
+      "class": "a",
+      "check": "link-ledger",
+      "status": "enforced",
+      "summary": "Link results are recorded for the exact build."
+    },
+    {
+      "id": "freeze-blocks-deploy",
+      "source": "docs/STYLE.md:22",
+      "class": "a",
+      "check": "deploy-refusals",
+      "status": "enforced",
+      "summary": "A freeze file makes every deploy command refuse."
+    },
+    {
+      "id": "archive-needs-digest",
+      "source": "docs/STYLE.md:26",
+      "class": "a",
+      "check": "archive-wrapper",
+      "status": "proposed",
+      "summary": "An archive run needs an approval of its file list digest."
+    },
+    {
+      "id": "one-section",
+      "moved": 4,
+      "source": "docs/STYLE.md:30",
+      "class": "b",
+      "clause": "section",
+      "summary": "A change touches one section."
+    },
+    {
+      "id": "second-pair-of-eyes",
+      "source": "docs/STYLE.md:31",
+      "class": "b",
+      "clause": "review",
+      "summary": "A second person reads each page before publish."
+    },
+    {
+      "id": "readability-first",
+      "source": "docs/STYLE.md:40",
+      "class": "c",
+      "summary": "Readability before cleverness."
+    },
+    {
+      "id": "ship-small",
+      "source": "docs/STYLE.md:41",
+      "class": "c",
+      "summary": "Ship small pages often."
+    },
+    {
+      "id": "duplicate-style-note",
+      "source": "docs/STYLE.md:50",
+      "class": "d",
+      "reason": "Restated elsewhere; keep one copy."
+    }
+  ]
+}
