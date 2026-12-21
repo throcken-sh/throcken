@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "ticket_id": "T-196",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "full",
+  "directories": [
+    "site/scripts"
+  ],
+  "claimed_at": "2026-12-21T17:59:38Z",
+  "expires_at": "2026-12-21T19:59:38Z",
+  "branches": [
+    "t-196"
+  ]
+}
