@@ -17,7 +17,7 @@ import (
 )
 
 const newrepoUsage = `Usage: waggle newrepo check [--release] [--json] [PATH]
-  Run the new-repo checks (gate, config-drift). PATH defaults to the current directory.
+  Run the new-repo checks (gate, config-drift, mobile-history). PATH defaults to the current directory.
   Exit 0 clean, 1 findings, 2 cannot run.
 
 Flags:
@@ -125,6 +125,12 @@ func fromHiveNewrepo(c config.NewrepoConfig) newrepo.Config {
 		Drift: newrepo.DriftConfig{
 			Enabled: c.Drift.Enabled,
 			Scripts: c.Drift.Scripts,
+		},
+		History: newrepo.HistoryConfig{
+			Enabled:  c.History.Enabled,
+			WebSpecs: c.History.WebSpecs,
+			IOS:      newrepo.NativeHistory{Driver: c.History.IOS.Driver, Trace: c.History.IOS.Trace},
+			Android:  newrepo.NativeHistory{Driver: c.History.Android.Driver, Trace: c.History.Android.Trace},
 		},
 	}
 }

@@ -93,8 +93,9 @@ func TestNewrepoJSONAndAdvisory(t *testing.T) {
 	if err := json.Unmarshal([]byte(out), &body); err != nil {
 		t.Fatal(err)
 	}
-	if !body.Enforce || len(body.Results) != 2 || body.Results[0].Check != "gate" || body.Results[0].Status != "PASS" ||
-		body.Results[1].Check != "config-drift" || body.Results[1].Status != "NA" {
+	if !body.Enforce || len(body.Results) != 3 || body.Results[0].Check != "gate" || body.Results[0].Status != "PASS" ||
+		body.Results[1].Check != "config-drift" || body.Results[1].Status != "NA" ||
+		body.Results[2].Check != "mobile-history" || body.Results[2].Status != "NA" {
 		t.Fatalf("%+v", body)
 	}
 
@@ -145,7 +146,7 @@ func TestNewrepoInvalidConfig(t *testing.T) {
 
 func TestNewrepoDisabledGate(t *testing.T) {
 	root := t.TempDir()
-	writeNewrepo(t, root, layout.Config, "version: 1\nnewrepo:\n  gate:\n    enabled: false\n  drift:\n    enabled: false\n")
+	writeNewrepo(t, root, layout.Config, "version: 1\nnewrepo:\n  gate:\n    enabled: false\n  drift:\n    enabled: false\n  history:\n    enabled: false\n")
 	out, _ := runNewrepoCLI(t, 0, "check", "--json", root)
 	if !strings.Contains(out, `"results": []`) {
 		t.Fatalf("%s", out)
@@ -168,6 +169,27 @@ func TestNewrepoConfigDriftFromConfig(t *testing.T) {
 	writeNewrepo(t, root, layout.Config, "version: 1\nnewrepo:\n  drift:\n    enabled: false\n")
 	out, _ = runNewrepoCLI(t, 0, "check", root)
 	if strings.Contains(out, "config-drift") {
+		t.Fatalf("disabled: %s", out)
+	}
+}
+
+func TestNewrepoMobileHistoryFromConfig(t *testing.T) {
+	root := passingNewrepo(t)
+	writeNewrepo(t, root, "package.json", `{"scripts":{"gate":"x"},"dependencies":{"next":"16"}}`)
+	out, _ := runNewrepoCLI(t, 1, "check", root)
+	if !strings.Contains(out, "FAIL    mobile-history: web app has no history spec") {
+		t.Fatalf("no spec: %s", out)
+	}
+	writeNewrepo(t, root, "tests/gestures.spec.ts", "touchCancel touchEnd goBack goForward")
+	writeNewrepo(t, root, "ios/gate/history.sh", "")
+	writeNewrepo(t, root, layout.Config, "version: 1\nnewrepo:\n  history:\n    web_specs: tests/gestures.spec.ts\n    ios:\n      driver: ios/gate/history.sh\n")
+	out, _ = runNewrepoCLI(t, 0, "check", root)
+	if !strings.Contains(out, "PASS    mobile-history: web spec tests/gestures.spec.ts, ios driver") {
+		t.Fatalf("mapped: %s", out)
+	}
+	writeNewrepo(t, root, layout.Config, "version: 1\nnewrepo:\n  history:\n    enabled: false\n")
+	out, _ = runNewrepoCLI(t, 0, "check", root)
+	if strings.Contains(out, "mobile-history") {
 		t.Fatalf("disabled: %s", out)
 	}
 }

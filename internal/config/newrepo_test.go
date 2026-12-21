@@ -79,6 +79,16 @@ func TestNewrepoInvalid(t *testing.T) {
 		{"quoted drift enabled", "version: 1\nnewrepo:\n  drift:\n    enabled: \"no\"\n", "newrepo.drift.enabled"},
 		{"absolute drift script", "version: 1\nnewrepo:\n  drift:\n    scripts: /tmp/drift.sh\n", "newrepo.drift.scripts"},
 		{"parent drift script", "version: 1\nnewrepo:\n  drift:\n    scripts: ../drift.sh\n", "newrepo.drift.scripts"},
+		{"history not mapping", "version: 1\nnewrepo:\n  history: true\n", "newrepo.history"},
+		{"unknown history key", "version: 1\nnewrepo:\n  history:\n    foo: 1\n", "newrepo.history.foo"},
+		{"quoted history enabled", "version: 1\nnewrepo:\n  history:\n    enabled: \"no\"\n", "newrepo.history.enabled"},
+		{"absolute web spec", "version: 1\nnewrepo:\n  history:\n    web_specs: /tmp/h.spec.ts\n", "newrepo.history.web_specs"},
+		{"parent web spec", "version: 1\nnewrepo:\n  history:\n    web_specs: \"e2e/h.spec.ts, ../h.spec.ts\"\n", "newrepo.history.web_specs"},
+		{"ios not mapping", "version: 1\nnewrepo:\n  history:\n    ios: x\n", "newrepo.history.ios"},
+		{"unknown ios key", "version: 1\nnewrepo:\n  history:\n    ios:\n      script: a\n", "newrepo.history.ios.script"},
+		{"android driver mapping", "version: 1\nnewrepo:\n  history:\n    android:\n      driver:\n        a: b\n", "newrepo.history.android.driver"},
+		{"absolute ios driver", "version: 1\nnewrepo:\n  history:\n    ios:\n      driver: /tmp/h.sh\n", "newrepo.history.ios.driver"},
+		{"parent android trace", "version: 1\nnewrepo:\n  history:\n    android:\n      trace: ../t.json\n", "newrepo.history.android.trace"},
 		{"absolute entry", "version: 1\nnewrepo:\n  gate:\n    entry: /tmp/gate.sh\n", "newrepo.gate.entry"},
 	}
 	for _, c := range bad {
@@ -102,6 +112,38 @@ func TestNewrepoDriftDefaultAndMapping(t *testing.T) {
 		t.Fatalf("drift = %+v", d)
 	}
 	if !c.Newrepo.Gate.Enabled || !c.Newrepo.Enforce {
+		t.Fatalf("other defaults lost: %+v", c.Newrepo)
+	}
+}
+
+func TestNewrepoHistoryDefaultAndMapping(t *testing.T) {
+	c := mustParse(t, "version: 1\n")
+	if h := c.Newrepo.History; !h.Enabled || len(h.WebSpecs) != 0 || h.IOS != (NewrepoNativeHistory{}) || h.Android != (NewrepoNativeHistory{}) {
+		t.Fatalf("defaults = %+v", h)
+	}
+	src := `version: 1
+newrepo:
+  history:
+    enabled: false
+    web_specs: "e2e/a.spec.ts, e2e/b.spec.ts"
+    ios:
+      driver: ios/gate/history.sh
+      trace: ios/gate/trace.json
+    android:
+      driver: android/gate/history.sh
+`
+	c = mustParse(t, src)
+	h := c.Newrepo.History
+	if h.Enabled || strings.Join(h.WebSpecs, ",") != "e2e/a.spec.ts,e2e/b.spec.ts" {
+		t.Fatalf("history = %+v", h)
+	}
+	if h.IOS != (NewrepoNativeHistory{Driver: "ios/gate/history.sh", Trace: "ios/gate/trace.json"}) {
+		t.Fatalf("ios = %+v", h.IOS)
+	}
+	if h.Android != (NewrepoNativeHistory{Driver: "android/gate/history.sh"}) {
+		t.Fatalf("android = %+v", h.Android)
+	}
+	if !c.Newrepo.Gate.Enabled || !c.Newrepo.Drift.Enabled || !c.Newrepo.Enforce {
 		t.Fatalf("other defaults lost: %+v", c.Newrepo)
 	}
 }
