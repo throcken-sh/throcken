@@ -7,6 +7,15 @@ package newrepo
 type Config struct {
 	Enforce bool
 	Gate    GateConfig
+	Drift   DriftConfig
+}
+
+// DriftConfig maps the config-drift check.
+type DriftConfig struct {
+	// Enabled runs the check. Default true.
+	Enabled bool
+	// Scripts lists repo-relative drift script paths tried first.
+	Scripts []string
 }
 
 // GateConfig maps a repo whose gate lives outside the scaffold layout.
@@ -40,6 +49,7 @@ func DefaultConfig() Config {
 	return Config{
 		Enforce: true,
 		Gate:    GateConfig{Enabled: true},
+		Drift:   DriftConfig{Enabled: true},
 	}
 }
 

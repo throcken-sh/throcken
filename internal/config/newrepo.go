@@ -12,6 +12,15 @@ import (
 type NewrepoConfig struct {
 	Enforce bool
 	Gate    NewrepoGateConfig
+	Drift   NewrepoDriftConfig
+}
+
+// NewrepoDriftConfig is newrepo.drift (T-189).
+type NewrepoDriftConfig struct {
+	Enabled bool
+	// Scripts lists repo-relative drift script paths checked before the
+	// config-drift and auth-drift name search.
+	Scripts []string
 }
 
 // NewrepoGateConfig is newrepo.gate.
@@ -31,6 +40,7 @@ func defaultNewrepo() NewrepoConfig {
 	return NewrepoConfig{
 		Enforce: true,
 		Gate:    NewrepoGateConfig{Enabled: true},
+		Drift:   NewrepoDriftConfig{Enabled: true},
 	}
 }
 
@@ -51,6 +61,8 @@ func parseNewrepo(tree map[string]*node) (NewrepoConfig, error) {
 			c.Enforce, err = boolValue(p, child)
 		case "gate":
 			c.Gate, err = parseNewrepoGate(child, c.Gate)
+		case "drift":
+			c.Drift, err = parseNewrepoDrift(child, c.Drift)
 		default:
 			err = invalid(child.line, p, "unknown key")
 		}
@@ -94,6 +106,28 @@ func parseNewrepoGate(n *node, cur NewrepoGateConfig) (NewrepoGateConfig, error)
 			cur.MergeGate, err = stringValue(p, child)
 		case "release_evidence":
 			cur.ReleaseEvidence, err = stringValue(p, child)
+		default:
+			err = invalid(child.line, p, "unknown key")
+		}
+		if err != nil {
+			return cur, err
+		}
+	}
+	return cur, nil
+}
+
+func parseNewrepoDrift(n *node, cur NewrepoDriftConfig) (NewrepoDriftConfig, error) {
+	if !n.isMapping() {
+		return cur, invalid(n.line, "newrepo.drift", "must be a mapping")
+	}
+	var err error
+	for _, k := range sortedKeys(n.children) {
+		child, p := n.children[k], "newrepo.drift."+k
+		switch k {
+		case "enabled":
+			cur.Enabled, err = boolValue(p, child)
+		case "scripts":
+			cur.Scripts, err = listValue(p, child)
 		default:
 			err = invalid(child.line, p, "unknown key")
 		}
@@ -168,6 +202,11 @@ func validateNewrepo(c NewrepoConfig, line int) error {
 		}
 		if why := validProtectedPath(e); why != "" {
 			return invalid(line, "newrepo.gate.entry", "%s", why)
+		}
+	}
+	for _, e := range c.Drift.Scripts {
+		if why := validProtectedPath(e); why != "" {
+			return invalid(line, "newrepo.drift.scripts", "%s", why)
 		}
 	}
 	for wf := range c.Gate.Jobs {

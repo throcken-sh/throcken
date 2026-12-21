@@ -21,11 +21,15 @@ var defaultEntries = []string{
 
 type pkgInfo struct {
 	Scripts map[string]string
+	// Deps holds dependencies and devDependencies names.
+	Deps map[string]struct{}
 }
 
 func loadPackage(root string) pkgInfo {
 	var raw struct {
-		Scripts map[string]any `json:"scripts"`
+		Scripts      map[string]any `json:"scripts"`
+		Dependencies map[string]any `json:"dependencies"`
+		DevDeps      map[string]any `json:"devDependencies"`
 	}
 	data, err := os.ReadFile(filepath.Join(root, "package.json"))
 	if err != nil {
@@ -38,7 +42,14 @@ func loadPackage(root string) pkgInfo {
 	for k := range raw.Scripts {
 		scripts[k] = ""
 	}
-	return pkgInfo{Scripts: scripts}
+	deps := map[string]struct{}{}
+	for k := range raw.Dependencies {
+		deps[k] = struct{}{}
+	}
+	for k := range raw.DevDeps {
+		deps[k] = struct{}{}
+	}
+	return pkgInfo{Scripts: scripts, Deps: deps}
 }
 
 func exists(path string) bool {

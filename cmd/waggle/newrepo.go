@@ -17,7 +17,7 @@ import (
 )
 
 const newrepoUsage = `Usage: waggle newrepo check [--release] [--json] [PATH]
-  Run the new-repo gate check. PATH defaults to the current directory.
+  Run the new-repo checks (gate, config-drift). PATH defaults to the current directory.
   Exit 0 clean, 1 findings, 2 cannot run.
 
 Flags:
@@ -121,6 +121,10 @@ func fromHiveNewrepo(c config.NewrepoConfig) newrepo.Config {
 			NoDeployReason:  c.Gate.NoDeployReason,
 			MergeGate:       c.Gate.MergeGate,
 			ReleaseEvidence: c.Gate.ReleaseEvidence,
+		},
+		Drift: newrepo.DriftConfig{
+			Enabled: c.Drift.Enabled,
+			Scripts: c.Drift.Scripts,
 		},
 	}
 }

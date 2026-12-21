@@ -74,6 +74,11 @@ func TestNewrepoInvalid(t *testing.T) {
 		{"bad merge gate", "version: 1\nnewrepo:\n  gate:\n    merge_gate: gate.yml\n", "merge_gate"},
 		{"bad evidence", "version: 1\nnewrepo:\n  gate:\n    release_evidence: local\n", "release_evidence"},
 		{"bad workflow name", "version: 1\nnewrepo:\n  gate:\n    jobs:\n      release: gate\n", "newrepo.gate.jobs"},
+		{"drift not mapping", "version: 1\nnewrepo:\n  drift: true\n", "newrepo.drift"},
+		{"unknown drift key", "version: 1\nnewrepo:\n  drift:\n    foo: 1\n", "newrepo.drift.foo"},
+		{"quoted drift enabled", "version: 1\nnewrepo:\n  drift:\n    enabled: \"no\"\n", "newrepo.drift.enabled"},
+		{"absolute drift script", "version: 1\nnewrepo:\n  drift:\n    scripts: /tmp/drift.sh\n", "newrepo.drift.scripts"},
+		{"parent drift script", "version: 1\nnewrepo:\n  drift:\n    scripts: ../drift.sh\n", "newrepo.drift.scripts"},
 		{"absolute entry", "version: 1\nnewrepo:\n  gate:\n    entry: /tmp/gate.sh\n", "newrepo.gate.entry"},
 	}
 	for _, c := range bad {
@@ -83,5 +88,20 @@ func TestNewrepoInvalid(t *testing.T) {
 				t.Fatalf("err %v, want %q", err, c.want)
 			}
 		})
+	}
+}
+
+func TestNewrepoDriftDefaultAndMapping(t *testing.T) {
+	c := mustParse(t, "version: 1\n")
+	if !c.Newrepo.Drift.Enabled || len(c.Newrepo.Drift.Scripts) != 0 {
+		t.Fatalf("defaults = %+v", c.Newrepo.Drift)
+	}
+	c = mustParse(t, "version: 1\nnewrepo:\n  drift:\n    enabled: false\n    scripts: \"scripts/gate/auth-drift.ts, tools/drift.sh\"\n")
+	d := c.Newrepo.Drift
+	if d.Enabled || len(d.Scripts) != 2 || d.Scripts[0] != "scripts/gate/auth-drift.ts" || d.Scripts[1] != "tools/drift.sh" {
+		t.Fatalf("drift = %+v", d)
+	}
+	if !c.Newrepo.Gate.Enabled || !c.Newrepo.Enforce {
+		t.Fatalf("other defaults lost: %+v", c.Newrepo)
 	}
 }
