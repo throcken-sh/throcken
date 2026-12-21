@@ -159,3 +159,23 @@ func TestHookProjectPattern(t *testing.T) {
 		t.Fatal("invalid pattern allowed")
 	}
 }
+
+func TestHookInputLimit(t *testing.T) {
+	root := t.TempDir()
+	const request = `{"tool_name":"Bash","tool_input":{"command":"true"}}`
+	atLimit := request + strings.Repeat(" ", maxHookInput-len(request))
+	if got := hookRequest(t, root, atLimit); got != "" {
+		t.Fatalf("at limit: %s", got)
+	}
+	if got := hookRequest(t, root, atLimit+" "); got != "[input-too-large] PreToolUse request exceeds the 1 MiB input limit." {
+		t.Fatalf("over limit: %q", got)
+	}
+	b, err := os.ReadFile(filepath.Join(root, "waggle/bypass.jsonl"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var event struct{ Action, Rule string }
+	if json.Unmarshal(b, &event) != nil || event.Action != "block" || event.Rule != "input-too-large" {
+		t.Fatal(string(b))
+	}
+}

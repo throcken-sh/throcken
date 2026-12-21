@@ -19,6 +19,8 @@ import (
 	"github.com/waggle-sh/waggle/internal/rules"
 )
 
+const maxHookInput = 1 << 20 // 1 MiB
+
 const hookUsage = "Usage: waggle hook pretooluse [--repo <dir>]"
 
 func runHook(args []string, in io.Reader, out, errs io.Writer, getenv func(string) string) int {
@@ -118,7 +120,10 @@ func checkTool(in io.Reader, root, extra string, configData []byte) (*hook.Findi
 		Mode  string                     `json:"permission_mode"`
 		Input map[string]json.RawMessage `json:"tool_input"`
 	}
-	data, err := io.ReadAll(in)
+	data, err := io.ReadAll(io.LimitReader(in, maxHookInput+1))
+	if len(data) > maxHookInput {
+		return &hook.Finding{Rule: "input-too-large", Message: "PreToolUse request exceeds the 1 MiB input limit."}, false, nil
+	}
 	invalid := errors.New("invalid PreToolUse input")
 	if err != nil || !utf8.Valid(data) || json.Unmarshal(data, &event) != nil {
 		return nil, false, invalid
