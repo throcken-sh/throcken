@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "ticket_id": "T-189",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "full",
+  "directories": [
+    "cmd/waggle",
+    "internal/config",
+    "internal/newrepo"
+  ],
+  "claimed_at": "2026-12-21T13:52:54Z",
+  "expires_at": "2026-12-21T15:52:54Z",
+  "branches": [
+    "t-189"
+  ]
+}
