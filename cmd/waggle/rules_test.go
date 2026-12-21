@@ -12,13 +12,24 @@ import (
 	"github.com/waggle-sh/waggle/internal/layout"
 )
 
+func writeRuleFile(t *testing.T, root, file, body string) {
+	t.Helper()
+	path := filepath.Join(root, file)
+	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(body), 0644); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func ruleFixture(t *testing.T, root, file, fixture string) {
 	t.Helper()
 	data, err := os.ReadFile(filepath.Join("..", "..", "internal", "rules", "testdata", fixture))
 	if err != nil {
 		t.Fatal(err)
 	}
-	qWrite(t, root, file, string(data))
+	writeRuleFile(t, root, file, string(data))
 }
 
 func rulesCLI(t *testing.T, root, extra string, want int, args ...string) string {
@@ -69,9 +80,9 @@ func TestRulesLayers(t *testing.T) {
 	root := t.TempDir()
 	ruleFixture(t, root, projectRules, "layers/base.json")
 	ruleFixture(t, root, "later.json", "layers/extra-ok.json")
-	qWrite(t, root, layout.Config, "rules:\n  extra: later.json\n")
-	qWrite(t, root, "scripts/later.sh", "")
-	qWrite(t, root, "final.json", `{"version":1,"rules":[{"id":"rule-two","status":"enforced"}]}`)
+	writeRuleFile(t, root, layout.Config, "rules:\n  extra: later.json\n")
+	writeRuleFile(t, root, "scripts/later.sh", "")
+	writeRuleFile(t, root, "final.json", `{"version":1,"rules":[{"id":"rule-two","status":"enforced"}]}`)
 	rulesCLI(t, root, "final.json", 0, "check")
 	if got := rulesCLI(t, root, "final.json", 0, "list"); got != "rule-one\tproject\ta\tOne.\nrule-two\textra\ta\tTwo.\nrule-three\textra\ta\tThree.\n" {
 		t.Fatal(got)
@@ -108,7 +119,7 @@ func TestRulesInspect(t *testing.T) {
 	if got := rulesCLI(t, root, "", 0, "explain", "changelog-entry"); !strings.Contains(got, "Default launch clause: changelog") {
 		t.Fatal(got)
 	}
-	qWrite(t, root, layout.ControlDir+"/launch-template.json", `{"clauses":[]}`)
+	writeRuleFile(t, root, layout.ControlDir+"/launch-template.json", `{"clauses":[]}`)
 	if got := rulesCLI(t, root, "", 1, "check"); !strings.Contains(got, "V09 changelog-entry:") || !strings.Contains(got, "V13 index-check:") {
 		t.Fatal(got)
 	}
@@ -125,10 +136,18 @@ func TestRulesTemplateErrors(t *testing.T) {
 		body, code string
 		exit       int
 	}{{"[]", "E02", 1}, {"{", "E01", 2}} {
-		qWrite(t, root, layout.ControlDir+"/launch-template.json", tc.body)
+		writeRuleFile(t, root, layout.ControlDir+"/launch-template.json", tc.body)
 		got := rulesCLI(t, root, "", tc.exit, "check")
 		if !strings.Contains(got, "V03 r-c summary:") || !strings.Contains(got, tc.code+" <root>:") {
 			t.Fatal(got)
+		}
+	}
+}
+
+func TestRulesHelp(t *testing.T) {
+	for _, cmd := range []string{"list", "check", "summary", "explain"} {
+		if !strings.Contains(driftHelp(t, "rules"), cmd) || !strings.Contains(driftHelp(t, "rules", cmd), cmd) {
+			t.Errorf("missing help for rules %s", cmd)
 		}
 	}
 }

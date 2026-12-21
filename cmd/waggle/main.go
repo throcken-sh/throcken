@@ -153,6 +153,7 @@ func printUsage() { printUsageTo(os.Stdout) }
 
 // printUsageTo writes the usage to w.
 func printUsageTo(w io.Writer) {
+	// ROADMAP T-196: list rules here when site/content/cli.md gains its entry.
 	fmt.Fprintln(w, `waggle - task claims and a merge gate for AI coding agents on Git
 
 Usage:
@@ -167,7 +168,6 @@ Commands:
   claims    List held claims and directory leases, or check one: waggle claims [--mine] [--check <key>] [--json]
   sweep     Delete expired claims, re-render their issues and remember what it saw in refs/waggle/sweep-state: waggle sweep [--remote <name>] [--repo <owner/repo>] [--dry-run] [--json]
   next      Print the top task nobody holds, from Backlog.md, GitHub issues and Waggle task files; --claim claims it, trying the next on a lost race: waggle next [--claim] [--source s] [--json]
-  rules     Inspect the merged registry: waggle rules list | check | summary | explain <id>
   scope     Set the paths of your claim on a key, or clear them: waggle scope <key> --paths <a,b> [--json]
   renew     Renew every claim you hold in one push: waggle renew --mine [--ttl <duration>] [--json]
   release   Give back your claim for a <task|key> once its branch has merged [--json]
