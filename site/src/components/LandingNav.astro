@@ -1,9 +1,10 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
 
-// The landing-page header (T-169): the Throcken line mark beside the name, then
-// the page links. Pass `full` for the start page's complete link list.
-import ThrockenMark from './ThrockenMark.astro';
+// The landing-page header: the Throcken face mark beside the name, then the page
+// links. Pass `full` for the start page's complete link list. The mark is the
+// traced head of the mascot (public/brand/throcken/throcken-face.svg); the name
+// beside it labels the link, so the image is decorative.
 
 interface Props {
   full?: boolean;
@@ -12,7 +13,7 @@ const { full = false } = Astro.props;
 ---
 
 <nav class="lp-nav" aria-label="Main">
-  <a class="mark" href="/"><ThrockenMark class="mark-svg" />Throcken</a>
+  <a class="mark" href="/"><img class="mark-svg" src="/brand/throcken/throcken-face.svg" width="64" height="64" alt="" />Throcken</a>
   <a href="/docs/">Docs</a>
   {
     full && (
