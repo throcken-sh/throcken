@@ -8483,6 +8483,6 @@
 
 **Hive recommendation:** None; the Head Keeper gave this instruction directly.
 
-**Keeper choice:** Option 1, answered by the Head Keeper in Home chat on Orca item 350 (event e20149, about 10:00 PM Pacific Time on 2026-12-20), in the words "Skip the trial wait: Tag v0.1.10 as soon as it's green and drop the Dec 23 trial gate."
+**Keeper choice:** Option 1, answered by the Head Keeper in Home chat on Orca item 350 (event e20149, about 10:00 PM Pacific Time on 2026-12-20), choosing the option labeled "Skip the trial wait", whose text was "Tag v0.1.10 as soon as it's green and drop the Dec 23 trial gate."
 
-**Rationale:** This supersedes D-433's release timing only. v0.1.10 shipped on this basis: main c54378f held T-161 (#463) and T-135 (#464) with Product CI, the gate and the site green; the annotated tag v0.1.10 on c54378f passed release run 50740598475 (build, both smokes, draft), and the published release passed run 50741023324 (smoke-published) at 2026-12-21T06:12:03Z. Consumer bump PRs did not open; that gap is tracked separately.
+**Rationale:** This supersedes D-433's release timing only. v0.1.10 shipped on this basis: main c54378f held T-161 (#463) and T-135 (#464) with Product CI, the gate and the site green; the annotated tag v0.1.10 on c54378f passed release run 50740598475 (build, both smokes, draft), the release was published at 2026-12-21T06:12:03Z (release API publishedAt), and smoke-published in run 50741023324 passed at 2026-12-21T06:12:29Z (job completedAt). Consumer bump PRs did not open; that gap is tracked separately.
