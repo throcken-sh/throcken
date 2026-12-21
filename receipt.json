@@ -6,13 +6,14 @@
   "co_keepers": [],
   "role": "builder",
   "gate": "full",
-  "claimed_at": "2026-12-21T09:22:30Z",
+  "claimed_at": "2026-12-21T09:26:31Z",
   "branches": [
+    "waggle/T-179",
     "t-179-records"
   ],
-  "base_sha": "f814624818f9e0532d3f429f16f49eec74a12d0c",
-  "merged_sha": "e3a7af7fa3f6f26316f511be21b04ead49a16dd1",
-  "merged_at": "2026-12-21T09:22:07Z",
+  "base_sha": "e3a7af7fa3f6f26316f511be21b04ead49a16dd1",
+  "merged_sha": "c062289375cd582c3dc3500e2ebe9e721d5a8fa0",
+  "merged_at": "2026-12-21T09:34:32Z",
   "pr_number": null,
   "pr_author": null,
   "head_branch": null,
@@ -20,5 +21,5 @@
   "released_by": "paulternate",
   "status": "merged",
   "incomplete": false,
-  "merge_proof": "merged_tip"
+  "merge_proof": "binding"
 }
