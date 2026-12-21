@@ -1,0 +1,152 @@
+// SPDX-License-Identifier: Apache-2.0
+
+package main
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/waggle-sh/waggle/internal/layout"
+)
+
+const newrepoGateYML = "name: gate\non: pull_request\njobs:\n  gate:\n    runs-on: [self-hosted, self-hosted-ci]\n    steps:\n      - run: npm run gate\n"
+
+const newrepoDeployOK = `name: deploy
+on:
+  push:
+    branches: [main]
+jobs:
+  gate:
+    uses: ./.github/workflows/gate.yml
+  image:
+    needs: gate
+    runs-on: [self-hosted, ci-deploy]
+    steps:
+      - run: podman push img
+`
+
+func writeNewrepo(t *testing.T, root, rel, text string) {
+	t.Helper()
+	path := filepath.Join(root, rel)
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func passingNewrepo(t *testing.T) string {
+	t.Helper()
+	root := t.TempDir()
+	writeNewrepo(t, root, "package.json", `{"scripts":{"gate":"x"}}`)
+	writeNewrepo(t, root, ".github/workflows/gate.yml", newrepoGateYML)
+	writeNewrepo(t, root, ".github/workflows/deploy.yml", newrepoDeployOK)
+	return root
+}
+
+func runNewrepoCLI(t *testing.T, want int, args ...string) (string, string) {
+	t.Helper()
+	var out, errb strings.Builder
+	code := runMain(append([]string{"newrepo"}, args...), nil, &out, &errb, func(string) string { return "" })
+	if code != want {
+		t.Fatalf("%v: exit %d, want %d\nstdout: %s\nstderr: %s", args, code, want, out.String(), errb.String())
+	}
+	return out.String(), errb.String()
+}
+
+func TestNewrepoUsage(t *testing.T) {
+	runNewrepoCLI(t, exitUsage)
+	runNewrepoCLI(t, 0, "-h")
+	runNewrepoCLI(t, exitUsage, "lint")
+	runNewrepoCLI(t, exitUsage, "check", t.TempDir(), "extra")
+	runNewrepoCLI(t, exitUsage, "check", filepath.Join(t.TempDir(), "missing"))
+}
+
+func TestNewrepoCheckPassAndFail(t *testing.T) {
+	root := passingNewrepo(t)
+	out, _ := runNewrepoCLI(t, 0, "check", root)
+	if !strings.Contains(out, "PASS") || !strings.Contains(out, "gate:") {
+		t.Fatalf("pass output: %s", out)
+	}
+	empty := t.TempDir()
+	out, _ = runNewrepoCLI(t, 1, "check", empty)
+	if !strings.Contains(out, "FAIL") {
+		t.Fatalf("fail output: %s", out)
+	}
+}
+
+func TestNewrepoJSONAndAdvisory(t *testing.T) {
+	root := passingNewrepo(t)
+	out, _ := runNewrepoCLI(t, 0, "check", "--json", root)
+	var body struct {
+		Enforce bool `json:"enforce"`
+		Results []struct {
+			Check  string `json:"check"`
+			Status string `json:"status"`
+			Detail string `json:"detail"`
+		} `json:"results"`
+	}
+	if err := json.Unmarshal([]byte(out), &body); err != nil {
+		t.Fatal(err)
+	}
+	if !body.Enforce || len(body.Results) != 1 || body.Results[0].Check != "gate" || body.Results[0].Status != "PASS" {
+		t.Fatalf("%+v", body)
+	}
+
+	writeNewrepo(t, root, layout.Config, "version: 1\nnewrepo:\n  enforce: false\n")
+	writeNewrepo(t, root, ".github/workflows/deploy.yml", strings.Replace(newrepoDeployOK, "    needs: gate\n", "", 1))
+	out, _ = runNewrepoCLI(t, 0, "check", root)
+	if !strings.Contains(out, "FAIL") || !strings.Contains(out, "advisory:") {
+		t.Fatalf("advisory: %s", out)
+	}
+}
+
+func TestNewrepoUnknownFailsOnlyInRelease(t *testing.T) {
+	root := t.TempDir()
+	writeNewrepo(t, root, "package.json", `{"scripts":{"gate":"x"}}`)
+	writeNewrepo(t, root, ".github/workflows/gate.yml", newrepoGateYML)
+	out, _ := runNewrepoCLI(t, 0, "check", root)
+	if !strings.Contains(out, "UNKNOWN") {
+		t.Fatalf("%s", out)
+	}
+	runNewrepoCLI(t, 1, "check", "--release", root)
+}
+
+func TestNewrepoLoadsConfigMapping(t *testing.T) {
+	root := t.TempDir()
+	writeNewrepo(t, root, "package.json", `{"scripts":{"gate":"x"}}`)
+	writeNewrepo(t, root, ".github/workflows/gate.yml", newrepoGateYML)
+	writeNewrepo(t, root, layout.Config, `version: 1
+newrepo:
+  gate:
+    deploys: false
+    no_deploy_reason: "Vercel deploys main after the merge gate"
+    merge_gate: "gate.yml:gate"
+`)
+	out, _ := runNewrepoCLI(t, 0, "check", root)
+	if !strings.Contains(out, "declared no deploys") {
+		t.Fatalf("%s", out)
+	}
+}
+
+func TestNewrepoInvalidConfig(t *testing.T) {
+	root := t.TempDir()
+	writeNewrepo(t, root, layout.Config, "version: 1\nnewrepo:\n  extra: 1\n")
+	_, errb := runNewrepoCLI(t, exitUsage, "check", root)
+	if !strings.Contains(errb, "newrepo.extra") {
+		t.Fatalf("%s", errb)
+	}
+}
+
+func TestNewrepoDisabledGate(t *testing.T) {
+	root := t.TempDir()
+	writeNewrepo(t, root, layout.Config, "version: 1\nnewrepo:\n  gate:\n    enabled: false\n")
+	out, _ := runNewrepoCLI(t, 0, "check", "--json", root)
+	if !strings.Contains(out, `"results": []`) {
+		t.Fatalf("%s", out)
+	}
+}
