@@ -5,20 +5,20 @@
   "keeper_id": "paulternate",
   "co_keepers": [],
   "role": "builder",
-  "gate": "light",
-  "claimed_at": "2026-12-21T17:14:54Z",
+  "gate": "full",
+  "claimed_at": "2026-12-21T19:14:45Z",
   "branches": [
-    "t-192"
+    "t-192-records"
   ],
-  "base_sha": null,
-  "merged_sha": null,
-  "merged_at": null,
-  "pr_number": null,
-  "pr_author": null,
-  "head_branch": null,
+  "base_sha": "5b4c7528275d16ae076a7dc7ff0831869b1b4b24",
+  "merged_sha": "f0ea0ed672fb349b0cd8ab5b0c0adae6ed0a55bc",
+  "merged_at": "2026-12-21T19:24:54Z",
+  "pr_number": 507,
+  "pr_author": "paulternate",
+  "head_branch": "t-192-records",
   "approvers": [],
   "released_by": "paulternate",
-  "status": "unmerged",
+  "status": "merged",
   "incomplete": false,
-  "merge_proof": "none"
+  "merge_proof": "forge"
 }
