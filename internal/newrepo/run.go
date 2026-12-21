@@ -4,12 +4,15 @@ package newrepo
 
 import "path/filepath"
 
-// Run executes the enabled checks against root. T-188 runs the gate check.
+// Run executes the enabled checks against root. The gate check is T-188, config-drift is T-189.
 func Run(root string, release bool, cfg Config) []Result {
 	root = filepath.Clean(root)
 	var out []Result
 	if cfg.Gate.Enabled {
 		out = append(out, checkGate(root, release, cfg))
+	}
+	if cfg.Drift.Enabled {
+		out = append(out, checkConfigDrift(root, release, cfg))
 	}
 	return out
 }

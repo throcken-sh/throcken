@@ -93,7 +93,8 @@ func TestNewrepoJSONAndAdvisory(t *testing.T) {
 	if err := json.Unmarshal([]byte(out), &body); err != nil {
 		t.Fatal(err)
 	}
-	if !body.Enforce || len(body.Results) != 1 || body.Results[0].Check != "gate" || body.Results[0].Status != "PASS" {
+	if !body.Enforce || len(body.Results) != 2 || body.Results[0].Check != "gate" || body.Results[0].Status != "PASS" ||
+		body.Results[1].Check != "config-drift" || body.Results[1].Status != "NA" {
 		t.Fatalf("%+v", body)
 	}
 
@@ -144,9 +145,29 @@ func TestNewrepoInvalidConfig(t *testing.T) {
 
 func TestNewrepoDisabledGate(t *testing.T) {
 	root := t.TempDir()
-	writeNewrepo(t, root, layout.Config, "version: 1\nnewrepo:\n  gate:\n    enabled: false\n")
+	writeNewrepo(t, root, layout.Config, "version: 1\nnewrepo:\n  gate:\n    enabled: false\n  drift:\n    enabled: false\n")
 	out, _ := runNewrepoCLI(t, 0, "check", "--json", root)
 	if !strings.Contains(out, `"results": []`) {
 		t.Fatalf("%s", out)
+	}
+}
+
+func TestNewrepoConfigDriftFromConfig(t *testing.T) {
+	root := passingNewrepo(t)
+	writeNewrepo(t, root, "package.json", `{"scripts":{"gate":"x"},"dependencies":{"better-auth":"1"}}`)
+	out, _ := runNewrepoCLI(t, 1, "check", root)
+	if !strings.Contains(out, "FAIL    config-drift: app has auth but no config-drift or auth-drift script") {
+		t.Fatalf("no script: %s", out)
+	}
+	writeNewrepo(t, root, "tools/compare.ts", "")
+	writeNewrepo(t, root, layout.Config, "version: 1\nnewrepo:\n  drift:\n    scripts: tools/compare.ts\n")
+	out, _ = runNewrepoCLI(t, 0, "check", root)
+	if !strings.Contains(out, "PASS    config-drift: tools/compare.ts") {
+		t.Fatalf("mapped: %s", out)
+	}
+	writeNewrepo(t, root, layout.Config, "version: 1\nnewrepo:\n  drift:\n    enabled: false\n")
+	out, _ = runNewrepoCLI(t, 0, "check", root)
+	if strings.Contains(out, "config-drift") {
+		t.Fatalf("disabled: %s", out)
 	}
 }

@@ -50,6 +50,7 @@ func repoDeploy(t *testing.T, deploy string) string {
 
 func gateStatus(t *testing.T, root string, release bool, cfg Config) Result {
 	t.Helper()
+	cfg.Drift.Enabled = false
 	out := Run(root, release, cfg)
 	if len(out) != 1 {
 		t.Fatalf("results = %+v", out)
@@ -437,6 +438,7 @@ func TestReleaseEvidenceExternalSkipsTheReport(t *testing.T) {
 func TestDisabledGateCheckIsOmitted(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.Gate.Enabled = false
+	cfg.Drift.Enabled = false
 	if out := Run(t.TempDir(), false, cfg); len(out) != 0 {
 		t.Fatalf("%+v", out)
 	}
