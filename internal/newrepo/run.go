@@ -1,0 +1,29 @@
+// SPDX-License-Identifier: Apache-2.0
+
+package newrepo
+
+import "path/filepath"
+
+// Run executes the enabled checks against root. T-188 runs the gate check.
+func Run(root string, release bool, cfg Config) []Result {
+	root = filepath.Clean(root)
+	var out []Result
+	if cfg.Gate.Enabled {
+		out = append(out, checkGate(root, release, cfg))
+	}
+	return out
+}
+
+// Failed reports whether results should fail the process. UNKNOWN fails
+// only in release mode. Advisory configs never fail.
+func Failed(results []Result, release, enforce bool) bool {
+	if !enforce {
+		return false
+	}
+	for _, r := range results {
+		if r.Status == "FAIL" || (release && r.Status == "UNKNOWN") {
+			return true
+		}
+	}
+	return false
+}

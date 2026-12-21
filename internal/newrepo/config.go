@@ -1,0 +1,55 @@
+// SPDX-License-Identifier: Apache-2.0
+
+package newrepo
+
+// Config is the new-repo check mapping. Empty values mean the scaffold
+// defaults. Enforce defaults to true when a caller uses DefaultConfig.
+type Config struct {
+	Enforce bool
+	Gate    GateConfig
+}
+
+// GateConfig maps a repo whose gate lives outside the scaffold layout.
+type GateConfig struct {
+	// Enabled runs the gate check. Default true.
+	Enabled bool
+	// Entry lists extra gate entry paths, or npm:<script> names.
+	Entry []string
+	// Jobs maps a workflow file name to the job ids that are the gate.
+	// Every listed job must sit in a deploy job's needs chain.
+	Jobs map[string][]string
+	// DeployJobs maps a workflow file name to jobs treated as deploys even
+	// when their steps hide the deploy.
+	DeployJobs map[string][]string
+	// Exempt maps "workflow:job" to a reason. A blank reason fails.
+	Exempt map[string]string
+	// Deploys is false when the repo declares it does not deploy from Actions.
+	// Nil means the key is unset.
+	Deploys *bool
+	// NoDeployReason is required when Deploys is false.
+	NoDeployReason string
+	// MergeGate names the pull-request job that protects production, as
+	// workflow.yml:job.
+	MergeGate string
+	// ReleaseEvidence "external" skips the committed release report.
+	ReleaseEvidence string
+}
+
+// DefaultConfig is the mapping used when no newrepo section is present.
+func DefaultConfig() Config {
+	return Config{
+		Enforce: true,
+		Gate:    GateConfig{Enabled: true},
+	}
+}
+
+// Result is one check outcome. Status is PASS, FAIL, UNKNOWN or NA.
+type Result struct {
+	Check  string `json:"check"`
+	Status string `json:"status"`
+	Detail string `json:"detail"`
+}
+
+func result(name, status, detail string) Result {
+	return Result{Check: name, Status: status, Detail: detail}
+}
