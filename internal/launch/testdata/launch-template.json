@@ -1,0 +1,22 @@
+{
+  "_doc": "Sanitized launch template fixture. Same clause keys and selectors as the version 1 operator file, with generic hosts, repos and clause text.",
+  "version": 1,
+  "blocked_repos": ["blocked-one", "blocked-two"],
+  "hosts": ["host-a", "host-b"],
+  "account_kinds": ["ios", "browser", "chrome", "web-verification"],
+  "clauses": [
+    {"id": "scope", "rule": "workers-stay-in-scope", "text": "Work only in the assigned worktree and only on item {item}. Read the target repo's own instructions first. If the work needs anything outside that scope, stop and report to the coordinator.", "require": "item \\d+"},
+    {"id": "portable", "rule": "portable-jobs", "text": "This brief does not depend on any model or host. Inputs: the paths and links above. Permissions: only what the brief grants, ask the coordinator before anything else. Acceptance: you are done when the check named in the task passes, and you report its result. Checkpoints: at each milestone post a task-update note on item {item} so another model or host can resume from the record.", "require": "Acceptance: you are done"},
+    {"id": "heavy-job", "rule": "heavy-jobs-through-lock", "text": "Run every heavy job (Simulator, UI tests, full test suites, image builds, Playwright e2e) through ~/.example/heavy-job <label> -- <command>. Never start one directly.", "require": "heavy-job"},
+    {"id": "no-attribution", "rule": "no-ai-attribution", "text": "Never put AI attribution, model or vendor names, author identity fields, session IDs or AI trailers in commits, PR titles or bodies, review text, code comments or docs. No Co-Authored-By lines.", "require": "AI attribution"},
+    {"id": "signoff", "rule": "dco-signoff", "text": "Sign off every commit (git commit -s) as Example Keeper <keeper@example.test>, as both author and committer. Use the keeper-login forge login.", "require": "example.test"},
+    {"id": "pr-ownership", "rule": "worker-owns-pr", "text": "When the work is code, open a PR and own it until it is ready: green checks, review findings fixed, and a request for an independent review. Do not merge. Never push to main.", "require": "own it until"},
+    {"id": "holds", "rule": "respect-holds", "text": "Before acting, check ops/holds.yaml and the open items for a hold on this repo or PR. If one applies, stop and report it. Never bypass a refusal.", "require": "ops/holds\\.yaml"},
+    {"id": "secrets", "rule": "never-print-secrets", "text": "Never print or commit secrets. Read vault values only through ~/.example/op-cached.", "require": "op-cached"},
+    {"id": "voice", "rule": "plain-voice", "text": "Write in plain sentences: no em dashes, conclusion first.", "require": "no em dashes"},
+    {"id": "review-independence", "rule": "review-independence", "review": true, "text": "You are the independent reviewer. You must not be the author's model or session. Check the exact head, record the verdict before posting, and post only the opaque marker and findings.", "require": "independent reviewer"},
+    {"id": "test-accounts", "rule": "shared-test-accounts", "kinds_from": "account_kinds", "text": "Shared test accounts: Apple ID apple@example.test and Google account google@example.test. You never hold their passwords. If a Simulator needs a sign-in, report that as a blocker instead of trying.", "require": "apple@example\\.test"},
+    {"id": "mobile-gate", "rule": "mobile-automated-test-gate", "kinds": ["ios"], "text": "Mobile work ships only through the automated gate: Simulator UI tests via xcodebuild with DEVELOPER_DIR=/opt/developer, plus the tablet where supported. Use native navigation and gestures. Record results on the item.", "require": "DEVELOPER_DIR"},
+    {"id": "hive", "rule": "hive-trailer", "repos": ["hive"], "text": "Hive commits carry a Hive-Ticket trailer. Do not edit .hive/records or .hive/control.", "require": "Hive-Ticket"}
+  ]
+}
