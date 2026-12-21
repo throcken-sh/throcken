@@ -26,22 +26,22 @@ func Parse(command string) []Command {
 func parseCommands(command string) []Command {
 	tokens, err := tokenize(command)
 	var groups [][]string
-	if err != nil {
-		// The Python hook falls back to a plain split and treats the
-		// result as one command, so separators in the raw text stay words.
-		groups = [][]string{strings.Fields(command)}
-	} else {
-		cur := []string{}
-		for _, tok := range tokens {
-			if isSeparator(tok) {
-				groups = append(groups, cur)
-				cur = []string{}
-				continue
-			}
-			cur = append(cur, tok)
+	cur := []string{}
+	for _, tok := range tokens {
+		if isSeparator(tok) {
+			groups = append(groups, cur)
+			cur = []string{}
+			continue
 		}
-		groups = append(groups, cur)
+		cur = append(cur, tok)
 	}
+	if err != nil {
+		// The Python hook keeps groups already closed by a separator, then
+		// replaces the unfinished group with a plain split of the whole
+		// input, so separators in the raw text stay words.
+		cur = strings.Fields(command)
+	}
+	groups = append(groups, cur)
 
 	var out []Command
 	for _, words := range groups {

@@ -270,6 +270,138 @@
       "command": "merge-wrapper.sh pr merge 4 --merge",
       "verdict": "deny",
       "rule": "wrong-account-merge"
+    },
+    {
+      "source": "review.parity.completed_group_before_quote_error",
+      "command": "echo first; echo \"unfinished",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "review.parity.completed_deny_before_quote_error",
+      "command": "orca orchestration worker-start --spec x; echo \"unfinished",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "review.parity.backslash_dollar_in_double_quotes",
+      "command": "echo \"cost: \\$5\"",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "review.bypass.env_prefix",
+      "command": "env FOO=1 BAR=2 orca orchestration worker-start --spec x",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "review.bypass.env_flag_not_skipped",
+      "command": "env -i orca orchestration worker-start --spec x",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "review.bypass.assignment_then_env",
+      "command": "FOO=1 env BAR=2 orca orchestration worker-start --spec x",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "review.bypass.subshell_glued",
+      "command": "(orca orchestration worker-start --spec x)",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "review.bypass.subshell_spaced",
+      "command": "( orca orchestration worker-start --spec x )",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "review.bypass.subshell_chain",
+      "command": "(cd /tmp && orca orchestration worker-start --spec x)",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "review.bypass.semicolon_chain",
+      "command": "echo hi; orca orchestration worker-start --spec x",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "review.bypass.and_chain",
+      "command": "true && orca orchestration worker-start --spec x",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "review.bypass.or_chain",
+      "command": "false || orca orchestration worker-start --spec x",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "review.bypass.mixed_chain",
+      "command": "echo hi && echo there || orca orchestration worker-start --spec x",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "review.bypass.dollar_substitution",
+      "command": "echo $(orca orchestration worker-start --spec x)",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "review.bypass.backtick_substitution",
+      "command": "echo `orca orchestration worker-start --spec x`",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "review.bypass.quoted_heredoc",
+      "command": "cat <<'EOF'\norca orchestration worker-start --spec x\nEOF",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "review.bypass.unquoted_heredoc",
+      "command": "cat <<EOF\norca orchestration worker-start --spec x\nEOF",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "review.bypass.heredoc_allow",
+      "command": "cat <<'EOF'\necho hi\nEOF",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "review.bypass.line_continuation_splits_word",
+      "command": "orca orchestration \\\nworker-start --spec x",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "review.bypass.line_continuation_then_chain",
+      "command": "echo hi \\\n&& orca orchestration worker-start --spec x",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "review.bypass.absolute_orca_path",
+      "command": "/usr/bin/orca orchestration worker-start --spec x",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "review.bypass.absolute_orca_check",
+      "command": "/opt/bin/orca orchestration check",
+      "verdict": "allow",
+      "rule": ""
     }
   ]
 }

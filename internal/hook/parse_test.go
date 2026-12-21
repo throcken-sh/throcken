@@ -121,6 +121,29 @@ func TestParseFallsBackWhenQuotesDoNotClose(t *testing.T) {
 	}
 }
 
+func TestParseKeepsCompletedGroupsWhenLaterQuoteFails(t *testing.T) {
+	got := Parse(`echo first; echo "unfinished`)
+	want := []Command{
+		{Words: []string{"echo", "first"}},
+		{Words: []string{"echo", "first;", "echo", `"unfinished`}},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %#v, want %#v", got, want)
+	}
+	denied := Parse(`orca orchestration worker-start --spec x; echo "unfinished`)
+	if len(denied) < 1 || !rawStart(denied[0].Words) {
+		t.Fatalf("completed worker-start was dropped: %#v", denied)
+	}
+}
+
+func TestParseKeepsBackslashBeforeDollarInDoubleQuotes(t *testing.T) {
+	got := Parse(`echo "cost: \$5"`)
+	want := []Command{{Words: []string{"echo", `cost: \$5`}}}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %#v, want %#v", got, want)
+	}
+}
+
 func TestTokenizeMatchesHookLexer(t *testing.T) {
 	cases := []struct {
 		in   string
@@ -134,6 +157,9 @@ func TestTokenizeMatchesHookLexer(t *testing.T) {
 		{`echo "a;b"`, []string{"echo", "a;b"}},
 		{`echo a\;b`, []string{"echo", "a;b"}},
 		{`echo "a\"b"`, []string{"echo", `a"b`}},
+		{`echo "cost: \$5"`, []string{"echo", `cost: \$5`}},
+		{`echo "a\\b"`, []string{"echo", `a\b`}},
+		{`echo "a\$b"`, []string{"echo", `a\$b`}},
 		{"echo hi #comment", []string{"echo", "hi"}},
 		{"echo hi#x", []string{"echo", "hi"}},
 		{"echo ''", []string{"echo", ""}},

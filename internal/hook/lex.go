@@ -46,7 +46,7 @@ func tokenize(command string) ([]string, error) {
 		}
 		tok, next, err := readWord(command, i)
 		if err != nil {
-			return nil, err
+			return tokens, err
 		}
 		tokens = append(tokens, tok)
 		i = next
@@ -93,12 +93,12 @@ func readWord(command string, i int) (string, int, error) {
 						return "", 0, fmt.Errorf("no escaped character")
 					}
 					next := command[i+1]
-					if next == '$' || next == '`' || next == '"' || next == '\\' || next == '\n' {
-						b.WriteByte(next)
-					} else {
+					// Python shlex keeps the backslash inside double quotes
+					// unless it escapes the quote or another backslash.
+					if next != '"' && next != '\\' {
 						b.WriteByte('\\')
-						b.WriteByte(next)
 					}
+					b.WriteByte(next)
 					i += 2
 					continue
 				}
