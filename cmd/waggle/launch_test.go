@@ -95,6 +95,74 @@ func TestLaunchLintUsageAndJSON(t *testing.T) {
 	}
 }
 
+func TestLaunchLintReviewAliasesRequireIndependence(t *testing.T) {
+	root, _ := launchFixture(t)
+	tpl, err := launch.Load(filepath.Join(root, layout.ControlDir, "launch-template.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var clause launch.Clause
+	for _, c := range tpl.Clauses {
+		if c.ID == "review-independence" {
+			clause = c
+		}
+	}
+	if clause.ID == "" {
+		t.Fatal("missing review-independence")
+	}
+	line := "- " + strings.ReplaceAll(clause.Text, "{item}", "1")
+	for _, kind := range []string{"pr-review", "security-review"} {
+		body, used := launch.Assemble(tpl, kind, "org/hq", "new-child", "host-a", 1, "Add a check to the harness")
+		found := false
+		for _, id := range used {
+			if id == "review-independence" {
+				found = true
+			}
+		}
+		if !found {
+			t.Fatalf("%s assembled without review-independence", kind)
+		}
+		var kept []string
+		for _, l := range strings.Split(body, "\n") {
+			if l != line {
+				kept = append(kept, l)
+			}
+		}
+		brief := filepath.Join(root, kind+".txt")
+		if err := os.WriteFile(brief, []byte(strings.Join(kept, "\n")), 0644); err != nil {
+			t.Fatal(err)
+		}
+		out, _ := launchCLI(t, 1, "lint", "--kind", kind, "--brief", brief, "--repo-root", root)
+		if !strings.Contains(out, "clause-missing: review-independence") {
+			t.Fatalf("%s: %q", kind, out)
+		}
+	}
+}
+
+func TestLaunchLintHeaderWorktreeRoundTrips(t *testing.T) {
+	root, _ := launchFixture(t)
+	tpl, err := launch.Load(filepath.Join(root, layout.ControlDir, "launch-template.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	base := t.TempDir()
+	spaced := base + " tree"
+	if err := os.MkdirAll(spaced, 0755); err != nil {
+		t.Fatal(err)
+	}
+	for _, wt := range []string{spaced, "path:~/"} {
+		body, _ := launch.Assemble(tpl, "build", "org/hq", wt, "host-a", 1, "Add a check to the harness")
+		brief := filepath.Join(root, "wt-brief.txt")
+		if err := os.WriteFile(brief, []byte(body), 0644); err != nil {
+			t.Fatal(err)
+		}
+		out, errb := launchCLI(t, 0, "lint", "--kind", "build", "--brief", brief, "--repo-root", root)
+		if out != "" {
+			t.Fatalf("%s: stdout %q stderr %q", wt, out, errb)
+		}
+	}
+}
+
 func TestLaunchHelp(t *testing.T) {
 	var out, errb strings.Builder
 	if code := runMain([]string{"launch", "-h"}, nil, &out, &errb, os.Getenv); code != 0 || !strings.Contains(out.String(), "Usage: waggle launch lint") {

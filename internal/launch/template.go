@@ -29,14 +29,15 @@ type Clause struct {
 
 // Template is a version 1 launch template.
 type Template struct {
-	File         string
-	Doc          string   `json:"_doc"`
-	Version      int      `json:"version"`
-	BlockedRepos []string `json:"blocked_repos"`
-	Hosts        []string `json:"hosts"`
-	AccountKinds []string `json:"account_kinds"`
-	Clauses      []Clause `json:"clauses"`
-	lists        map[string][]string
+	File           string
+	Doc            string   `json:"_doc"`
+	Version        int      `json:"version"`
+	BlockedRepos   []string `json:"blocked_repos"`
+	BlockedMessage string   `json:"blocked_message"`
+	Hosts          []string `json:"hosts"`
+	AccountKinds   []string `json:"account_kinds"`
+	Clauses        []Clause `json:"clauses"`
+	lists          map[string][]string
 }
 
 // Load reads a launch template from path.
@@ -100,9 +101,27 @@ func (t *Template) list(name string) []string {
 	return nil
 }
 
-// IsReview reports whether kind is a review kind.
-func IsReview(kind string) bool {
+// routeKind maps a launch kind onto the kind the clause selector uses.
+// Aliases match the reference lint: pr-review routes to review, and
+// security-review routes to review-high-stakes.
+func routeKind(kind string) string {
+	switch kind {
+	case "pr-review":
+		return "review"
+	case "security-review":
+		return "review-high-stakes"
+	default:
+		return kind
+	}
+}
+
+func isReviewName(kind string) bool {
 	return kind == "review" || strings.HasPrefix(kind, "review-")
+}
+
+// IsReview reports whether kind is a review kind, including routed aliases.
+func IsReview(kind string) bool {
+	return isReviewName(kind) || isReviewName(routeKind(kind))
 }
 
 // RepoName returns the last path segment of repo, lowercased.

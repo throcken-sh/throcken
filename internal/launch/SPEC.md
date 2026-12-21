@@ -14,6 +14,7 @@ One JSON object. Default path `.waggle/control/launch-template.json`.
 | `_doc` | string | no | Free text for readers. |
 | `version` | integer | no | When present, must be `1`. |
 | `blocked_repos` | array of strings | no | Repo names that refuse a launch. Matched against the last path segment, case insensitive. |
+| `blocked_message` | string | no | Finding text for a blocked repo. `{repo}` is replaced with the repo argument. The default is generic. A project file may supply its own wording. |
 | `hosts` | array of strings | yes | Host names the lint accepts. |
 | `account_kinds` | array of strings | no | Kind names a clause can pull in with `kinds_from`. |
 | `clauses` | array | yes | Default clauses, in emit order. |
@@ -31,7 +32,7 @@ Unknown keys are kept and ignored.
 | `kinds` | array of strings | no | Clause applies only to these kinds. |
 | `kinds_from` | string | no | Name of a top-level string array used as `kinds`. |
 | `repos` | array of strings | no | Clause applies when the repo name contains one of these substrings. |
-| `review` | boolean | no | When true, the clause applies only to review kinds (`review` or `review-*`). |
+| `review` | boolean | no | When true, the clause applies only to review kinds. |
 
 The registry and the template validate each other: every class b rule names a clause, and every clause names a class b rule. That check stays in `waggle rules check`.
 
@@ -58,7 +59,7 @@ Errors, with the same text the Python lint uses:
 
 | Finding | Condition |
 |---|---|
-| `task-text: task text is too short to brief a worker` | stripped task shorter than 12 characters |
+| `task-text: task text is too short to brief a worker` | stripped task shorter than 12 Unicode code points |
 | `no-ai-attribution: the task text contains AI attribution wording` | task matches attribution wording |
 | `plain-voice: the task text contains an em or en dash` | task contains U+2014 or U+2013 |
 | `clause-missing: ID (rule RULE)` | required clause line absent or `require` does not match |
@@ -66,7 +67,7 @@ Errors, with the same text the Python lint uses:
 | `explicit-worktree-and-item: unknown worktree W` | worktree is not a known selector, prefix, or absolute path |
 | `explicit-worktree-and-item: W must be an absolute path` | `path:` value is not absolute |
 | `explicit-worktree-and-item: item must be a positive number` | item missing or less than 1 |
-| the blocked-repos line from the Python lint, naming the repo | repo name is in `blocked_repos` |
+| `blocked-repos: ...` naming the repo | repo name is in `blocked_repos`. The text is `blocked_message` when the template sets it, otherwise a generic default. |
 | `brief-paths-exist: worktree P does not exist on H` | explicit worktree directory is absent |
 | `brief-paths-exist: P does not exist on H` | named path is absent |
 
@@ -88,7 +89,7 @@ Clause lines are checked against the template root (the repository that holds th
 
 ## 5. Review kinds
 
-A kind is a review when it is `review` or starts with `review-`. Review clauses are omitted for other kinds.
+A kind is a review when it is `review`, starts with `review-`, or routes to one of those names. `pr-review` routes to `review`. `security-review` routes to `review-high-stakes`. Review clauses are omitted for other kinds.
 
 ## 6. What this row does not do
 

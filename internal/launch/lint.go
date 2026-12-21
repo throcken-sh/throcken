@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"unicode/utf8"
 )
 
 var (
@@ -91,12 +92,12 @@ func pyQuote(s string) string {
 	return "'" + strings.ReplaceAll(s, "'", `\'`) + "'"
 }
 
-func worktreeDir(worktree string) string {
+func (in Input) worktreeDir(worktree string) string {
 	if filepath.IsAbs(worktree) {
 		return worktree
 	}
 	if strings.HasPrefix(worktree, "path:") {
-		return worktree[5:]
+		return in.expand(worktree[5:])
 	}
 	return ""
 }
@@ -201,8 +202,19 @@ func checkPaths(in Input, text string, bases []string) (missing, unchecked []str
 	return missing, unchecked
 }
 
-func blockedLine(repo string) string {
-	return fmt.Sprintf("blocked-repos: %s needs Paul's OK before anyone works on it", repo)
+func blockedLine(t *Template, repo string) string {
+	msg := ""
+	if t != nil {
+		msg = strings.TrimSpace(t.BlockedMessage)
+	}
+	if msg == "" {
+		msg = "{repo} is blocked and needs an approver before anyone works on it"
+	}
+	msg = strings.ReplaceAll(msg, "{repo}", repo)
+	if strings.HasPrefix(msg, "blocked-repos:") {
+		return msg
+	}
+	return "blocked-repos: " + msg
 }
 
 // Lint checks a brief against the template. Required clauses come from kind
@@ -210,7 +222,7 @@ func blockedLine(repo string) string {
 func Lint(in Input) Result {
 	var errors, warnings []string
 	task := in.Task
-	if len(strings.TrimSpace(task)) < minTask {
+	if utf8.RuneCountInString(strings.TrimSpace(task)) < minTask {
 		errors = append(errors, "task-text: task text is too short to brief a worker")
 	} else if !acceptance.MatchString(task) {
 		warnings = append(warnings, "portable-jobs: the task text names no acceptance check")
@@ -255,17 +267,14 @@ func Lint(in Input) Result {
 	if !contains(in.Template.Hosts, in.Host) {
 		errors = append(errors, fmt.Sprintf("host: %s is not one of %s", in.Host, strings.Join(in.Template.Hosts, ", ")))
 	}
-	wt := worktreeDir(in.Worktree)
-	if wt != "" && strings.HasPrefix(in.Worktree, "path:") {
-		wt = in.expand(wt)
-	}
+	wt := in.worktreeDir(in.Worktree)
 	if !knownWorktree(in.Worktree) {
 		errors = append(errors, fmt.Sprintf("explicit-worktree-and-item: unknown worktree %s", pyQuote(in.Worktree)))
-	} else if strings.HasPrefix(in.Worktree, "path:") && !filepath.IsAbs(worktreeDir(in.Worktree)) {
+	} else if strings.HasPrefix(in.Worktree, "path:") && !filepath.IsAbs(wt) {
 		errors = append(errors, fmt.Sprintf("explicit-worktree-and-item: %s must be an absolute path", pyQuote(in.Worktree)))
 	}
 	if contains(in.Template.BlockedRepos, RepoName(in.Repo)) {
-		errors = append(errors, blockedLine(in.Repo))
+		errors = append(errors, blockedLine(in.Template, in.Repo))
 	}
 	local := in.Local
 	if local == "" {
@@ -304,17 +313,51 @@ func Lint(in Input) Result {
 }
 
 // ParseHeader reads Item, Repo, Worktree, Host and Kind from an assembled brief.
+// Fields are split on the header delimiters so a worktree path may contain spaces.
 func ParseHeader(brief string) (item int, repo, worktree, host, kind string, ok bool) {
 	line, _, _ := strings.Cut(brief, "\n")
-	var n int
-	if _, err := fmt.Sscanf(line, "Item %d. Repo %s Worktree %s Host %s Kind %s", &n, &repo, &worktree, &host, &kind); err != nil {
+	line = strings.TrimSuffix(line, "\r")
+	const (
+		pItem = "Item "
+		pRepo = ". Repo "
+		pWT   = ". Worktree "
+		pHost = ". Host "
+		pKind = ". Kind "
+	)
+	if !strings.HasPrefix(line, pItem) || !strings.HasSuffix(line, ".") {
 		return 0, "", "", "", "", false
 	}
-	repo = strings.TrimSuffix(repo, ".")
-	worktree = strings.TrimSuffix(worktree, ".")
-	host = strings.TrimSuffix(host, ".")
-	kind = strings.TrimSuffix(kind, ".")
-	return n, repo, worktree, host, kind, n > 0 && repo != "" && worktree != "" && host != "" && kind != ""
+	rest := strings.TrimSuffix(line[len(pItem):], ".")
+	itemText, rest, found := strings.Cut(rest, pRepo)
+	if !found {
+		return 0, "", "", "", "", false
+	}
+	n := 0
+	for _, c := range itemText {
+		if c < '0' || c > '9' {
+			return 0, "", "", "", "", false
+		}
+		n = n*10 + int(c-'0')
+		if n > 1_000_000_000 {
+			return 0, "", "", "", "", false
+		}
+	}
+	repo, rest, found = strings.Cut(rest, pWT)
+	if !found {
+		return 0, "", "", "", "", false
+	}
+	worktree, rest, found = strings.Cut(rest, pHost)
+	if !found {
+		return 0, "", "", "", "", false
+	}
+	host, kind, found = strings.Cut(rest, pKind)
+	if !found {
+		return 0, "", "", "", "", false
+	}
+	if n < 1 || repo == "" || worktree == "" || host == "" || kind == "" {
+		return 0, "", "", "", "", false
+	}
+	return n, repo, worktree, host, kind, true
 }
 
 // TaskFromBrief returns the task text between the header and the marker.

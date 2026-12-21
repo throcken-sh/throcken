@@ -5,10 +5,12 @@ package launch
 import (
 	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
+	"unicode/utf8"
 )
 
 func fixtureTemplate(t *testing.T) *Template {
@@ -169,7 +171,7 @@ func TestPortableClauseAndAcceptanceWarning(t *testing.T) {
 		t.Fatalf("unexpected warning %v", clean.Warnings)
 	}
 	body, _ := Assemble(e.tpl, "build", "org/x", "current", "host-a", 9, "x")
-	if !strings.Contains(body, "Checkpoints: at each milestone post a task-update note on item 9") {
+	if !strings.Contains(body, "Checkpoints: post a progress note on item 9 at each milestone.") {
 		t.Fatal(body)
 	}
 }
@@ -371,6 +373,18 @@ func TestKindAndRepoSelectClauses(t *testing.T) {
 	if !contains(review, "review-independence") {
 		t.Fatalf("%v", review)
 	}
+	for _, kind := range []string{"pr-review", "security-review", "review-high-stakes"} {
+		if !IsReview(kind) {
+			t.Fatalf("%s should be a review kind", kind)
+		}
+		_, used := Assemble(e.tpl, kind, "org/hq", "current", "host-a", 1, "x")
+		if !contains(used, "review-independence") {
+			t.Fatalf("%s: %v", kind, used)
+		}
+	}
+	if IsReview("aws-well-architected-review") || IsReview("build") {
+		t.Fatal("non-review kinds must stay non-review")
+	}
 }
 
 func TestParseHeaderAndTask(t *testing.T) {
@@ -382,6 +396,11 @@ func TestParseHeaderAndTask(t *testing.T) {
 	}
 	if TaskFromBrief(body) != "Add a check to the harness" {
 		t.Fatalf("%q", TaskFromBrief(body))
+	}
+	spaced, _ := Assemble(e.tpl, "build", "org/hq", "/tmp/work tree", "host-a", 3, "Add a check to the harness")
+	item, repo, wt, host, kind, ok = ParseHeader(spaced)
+	if !ok || item != 3 || repo != "org/hq" || wt != "/tmp/work tree" || host != "host-a" || kind != "build" {
+		t.Fatalf("%d %s %s %s %s %v", item, repo, wt, host, kind, ok)
 	}
 }
 
@@ -466,5 +485,192 @@ func TestHQTemplateParityWhenPresent(t *testing.T) {
 	body, used := Assemble(tpl, "build", "org/hq", "current", tpl.Hosts[0], 1, "Add a check to the harness")
 	if len(used) == 0 || !strings.Contains(body, Marker) {
 		t.Fatal(body)
+	}
+}
+
+func dropClause(body, line string) string {
+	var kept []string
+	for _, l := range strings.Split(body, "\n") {
+		if l != line {
+			kept = append(kept, l)
+		}
+	}
+	return strings.Join(kept, "\n")
+}
+
+func clauseByID(t *testing.T, tpl *Template, id string) Clause {
+	t.Helper()
+	for _, c := range tpl.Clauses {
+		if c.ID == id {
+			return c
+		}
+	}
+	t.Fatalf("missing clause %s", id)
+	return Clause{}
+}
+
+func referenceRoot() string {
+	root := os.Getenv("L19_HQ")
+	if root == "" {
+		root = filepath.Join(os.Getenv("HOME"), ".orca", "l19-hq")
+	}
+	if _, err := os.Stat(filepath.Join(root, "bin", "launch.py")); err != nil {
+		return ""
+	}
+	return root
+}
+
+func pythonLint(t *testing.T, hq, tplPath, brief, task, kind, repo, worktree, host, local, root, home string) (errors, warnings []string) {
+	t.Helper()
+	script := `
+import json, os, sys
+hq, tpl_path, brief, task, kind, repo, worktree, host, local, root = sys.argv[1:]
+sys.path.insert(0, os.path.join(hq, "bin"))
+import launch
+launch.ROOT = root
+with open(tpl_path) as f:
+    tpl = json.load(f)
+errors, warnings = launch.lint(tpl, brief, task, kind, repo, worktree, host, local)
+json.dump({"errors": errors, "warnings": warnings}, sys.stdout)
+`
+	cmd := exec.Command("python3", "-c", script, hq, tplPath, brief, task, kind, repo, worktree, host, local, root)
+	cmd.Env = append(os.Environ(), "HOME="+home, "L19_HQ="+hq)
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("python lint: %v\n%s", err, out)
+	}
+	var got struct {
+		Errors   []string `json:"errors"`
+		Warnings []string `json:"warnings"`
+	}
+	if err := json.Unmarshal(out, &got); err != nil {
+		t.Fatalf("python lint json: %v\n%s", err, out)
+	}
+	return got.Errors, got.Warnings
+}
+
+func sameFindings(t *testing.T, name string, goErr, pyErr []string) {
+	t.Helper()
+	empty := func(s []string) []string {
+		if s == nil {
+			return []string{}
+		}
+		return s
+	}
+	if !reflect.DeepEqual(empty(goErr), empty(pyErr)) {
+		t.Fatalf("%s\n py %q\n go %q", name, pyErr, goErr)
+	}
+}
+
+func TestReviewAliasesRequireIndependenceLikePython(t *testing.T) {
+	e := setup(t)
+	tplPath := filepath.Join("testdata", "launch-template.json")
+	task := "Add a check to the harness"
+	clause := clauseByID(t, e.tpl, "review-independence")
+	hq := referenceRoot()
+	for _, kind := range []string{"pr-review", "security-review"} {
+		body, used := Assemble(e.tpl, kind, "org/hq", "current", "host-a", 1, task)
+		if !contains(used, "review-independence") {
+			t.Fatalf("%s assembled without review-independence: %v", kind, used)
+		}
+		stripped := dropClause(body, clauseLine(clause, "1"))
+		got := Lint(e.input(task, stripped, "host-a", "host-a", "current", "org/hq", kind, 1, nil))
+		if !hasPrefix(got.Errors, "clause-missing: review-independence") {
+			t.Fatalf("%s: %v", kind, got.Errors)
+		}
+		if hq == "" {
+			continue
+		}
+		pyErr, _ := pythonLint(t, hq, tplPath, stripped, task, kind, "org/hq", "current", "host-a", "host-a", e.root, e.home)
+		sameFindings(t, kind, got.Errors, pyErr)
+	}
+}
+
+func TestUnicodeTaskLengthMatchesPython(t *testing.T) {
+	e := setup(t)
+	tplPath := filepath.Join("testdata", "launch-template.json")
+	hq := referenceRoot()
+	compare := func(name, task string, wantShort bool) {
+		t.Helper()
+		got := e.lint(t, task, "", "", "", "", "", "")
+		if wantShort != hasPrefix(got.Errors, "task-text") {
+			t.Fatalf("%s: %v", name, got.Errors)
+		}
+		if hq == "" {
+			return
+		}
+		body, _ := Assemble(e.tpl, "build", "org/hq", "new-child", "host-a", 1, task)
+		pyErr, _ := pythonLint(t, hq, tplPath, body, task, "build", "org/hq", "new-child", "host-a", "host-a", e.root, e.home)
+		sameFindings(t, name, got.Errors, pyErr)
+	}
+	short := "Check ééé"
+	if utf8.RuneCountInString(short) != 9 || len(short) < minTask {
+		t.Fatalf("fixture length runes=%d bytes=%d", utf8.RuneCountInString(short), len(short))
+	}
+	compare("short unicode", short, true)
+	eleven := "Check ééééé"
+	twelve := "Check éééééé"
+	if utf8.RuneCountInString(eleven) != 11 || utf8.RuneCountInString(twelve) != 12 {
+		t.Fatalf("boundary runes %d %d", utf8.RuneCountInString(eleven), utf8.RuneCountInString(twelve))
+	}
+	compare("eleven", eleven, true)
+	compare("twelve", twelve, false)
+}
+
+func TestExpandedAndSpacedWorktreesMatchPython(t *testing.T) {
+	e := setup(t)
+	tplPath := filepath.Join("testdata", "launch-template.json")
+	hq := referenceRoot()
+	// The path scanner stops at a space, so the prefix before the space must
+	// already exist. The header parser still has to keep the full field.
+	spaced := e.wt + " tree"
+	if err := os.MkdirAll(spaced, 0755); err != nil {
+		t.Fatal(err)
+	}
+	task := "Add a check to the harness"
+	for _, wt := range []string{spaced, "path:~/"} {
+		body, _ := Assemble(e.tpl, "build", "org/hq", wt, "host-a", 1, task)
+		got := Lint(e.input(task, body, "host-a", "host-a", wt, "org/hq", "build", 1, nil))
+		if len(got.Errors) != 0 {
+			t.Fatalf("%s: %v", wt, got.Errors)
+		}
+		if hq == "" {
+			continue
+		}
+		pyErr, _ := pythonLint(t, hq, tplPath, body, task, "build", "org/hq", wt, "host-a", "host-a", e.root, e.home)
+		sameFindings(t, wt, got.Errors, pyErr)
+	}
+}
+
+func TestFixtureClausesAreSynthetic(t *testing.T) {
+	original := map[string]string{
+		"scope":          "Work only in the assigned worktree and only on item {item}. Read the target repo's own instructions first. If the work needs anything outside that scope, stop and report to the coordinator.",
+		"portable":       "This brief does not depend on any model or host. Inputs: the paths and links above. Permissions: only what the brief grants, ask the coordinator before anything else. Acceptance: you are done when the check named in the task passes, and you report its result. Checkpoints: at each milestone post a task-update note on item {item} so another model or host can resume from the record.",
+		"no-attribution": "Never put AI attribution, model or vendor names, author identity fields, session IDs or AI trailers in commits, PR titles or bodies, review text, code comments or docs. No Co-Authored-By lines.",
+		"pr-ownership":   "When the work is code, open a PR and own it until it is ready: green checks, review findings fixed, and a request for an independent review. Do not merge. Never push to main.",
+		"voice":          "Write in plain sentences: no em dashes, conclusion first.",
+	}
+	tpl := fixtureTemplate(t)
+	for id, text := range original {
+		got := clauseByID(t, tpl, id)
+		if got.Text == text {
+			t.Errorf("%s still uses the operator clause body", id)
+		}
+		if got.Require == "" {
+			t.Errorf("%s has no matcher", id)
+		}
+	}
+}
+
+func TestBlockedRepoMessageIsGenericUnlessTemplateSetsIt(t *testing.T) {
+	e := setup(t)
+	got := e.lint(t, "", "", "", "", "", "org/blocked-one", "")
+	if !hasPrefix(got.Errors, "blocked-repos: org/blocked-one is blocked and needs an approver") {
+		t.Fatalf("%v", got.Errors)
+	}
+	e.tpl.BlockedMessage = "{repo} needs the project approver before anyone works on it"
+	got = e.lint(t, "", "", "", "", "", "org/blocked-one", "")
+	if !hasPrefix(got.Errors, "blocked-repos: org/blocked-one needs the project approver") {
+		t.Fatalf("%v", got.Errors)
 	}
 }
