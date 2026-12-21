@@ -153,14 +153,14 @@ T-181 · Scaffold templates run `waggle rules check` in the gate · S · merged 
 T-182 · `waggle rules add` with validation and diff output · S · merged (#491, 28c3154d) · harness rules · product
 T-183 · `internal/hook`: shell command parser and deny matching, built from copied l19-hq fixtures first · M · merged (#493, e054d971) · harness hook · product
 T-184 · `waggle hook pretooluse` and the bypass log · S · merged (#498, 13bb39fb) · harness hook · product
-T-185 · `waggle hook audit` and `hook install` snippet · S · ready (T-184 merged, #498) · harness hook · product
+T-185 · `waggle hook audit` and `hook install` snippet · S · merged (#502, 2775011e) · harness hook · product
 T-186 · Launch template and `waggle launch lint` · M · merged (#494, 770479ad) · harness launch · product
 T-187 · `waggle dispatch` runs the launch lint before it claims · S · merged (#497, fdeaac1e) · harness launch · product
 T-188 · `waggle newrepo check`, the `newrepo:` config section and the `gate` check · M · merged (#495, 02fa66fc) · harness newrepo · product
-T-189 · `newrepo` check `config-drift` · S · ready (T-188 merged, #495) · harness newrepo · product
-T-190 · `newrepo` check `mobile-history` with platform params and skip-when-absent · M · ready (T-188 merged, #495) · harness newrepo · product
-T-191 · `newrepo` check `keyboard-done` with platform params and skip-when-absent · S · proposed, after T-188 · harness newrepo · product
-T-192 · l19-hq: tag the Python baseline, with `harness/newrepo.py` in the tag, and add parity CI for rules, hook and launch lint, run against the tag, not the working tree (l19-hq repo, tracked here) · M · proposed, after l19-hq PR 295 merges, T-182, T-185 and T-187 · harness adoption · ops
+T-189 · `newrepo` check `config-drift` · S · merged (#500, da7fa6ff) · harness newrepo · product
+T-190 · `newrepo` check `mobile-history` with platform params and skip-when-absent · M · merged (#503, 320effd2) · harness newrepo · product
+T-191 · `newrepo` check `keyboard-done` with platform params and skip-when-absent · S · ready (T-188 merged, #495) · harness newrepo · product
+T-192 · l19-hq: tag the Python baseline, with `harness/newrepo.py` in the tag, and add parity CI for rules, hook and launch lint, run against the tag, not the working tree (l19-hq repo, tracked here) · M · ready (l19-hq PR 295, T-182, T-185 and T-187 merged) · harness adoption · ops
 T-193 · l19-hq: parity CI for the new-repo checks against the same baseline tag (l19-hq repo, tracked here) · S · proposed, after T-189, T-190, T-191 and T-192 · harness adoption · ops
 T-194 · l19-hq: swap the Python entry points to wrappers and the hook settings to `waggle hook pretooluse`, with a rollback test; parity keeps running against the tag; routing stays (l19-hq repo, tracked here) · M · proposed, after T-193 and one green release window · harness adoption · ops
 T-195 · l19-hq: delete the Python and retire the baseline tag and parity step, one release after T-194 (l19-hq repo, tracked here) · S · proposed, after T-194 and one release · harness adoption · ops
