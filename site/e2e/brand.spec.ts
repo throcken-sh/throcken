@@ -37,3 +37,34 @@ test('the installer is a shell script for the renamed repository', async ({ requ
   expect(script).toContain('REPO="throcken-sh/throcken"');
   expect(script).toContain('SHA256SUMS');
 });
+
+test('the home page shows the mascot and the face mark', async ({ page, request }) => {
+  await page.route('**/ingest/**', (route) => route.fulfill({ status: 204 }));
+  await page.goto('/');
+  await expect(page.locator('.lp-nav .mark img')).toHaveAttribute('src', '/brand/throcken/throcken-face.svg');
+  const mascot = page.locator('header.lp-hero > picture img.lp-mascot');
+  await expect(mascot).toHaveAttribute('loading', 'lazy');
+  await expect(mascot).toHaveAttribute('width', '560');
+  await expect(mascot).toHaveAttribute('height', '560');
+  await expect(mascot).toHaveAttribute('alt', /mascot/);
+  await expect(page.locator('header.lp-hero picture source[type="image/avif"]')).toHaveCount(1);
+  await expect(page.locator('header.lp-hero picture source[type="image/webp"]')).toHaveCount(1);
+  await expect(page.locator('header.lp-hero img.lp-sky')).toBeVisible();
+  // Beside the hero copy on wide screens, before the example on phones.
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const pic = (await mascot.boundingBox())!;
+    const example = (await page.locator('#how').boundingBox())!;
+    expect(pic.y + pic.height, `${width}`).toBeLessThan(example.y);
+    if (width === 1280) {
+      const copy = (await page.locator('.lp-hero-copy').boundingBox())!;
+      expect(pic.x).toBeGreaterThan(copy.x + copy.width);
+      expect(pic.y + pic.height).toBeLessThanOrEqual(900);
+    }
+  }
+  await mascot.scrollIntoViewIfNeeded();
+  await expect.poll(() => mascot.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(0);
+  for (const href of await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]').evaluateAll((links) => links.map((l) => l.getAttribute('href')))) {
+    expect((await request.get(href!)).ok(), href!).toBeTruthy();
+  }
+});

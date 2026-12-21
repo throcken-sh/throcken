@@ -5,6 +5,8 @@ import '../styles/site.css';
 import Analytics from '../components/Analytics.astro';
 import LandingHead from '../components/LandingHead.astro';
 import LandingNav from '../components/LandingNav.astro';
+import { Picture } from 'astro:assets';
+import lookout from '../assets/brand/mark/throcken-lookout.webp';
 import heroWide from '../assets/brand/diagrams/checkout-example.svg?raw';
 import heroNarrow from '../assets/brand/diagrams/checkout-example-narrow.svg?raw';
 
@@ -40,6 +42,19 @@ const description =
             <a class="lp-btn" href="/docs/hive/" data-track="cta_clicked:roles">Project roles</a>
           </div>
         </div>
+        <Picture
+          class="lp-mascot"
+          src={lookout}
+          formats={['avif', 'webp']}
+          fallbackFormat="jpg"
+          widths={[280, 420, 560, 840]}
+          sizes="(min-width: 971px) 15rem, (min-width: 761px) 12rem, 13.75rem"
+          width={560}
+          height={560}
+          loading="lazy"
+          decoding="async"
+          alt="The Throcken mascot, a gray fox-raccoon with gold eyes and a ringed tail, sits on a rock ledge under a crescent moon and looks out over a pine valley."
+        />
       </header>
 
       <section aria-labelledby="how">
