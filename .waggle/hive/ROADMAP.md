@@ -141,3 +141,4 @@ T-174 · Follow the throcken-sh/throcken rename: module path, install script, li
 T-175 · Rename the command to throcken with a waggle shim for one release · M · proposed, after T-174 · rebrand · product
 T-176 · Rename .waggle/ to .throcken/ with a migrate command · M · proposed, after T-175 · rebrand · product
 T-177 · Rename claim refs, trailers, approve comment and check name, old names read for one release · M · proposed, after T-176 · rebrand · gate
+T-199 · Throcken site and docs: the Harness and the rules, hero "Agents forget. Throcken remembers." · M · in progress, homepage after T-169 · rebrand · docs

@@ -36,6 +36,8 @@ export default defineConfig({
       sidebar: [
         { label: 'Overview', slug: 'docs' },
         { label: 'Why Throcken', slug: 'docs/why-waggle' },
+        { label: 'The Harness', slug: 'docs/harness' },
+        { label: 'The rules', slug: 'docs/rules' },
         { label: 'Project roles', slug: 'docs/hive' },
         { label: 'Glossary', slug: 'docs/glossary' },
         { label: 'Quick start', slug: 'docs/quick-start' },

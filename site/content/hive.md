@@ -19,7 +19,7 @@ The **gate** is a required GitHub check named `verify-leases-and-tiers`. It read
 
 ## Reputation and voting
 
-The development branch scores contributions that survive 30 days on `main`. A release record ties each task to its contributors. Reverting the work removes the credit. See [reputation scoring](/docs/nectar/) for the rules.
+Throcken scores contributions that survive 30 days on `main`. A release record ties each task to its contributors. Reverting the work removes the credit. See [reputation scoring](/docs/nectar/) for the rules.
 
 In a [priority vote](/docs/quorum/), each voter's weight is the square root of their score. Anyone with a clone can verify the signed ballots and recompute the tally. The project owner can veto an item or a round with `waggle quorum veto`. The veto must cite a recorded decision and leaves scores intact.
 
@@ -35,16 +35,20 @@ In a [priority vote](/docs/quorum/), each voter's weight is the square root of t
 | Role templates | Coordinator, planner, investigator, builder and reviewer instructions, written by `waggle init` | Built |
 | Release records | `waggle release` records who held each task; `--co` shares the credit; `waggle nectar backfill` fills in older merges | Built |
 | Guidance for many contributors on one repo | Identity, contention, stale claims and review between contributors, in the [team guide](https://github.com/throcken-sh/throcken/blob/main/docs/multi-keeper.md) | Built |
-| `waggle force-release` | The project owner clears a stuck or malformed claim, in two runs, with an audit record | On main |
-| Signed project owner approval | The project owner's SSH signature on a PR's head commit passes Tier 3 paths | On main |
+| `waggle force-release` | The project owner clears a stuck or malformed claim, in two runs, with an audit record | Built |
+| Signed project owner approval | The project owner's SSH signature on a PR's head commit passes Tier 3 paths | Built |
 | Case-folded claim overlap | Claims whose directories differ only in letter case overlap; `waggle status` warns about older pairs | On main |
-| Reputation | Reputation from merged work that survives 30 days on `main`, scored by `waggle nectar` | On main |
-| Quorum | Quadratic voting on roadmap and issue priority, weight is the square root of reputation | On main |
-| Project owner veto | `waggle quorum veto`: a veto over Quorum results, held by the project owner | On main |
+| Reputation | Reputation from merged work that survives 30 days on `main`, scored by `waggle nectar` | Built |
+| Quorum | Quadratic voting on roadmap and issue priority, weight is the square root of reputation | Built |
+| Project owner veto | `waggle quorum veto`: a veto over Quorum results, held by the project owner | Built |
+| `waggle pace` | Agent pace profiles (serial, steady, max) rendered for each agent tool; not subscription pacing | Built |
+| The [Harness](/docs/harness/) router and pacing | Picks a model per job from a subscription registry and paces usage to each reset | In our setup |
+| The [rules](/docs/rules/) registry, launch check and hook | Every recurring mistake becomes an enforced rule | In our setup; moving into the package is Planned |
+| New-repo checks | Test gate, config drift, mobile history and keyboard Done checks for a new repo | Planned |
 | Contributors without push access claiming for themselves | Today a maintainer writes the claim for a fork | Coming soon |
 | Coordinators opening issues from contributor conversations | Today a coordinator can do this with the GitHub tools it already has; Throcken does not do it itself | Roadmap |
 
-"Built" means in the released CLI. "On main" means merged to `main` but not in a release yet; build from source to use it. "Coming soon" means the next steps on a part that already works in a smaller form. "Roadmap" means designed on paper, with a plan and no code. Dates are not promised.
+**In the package** and "Built" mean the same: it is in the released CLI. "On main" means merged to `main` but not in a release yet; build from source to use it. "In our setup" means Level 19 runs it in its own private repo and it cannot be installed yet. "Planned" means designed and not running. "Coming soon" means the next steps on a part that already works in a smaller form. "Roadmap" means designed on paper, with a plan and no code. Dates are not promised.
 
 ## Where to go next
 
