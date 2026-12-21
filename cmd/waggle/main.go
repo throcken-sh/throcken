@@ -73,6 +73,8 @@ func runMain(args []string, stdin io.Reader, stdout, stderr io.Writer, getenv fu
 		return runSweep(rest, stdout, stderr, getenv)
 	case "next":
 		return runNext(rest, stdout, stderr, getenv)
+	case "rules":
+		return runRules(rest, stdout, stderr, getenv)
 	case "scope":
 		return runScope(rest, stdout, stderr)
 	case "renew":
@@ -108,7 +110,7 @@ func runMain(args []string, stdin io.Reader, stdout, stderr io.Writer, getenv fu
 }
 
 // commandNames lists every subcommand, for "did you mean" hints.
-var commandNames = []string{"init", "decide", "gate", "dispatch", "claim", "claims", "sweep", "next", "scope", "renew", "release", "force-release", "nectar", "vote", "quorum", "uninstall", "status", "hives", "pace", "upgrade", "doctor", "telemetry", "version", "help"}
+var commandNames = []string{"init", "decide", "gate", "dispatch", "claim", "claims", "sweep", "next", "rules", "scope", "renew", "release", "force-release", "nectar", "vote", "quorum", "uninstall", "status", "hives", "pace", "upgrade", "doctor", "telemetry", "version", "help"}
 
 // nearCommand returns the command closest to word within edit distance 2,
 // or "" when none is that close.
@@ -165,6 +167,7 @@ Commands:
   claims    List held claims and directory leases, or check one: waggle claims [--mine] [--check <key>] [--json]
   sweep     Delete expired claims, re-render their issues and remember what it saw in refs/waggle/sweep-state: waggle sweep [--remote <name>] [--repo <owner/repo>] [--dry-run] [--json]
   next      Print the top task nobody holds, from Backlog.md, GitHub issues and Waggle task files; --claim claims it, trying the next on a lost race: waggle next [--claim] [--source s] [--json]
+  rules     Inspect the merged registry: waggle rules list | check | summary | explain <id>
   scope     Set the paths of your claim on a key, or clear them: waggle scope <key> --paths <a,b> [--json]
   renew     Renew every claim you hold in one push: waggle renew --mine [--ttl <duration>] [--json]
   release   Give back your claim for a <task|key> once its branch has merged [--json]
