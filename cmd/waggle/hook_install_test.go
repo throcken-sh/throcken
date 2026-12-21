@@ -193,3 +193,91 @@ func TestHookInstallScopedMatcher(t *testing.T) {
 		t.Fatal(out)
 	}
 }
+
+func TestHookInstallMalformedShapes(t *testing.T) {
+	fakeExecutable(t, "/bin/waggle")
+	const good = `{"matcher":"Edit","hooks":[{"type":"command","command":"other"}]}`
+	wrapList := func(list string) string { return `{"model":"x","hooks":{"PreToolUse":` + list + `}}` }
+	wrapEntry := func(entry string) string { return wrapList(`[` + entry + `]`) }
+	wrapHook := func(hook string) string { return wrapEntry(`{"matcher":"Bash","hooks":[` + hook + `]}`) }
+	var cases []string
+	// The list itself.
+	for _, v := range []string{`null`, `1`, `"x"`, `{}`, `true`} {
+		cases = append(cases, wrapList(v))
+	}
+	// Each entry.
+	for _, v := range []string{`null`, `42`, `"s"`, `[]`, `true`, `[null]`} {
+		cases = append(cases, wrapEntry(v), wrapList(`[`+good+`,`+v+`]`), wrapList(`[`+v+`,`+good+`]`))
+	}
+	// The matcher.
+	for _, v := range []string{`null`, `1`, `[]`, `{}`, `true`} {
+		cases = append(cases, wrapEntry(`{"matcher":`+v+`,"hooks":[{"type":"command","command":"other"}]}`))
+	}
+	// The hooks field of an entry.
+	cases = append(cases, wrapEntry(`{"matcher":"Bash"}`))
+	for _, v := range []string{`null`, `1`, `"x"`, `{}`, `true`} {
+		cases = append(cases, wrapEntry(`{"matcher":"Bash","hooks":`+v+`}`), wrapEntry(`{"hooks":`+v+`}`))
+	}
+	// Each hook item, alone and next to a valid one.
+	for _, v := range []string{
+		`null`, `1`, `"s"`, `[]`, `true`, `{}`,
+		`{"type":null,"command":"c"}`, `{"type":1,"command":"c"}`, `{"command":"c"}`,
+		`{"type":"command"}`, `{"type":"command","command":null}`, `{"type":"command","command":1}`,
+		`{"type":"prompt"}`, `{"type":"prompt","prompt":null}`, `{"type":"prompt","command":"c"}`,
+		`{"type":"agent"}`, `{"type":"http"}`, `{"type":"http","url":5}`,
+		`{"type":"unknown","command":"c"}`, `{"type":"Command","command":"c"}`,
+	} {
+		cases = append(cases, wrapHook(v), wrapHook(`{"type":"command","command":"other"},`+v))
+	}
+	for _, content := range cases {
+		dir := t.TempDir()
+		file := filepath.Join(dir, "settings.json")
+		hookFile(t, file, content)
+		code, out, errs := hookCLI(t, dir, "install", "--settings", file, "--write")
+		data, _ := os.ReadFile(file)
+		if code == 0 || errs == "" || out != "" || string(data) != content {
+			t.Fatalf("%s: exit %d, out %q, err %q, file %q", content, code, out, errs, data)
+		}
+	}
+}
+
+func TestHookInstallNearMissHooks(t *testing.T) {
+	fakeExecutable(t, "/bin/waggle")
+	const cmd = "/bin/waggle hook pretooluse"
+	for name, c := range map[string]struct {
+		entry    string
+		survives string // a hook that must still be in the file afterwards
+	}{
+		"prompt type with our command": {`{"matcher":"*","hooks":[{"type":"prompt","prompt":"p","command":"` + cmd + `"}]}`, `"prompt": "p"`},
+		"agent type with our command":  {`{"hooks":[{"type":"agent","prompt":"p","command":"` + cmd + `"}]}`, `"prompt": "p"`},
+		"scoped prompt with command":   {`{"matcher":"Bash","hooks":[{"type":"prompt","prompt":"p","command":"` + cmd + `"}]}`, `"prompt": "p"`},
+		"different command":            {`{"matcher":"*","hooks":[{"type":"command","command":"/bin/waggle hook audit"}]}`, `hook audit`},
+		"same binary other args":       {`{"matcher":"*","hooks":[{"type":"command","command":"` + cmd + ` --repo ."}]}`, `--repo .`},
+		"scoped with our command":      {`{"matcher":"Bash","hooks":[{"type":"command","command":"` + cmd + `"},{"type":"prompt","prompt":"p"}]}`, `"prompt": "p"`},
+	} {
+		dir := t.TempDir()
+		file := filepath.Join(dir, "settings.json")
+		hookFile(t, file, `{"hooks":{"PreToolUse":[`+c.entry+`]}}`)
+		for i, want := range []string{"wrote", "already has"} {
+			code, out, errs := hookCLI(t, dir, "install", "--settings", file, "--write")
+			if code != 0 || !strings.Contains(out, want) {
+				t.Fatalf("%s run %d: %d %q %q", name, i, code, out, errs)
+			}
+		}
+		data, _ := os.ReadFile(file)
+		_, entries := settingsHooks(t, data)
+		full := 0
+		for _, e := range entries {
+			for _, h := range e.Hooks {
+				if h.Type == "command" && h.Command == cmd && (e.Matcher == "*" || e.Matcher == "") {
+					full++
+				} else if h.Type == "command" && h.Command == cmd {
+					t.Fatalf("%s: scoped command hook kept: %s", name, data)
+				}
+			}
+		}
+		if full != 1 || !strings.Contains(string(data), c.survives) {
+			t.Fatalf("%s: %d full entries: %s", name, full, data)
+		}
+	}
+}

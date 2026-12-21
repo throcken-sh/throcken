@@ -138,11 +138,10 @@ func mergeHookSettings(path, command string) (bool, error) {
 			kept = append(kept, e)
 			continue
 		}
-		var list []json.RawMessage
-		_ = json.Unmarshal(e["hooks"], &list)
+		list, _ := strictArray(e["hooks"])
 		var rest []json.RawMessage
 		for _, h := range list {
-			if hookCommand(h) != command {
+			if !isCommandHook(h, command) {
 				rest = append(rest, h)
 			}
 		}
@@ -183,30 +182,70 @@ func mergeHookSettings(path, command string) (bool, error) {
 	return true, os.Rename(tmp.Name(), path)
 }
 
-// parsePreToolUse checks the whole list before anything is written: it must
-// be an array of objects, each with a string matcher (if any) and a hooks
-// array of objects (if any).
+// hookTypeFields lists the fields each hook type requires. Any other type is
+// refused, so an unknown shape is never rewritten around.
+var hookTypeFields = map[string]string{"command": "command", "prompt": "prompt", "agent": "prompt", "http": "url"}
+
+func jsonKind(raw json.RawMessage) byte {
+	if t := bytes.TrimSpace(raw); len(t) > 0 {
+		return t[0]
+	}
+	return 0
+}
+
+// strictString reads a JSON string and nothing else: null, numbers and the
+// rest are refused, since Go would otherwise decode null into an empty string.
+func strictString(raw json.RawMessage) (string, bool) {
+	var s string
+	if jsonKind(raw) != '"' || json.Unmarshal(raw, &s) != nil {
+		return "", false
+	}
+	return s, true
+}
+
+func strictObject(raw json.RawMessage) (map[string]json.RawMessage, bool) {
+	var m map[string]json.RawMessage
+	if jsonKind(raw) != '{' || json.Unmarshal(raw, &m) != nil || m == nil {
+		return nil, false
+	}
+	return m, true
+}
+
+func strictArray(raw json.RawMessage) ([]json.RawMessage, bool) {
+	var l []json.RawMessage
+	if jsonKind(raw) != '[' || json.Unmarshal(raw, &l) != nil || l == nil {
+		return nil, false
+	}
+	return l, true
+}
+
+// parsePreToolUse checks the whole list against one strict shape before
+// anything is written. Each entry is an object with an optional string
+// matcher and a hooks array. Each hook is an object with a string type and
+// the string field that type requires.
 func parsePreToolUse(raw json.RawMessage) ([]map[string]json.RawMessage, error) {
-	var items []json.RawMessage
-	if bytes.Equal(bytes.TrimSpace(raw), []byte("null")) || json.Unmarshal(raw, &items) != nil {
+	items, ok := strictArray(raw)
+	if !ok {
 		return nil, errors.New("hooks.PreToolUse is not a list")
 	}
 	pre := make([]map[string]json.RawMessage, 0, len(items))
 	for i, item := range items {
-		var e map[string]json.RawMessage
-		if json.Unmarshal(item, &e) != nil || e == nil {
+		e, ok := strictObject(item)
+		if !ok {
 			return nil, fmt.Errorf("hooks.PreToolUse[%d] is not an object", i)
 		}
-		if m, ok := e["matcher"]; ok {
-			var s string
-			if json.Unmarshal(m, &s) != nil {
+		if m, has := e["matcher"]; has {
+			if _, ok := strictString(m); !ok {
 				return nil, fmt.Errorf("hooks.PreToolUse[%d].matcher is not a string", i)
 			}
 		}
-		if h, ok := e["hooks"]; ok {
-			var list []map[string]json.RawMessage
-			if json.Unmarshal(h, &list) != nil || list == nil {
-				return nil, fmt.Errorf("hooks.PreToolUse[%d].hooks is not a list of objects", i)
+		list, ok := strictArray(e["hooks"])
+		if !ok {
+			return nil, fmt.Errorf("hooks.PreToolUse[%d].hooks is missing or not a list", i)
+		}
+		for j, h := range list {
+			if err := checkHook(h); err != nil {
+				return nil, fmt.Errorf("hooks.PreToolUse[%d].hooks[%d] %v", i, j, err)
 			}
 		}
 		pre = append(pre, e)
@@ -214,27 +253,45 @@ func parsePreToolUse(raw json.RawMessage) ([]map[string]json.RawMessage, error) 
 	return pre, nil
 }
 
-func coversAllTools(e map[string]json.RawMessage) bool {
-	var m string
-	if raw, ok := e["matcher"]; ok {
-		_ = json.Unmarshal(raw, &m)
+func checkHook(raw json.RawMessage) error {
+	h, ok := strictObject(raw)
+	if !ok {
+		return errors.New("is not an object")
 	}
+	typ, ok := strictString(h["type"])
+	if !ok {
+		return errors.New("has no string type")
+	}
+	field, known := hookTypeFields[typ]
+	if !known {
+		return fmt.Errorf("has unsupported type %q", typ)
+	}
+	if _, ok := strictString(h[field]); !ok {
+		return fmt.Errorf("of type %s has no string %s", typ, field)
+	}
+	return nil
+}
+
+func coversAllTools(e map[string]json.RawMessage) bool {
+	m, _ := strictString(e["matcher"])
 	return m == "" || m == "*" || m == ".*"
 }
 
-func hookCommand(raw json.RawMessage) string {
-	var h struct {
-		Command string `json:"command"`
+// isCommandHook reports a hook of type exactly command that runs exactly command.
+func isCommandHook(raw json.RawMessage, command string) bool {
+	h, ok := strictObject(raw)
+	if !ok {
+		return false
 	}
-	_ = json.Unmarshal(raw, &h)
-	return h.Command
+	typ, _ := strictString(h["type"])
+	cmd, _ := strictString(h["command"])
+	return typ == "command" && cmd == command
 }
 
 func runsCommand(e map[string]json.RawMessage, command string) bool {
-	var list []json.RawMessage
-	_ = json.Unmarshal(e["hooks"], &list)
+	list, _ := strictArray(e["hooks"])
 	for _, h := range list {
-		if hookCommand(h) == command {
+		if isCommandHook(h, command) {
 			return true
 		}
 	}
