@@ -47,12 +47,17 @@ func driftCandidates(root string, scripts []string) []string {
 			out = append(out, filepath.ToSlash(filepath.Clean(p)))
 		}
 	}
-	_ = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+	// WalkDir does not follow a symlinked root, but Python's rglob does.
+	walkRoot := root
+	if real, err := filepath.EvalSymlinks(root); err == nil {
+		walkRoot = real
+	}
+	_ = filepath.WalkDir(walkRoot, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return nil
 		}
 		if d.IsDir() {
-			if _, skip := skipDirs[d.Name()]; skip && path != root {
+			if _, skip := skipDirs[d.Name()]; skip && path != walkRoot {
 				return filepath.SkipDir
 			}
 			return nil
@@ -66,7 +71,7 @@ func driftCandidates(root string, scripts []string) []string {
 		if st, err := os.Stat(path); err != nil || !st.Mode().IsRegular() {
 			return nil
 		}
-		rel, err := filepath.Rel(root, path)
+		rel, err := filepath.Rel(walkRoot, path)
 		if err == nil {
 			out = append(out, filepath.ToSlash(rel))
 		}

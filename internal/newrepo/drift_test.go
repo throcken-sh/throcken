@@ -3,6 +3,8 @@
 package newrepo
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -206,4 +208,51 @@ func TestDriftMissingScriptFailsBeforeReleaseEvidence(t *testing.T) {
 	initGit(t, root)
 	wantDetail(t, driftOnly(t, root, true, DefaultConfig()), "FAIL",
 		"app has auth but no config-drift or auth-drift script comparing production with staging")
+}
+
+func TestDriftSymlinkedRootAndScript(t *testing.T) {
+	real := driftApp(t)
+	link := filepath.Join(t.TempDir(), "link")
+	if err := os.Symlink(real, link); err != nil {
+		t.Skipf("symlinks unavailable: %v", err)
+	}
+	// A symlinked repository root is searched like the real one.
+	wantDetail(t, driftOnly(t, link, false, DefaultConfig()), "PASS", "scripts/gate/config-drift.ts")
+
+	// Release evidence is read through the link too.
+	head := initGit(t, real)
+	write(t, real, "docs/gate/r.md", driftReport(head, "2026-12-20T10:00:00Z", [2]string{"config drift check", "PASS"}))
+	wantDetail(t, driftOnly(t, link, true, DefaultConfig()), "PASS", "scripts/gate/config-drift.ts")
+
+	// A symlink to a script file counts, as Python's is_file follows it.
+	root := t.TempDir()
+	write(t, root, "package.json", authPkg)
+	target := filepath.Join(t.TempDir(), "target.ts")
+	write(t, filepath.Dir(target), "target.ts", "")
+	if err := os.Symlink(target, filepath.Join(root, "auth-drift.ts")); err != nil {
+		t.Fatal(err)
+	}
+	wantDetail(t, driftOnly(t, root, false, DefaultConfig()), "PASS", "auth-drift.ts")
+
+	// A symlinked directory is not searched, and a symlink to a directory
+	// named like a script is not a script.
+	other := t.TempDir()
+	write(t, other, "auth-drift.ts", "")
+	root = t.TempDir()
+	write(t, root, "package.json", authPkg)
+	if err := os.Symlink(other, filepath.Join(root, "linked")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(other, filepath.Join(root, "config-drift.ts")); err != nil {
+		t.Fatal(err)
+	}
+	if got := driftOnly(t, root, false, DefaultConfig()); got.Status != "FAIL" {
+		t.Fatalf("%+v", got)
+	}
+
+	// A root that is itself named like a skipped directory is still searched.
+	nm := filepath.Join(t.TempDir(), "node_modules")
+	write(t, nm, "package.json", authPkg)
+	write(t, nm, "config-drift.ts", "")
+	wantDetail(t, driftOnly(t, nm, false, DefaultConfig()), "PASS", "config-drift.ts")
 }
