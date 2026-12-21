@@ -6,9 +6,9 @@
   "co_keepers": [],
   "role": "builder",
   "gate": "full",
-  "claimed_at": "2026-12-21T17:26:16Z",
+  "claimed_at": "2026-12-21T17:48:24Z",
   "branches": [
-    "t-191"
+    "t-191-records"
   ],
   "base_sha": "2f1ab9f6de19156a896bb0ccd2830005d3b747ee",
   "merged_sha": "98700a509f6c9ad15c65e6bca95cad8b20427281",
@@ -20,5 +20,5 @@
   "released_by": "paulternate",
   "status": "merged",
   "incomplete": false,
-  "merge_proof": "binding"
+  "merge_proof": "merged_tip"
 }
