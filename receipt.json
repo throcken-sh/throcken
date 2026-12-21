@@ -1,18 +1,18 @@
 {
   "version": 1,
   "source": "release",
-  "ticket_id": "T-182",
+  "ticket_id": "T-186",
   "keeper_id": "paulternate",
   "co_keepers": [],
   "role": "builder",
   "gate": "full",
-  "claimed_at": "2026-12-21T10:42:07Z",
+  "claimed_at": "2026-12-21T11:28:13Z",
   "branches": [
-    "t-182-records"
+    "waggle/T-186"
   ],
-  "base_sha": "28c3154d6d5f7e64f938a8fc3ead3b3645b13dab",
-  "merged_sha": "08ddc5b8e956da8f184f4e813b0cc32e43ea0e7c",
-  "merged_at": "2026-12-21T10:51:51Z",
+  "base_sha": "08ddc5b8e956da8f184f4e813b0cc32e43ea0e7c",
+  "merged_sha": "770479ad37c1c7944ebad14f72011e1d691c0eb5",
+  "merged_at": "2026-12-21T11:52:01Z",
   "pr_number": null,
   "pr_author": null,
   "head_branch": null,
