@@ -3,6 +3,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -21,12 +22,20 @@ import (
 
 const maxHookInput = 1 << 20 // 1 MiB
 
-const hookUsage = "Usage: waggle hook pretooluse [--repo <dir>]"
+const hookUsage = `Usage: waggle hook pretooluse [--repo <dir>]
+       waggle hook audit [--repo <dir>] [--action block|override] [--rule <id>] [--since <time>] [--until <time>] [--limit <n>] [--json]
+       waggle hook install [--repo <dir>] [--settings <file>] [--write]`
 
 func runHook(args []string, in io.Reader, out, errs io.Writer, getenv func(string) string) int {
 	if len(args) == 1 && (args[0] == "help" || args[0] == "--help" || args[0] == "-h") {
 		fmt.Fprintln(out, hookUsage)
 		return 0
+	}
+	if len(args) > 0 && args[0] == "audit" {
+		return runHookAudit(args[1:], out, errs, getenv)
+	}
+	if len(args) > 0 && args[0] == "install" {
+		return runHookInstall(args[1:], out, errs)
 	}
 	if len(args) == 0 || args[0] != "pretooluse" {
 		fmt.Fprintln(errs, hookUsage)
@@ -122,7 +131,9 @@ func checkTool(in io.Reader, root, extra string, configData []byte) (*hook.Findi
 	}
 	data, err := io.ReadAll(io.LimitReader(in, maxHookInput+1))
 	if len(data) > maxHookInput {
-		return &hook.Finding{Rule: "input-too-large", Message: "PreToolUse request exceeds the 1 MiB input limit."}, false, nil
+		// The request is refused, but the permission mode still goes to the audit log.
+		override := topLevelMode(io.MultiReader(bytes.NewReader(data), in)) == "bypassPermissions"
+		return &hook.Finding{Rule: "input-too-large", Message: "PreToolUse request exceeds the 1 MiB input limit."}, override, nil
 	}
 	invalid := errors.New("invalid PreToolUse input")
 	if err != nil || !utf8.Valid(data) || json.Unmarshal(data, &event) != nil {
@@ -152,4 +163,36 @@ func checkTool(in io.Reader, root, extra string, configData []byte) (*hook.Findi
 	}
 	f, err := hook.Evaluate(command, reg)
 	return f, override, err
+}
+
+// maxModeScan bounds how much of an oversized request is read to find the
+// permission mode.
+const maxModeScan = 64 << 20
+
+// topLevelMode returns the top-level permission_mode string of a JSON object
+// read from r, or "" when it is absent, not a string, or the input is
+// malformed or longer than maxModeScan.
+func topLevelMode(r io.Reader) string {
+	dec := json.NewDecoder(io.LimitReader(r, maxModeScan))
+	if t, err := dec.Token(); err != nil || t != json.Delim('{') {
+		return ""
+	}
+	for dec.More() {
+		key, err := dec.Token()
+		if err != nil {
+			return ""
+		}
+		var value json.RawMessage
+		if dec.Decode(&value) != nil {
+			return ""
+		}
+		if key == "permission_mode" {
+			var mode string
+			if json.Unmarshal(value, &mode) != nil {
+				return ""
+			}
+			return mode
+		}
+	}
+	return ""
 }
