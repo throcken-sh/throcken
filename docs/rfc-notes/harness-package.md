@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# RFC-0007: The Throcken Harness as a package feature
+# Design note: the Throcken Harness as a package feature
 
 **Status:** Proposed. Design only, no code is ported by this document. Source: the Head Keeper, Orca item 362, event e20254, "Yes, rules and checks first, then router (Recommended)".
 
@@ -9,19 +9,19 @@ Level 19 runs a private Harness in its `l19-hq` repo: a rules registry, a launch
 
 **Milestone 1, rules and checks.** A rules registry, a launch lint, a pre-tool-use hook and a configurable new-repo check set. **Milestone 2, router.** A subscription registry, meters and pacing, designed separately after milestone 1 ships.
 
-`l19-hq` keeps working the whole way. Nothing is deleted there until the package version has run next to it with identical output for a full release (section 8).
+`l19-hq` keeps working the whole way. Nothing is deleted there until the package version has run next to a frozen Python baseline with identical output for a full release (section 8).
 
 The command is `waggle` today. Rows that land after T-175 use `throcken` with the shim; the names below follow the rename without redesign.
 
 ## 2. What exists today in l19-hq
 
-Read from the open pull requests, not from main, so the shapes below can still move.
+l19-hq PR 294 merged at `87cc1011`, so the rules, launch gate and hook shapes are settled and the first row is unblocked. The shapes below were read at the PR head `4212850f`; T-178 re-reads the merged files before it fixes the schema. PR 295 is still open, so the new-repo shapes can still move.
 
 | Piece | Where | State |
 |---|---|---|
-| Rules registry (`ops/rules.json`) and validator (`bin/rules.py`) | l19-hq PR 294, head `4212850f` | in review, not merged |
-| Launch gate (`bin/launch.py`, `ops/launch-template.json`) | PR 294 | in review |
-| Enforcement hook (`.claude/hooks/oy-launch-guard.py`) and bypass audit (`bin/launch_audit.py`) | PR 294 | in review, drafted, not installed |
+| Rules registry (`ops/rules.json`) and validator (`bin/rules.py`) | l19-hq PR 294, head `4212850f` | merged at `87cc1011` |
+| Launch gate (`bin/launch.py`, `ops/launch-template.json`) | PR 294 | merged |
+| Enforcement hook (`.claude/hooks/oy-launch-guard.py`) and bypass audit (`bin/launch_audit.py`) | PR 294 | merged, hook drafted and not installed |
 | New-repo checks (`harness/newrepo.py`, `harness/README.md`) | l19-hq PR 295 | changes requested |
 | Router and pacing (`bin/capacity.py`, `ops/subscriptions.yaml`, `bin/start-worker`) | main | milestone 2 |
 
@@ -134,7 +134,7 @@ The package carries mechanism. l19-hq keeps policy and identity:
 - The subscription accounts and plan names behind the router (milestone 2).
 - The l19-hq launch template clauses that name those things.
 
-They live in l19-hq as a layer 3 file plus its own `exec:` checks. The package never ships them, the conformance fixtures in this repo are sanitized, and `scripts/scan-hive.sh` already scans for the identifiers a public hive must not carry. The PR that ships each row runs it.
+They live in l19-hq as a layer 3 file plus its own `exec:` checks. The package never ships them, the conformance fixtures in this repo are sanitized, and `.waggle/control/scripts/scan-hive.sh` scans a branch for the identifiers a public hive must not carry. The PR that ships each row runs it and reports its output.
 
 ## 6. Launch lint
 
@@ -156,38 +156,47 @@ l19-hq's `bin/launch.py` does four things: route (pick agent, model, effort), as
 - Each check is also usable as a registry check (`builtin:newrepo-gate` and so on), so a rule can say "a new repo must pass the gate check" and `rules check` can verify the link.
 - The checks stay heuristic. They prove the pieces exist and agree, not that behavior was observed. The package README says so in the same words l19-hq's does.
 
-PR 295 has changes requested and may still change the check set or the trace contract. The newrepo rows therefore wait on it to merge, and port what merged.
+PR 295 is still open and may change the check set or the trace contract. The newrepo rows therefore wait on it to merge, and port what merged.
 
 ## 8. How l19-hq switches to the package version
 
-Four steps. Each leaves l19-hq working and each is reversible by reverting one l19-hq commit.
+The rule for the whole switch: the package is never compared with itself. A frozen Python baseline stays callable in CI from before the first package check runs until after the last wrapper has shipped and one release has passed.
 
-1. **Package ships, nothing changes in l19-hq.** `waggle rules check` runs against a copy of l19-hq's `ops/rules.json` through a conformance test in this repo. The copy is sanitized and committed under `internal/rules/testdata`.
-2. **Parity in l19-hq CI.** l19-hq pins the package build through its own `waggle.pin`-style pin and adds a CI step that runs both `bin/rules.py check` and `waggle rules check` and fails if their problem lists differ. Same for the hook (replay the hook fixtures through both) and for `newrepo check` against the repos PR 295 was run on. The Python stays the source of truth.
-3. **Swap behind wrappers.** `bin/rules.py`, the hook script and `harness/newrepo.py` shrink to a few lines that exec `waggle`. The hook settings change from the Python path to `waggle hook pretooluse`. `bin/launch.py` calls `waggle launch lint`. If a wrapper breaks, reverting the commit restores the Python file from history.
-4. **Delete the Python** one release after the swap, once the parity CI step has been green the whole time.
+1. **Package ships, nothing changes in l19-hq.** `waggle rules check` runs against a sanitized copy of l19-hq's `ops/rules.json` through a conformance test in this repo, under `internal/rules/testdata`.
+2. **Freeze the baseline.** l19-hq tags the commit whose Python is the reference (`bin/rules.py`, the hook script, `bin/launch.py` lint, `harness/newrepo.py`) and CI checks that tag out into a separate directory. Wrappers never replace those files, because the baseline is read from the tag, not from the working tree. The baseline is the only thing the package is compared against.
+3. **Parity in l19-hq CI, before any swap.** CI pins the package build and runs the baseline and the package on the same inputs, failing on any difference in the result. Four comparisons are required, each its own row: rules (problem lists), hook (replay the hook fixture commands and compare allow or deny and the named rule), launch lint (same briefs, same missing-clause ids), and new-repo checks (same repos, same per-check status and `--json` output, using the repos PR 295 was run on). The swap does not start until all four have been green for a full release window.
+4. **Swap behind wrappers.** `bin/rules.py`, the hook script and `harness/newrepo.py` shrink to a few lines that exec `waggle`, and `bin/launch.py` calls `waggle launch lint`. The hook settings change from the Python path to `waggle hook pretooluse`. Parity CI keeps running against the tagged baseline. A rollback test runs in the swap PR: revert to the baseline wiring, including the hook settings entry, and the same fixtures still pass. Routing stays in `bin/launch.py` and `bin/start-worker` until milestone 2.
+5. **Delete the Python** in a separate later PR, one release after the swap, once parity has stayed green with the wrappers in place. Only that PR retires the tag and the parity step.
 
-l19-hq owns steps 2 to 4 in its own repo and its own review. This repo's rows only produce what those steps consume: a release, the sanitized fixtures and a documented compatibility contract.
+l19-hq owns steps 2 to 5 in its own repo and its own review. This repo's rows produce what those steps consume (a release, sanitized fixtures and a documented compatibility contract), and the l19-hq rows are tracked here so their order is visible.
 
 ## 9. Milestone 2: router and pacing (separate)
 
-Out of scope until milestone 1 has shipped and l19-hq has switched. Recorded here so milestone 1 does not box it in.
+Milestone 2 does not start until milestone 1 has shipped and l19-hq adoption is complete, meaning the Python is deleted (section 8, step 5) and the user guide is released. Recorded here so milestone 1 does not box it in.
 
 - **Subscription registry.** A schema for the subscriptions an operator holds: provider, plan, which agents and models each covers, and its limits. The package ships the schema and an empty example. Accounts and plans stay in l19-hq as layer 3 data.
 - **Meters.** Read usage per subscription. `internal/usage` already reads the token and cost ledger, so meters extend it with a per-subscription window instead of adding a second reader.
 - **Pacing.** `internal/pace` already holds agent pace profiles and load reading. The router adds a budget view: how much of each window is spent against how much of the window has passed.
 - **Router.** `waggle route --kind K` returns agent, model, effort and a reason, and refuses hand-picked ones when the registry says so. `waggle dispatch` and `waggle launch` call it.
-- **Port source.** `bin/capacity.py`, `ops/subscriptions.yaml` and `bin/start-worker`. The same parity method applies: package and Python agree on the same recorded inputs before the swap.
+- **Port source.** `bin/capacity.py`, `ops/subscriptions.yaml` and `bin/start-worker`. The same parity method applies: a frozen baseline and the package agree on the same recorded inputs before any swap.
 
-Milestone 2 opens with its own design row (T-190) because the router's meters touch the usage ledger and dispatch, both Tier 3 neighbors.
+Dependencies, named:
+
+- The rules registry and `rules check` (T-179, T-180), because routing refusals are class a rules.
+- The launch lint and its dispatch hook (T-186, T-187), because the router plugs in at the same step.
+- The hook (T-184), which blocks a raw worker start that skips the router.
+- `internal/usage`, `internal/pace` and `internal/dispatch`, which the router extends and calls. Changes to them are Tier 3 neighbors and get two guards (D-205).
+- The user guide (T-196) and the Python deletion (T-195), so adoption is complete first.
+
+Milestone 2 opens with its design row (T-197). It defines the remaining rows after the registry schema row (T-198).
 
 ## 10. Risks
 
-- **The hook parser port is the main correctness risk.** A permissive parser silently allows a bypass. Mitigation: fixtures first, and two guards on different models for that row (D-205).
-- **Moving targets.** PR 294 and PR 295 are not merged. The first row waits for 294. The newrepo rows wait for 295. If review changes either shape, the affected row's brief is rewritten, not the design.
+- **The hook parser port is the main correctness risk.** A permissive parser silently allows a bypass. Mitigation: fixtures first, parity against the frozen baseline, and two guards on different models for that row (D-205).
+- **Moving targets.** l19-hq PR 294 is merged, so the rules, launch and hook rows are unblocked. PR 295 is still open, so the new-repo rows wait for it. If its review changes the check set, the affected row's brief is rewritten, not the design.
 - **Scope creep into policy.** The built-in pack must stay small. Anything naming a host, account or person goes in layer 3.
-- **Two sources of truth during the switch.** Parity CI in step 2 exists to make drift loud.
+- **A package that tests itself.** Wrappers over the package compared with the package prove nothing. Section 8 requires the frozen tag and four comparisons before the swap.
 
 ## 11. Rows
 
-See `.waggle/hive/ROADMAP.md`, section "Throcken Harness package". Milestone 1 is T-178 to T-189. Milestone 2 is stubbed at T-190 and T-191.
+See `.waggle/hive/ROADMAP.md`, section "Throcken Harness package". Milestone 1 is T-178 to T-196. Milestone 2 is T-197 and T-198.
