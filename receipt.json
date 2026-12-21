@@ -1,18 +1,18 @@
 {
   "version": 1,
   "source": "release",
-  "ticket_id": "T-180",
+  "ticket_id": "T-182",
   "keeper_id": "paulternate",
   "co_keepers": [],
   "role": "builder",
   "gate": "full",
-  "claimed_at": "2026-12-21T10:12:35Z",
+  "claimed_at": "2026-12-21T10:23:20Z",
   "branches": [
-    "t-180-records"
+    "t-182-rules-add"
   ],
-  "base_sha": "3fbfbae1552e373525e9819588b3429466851853",
-  "merged_sha": "c57edb3efe120c5c9849bcddd1b5d2cedc548eba",
-  "merged_at": "2026-12-21T10:22:24Z",
+  "base_sha": "c57edb3efe120c5c9849bcddd1b5d2cedc548eba",
+  "merged_sha": "28c3154d6d5f7e64f938a8fc3ead3b3645b13dab",
+  "merged_at": "2026-12-21T10:41:18Z",
   "pr_number": null,
   "pr_author": null,
   "head_branch": null,
