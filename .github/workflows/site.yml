@@ -48,7 +48,7 @@ jobs:
       - name: Build the site and check links
         working-directory: site
         env:
-          SITE_URL: https://getwaggle.dev
+          SITE_URL: https://throcken.dev
           ASTRO_TELEMETRY_DISABLED: "1"
         run: npm ci && npm run build && npm run check-links
 
@@ -62,7 +62,7 @@ jobs:
     timeout-minutes: 15
     environment:
       name: site
-      url: https://getwaggle.dev
+      url: https://throcken.dev
     permissions:
       contents: read
       id-token: write
@@ -87,7 +87,7 @@ jobs:
       - name: Build the site and check links
         working-directory: site
         env:
-          SITE_URL: https://getwaggle.dev
+          SITE_URL: https://throcken.dev
           ASTRO_TELEMETRY_DISABLED: "1"
         run: npm ci && npm run build && npm run check-links
 
