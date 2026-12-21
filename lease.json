@@ -6,10 +6,11 @@
   "gate": "full",
   "directories": [
     "cmd/waggle",
+    "internal/config",
     "internal/rules"
   ],
-  "claimed_at": "2026-12-21T09:35:33Z",
-  "expires_at": "2026-12-21T11:35:33Z",
+  "claimed_at": "2026-12-21T09:36:19Z",
+  "expires_at": "2026-12-21T11:36:19Z",
   "branches": [
     "waggle/T-180"
   ]
