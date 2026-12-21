@@ -221,8 +221,21 @@ func TestHistoryReleaseTrace(t *testing.T) {
 	wantDetail(t, historyOnly(t, root, true, DefaultConfig()), "FAIL", "docs/gate/native-history-ios.json missing or not JSON")
 	write(t, root, "docs/gate/native-history-ios.json", "")
 	wantDetail(t, historyOnly(t, root, true, DefaultConfig()), "FAIL", "docs/gate/native-history-ios.json missing or not JSON")
+	// Anything after the value is rejected, as json.loads does, except whitespace.
+	valid, err := json.Marshal(trace("ios", head))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tail := range []string{"]", "}", "]}", "garbage", " x", "{}", "[]", "1", ",", "\x00"} {
+		write(t, root, "docs/gate/native-history-ios.json", string(valid)+tail)
+		wantDetail(t, historyOnly(t, root, true, DefaultConfig()), "FAIL", "docs/gate/native-history-ios.json missing or not JSON")
+	}
 	write(t, root, "docs/gate/native-history-ios.json", `{} {}`)
 	wantDetail(t, historyOnly(t, root, true, DefaultConfig()), "FAIL", "docs/gate/native-history-ios.json missing or not JSON")
+	for _, tail := range []string{"", "\n", "  \n\t\r\n", " "} {
+		write(t, root, "docs/gate/native-history-ios.json", "\n "+string(valid)+tail)
+		wantDetail(t, historyOnly(t, root, true, DefaultConfig()), "PASS", "web spec e2e/history.spec.ts, ios driver and observed trace")
+	}
 	for _, body := range []string{`[]`, `"x"`, `null`, `{}`, `{"commit":null}`, `{"commit":["` + head + `"]}`, `{"commit":true}`} {
 		write(t, root, "docs/gate/native-history-ios.json", body)
 		wantDetail(t, historyOnly(t, root, true, DefaultConfig()), "FAIL", "ios: trace commit is not HEAD or evidence-only behind it")

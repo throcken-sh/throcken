@@ -5,6 +5,7 @@ package newrepo
 import (
 	"bytes"
 	"encoding/json"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -169,7 +170,9 @@ func checkMobileHistory(root string, release bool, cfg Config) Result {
 			dec := json.NewDecoder(bytes.NewReader([]byte(readFile(filepath.Join(root, trace)))))
 			dec.UseNumber()
 			var data any
-			if err := dec.Decode(&data); err != nil || dec.More() {
+			// Python's json.loads wants end of input after the value, so a
+			// second Decode must hit EOF: More alone misses a stray ] or }.
+			if err := dec.Decode(&data); err != nil || dec.Decode(new(json.RawMessage)) != io.EOF {
 				problems = append(problems, trace+" missing or not JSON")
 				continue
 			}
