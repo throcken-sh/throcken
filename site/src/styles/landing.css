@@ -64,7 +64,7 @@ body.lp {
   padding: 0 var(--wg-gutter);
 }
 
-/* Header: the line mark in sage beside the name, then the links. */
+/* Header: the face mark beside the name, then the links. */
 .lp-nav {
   display: flex;
   flex-wrap: wrap;
@@ -96,7 +96,6 @@ body.lp {
   display: block;
   width: 2.25rem;
   height: 2.25rem;
-  color: var(--wg-pass);
 }
 
 /* Hero: the copy on the left, the moonlit landscape behind it on the right. */
@@ -291,6 +290,36 @@ body.lp {
 }
 .lp-tag.soon {
   color: var(--wg-wait);
+}
+
+/* The mascot beside the first section's copy. Its painted night sits a shade lighter than the page, so a radial
+   mask fades the square edges into --wg-page. On narrow screens it moves below the copy at a smaller size. */
+.lp-how {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 17.5rem;
+  gap: calc(var(--wg-space) * 4);
+  align-items: center;
+}
+.lp-how p:last-child {
+  margin-bottom: 0;
+}
+.lp-mascot {
+  display: block;
+  width: 100%;
+  height: auto;
+  -webkit-mask-image: radial-gradient(closest-side, #000 72%, #0000);
+  mask-image: radial-gradient(closest-side, #000 72%, #0000);
+}
+@media (max-width: 760px) {
+  .lp-how {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--wg-space) * 2);
+  }
+  .lp-mascot {
+    width: 15rem;
+    max-width: 100%;
+    margin-inline: auto;
+  }
 }
 
 /* The example diagram. Its smallest labels are 12 user units in the wide drawing and 16 in the narrow one, so the

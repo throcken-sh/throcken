@@ -5,6 +5,8 @@ import '../styles/site.css';
 import Analytics from '../components/Analytics.astro';
 import LandingHead from '../components/LandingHead.astro';
 import LandingNav from '../components/LandingNav.astro';
+import { Picture } from 'astro:assets';
+import lookout from '../assets/brand/mark/throcken-lookout.webp';
 import heroWide from '../assets/brand/diagrams/checkout-example.svg?raw';
 import heroNarrow from '../assets/brand/diagrams/checkout-example-narrow.svg?raw';
 
@@ -42,13 +44,28 @@ const description =
         </div>
       </header>
 
-      <section aria-labelledby="how">
-        <p class="lp-kicker">Example</p>
-        <h2 id="how">How it works, with an example</h2>
-        <p>
-          A coding agent opens a pull request. The gate, our merge check, reads the lease (the
-          directories the task may change) and tests every commit against it. One commit outside the lease blocks the merge.
-        </p>
+      <section class="lp-how" aria-labelledby="how">
+        <div>
+          <p class="lp-kicker">Example</p>
+          <h2 id="how">How it works, with an example</h2>
+          <p>
+            A coding agent opens a pull request. The gate, our merge check, reads the lease (the
+            directories the task may change) and tests every commit against it. One commit outside the lease blocks the merge.
+          </p>
+        </div>
+        <Picture
+          class="lp-mascot"
+          src={lookout}
+          formats={['avif', 'webp']}
+          fallbackFormat="jpg"
+          widths={[280, 420, 560, 840]}
+          sizes="(min-width: 761px) 17.5rem, 15rem"
+          width={560}
+          height={560}
+          loading="lazy"
+          decoding="async"
+          alt="The Throcken mascot, a gray fox-raccoon with gold eyes and a ringed tail, sits on a rock ledge under a crescent moon and looks out over a pine valley."
+        />
       </section>
       <figure class="lp-diagram">
         <div class="wide" set:html={heroWide} />

@@ -37,3 +37,21 @@ test('the installer is a shell script for the renamed repository', async ({ requ
   expect(script).toContain('REPO="throcken-sh/throcken"');
   expect(script).toContain('SHA256SUMS');
 });
+
+test('the home page shows the mascot and the face mark', async ({ page, request }) => {
+  await page.route('**/ingest/**', (route) => route.fulfill({ status: 204 }));
+  await page.goto('/');
+  await expect(page.locator('.lp-nav .mark img')).toHaveAttribute('src', '/brand/throcken/throcken-face.svg');
+  const mascot = page.locator('picture img.lp-mascot');
+  await expect(mascot).toHaveAttribute('loading', 'lazy');
+  await expect(mascot).toHaveAttribute('width', '560');
+  await expect(mascot).toHaveAttribute('height', '560');
+  await expect(mascot).toHaveAttribute('alt', /mascot/);
+  await expect(page.locator('picture source[type="image/avif"]')).toHaveCount(1);
+  await expect(page.locator('picture source[type="image/webp"]')).toHaveCount(1);
+  await mascot.scrollIntoViewIfNeeded();
+  await expect.poll(() => mascot.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(0);
+  for (const href of await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]').evaluateAll((links) => links.map((l) => l.getAttribute('href')))) {
+    expect((await request.get(href!)).ok(), href!).toBeTruthy();
+  }
+});
