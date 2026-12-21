@@ -6,13 +6,13 @@
   "co_keepers": [],
   "role": "builder",
   "gate": "full",
-  "claimed_at": "2026-12-21T12:36:37Z",
+  "claimed_at": "2026-12-21T13:17:03Z",
   "branches": [
-    "t-187"
+    "t-187-records"
   ],
-  "base_sha": "02fa66fcf7319f4b1104630ede662a2147af0c91",
-  "merged_sha": "fdeaac1e8098ae684f9dd627a59053b2a89840ee",
-  "merged_at": "2026-12-21T13:16:10Z",
+  "base_sha": "fdeaac1e8098ae684f9dd627a59053b2a89840ee",
+  "merged_sha": "a3ea80ac0f5bf6de0677c2c6c89e10e39e21f9ce",
+  "merged_at": "2026-12-21T13:27:48Z",
   "pr_number": null,
   "pr_author": null,
   "head_branch": null,
