@@ -147,8 +147,8 @@ T-177 · Rename claim refs, trailers, approve comment and check name, old names 
 Milestone 1 moves the generic part of the l19-hq Harness into the CLI: the rules registry, the launch lint, the hook that blocks a launch and the new-repo checks. l19-hq keeps working throughout and switches only after parity against a frozen Python baseline (design note section 8). Milestone 2, the router, is a separate milestone and starts only after milestone 1 has shipped and adoption is complete (T-195 and T-196). l19-hq PR 294 merged at 87cc1011; PR 295 is still open. Rows are in build order; each is exactly one PR.
 
 T-178 · Rules registry spec: JSON schema, layers, and sanitized conformance fixtures (spec at internal/rules/SPEC.md) · S · merged (#482, d54540f7) · harness rules · docs
-T-179 · `internal/rules`: load, merge layers, validate (no CLI yet) · M · ready (T-178 merged, #482) · harness rules · product
-T-180 · `waggle rules list`, `check`, `summary` and `explain` · S · proposed, after T-179 · harness rules · product
+T-179 · `internal/rules`: load, merge layers, validate (no CLI yet) · M · merged (#484, e3a7af7f) · harness rules · product
+T-180 · `waggle rules list`, `check`, `summary` and `explain` · S · ready (T-179 merged, #484) · harness rules · product
 T-181 · Scaffold templates run `waggle rules check` in the gate · S · proposed, after T-180 · harness rules · product
 T-182 · `waggle rules add` with validation and diff output · S · proposed, after T-180 · harness rules · product
 T-183 · `internal/hook`: shell command parser and deny matching, built from copied l19-hq fixtures first · M · proposed, after T-179 · harness hook · product
