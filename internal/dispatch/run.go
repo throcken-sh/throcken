@@ -270,7 +270,7 @@ func Run(ctx context.Context, req Request, d Deps) (res Result, err error) {
 	)
 	defer func() { _ = os.Remove(scratch) }() // empty only; a no-op once the record step removed it
 	runs := runsDir(req.RepoDir)
-	var guardWarns []string
+	var guardWarns, lintWarns []string
 	// A guard resolves its model after guardTarget, from the run records of the
 	// head under review (T-034 2.1); a builder or forager keeps today's order.
 	model := []func() error{
@@ -320,6 +320,10 @@ func Run(ctx context.Context, req Request, d Deps) (res Result, err error) {
 		},
 		func() (e error) { point, e = offBranch(ctx, g, req, baseOID); return },
 		func() (e error) { in, e = ReadInputs(ctx, g, baseOID, req); task.GuardMustFix = in.MustFix; return },
+		func() (e error) {
+			lintWarns, e = lintLaunch(ctx, g, baseOID, req.RepoDir, string(in.Brief))
+			return
+		},
 	}, before, []func() error{
 		func() error {
 			if backend != nil {
@@ -393,7 +397,7 @@ func Run(ctx context.Context, req Request, d Deps) (res Result, err error) {
 		Worktree: w.Path, RunDir: runDir, KeeperID: l.keeper, ClaimOID: claim.OID, ClaimVerb: claim.Verb, ClaimNotes: claim.Notes,
 		Second: req.Second, KeeperCommit: req.KeeperCommit, Cell: d.Cell.Name(), RuntimeVersion: runtimeVersion(ctx, rt.Config().Binary), Model: sel.Model, Profile: cs.Profile.String(),
 		Floored: cs.Floored, StartedAt: now().UTC(), Final: "final.md", Transcript: "transcript.jsonl", StderrLog: "stderr.log"}
-	res.Warnings = slices.Concat(lockWarns, w.Warnings, claim.Warnings, guardWarns)
+	res.Warnings = slices.Concat(lockWarns, lintWarns, w.Warnings, claim.Warnings, guardWarns)
 	if point != w.CheckBase { // the branch moved between the two reads; Provision's value stays
 		res.Warnings = append(res.Warnings, "branch_moved: branch point was "+shortOID(point)+" when the prompts were built, "+shortOID(w.CheckBase)+" at checkout")
 	}

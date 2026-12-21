@@ -73,8 +73,14 @@ func runMain(args []string, stdin io.Reader, stdout, stderr io.Writer, getenv fu
 		return runSweep(rest, stdout, stderr, getenv)
 	case "next":
 		return runNext(rest, stdout, stderr, getenv)
+	case "hook":
+		return runHook(rest, stdin, stdout, stderr, getenv)
 	case "rules":
 		return runRules(rest, stdout, stderr, getenv)
+	case "launch":
+		return runLaunch(rest, stdin, stdout, stderr)
+	case "newrepo":
+		return runNewrepo(rest, stdout, stderr)
 	case "scope":
 		return runScope(rest, stdout, stderr)
 	case "renew":
@@ -110,7 +116,7 @@ func runMain(args []string, stdin io.Reader, stdout, stderr io.Writer, getenv fu
 }
 
 // commandNames lists every subcommand, for "did you mean" hints.
-var commandNames = []string{"init", "decide", "gate", "dispatch", "claim", "claims", "sweep", "next", "rules", "scope", "renew", "release", "force-release", "nectar", "vote", "quorum", "uninstall", "status", "hives", "pace", "upgrade", "doctor", "telemetry", "version", "help"}
+var commandNames = []string{"init", "decide", "gate", "dispatch", "claim", "claims", "sweep", "next", "hook", "rules", "launch", "newrepo", "scope", "renew", "release", "force-release", "nectar", "vote", "quorum", "uninstall", "status", "hives", "pace", "upgrade", "doctor", "telemetry", "version", "help"}
 
 // nearCommand returns the command closest to word within edit distance 2,
 // or "" when none is that close.

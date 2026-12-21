@@ -17,6 +17,8 @@ type Options struct {
 	Drop, Extra, EnvExtra []string
 	SourceRoot, ExecRoot  string
 	Template              *Template
+	// Overlay supplies proposed layer contents keyed by registry path.
+	Overlay map[string][]byte
 }
 
 type Template struct {
@@ -127,14 +129,14 @@ func Load(o Options) (Registry, []Finding) {
 	l := loader{rules: map[string]int{}, sources: map[string]int{}}
 	l.MaxProse = 15
 	if o.Builtin != "" {
-		l.layer(o.Builtin, o.Drop)
+		l.layer(o.Builtin, o.Drop, o.Overlay)
 	}
 	if o.Project != "" {
-		l.layer(o.Project, nil)
+		l.layer(o.Project, nil, o.Overlay)
 	}
 	for _, paths := range [][]string{o.Extra, o.EnvExtra} {
 		for _, path := range paths {
-			l.layer(path, nil)
+			l.layer(path, nil, o.Overlay)
 		}
 	}
 	l.validate(o)
@@ -177,8 +179,12 @@ func (l *loader) checkTypes(e Entry, keys ...string) {
 	}
 }
 
-func (l *loader) layer(file string, drop []string) {
-	raw, err := os.ReadFile(file)
+func (l *loader) layer(file string, drop []string, overlayFiles map[string][]byte) {
+	raw, ok := overlayFiles[file]
+	var err error
+	if !ok {
+		raw, err = os.ReadFile(file)
+	}
 	rootLoc := location{file, "<root>"}
 	if err != nil {
 		l.report("E01", rootLoc, "", "%v", err)

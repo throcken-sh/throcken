@@ -19,6 +19,7 @@ import (
 
 const rulesUsage = `Usage: waggle rules <command> [--repo <dir>]
   list [--class a|b|c|d] [--json]  Show rules in merge order
+  add [--layer project|<extra-path>] [--dry-run] (--file <rule.json> | --id <id> ...)
   check                            Validate rules (0 clean, 1 problems, 2 cannot load)
   summary                          Count layers, classes and statuses and list unread sources
   explain <id>                     Show a rule's origin and how it applies
@@ -36,6 +37,7 @@ func runRules(args []string, out, errOut io.Writer, getenv func(string) string) 
 	fs.SetOutput(errOut)
 	fs.Usage = func() { fmt.Fprintln(errOut, rulesUsage) }
 	repo := fs.String("repo", "", "repository root")
+	var add ruleAdd
 	var class string
 	var asJSON bool
 	want := 0
@@ -46,6 +48,8 @@ func runRules(args []string, out, errOut io.Writer, getenv func(string) string) 
 	case "list":
 		fs.StringVar(&class, "class", "", "filter by class")
 		fs.BoolVar(&asJSON, "json", false, "print JSON")
+	case "add":
+		add.flags(fs)
 	case "check", "summary":
 	case "explain":
 		want = 1
@@ -79,23 +83,16 @@ func runRules(args []string, out, errOut io.Writer, getenv func(string) string) 
 	}
 	template, templateFindings := loadRuleTemplate(root)
 	opts.Template = template
+	if cmd == "add" {
+		return add.run(fs, opts, templateFindings, out, errOut)
+	}
 	reg, findings := rules.Load(opts)
 	findings = append(findings, templateFindings...)
-	code := 0
-	for _, f := range findings {
-		if f.Code == "E01" {
-			code = 2
-		} else if code == 0 {
-			code = 1
-		}
-		if cmd == "check" {
-			printRuleFinding(out, f)
-		} else if f.Code == "E01" {
-			printRuleFinding(errOut, f)
-		}
+	if cmd == "check" {
+		return reportRules(out, findings, true)
 	}
-	if cmd == "check" || code == 2 {
-		return code
+	if reportRules(errOut, findings, false) == 2 {
+		return 2
 	}
 	rows := make([]ruleRow, 0, len(reg.Rules))
 	for _, e := range reg.Rules {
@@ -136,17 +133,21 @@ func runRules(args []string, out, errOut io.Writer, getenv func(string) string) 
 }
 
 func ruleOptions(root, env string) (rules.Options, error) {
+	data, err := os.ReadFile(filepath.Join(root, layout.Config))
+	if err != nil && !os.IsNotExist(err) {
+		return rules.Options{}, err
+	}
+	return ruleOptionsFromData(root, env, data)
+}
+
+func ruleOptionsFromData(root, env string, data []byte) (rules.Options, error) {
 	dir := filepath.Join(root, layout.ControlDir)
 	opts := rules.Options{Project: filepath.Join(dir, "rules.json"), SourceRoot: root, ExecRoot: root, EnvExtra: filepath.SplitList(env)}
-	data, err := os.ReadFile(filepath.Join(root, layout.Config))
-	if err == nil {
-		opts.Extra, err = config.ParseRulesExtra(data)
-		if err != nil {
-			return opts, fmt.Errorf("%s: %w", layout.Config, err)
-		}
-	} else if !os.IsNotExist(err) {
-		return opts, err
+	extra, err := config.ParseRulesExtra(data)
+	if err != nil {
+		return opts, fmt.Errorf("%s: %w", layout.Config, err)
 	}
+	opts.Extra = extra
 	for _, paths := range [][]string{opts.Extra, opts.EnvExtra} {
 		for i, p := range paths {
 			if !filepath.IsAbs(p) {
@@ -247,4 +248,19 @@ func printRuleSummary(w io.Writer, rows []ruleRow, sources []rules.Entry) {
 			fmt.Fprintln(w, "Unread:", s.String("path"))
 		}
 	}
+}
+
+func reportRules(out io.Writer, findings []rules.Finding, all bool) int {
+	code := 0
+	for _, f := range findings {
+		if f.Code == "E01" {
+			code = 2
+		} else if code == 0 {
+			code = 1
+		}
+		if all || f.Code == "E01" {
+			printRuleFinding(out, f)
+		}
+	}
+	return code
 }
