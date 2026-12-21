@@ -141,3 +141,22 @@ T-174 · Follow the throcken-sh/throcken rename: module path, install script, li
 T-175 · Rename the command to throcken with a waggle shim for one release · M · proposed, after T-174 · rebrand · product
 T-176 · Rename .waggle/ to .throcken/ with a migrate command · M · proposed, after T-175 · rebrand · product
 T-177 · Rename claim refs, trailers, approve comment and check name, old names read for one release · M · proposed, after T-176 · rebrand · gate
+
+### Throcken Harness package (the Head Keeper, Orca item 362, event e20254; design in docs/RFC-0007-harness-package.md)
+
+Milestone 1 moves the generic part of the l19-hq Harness into the CLI: the rules registry, the launch lint, the hook that blocks a launch and the new-repo checks. l19-hq keeps working throughout and switches only after parity (RFC section 8). Milestone 2, the router, is a separate milestone and waits for milestone 1. Rows are in build order; each is one PR.
+
+T-178 · Rules registry spec: JSON schema, layers, and sanitized l19-hq conformance fixtures · S · proposed, after l19-hq PR 294 merges · harness rules · docs
+T-179 · `internal/rules`: load, merge layers, validate (no CLI yet) · M · proposed, after T-178 · harness rules · product
+T-180 · `waggle rules list`, `check`, `summary` and `explain`, plus the gate step in scaffold templates · S · proposed, after T-179 · harness rules · product
+T-181 · `waggle rules add` with validation and diff output · S · proposed, after T-180 · harness rules · product
+T-182 · `internal/hook`: shell command parser and deny matching, built from copied l19-hq fixtures first · M · proposed, after T-179 · harness hook · product
+T-183 · `waggle hook pretooluse`, bypass log, `hook audit` and `hook install` snippet · M · proposed, after T-182 · harness hook · product
+T-184 · `waggle launch lint` and the launch template; `waggle dispatch` runs it before claiming · M · proposed, after T-180 · harness launch · product
+T-185 · Parity CI step in l19-hq: package and Python agree on rules, hook fixtures and lint (l19-hq repo, tracked here) · S · proposed, after T-181, T-183 and T-184 · harness adoption · ops
+T-186 · `waggle newrepo check`, the `newrepo:` config section, and the `gate` and `config-drift` checks · M · proposed, after l19-hq PR 295 merges and T-179 · harness newrepo · product
+T-187 · `newrepo` checks `mobile-history` and `keyboard-done` with platform params and skip-when-absent · M · proposed, after T-186 · harness newrepo · product
+T-188 · l19-hq swaps its Python wrappers to exec the package, Python deleted one release later (l19-hq repo, tracked here) · S · proposed, after T-185 and T-187 · harness adoption · ops
+T-189 · Harness user guide and release notes: layers, private overlay, preset files · S · proposed, after T-187 · harness docs · docs
+T-190 · Router design RFC: subscription registry, meters over `internal/usage`, pacing over `internal/pace`, `waggle route` · S · proposed, after T-188 · harness router · design
+T-191 · Router build rows (registry schema, meters, pacing, `waggle route`, l19-hq parity) · TBD · proposed (stub), sized by T-190 · harness router · product
