@@ -8467,3 +8467,22 @@
 **Keeper choice:** Option 1, answered by the Head Keeper on Orca item 200 (event e8998, read 7:33 AM Pacific Time on 2026-12-10) with "Done" and the comment "waggle-approve b69b7aee23bc9cefd8a619f7193aa1e5d30865f7" on #459 at 2026-12-10T15:32:29Z.
 
 **Rationale:** Two first-review guards (AWS, Fable) found must-fixes, fixed in round 1 and confirmed; #459 merged as 7b2a966. Q-T143-1 and Q-T143-4 are not ruled, so no T-143 build starts until they are. This widens the wording of D-417 Q-T124-12 option 1 for T-143 only; D-417 stands.
+
+## D-437: Item 350: tag v0.1.10 when main is green; the Dec 23 trial gate is dropped
+
+- **Date:** 2026-12-21
+- **Kind:** publish
+- **Tickets:** T-135, T-138, T-161
+- **Supersedes:** D-433
+
+**Question:** Should v0.1.10 still wait for the end of the T-138 trial (D-433), or tag now?
+
+**Options considered:**
+1. Skip the trial wait: tag v0.1.10 as soon as main is green and drop the Dec 23 trial gate
+2. Keep D-433 and tag after the trial ends
+
+**Hive recommendation:** None; the Head Keeper gave this instruction directly.
+
+**Keeper choice:** Option 1, answered by the Head Keeper in Home chat on Orca item 350 (event e20149, about 10:00 PM Pacific Time on 2026-12-20), choosing the option labeled "Skip the trial wait", whose text was "Tag v0.1.10 as soon as it's green and drop the Dec 23 trial gate."
+
+**Rationale:** This supersedes D-433's release timing only. v0.1.10 shipped on this basis: main c54378f held T-161 (#463) and T-135 (#464) with Product CI, the gate and the site green; the annotated tag v0.1.10 on c54378f passed release run 50740598475 (build, both smokes, draft), the release was published at 2026-12-21T06:12:03Z (release API publishedAt), and smoke-published in run 50741023324 passed at 2026-12-21T06:12:29Z (job completedAt). Consumer bump PRs did not open; that gap is tracked separately.
