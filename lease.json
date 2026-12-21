@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "ticket_id": "T-188",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "full",
+  "directories": [
+    "internal/config",
+    "internal/newrepo"
+  ],
+  "claimed_at": "2026-12-21T10:56:13Z",
+  "expires_at": "2026-12-21T12:56:13Z",
+  "branches": [
+    "t-188-newrepo-check"
+  ]
+}
