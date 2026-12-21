@@ -9,5 +9,5 @@
 // assignments are skipped. Semicolon, ampersand, pipe and newline separate
 // commands.
 //
-// The PreToolUse CLI, bypass log and install snippet are later rows.
+// The PreToolUse command uses these decisions and records local audit events.
 package hook

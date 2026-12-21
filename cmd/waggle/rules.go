@@ -133,17 +133,21 @@ func runRules(args []string, out, errOut io.Writer, getenv func(string) string) 
 }
 
 func ruleOptions(root, env string) (rules.Options, error) {
+	data, err := os.ReadFile(filepath.Join(root, layout.Config))
+	if err != nil && !os.IsNotExist(err) {
+		return rules.Options{}, err
+	}
+	return ruleOptionsFromData(root, env, data)
+}
+
+func ruleOptionsFromData(root, env string, data []byte) (rules.Options, error) {
 	dir := filepath.Join(root, layout.ControlDir)
 	opts := rules.Options{Project: filepath.Join(dir, "rules.json"), SourceRoot: root, ExecRoot: root, EnvExtra: filepath.SplitList(env)}
-	data, err := os.ReadFile(filepath.Join(root, layout.Config))
-	if err == nil {
-		opts.Extra, err = config.ParseRulesExtra(data)
-		if err != nil {
-			return opts, fmt.Errorf("%s: %w", layout.Config, err)
-		}
-	} else if !os.IsNotExist(err) {
-		return opts, err
+	extra, err := config.ParseRulesExtra(data)
+	if err != nil {
+		return opts, fmt.Errorf("%s: %w", layout.Config, err)
 	}
+	opts.Extra = extra
 	for _, paths := range [][]string{opts.Extra, opts.EnvExtra} {
 		for i, p := range paths {
 			if !filepath.IsAbs(p) {
