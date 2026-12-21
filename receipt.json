@@ -1,24 +1,24 @@
 {
   "version": 1,
   "source": "release",
-  "ticket_id": "T-172",
+  "ticket_id": "T-169",
   "keeper_id": "paulternate",
   "co_keepers": [],
   "role": "builder",
   "gate": "full",
-  "claimed_at": "2026-12-20T20:16:06Z",
+  "claimed_at": "2026-12-21T06:31:55Z",
   "branches": [
-    "throcken-phase2-sources"
+    "ship-throcken-mascot-pick"
   ],
-  "base_sha": null,
-  "merged_sha": null,
-  "merged_at": null,
+  "base_sha": "d0b0abefc4cc63e8b0920ad1c19c6fb2c662379f",
+  "merged_sha": "43982c0373be15aef3a1cf2302a4c04c8db516d2",
+  "merged_at": "2026-12-21T07:20:14Z",
   "pr_number": null,
   "pr_author": null,
   "head_branch": null,
   "approvers": [],
   "released_by": "paulternate",
-  "status": "unmerged",
-  "incomplete": false,
-  "merge_proof": "none"
+  "status": "merged",
+  "incomplete": true,
+  "merge_proof": "binding"
 }
