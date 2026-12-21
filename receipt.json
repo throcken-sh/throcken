@@ -1,24 +1,24 @@
 {
   "version": 1,
   "source": "release",
-  "ticket_id": "T-188",
+  "ticket_id": "T-187",
   "keeper_id": "paulternate",
   "co_keepers": [],
   "role": "builder",
   "gate": "full",
-  "claimed_at": "2026-12-21T12:29:43Z",
+  "claimed_at": "2026-12-21T12:36:37Z",
   "branches": [
-    "t-188-newrepo-check"
+    "t-187"
   ],
-  "base_sha": "2a397e0936d4e2e7cf18c2e8ee980d174a34bd76",
-  "merged_sha": "02fa66fcf7319f4b1104630ede662a2147af0c91",
-  "merged_at": "2026-12-21T12:51:26Z",
+  "base_sha": "02fa66fcf7319f4b1104630ede662a2147af0c91",
+  "merged_sha": "fdeaac1e8098ae684f9dd627a59053b2a89840ee",
+  "merged_at": "2026-12-21T13:16:10Z",
   "pr_number": null,
   "pr_author": null,
   "head_branch": null,
   "approvers": [],
   "released_by": "paulternate",
   "status": "merged",
-  "incomplete": true,
+  "incomplete": false,
   "merge_proof": "binding"
 }
