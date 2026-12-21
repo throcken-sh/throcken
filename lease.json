@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "ticket_id": "T-178",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "full",
+  "directories": [
+    "internal/rules"
+  ],
+  "claimed_at": "2026-12-21T08:36:30Z",
+  "expires_at": "2026-12-21T10:36:30Z",
+  "branches": [
+    "t-178-records"
+  ]
+}
