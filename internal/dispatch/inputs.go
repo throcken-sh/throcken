@@ -14,6 +14,7 @@ import (
 	"strings"
 
 	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/waggle-sh/waggle/internal/launch"
 	"github.com/waggle-sh/waggle/internal/layout"
 	"github.com/waggle-sh/waggle/internal/runtime"
 )
@@ -241,4 +242,30 @@ func SavePrompts(runDir string, stable, variable []byte) error {
 		}
 	}
 	return nil
+}
+
+// lintLaunch uses the template from the same revision as the brief. Hives
+// without a launch template still use ordinary Markdown ticket briefs.
+func lintLaunch(ctx context.Context, g *Git, baseOID, root, brief string) ([]string, error) {
+	const name = layout.ControlDir + "/launch-template.json"
+	data, found, err := blobAt(ctx, g, baseOID, name, maxBrief)
+	if err != nil || !found {
+		return nil, err
+	}
+	tpl, err := launch.Parse(data, name)
+	if err != nil {
+		return nil, failf(ExitEnv, "%w", err)
+	}
+	item, repo, wt, host, kind, ok := launch.ParseHeader(brief)
+	if !ok {
+		return nil, failf(ExitFailed, "launch lint: expected brief header Item N. Repo R. Worktree W. Host H. Kind K.")
+	}
+	result := launch.Lint(launch.Input{
+		Template: tpl, Brief: brief, Task: launch.TaskFromBrief(brief),
+		Item: item, Repo: repo, Worktree: wt, Host: host, Kind: kind, Root: root,
+	})
+	if len(result.Errors) != 0 {
+		return nil, failf(ExitFailed, "launch lint:\n%s", strings.Join(append(result.Errors, result.Warnings...), "\n"))
+	}
+	return result.Warnings, nil
 }
