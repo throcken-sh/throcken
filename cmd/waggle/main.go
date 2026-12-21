@@ -73,6 +73,8 @@ func runMain(args []string, stdin io.Reader, stdout, stderr io.Writer, getenv fu
 		return runSweep(rest, stdout, stderr, getenv)
 	case "next":
 		return runNext(rest, stdout, stderr, getenv)
+	case "rules":
+		return runRules(rest, stdout, stderr, getenv)
 	case "scope":
 		return runScope(rest, stdout, stderr)
 	case "renew":
@@ -108,7 +110,7 @@ func runMain(args []string, stdin io.Reader, stdout, stderr io.Writer, getenv fu
 }
 
 // commandNames lists every subcommand, for "did you mean" hints.
-var commandNames = []string{"init", "decide", "gate", "dispatch", "claim", "claims", "sweep", "next", "scope", "renew", "release", "force-release", "nectar", "vote", "quorum", "uninstall", "status", "hives", "pace", "upgrade", "doctor", "telemetry", "version", "help"}
+var commandNames = []string{"init", "decide", "gate", "dispatch", "claim", "claims", "sweep", "next", "rules", "scope", "renew", "release", "force-release", "nectar", "vote", "quorum", "uninstall", "status", "hives", "pace", "upgrade", "doctor", "telemetry", "version", "help"}
 
 // nearCommand returns the command closest to word within edit distance 2,
 // or "" when none is that close.
@@ -151,6 +153,7 @@ func printUsage() { printUsageTo(os.Stdout) }
 
 // printUsageTo writes the usage to w.
 func printUsageTo(w io.Writer) {
+	// ROADMAP T-196: list rules here when site/content/cli.md gains its entry.
 	fmt.Fprintln(w, `waggle - task claims and a merge gate for AI coding agents on Git
 
 Usage:

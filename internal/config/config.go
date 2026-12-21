@@ -581,3 +581,22 @@ func invalid(line int, key, format string, args ...any) error {
 	fmt.Fprintf(&b, format, args...)
 	return fmt.Errorf("%w: %s", ErrInvalidConfig, b.String())
 }
+
+// ParseRulesExtra reads the ordered, comma-separated registry paths.
+func ParseRulesExtra(data []byte) ([]string, error) {
+	tree, err := parseTree(data)
+	if err != nil {
+		return nil, err
+	}
+	section := tree["rules"]
+	if section == nil {
+		return nil, nil
+	}
+	if !section.isMapping() {
+		return nil, invalid(section.line, "rules", "must be a mapping")
+	}
+	if n := section.children["extra"]; n != nil {
+		return listValue("rules.extra", n)
+	}
+	return nil, nil
+}

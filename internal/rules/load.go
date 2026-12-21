@@ -306,3 +306,6 @@ func canonicalImpl(impl string) string {
 	}
 	return impl
 }
+
+// RegistryFile returns the layer file that last stated this rule's id.
+func (e Entry) RegistryFile() string { return e.at("id").file }
