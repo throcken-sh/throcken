@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "ticket_id": "T-183",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "full",
+  "directories": [
+    "internal/hook"
+  ],
+  "claimed_at": "2026-12-21T12:21:23Z",
+  "expires_at": "2026-12-22T12:21:23Z",
+  "branches": [
+    "t-183-records"
+  ]
+}
