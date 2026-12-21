@@ -196,6 +196,20 @@ body.lp {
   border-top: 1px solid;
 }
 
+/* The mascot sits in the hero beside the copy, in front of the forest at the landscape's lower left, clear of the
+   moon and the river. Its painted night is a shade lighter than the page, so a radial mask fades the square edges.
+   Width and height attributes reserve its box, so it causes no layout shift. On phones it joins the flow between
+   the buttons and the landscape. */
+.lp-mascot {
+  position: absolute;
+  left: calc(36rem + var(--wg-space) * 3);
+  bottom: 0;
+  width: 15rem;
+  height: auto;
+  -webkit-mask-image: radial-gradient(closest-side at 45% 55%, #000 52%, #0000 80%);
+  mask-image: radial-gradient(closest-side at 45% 55%, #000 52%, #0000 80%);
+}
+
 /* Buttons: sage primary with midnight text, outlined secondaries. */
 .lp-actions {
   display: flex;
@@ -292,36 +306,6 @@ body.lp {
   color: var(--wg-wait);
 }
 
-/* The mascot beside the first section's copy. Its painted night sits a shade lighter than the page, so a radial
-   mask fades the square edges into --wg-page. On narrow screens it moves below the copy at a smaller size. */
-.lp-how {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 17.5rem;
-  gap: calc(var(--wg-space) * 4);
-  align-items: center;
-}
-.lp-how p:last-child {
-  margin-bottom: 0;
-}
-.lp-mascot {
-  display: block;
-  width: 100%;
-  height: auto;
-  -webkit-mask-image: radial-gradient(closest-side, #000 72%, #0000);
-  mask-image: radial-gradient(closest-side, #000 72%, #0000);
-}
-@media (max-width: 760px) {
-  .lp-how {
-    grid-template-columns: minmax(0, 1fr);
-    gap: calc(var(--wg-space) * 2);
-  }
-  .lp-mascot {
-    width: 15rem;
-    max-width: 100%;
-    margin-inline: auto;
-  }
-}
-
 /* The example diagram. Its smallest labels are 12 user units in the wide drawing and 16 in the narrow one, so the
    wide one is shown only at its full 1120 px and the narrow one is never drawn narrower than 285 px. */
 .lp-diagram {
@@ -393,6 +377,12 @@ body.lp {
   .lp-hero-copy {
     max-width: 26rem;
   }
+  .lp-mascot {
+    left: calc(26rem + var(--wg-space) * 3);
+    top: 14rem;
+    bottom: auto;
+    width: 12rem;
+  }
 }
 @media (max-width: 760px) {
   body.lp {
@@ -416,6 +406,12 @@ body.lp {
   }
   .lp-hero::before {
     display: none;
+  }
+  .lp-mascot {
+    position: static;
+    display: block;
+    width: 13.75rem;
+    margin: calc(var(--wg-space) * 3) auto 0;
   }
   .lp-sky {
     width: 135vw;
