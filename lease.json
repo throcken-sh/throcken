@@ -7,10 +7,9 @@
   "directories": [
     "docs/rfc-notes"
   ],
-  "claimed_at": "2026-12-21T07:11:32Z",
-  "expires_at": "2026-12-21T09:11:32Z",
+  "claimed_at": "2026-12-21T07:13:15Z",
+  "expires_at": "2026-12-21T09:13:15Z",
   "branches": [
-    "t-178-harness-package-plan-2",
-    "t-178-harness-package-plan"
+    "t-178-harness-package-plan-2"
   ]
 }
