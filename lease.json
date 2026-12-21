@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "ticket_id": "T-181",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "full",
+  "directories": [
+    "internal/scaffold"
+  ],
+  "claimed_at": "2026-12-21T10:23:25Z",
+  "expires_at": "2026-12-22T10:23:25Z",
+  "branches": [
+    "waggle/T-181"
+  ]
+}
