@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "ticket_id": "T-169",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "full",
+  "directories": [
+    "site/e2e",
+    "site/public",
+    "site/src"
+  ],
+  "claimed_at": "2026-12-21T06:31:42Z",
+  "expires_at": "2026-12-21T08:31:42Z",
+  "branches": [
+    "ship-throcken-mascot-pick"
+  ]
+}
