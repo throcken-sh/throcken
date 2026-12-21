@@ -6,19 +6,19 @@
   "co_keepers": [],
   "role": "builder",
   "gate": "full",
-  "claimed_at": "2026-12-21T07:23:53Z",
+  "claimed_at": "2026-12-21T08:22:29Z",
   "branches": [
-    "t-178-harness-package-plan-2"
+    "t-178-rules-registry-spec"
   ],
-  "base_sha": "43982c0373be15aef3a1cf2302a4c04c8db516d2",
-  "merged_sha": "ec44146e2d4de3c7380ede45e91772e4d3bf4300",
-  "merged_at": "2026-12-21T07:35:24Z",
+  "base_sha": "ec44146e2d4de3c7380ede45e91772e4d3bf4300",
+  "merged_sha": "d54540f7481666fc7263b37d5f980b07406596ba",
+  "merged_at": "2026-12-21T08:35:44Z",
   "pr_number": null,
   "pr_author": null,
   "head_branch": null,
   "approvers": [],
   "released_by": "paulternate",
   "status": "merged",
-  "incomplete": true,
+  "incomplete": false,
   "merge_proof": "binding"
 }
