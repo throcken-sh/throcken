@@ -89,6 +89,13 @@ func TestNewrepoInvalid(t *testing.T) {
 		{"android driver mapping", "version: 1\nnewrepo:\n  history:\n    android:\n      driver:\n        a: b\n", "newrepo.history.android.driver"},
 		{"absolute ios driver", "version: 1\nnewrepo:\n  history:\n    ios:\n      driver: /tmp/h.sh\n", "newrepo.history.ios.driver"},
 		{"parent android trace", "version: 1\nnewrepo:\n  history:\n    android:\n      trace: ../t.json\n", "newrepo.history.android.trace"},
+		{"keyboard not mapping", "version: 1\nnewrepo:\n  keyboard_done: true\n", "newrepo.keyboard_done"},
+		{"unknown keyboard key", "version: 1\nnewrepo:\n  keyboard_done:\n    foo: 1\n", "newrepo.keyboard_done.foo"},
+		{"quoted keyboard enabled", "version: 1\nnewrepo:\n  keyboard_done:\n    enabled: \"no\"\n", "newrepo.keyboard_done.enabled"},
+		{"platforms mapping", "version: 1\nnewrepo:\n  keyboard_done:\n    platforms:\n      a: b\n", "newrepo.keyboard_done.platforms"},
+		{"unknown platform", "version: 1\nnewrepo:\n  keyboard_done:\n    platforms: web, tv\n", "newrepo.keyboard_done.platforms"},
+		{"empty platform entry", "version: 1\nnewrepo:\n  keyboard_done:\n    platforms: \"web,,ios\"\n", "newrepo.keyboard_done.platforms"},
+		{"capitalized platform", "version: 1\nnewrepo:\n  keyboard_done:\n    platforms: Web\n", "newrepo.keyboard_done.platforms"},
 		{"absolute entry", "version: 1\nnewrepo:\n  gate:\n    entry: /tmp/gate.sh\n", "newrepo.gate.entry"},
 	}
 	for _, c := range bad {
@@ -112,6 +119,21 @@ func TestNewrepoDriftDefaultAndMapping(t *testing.T) {
 		t.Fatalf("drift = %+v", d)
 	}
 	if !c.Newrepo.Gate.Enabled || !c.Newrepo.Enforce {
+		t.Fatalf("other defaults lost: %+v", c.Newrepo)
+	}
+}
+
+func TestNewrepoKeyboardDefaultAndMapping(t *testing.T) {
+	c := mustParse(t, "version: 1\n")
+	if k := c.Newrepo.Keyboard; !k.Enabled || len(k.Platforms) != 0 {
+		t.Fatalf("defaults = %+v", k)
+	}
+	c = mustParse(t, "version: 1\nnewrepo:\n  keyboard_done:\n    enabled: false\n    platforms: \"web, android\"\n")
+	k := c.Newrepo.Keyboard
+	if k.Enabled || strings.Join(k.Platforms, ",") != "web,android" {
+		t.Fatalf("keyboard = %+v", k)
+	}
+	if !c.Newrepo.Gate.Enabled || !c.Newrepo.Drift.Enabled || !c.Newrepo.History.Enabled || !c.Newrepo.Enforce {
 		t.Fatalf("other defaults lost: %+v", c.Newrepo)
 	}
 }

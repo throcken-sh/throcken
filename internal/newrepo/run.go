@@ -4,7 +4,7 @@ package newrepo
 
 import "path/filepath"
 
-// Run executes the enabled checks against root. The gate check is T-188, config-drift is T-189 and mobile-history is T-190.
+// Run executes the enabled checks against root. The gate check is T-188, config-drift is T-189 and mobile-history is T-190 and keyboard-done is T-191.
 func Run(root string, release bool, cfg Config) []Result {
 	root = filepath.Clean(root)
 	var out []Result
@@ -16,6 +16,9 @@ func Run(root string, release bool, cfg Config) []Result {
 	}
 	if cfg.History.Enabled {
 		out = append(out, checkMobileHistory(root, release, cfg))
+	}
+	if cfg.Keyboard.Enabled {
+		out = append(out, checkKeyboardDone(root, release, cfg))
 	}
 	return out
 }

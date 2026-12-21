@@ -18,6 +18,7 @@ func historyOnly(t *testing.T, root string, release bool, cfg Config) Result {
 	t.Helper()
 	cfg.Gate.Enabled = false
 	cfg.Drift.Enabled = false
+	cfg.Keyboard.Enabled = false
 	out := Run(root, release, cfg)
 	if len(out) != 1 || out[0].Check != "mobile-history" {
 		t.Fatalf("results = %+v", out)
@@ -386,6 +387,7 @@ func TestHistoryDisabledIsNotRun(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.Gate.Enabled = false
 	cfg.Drift.Enabled = false
+	cfg.Keyboard.Enabled = false
 	cfg.History.Enabled = false
 	if out := Run(root, false, cfg); len(out) != 0 {
 		t.Fatalf("results = %+v", out)

@@ -93,9 +93,10 @@ func TestNewrepoJSONAndAdvisory(t *testing.T) {
 	if err := json.Unmarshal([]byte(out), &body); err != nil {
 		t.Fatal(err)
 	}
-	if !body.Enforce || len(body.Results) != 3 || body.Results[0].Check != "gate" || body.Results[0].Status != "PASS" ||
+	if !body.Enforce || len(body.Results) != 4 || body.Results[0].Check != "gate" || body.Results[0].Status != "PASS" ||
 		body.Results[1].Check != "config-drift" || body.Results[1].Status != "NA" ||
-		body.Results[2].Check != "mobile-history" || body.Results[2].Status != "NA" {
+		body.Results[2].Check != "mobile-history" || body.Results[2].Status != "NA" ||
+		body.Results[3].Check != "keyboard-done" || body.Results[3].Status != "NA" || body.Results[3].Detail != "no text input found" {
 		t.Fatalf("%+v", body)
 	}
 
@@ -146,10 +147,35 @@ func TestNewrepoInvalidConfig(t *testing.T) {
 
 func TestNewrepoDisabledGate(t *testing.T) {
 	root := t.TempDir()
-	writeNewrepo(t, root, layout.Config, "version: 1\nnewrepo:\n  gate:\n    enabled: false\n  drift:\n    enabled: false\n  history:\n    enabled: false\n")
+	writeNewrepo(t, root, layout.Config, "version: 1\nnewrepo:\n  gate:\n    enabled: false\n  drift:\n    enabled: false\n  history:\n    enabled: false\n  keyboard_done:\n    enabled: false\n")
 	out, _ := runNewrepoCLI(t, 0, "check", "--json", root)
 	if !strings.Contains(out, `"results": []`) {
 		t.Fatalf("%s", out)
+	}
+}
+
+func TestNewrepoKeyboardDoneFromConfig(t *testing.T) {
+	root := passingNewrepo(t)
+	writeNewrepo(t, root, "src/Login.tsx", "export const L = () => <input name=\"a\" />\n")
+	out, _ := runNewrepoCLI(t, 1, "check", root)
+	if !strings.Contains(out, "FAIL    keyboard-done: web has text inputs (src/Login.tsx) but no keyboard Done or action key") ||
+		!strings.Contains(out, "no web test presses the keyboard action key") {
+		t.Fatalf("%s", out)
+	}
+	writeNewrepo(t, root, layout.Config, "version: 1\nnewrepo:\n  keyboard_done:\n    platforms: ios, android\n")
+	out, _ = runNewrepoCLI(t, 0, "check", root)
+	if !strings.Contains(out, "NA      keyboard-done: no text input found in ios, android") {
+		t.Fatalf("%s", out)
+	}
+	writeNewrepo(t, root, layout.Config, "version: 1\nnewrepo:\n  keyboard_done:\n    enabled: false\n")
+	out, _ = runNewrepoCLI(t, 0, "check", root)
+	if strings.Contains(out, "keyboard-done") {
+		t.Fatalf("%s", out)
+	}
+	writeNewrepo(t, root, layout.Config, "version: 1\nnewrepo:\n  keyboard_done:\n    platforms: web, tv\n")
+	_, errb := runNewrepoCLI(t, exitUsage, "check", root)
+	if !strings.Contains(errb, "newrepo.keyboard_done.platforms") {
+		t.Fatalf("%s", errb)
 	}
 }
 

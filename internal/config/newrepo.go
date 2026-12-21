@@ -10,10 +10,11 @@ import (
 // NewrepoConfig is the newrepo: section (T-188). An absent section keeps
 // the defaults: enforce true, gate check enabled, scaffold layout.
 type NewrepoConfig struct {
-	Enforce bool
-	Gate    NewrepoGateConfig
-	Drift   NewrepoDriftConfig
-	History NewrepoHistoryConfig
+	Enforce  bool
+	Gate     NewrepoGateConfig
+	Drift    NewrepoDriftConfig
+	History  NewrepoHistoryConfig
+	Keyboard NewrepoKeyboardConfig
 }
 
 // NewrepoHistoryConfig is newrepo.history (T-190). Each platform block is
@@ -34,6 +35,14 @@ type NewrepoNativeHistory struct {
 	Driver string
 	// Trace is the repo-relative observed trace JSON read in release mode.
 	Trace string
+}
+
+// NewrepoKeyboardConfig is newrepo.keyboard_done (T-191).
+type NewrepoKeyboardConfig struct {
+	Enabled bool
+	// Platforms limits the check to web, ios and android entries. Empty
+	// means every platform that has a text input.
+	Platforms []string
 }
 
 // NewrepoDriftConfig is newrepo.drift (T-189).
@@ -59,10 +68,11 @@ type NewrepoGateConfig struct {
 
 func defaultNewrepo() NewrepoConfig {
 	return NewrepoConfig{
-		Enforce: true,
-		Gate:    NewrepoGateConfig{Enabled: true},
-		Drift:   NewrepoDriftConfig{Enabled: true},
-		History: NewrepoHistoryConfig{Enabled: true},
+		Enforce:  true,
+		Gate:     NewrepoGateConfig{Enabled: true},
+		Drift:    NewrepoDriftConfig{Enabled: true},
+		History:  NewrepoHistoryConfig{Enabled: true},
+		Keyboard: NewrepoKeyboardConfig{Enabled: true},
 	}
 }
 
@@ -87,6 +97,8 @@ func parseNewrepo(tree map[string]*node) (NewrepoConfig, error) {
 			c.Drift, err = parseNewrepoDrift(child, c.Drift)
 		case "history":
 			c.History, err = parseNewrepoHistory(child, c.History)
+		case "keyboard_done":
+			c.Keyboard, err = parseNewrepoKeyboard(child, c.Keyboard)
 		default:
 			err = invalid(child.line, p, "unknown key")
 		}
@@ -152,6 +164,28 @@ func parseNewrepoDrift(n *node, cur NewrepoDriftConfig) (NewrepoDriftConfig, err
 			cur.Enabled, err = boolValue(p, child)
 		case "scripts":
 			cur.Scripts, err = listValue(p, child)
+		default:
+			err = invalid(child.line, p, "unknown key")
+		}
+		if err != nil {
+			return cur, err
+		}
+	}
+	return cur, nil
+}
+
+func parseNewrepoKeyboard(n *node, cur NewrepoKeyboardConfig) (NewrepoKeyboardConfig, error) {
+	if !n.isMapping() {
+		return cur, invalid(n.line, "newrepo.keyboard_done", "must be a mapping")
+	}
+	var err error
+	for _, k := range sortedKeys(n.children) {
+		child, p := n.children[k], "newrepo.keyboard_done."+k
+		switch k {
+		case "enabled":
+			cur.Enabled, err = boolValue(p, child)
+		case "platforms":
+			cur.Platforms, err = listValue(p, child)
 		default:
 			err = invalid(child.line, p, "unknown key")
 		}
@@ -298,6 +332,11 @@ func validateNewrepo(c NewrepoConfig, line int) error {
 			if why := validProtectedPath(f[1]); why != "" {
 				return invalid(line, "newrepo.history."+np.name+"."+f[0], "%s", why)
 			}
+		}
+	}
+	for _, p := range c.Keyboard.Platforms {
+		if p != "web" && p != "ios" && p != "android" {
+			return invalid(line, "newrepo.keyboard_done.platforms", "entries must be web, ios or android, got %q", p)
 		}
 	}
 	for wf := range c.Gate.Jobs {
