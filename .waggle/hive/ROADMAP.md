@@ -160,7 +160,7 @@ T-188 · `waggle newrepo check`, the `newrepo:` config section and the `gate` ch
 T-189 · `newrepo` check `config-drift` · S · merged (#500, da7fa6ff) · harness newrepo · product
 T-190 · `newrepo` check `mobile-history` with platform params and skip-when-absent · M · merged (#503, 320effd2) · harness newrepo · product
 T-191 · `newrepo` check `keyboard-done` with platform params and skip-when-absent · S · merged (#505, 98700a50) · harness newrepo · product
-T-192 · l19-hq: tag the Python baseline, with `harness/newrepo.py` in the tag, and add parity CI for rules, hook and launch lint, run against the tag, not the working tree (l19-hq repo, tracked here) · M · ready (l19-hq PR 295, T-182, T-185 and T-187 merged) · harness adoption · ops
+T-192 · l19-hq: tag the Python baseline, with `harness/newrepo.py` in the tag, and add parity CI for rules, hook and launch lint, run against the tag, not the working tree (l19-hq repo, tracked here) · M · merged (l19-hq #317, 6ca2ecdb, tag harness-baseline-1) · harness adoption · ops
 T-193 · l19-hq: parity CI for the new-repo checks against the same baseline tag (l19-hq repo, tracked here) · S · proposed, after T-189, T-190, T-191 and T-192 · harness adoption · ops
 T-194 · l19-hq: swap the Python entry points to wrappers and the hook settings to `waggle hook pretooluse`, with a rollback test; parity keeps running against the tag; routing stays (l19-hq repo, tracked here) · M · proposed, after T-193 and one green release window · harness adoption · ops
 T-195 · l19-hq: delete the Python and retire the baseline tag and parity step, one release after T-194 (l19-hq repo, tracked here) · S · proposed, after T-194 and one release · harness adoption · ops
