@@ -30,7 +30,7 @@ The gate is a required check named `verify-leases-and-tiers`. It works with any 
 
 ## Documentation
 
-Start at [getwaggle.dev](https://getwaggle.dev) and its [docs](https://getwaggle.dev/docs). In this repo:
+Start at [throcken.dev](https://throcken.dev) and its [docs](https://throcken.dev/docs). In this repo:
 - [Claims spec](docs/claims.md) and [product direction](docs/direction.md)
 - [Claims spec](docs/claims.md): the claims layer in progress
 - [Glossary](docs/glossary.md): the project's own words, such as hive, queen and Nectar
