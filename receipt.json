@@ -6,9 +6,9 @@
   "co_keepers": [],
   "role": "builder",
   "gate": "full",
-  "claimed_at": "2026-12-21T08:47:40Z",
+  "claimed_at": "2026-12-21T09:22:30Z",
   "branches": [
-    "waggle/T-179"
+    "t-179-records"
   ],
   "base_sha": "f814624818f9e0532d3f429f16f49eec74a12d0c",
   "merged_sha": "e3a7af7fa3f6f26316f511be21b04ead49a16dd1",
@@ -20,5 +20,5 @@
   "released_by": "paulternate",
   "status": "merged",
   "incomplete": false,
-  "merge_proof": "binding"
+  "merge_proof": "merged_tip"
 }
