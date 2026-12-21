@@ -150,13 +150,13 @@ T-178 · Rules registry spec: JSON schema, layers, and sanitized conformance fix
 T-179 · `internal/rules`: load, merge layers, validate (no CLI yet) · M · merged (#484, e3a7af7f) · harness rules · product
 T-180 · `waggle rules list`, `check`, `summary` and `explain` · S · merged (#486, 3fbfbae1) · harness rules · product
 T-181 · Scaffold templates run `waggle rules check` in the gate · S · ready (T-180 merged, #486) · harness rules · product
-T-182 · `waggle rules add` with validation and diff output · S · ready (T-180 merged, #486) · harness rules · product
-T-183 · `internal/hook`: shell command parser and deny matching, built from copied l19-hq fixtures first · M · proposed, after T-179 · harness hook · product
+T-182 · `waggle rules add` with validation and diff output · S · merged (#491, 28c3154d) · harness rules · product
+T-183 · `internal/hook`: shell command parser and deny matching, built from copied l19-hq fixtures first · M · ready (T-179 merged, #484) · harness hook · product
 T-184 · `waggle hook pretooluse` and the bypass log · S · proposed, after T-183 · harness hook · product
 T-185 · `waggle hook audit` and `hook install` snippet · S · proposed, after T-184 · harness hook · product
-T-186 · Launch template and `waggle launch lint` · M · proposed, after T-180 · harness launch · product
+T-186 · Launch template and `waggle launch lint` · M · ready (T-180 merged, #486) · harness launch · product
 T-187 · `waggle dispatch` runs the launch lint before it claims · S · proposed, after T-186 · harness launch · product
-T-188 · `waggle newrepo check`, the `newrepo:` config section and the `gate` check · M · proposed, after l19-hq PR 295 merges and T-179 · harness newrepo · product
+T-188 · `waggle newrepo check`, the `newrepo:` config section and the `gate` check · M · ready (l19-hq PR 295 merged, 7c1c1849, and T-179 merged, #484) · harness newrepo · product
 T-189 · `newrepo` check `config-drift` · S · proposed, after T-188 · harness newrepo · product
 T-190 · `newrepo` check `mobile-history` with platform params and skip-when-absent · M · proposed, after T-188 · harness newrepo · product
 T-191 · `newrepo` check `keyboard-done` with platform params and skip-when-absent · S · proposed, after T-188 · harness newrepo · product
