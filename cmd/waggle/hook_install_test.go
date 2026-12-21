@@ -1,0 +1,157 @@
+// SPDX-License-Identifier: Apache-2.0
+
+package main
+
+import (
+	"encoding/json"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func fakeExecutable(t *testing.T, path string) {
+	t.Helper()
+	old := hookExecutable
+	hookExecutable = func() (string, error) { return path, nil }
+	t.Cleanup(func() { hookExecutable = old })
+}
+
+func settingsHooks(t *testing.T, data []byte) (map[string]json.RawMessage, []struct {
+	Matcher string
+	Hooks   []struct{ Type, Command string }
+}) {
+	t.Helper()
+	var doc map[string]json.RawMessage
+	if err := json.Unmarshal(data, &doc); err != nil {
+		t.Fatalf("%v: %s", err, data)
+	}
+	var hooks struct {
+		PreToolUse []struct {
+			Matcher string
+			Hooks   []struct{ Type, Command string }
+		}
+	}
+	if err := json.Unmarshal(doc["hooks"], &hooks); err != nil {
+		t.Fatal(err)
+	}
+	return doc, hooks.PreToolUse
+}
+
+func TestHookInstallPrintsSnippet(t *testing.T) {
+	fakeExecutable(t, "/opt/waggle/bin/waggle")
+	dir := t.TempDir()
+	code, out, errs := hookCLI(t, dir, "install", "--settings", filepath.Join(dir, "s.json"))
+	if code != 0 || errs != "" {
+		t.Fatalf("%d %s", code, errs)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "s.json")); err == nil {
+		t.Fatal("printing wrote the file")
+	}
+	start := strings.Index(out, "{")
+	_, entries := settingsHooks(t, []byte(out[start:]))
+	if len(entries) != 1 || entries[0].Matcher != "*" || len(entries[0].Hooks) != 1 ||
+		entries[0].Hooks[0].Type != "command" || entries[0].Hooks[0].Command != "/opt/waggle/bin/waggle hook pretooluse" {
+		t.Fatal(out)
+	}
+	if !strings.Contains(out, filepath.Join(dir, "s.json")) || !strings.Contains(out, "--write") {
+		t.Fatal(out)
+	}
+}
+
+func TestHookInstallQuotesPath(t *testing.T) {
+	fakeExecutable(t, "/opt/o'brien/my tools/waggle")
+	dir := t.TempDir()
+	code, out, _ := hookCLI(t, dir, "install", "--settings", filepath.Join(dir, "s.json"))
+	if code != 0 {
+		t.Fatal(out)
+	}
+	_, entries := settingsHooks(t, []byte(out[strings.Index(out, "{"):]))
+	if got := entries[0].Hooks[0].Command; got != `'/opt/o'\''brien/my tools/waggle' hook pretooluse` {
+		t.Fatal(got)
+	}
+}
+
+func TestHookInstallDefaultPathIsRepoSettings(t *testing.T) {
+	fakeExecutable(t, "/bin/waggle")
+	repo := t.TempDir()
+	if err := exec.Command("git", "-C", repo, "init", "-q").Run(); err != nil {
+		t.Skip("git unavailable")
+	}
+	real, _ := filepath.EvalSymlinks(repo)
+	_, out, _ := hookCLI(t, repo, "install", "--repo", repo)
+	if !strings.Contains(out, filepath.Join(real, ".claude", "settings.json")) {
+		t.Fatal(out)
+	}
+}
+
+func TestHookInstallWriteCreatesAndIsIdempotent(t *testing.T) {
+	fakeExecutable(t, "/bin/waggle")
+	dir := t.TempDir()
+	file := filepath.Join(dir, ".claude", "settings.json")
+	for i, want := range []string{"wrote", "already has"} {
+		code, out, errs := hookCLI(t, dir, "install", "--settings", file, "--write")
+		if code != 0 || !strings.Contains(out, want) {
+			t.Fatalf("run %d: %d %q %q", i, code, out, errs)
+		}
+	}
+	data, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, entries := settingsHooks(t, data); len(entries) != 1 {
+		t.Fatalf("%d entries: %s", len(entries), data)
+	}
+}
+
+func TestHookInstallWriteKeepsExistingSettings(t *testing.T) {
+	fakeExecutable(t, "/bin/waggle")
+	dir := t.TempDir()
+	file := filepath.Join(dir, "settings.json")
+	hookFile(t, file, `{"model":"x","permissions":{"allow":["Read"]},"hooks":{"PostToolUse":[{"matcher":"*","hooks":[]}],"PreToolUse":[{"matcher":"Edit","hooks":[{"type":"command","command":"other"}]}]}}`)
+	if err := os.Chmod(file, 0600); err != nil {
+		t.Fatal(err)
+	}
+	code, _, errs := hookCLI(t, dir, "install", "--settings", file, "--write")
+	if code != 0 {
+		t.Fatal(errs)
+	}
+	data, _ := os.ReadFile(file)
+	doc, entries := settingsHooks(t, data)
+	if len(entries) != 2 || entries[0].Hooks[0].Command != "other" || entries[1].Hooks[0].Command != "/bin/waggle hook pretooluse" {
+		t.Fatalf("%s", data)
+	}
+	if string(doc["model"]) != `"x"` || !strings.Contains(string(doc["permissions"]), "Read") || !strings.Contains(string(doc["hooks"]), "PostToolUse") {
+		t.Fatalf("lost settings: %s", data)
+	}
+	if info, _ := os.Stat(file); info.Mode().Perm() != 0600 {
+		t.Fatalf("mode %v", info.Mode())
+	}
+	if m, _ := filepath.Glob(filepath.Join(dir, ".settings-*")); len(m) != 0 {
+		t.Fatalf("temp file left: %v", m)
+	}
+}
+
+func TestHookInstallWriteRefusesBadSettings(t *testing.T) {
+	fakeExecutable(t, "/bin/waggle")
+	for _, content := range []string{"{", "[]", "null", `{"hooks":[]}`, `{"hooks":{"PreToolUse":{}}}`, `{"hooks":null}`} {
+		dir := t.TempDir()
+		file := filepath.Join(dir, "settings.json")
+		hookFile(t, file, content)
+		code, _, errs := hookCLI(t, dir, "install", "--settings", file, "--write")
+		data, _ := os.ReadFile(file)
+		if code == 0 || errs == "" || string(data) != content {
+			t.Fatalf("%q: exit %d, file %q", content, code, data)
+		}
+	}
+}
+
+func TestHookInstallUsage(t *testing.T) {
+	dir := t.TempDir()
+	for _, args := range [][]string{{"extra"}, {"--bogus"}} {
+		if code, _, _ := hookCLI(t, dir, append([]string{"install"}, args...)...); code != exitUsage {
+			t.Fatalf("%v: %d", args, code)
+		}
+	}
+}
