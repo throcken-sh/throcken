@@ -8,6 +8,28 @@ type Config struct {
 	Enforce bool
 	Gate    GateConfig
 	Drift   DriftConfig
+	History HistoryConfig
+}
+
+// HistoryConfig maps the mobile-history check. Platform blocks are
+// optional: a platform the repo does not have is skipped.
+type HistoryConfig struct {
+	// Enabled runs the check. Default true.
+	Enabled bool
+	// WebSpecs lists repo-relative web history specs. When set, they replace
+	// the search for history.spec.* files.
+	WebSpecs []string
+	IOS      NativeHistory
+	Android  NativeHistory
+}
+
+// NativeHistory maps one native platform. Empty values mean the scaffold
+// defaults.
+type NativeHistory struct {
+	// Driver defaults to scripts/gate/native-history.sh.
+	Driver string
+	// Trace defaults to docs/gate/native-history-<platform>.json.
+	Trace string
 }
 
 // DriftConfig maps the config-drift check.
@@ -50,6 +72,7 @@ func DefaultConfig() Config {
 		Enforce: true,
 		Gate:    GateConfig{Enabled: true},
 		Drift:   DriftConfig{Enabled: true},
+		History: HistoryConfig{Enabled: true},
 	}
 }
 

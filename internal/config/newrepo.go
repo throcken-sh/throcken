@@ -13,6 +13,27 @@ type NewrepoConfig struct {
 	Enforce bool
 	Gate    NewrepoGateConfig
 	Drift   NewrepoDriftConfig
+	History NewrepoHistoryConfig
+}
+
+// NewrepoHistoryConfig is newrepo.history (T-190). Each platform block is
+// optional: a platform the repo does not have is skipped by the check.
+type NewrepoHistoryConfig struct {
+	Enabled bool
+	// WebSpecs lists repo-relative web history specs that replace the
+	// history.spec.* name search.
+	WebSpecs []string
+	IOS      NewrepoNativeHistory
+	Android  NewrepoNativeHistory
+}
+
+// NewrepoNativeHistory maps one native platform. Empty values keep the
+// scaffold defaults.
+type NewrepoNativeHistory struct {
+	// Driver is the repo-relative native history driver script.
+	Driver string
+	// Trace is the repo-relative observed trace JSON read in release mode.
+	Trace string
 }
 
 // NewrepoDriftConfig is newrepo.drift (T-189).
@@ -41,6 +62,7 @@ func defaultNewrepo() NewrepoConfig {
 		Enforce: true,
 		Gate:    NewrepoGateConfig{Enabled: true},
 		Drift:   NewrepoDriftConfig{Enabled: true},
+		History: NewrepoHistoryConfig{Enabled: true},
 	}
 }
 
@@ -63,6 +85,8 @@ func parseNewrepo(tree map[string]*node) (NewrepoConfig, error) {
 			c.Gate, err = parseNewrepoGate(child, c.Gate)
 		case "drift":
 			c.Drift, err = parseNewrepoDrift(child, c.Drift)
+		case "history":
+			c.History, err = parseNewrepoHistory(child, c.History)
 		default:
 			err = invalid(child.line, p, "unknown key")
 		}
@@ -128,6 +152,54 @@ func parseNewrepoDrift(n *node, cur NewrepoDriftConfig) (NewrepoDriftConfig, err
 			cur.Enabled, err = boolValue(p, child)
 		case "scripts":
 			cur.Scripts, err = listValue(p, child)
+		default:
+			err = invalid(child.line, p, "unknown key")
+		}
+		if err != nil {
+			return cur, err
+		}
+	}
+	return cur, nil
+}
+
+func parseNewrepoHistory(n *node, cur NewrepoHistoryConfig) (NewrepoHistoryConfig, error) {
+	if !n.isMapping() {
+		return cur, invalid(n.line, "newrepo.history", "must be a mapping")
+	}
+	var err error
+	for _, k := range sortedKeys(n.children) {
+		child, p := n.children[k], "newrepo.history."+k
+		switch k {
+		case "enabled":
+			cur.Enabled, err = boolValue(p, child)
+		case "web_specs":
+			cur.WebSpecs, err = listValue(p, child)
+		case "ios":
+			cur.IOS, err = parseNativeHistory(p, child, cur.IOS)
+		case "android":
+			cur.Android, err = parseNativeHistory(p, child, cur.Android)
+		default:
+			err = invalid(child.line, p, "unknown key")
+		}
+		if err != nil {
+			return cur, err
+		}
+	}
+	return cur, nil
+}
+
+func parseNativeHistory(path string, n *node, cur NewrepoNativeHistory) (NewrepoNativeHistory, error) {
+	if !n.isMapping() {
+		return cur, invalid(n.line, path, "must be a mapping")
+	}
+	var err error
+	for _, k := range sortedKeys(n.children) {
+		child, p := n.children[k], path+"."+k
+		switch k {
+		case "driver":
+			cur.Driver, err = stringValue(p, child)
+		case "trace":
+			cur.Trace, err = stringValue(p, child)
 		default:
 			err = invalid(child.line, p, "unknown key")
 		}
@@ -207,6 +279,25 @@ func validateNewrepo(c NewrepoConfig, line int) error {
 	for _, e := range c.Drift.Scripts {
 		if why := validProtectedPath(e); why != "" {
 			return invalid(line, "newrepo.drift.scripts", "%s", why)
+		}
+	}
+	h := c.History
+	for _, e := range h.WebSpecs {
+		if why := validProtectedPath(e); why != "" {
+			return invalid(line, "newrepo.history.web_specs", "%s", why)
+		}
+	}
+	for _, np := range []struct {
+		name string
+		cfg  NewrepoNativeHistory
+	}{{"ios", h.IOS}, {"android", h.Android}} {
+		for _, f := range [][2]string{{"driver", np.cfg.Driver}, {"trace", np.cfg.Trace}} {
+			if f[1] == "" {
+				continue
+			}
+			if why := validProtectedPath(f[1]); why != "" {
+				return invalid(line, "newrepo.history."+np.name+"."+f[0], "%s", why)
+			}
 		}
 	}
 	for wf := range c.Gate.Jobs {

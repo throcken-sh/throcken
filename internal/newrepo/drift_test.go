@@ -14,6 +14,7 @@ const authPkg = `{"dependencies":{"better-auth":"1"}}`
 func driftOnly(t *testing.T, root string, release bool, cfg Config) Result {
 	t.Helper()
 	cfg.Gate.Enabled = false
+	cfg.History.Enabled = false
 	out := Run(root, release, cfg)
 	if len(out) != 1 || out[0].Check != "config-drift" {
 		t.Fatalf("results = %+v", out)
@@ -143,15 +144,16 @@ func TestDriftConfiguredScriptComesFirst(t *testing.T) {
 func TestDriftDisabledIsNotRun(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.Gate.Enabled = false
+	cfg.History.Enabled = false
 	cfg.Drift.Enabled = false
 	if out := Run(driftApp(t), false, cfg); len(out) != 0 {
 		t.Fatalf("%+v", out)
 	}
 }
 
-func TestDriftRunsAfterGate(t *testing.T) {
+func TestChecksRunInPythonOrder(t *testing.T) {
 	out := Run(driftApp(t), false, DefaultConfig())
-	if len(out) != 2 || out[0].Check != "gate" || out[1].Check != "config-drift" {
+	if len(out) != 3 || out[0].Check != "gate" || out[1].Check != "config-drift" || out[2].Check != "mobile-history" {
 		t.Fatalf("%+v", out)
 	}
 }
