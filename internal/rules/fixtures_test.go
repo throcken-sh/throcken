@@ -175,7 +175,7 @@ func TestInvalidCodesCoverSpec(t *testing.T) {
 			seen[strings.Fields(c)[0]] = true
 		}
 	}
-	spec, err := os.ReadFile(filepath.Join("..", "..", "docs", "rfc-notes", "rules-registry-spec.md"))
+	spec, err := os.ReadFile("SPEC.md")
 	if err != nil {
 		t.Fatal(err)
 	}
