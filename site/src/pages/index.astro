@@ -10,9 +10,9 @@ import lookout from '../assets/brand/mark/throcken-lookout.webp';
 import heroWide from '../assets/brand/diagrams/checkout-example.svg?raw';
 import heroNarrow from '../assets/brand/diagrams/checkout-example-narrow.svg?raw';
 
-const title = 'Throcken: when contributors run agents, the agents collide';
+const title = 'Throcken: agents forget, Throcken remembers';
 const description =
-  'Throcken coordinates coding agents on one Git repository. Each task gets a claim that names the files it may change, and a GitHub merge check blocks any pull request that leaves it.';
+  'Throcken is the Harness and the rules for a team of coding agents: the right model for each job, usage paced to each reset, and every repeated mistake turned into a rule that blocks. Claims and a GitHub merge check keep agents inside their task.';
 ---
 
 <!doctype html>
@@ -28,18 +28,20 @@ const description =
       <header class="lp-hero">
         <img class="lp-sky" src="/brand/throcken/moonlit-landscape.svg" width="1000" height="580" alt="" aria-hidden="true" />
         <div class="lp-hero-copy">
-          <p class="lp-kicker">Coordination for coding agents</p>
-          <h1>When contributors run agents, <em>the agents collide.</em></h1>
+          <p class="lp-kicker">The Harness and the rules</p>
+          <h1>Agents forget. <em>Throcken remembers.</em></h1>
           <p class="lede">
-            Two agents can start the same task or change the same files without knowing it.
-            Throcken records who owns each task and which directories it may touch.
-            A required GitHub check blocks a merge if any commit crosses that boundary.
+            Throcken is the Harness and the rules for a team of coding agents.
+            It remembers who holds each task, what the team decided and which mistakes already happened once.
           </p>
-          <p class="lp-note">The merge gate is available today. Reputation scoring and priority voting are on the development branch.</p>
+          <p class="lp-note">
+            You can install claims, the merge gate, reputation scoring and priority voting today.
+            The Harness router and the rules registry run in our own setup and are not installable yet.
+          </p>
           <div class="lp-actions">
             <a class="lp-btn primary" href="/docs/" data-track="cta_clicked:docs">Read the docs</a>
             <a class="lp-btn" href="/docs/quick-start/" data-track="cta_clicked:quick_start">Quick start</a>
-            <a class="lp-btn" href="/docs/hive/" data-track="cta_clicked:roles">Project roles</a>
+            <a class="lp-btn" href="/docs/harness/" data-track="cta_clicked:harness">How the Harness works</a>
           </div>
         </div>
         <Picture
@@ -57,8 +59,96 @@ const description =
         />
       </header>
 
+      <section aria-labelledby="labels">
+        <p class="lp-kicker">What is real today</p>
+        <h2 id="labels">Every capability says what you can get</h2>
+        <p>
+          <span class="lp-tag live">In the package</span> installs today.
+          <span class="lp-tag ours">In our setup</span> runs daily at Level 19 in a private repo and cannot be installed yet.
+          <span class="lp-tag soon">Planned</span> is designed and not running.
+        </p>
+      </section>
+
+      <section aria-labelledby="harness">
+        <p class="lp-kicker">The Harness</p>
+        <h2 id="harness">The right model for each job</h2>
+        <div class="lp-grid">
+          <div>
+            <h3>Right model per job</h3>
+            <p>
+              One registry lists every subscription you pay for. The router reads each plan's live meter and picks the best model for a build, a review or a hard design. <span class="lp-tag ours">In our setup</span>
+            </p>
+          </div>
+          <div>
+            <h3>Usage paced to each reset</h3>
+            <p>
+              Work goes to the plan that is behind its window, so included usage is spent before it resets and never spills into overage. <span class="lp-tag ours">In our setup</span>
+              Agent pace on one machine is <span class="lp-tag live">In the package</span> as <code>waggle pace</code>.
+            </p>
+          </div>
+          <div>
+            <h3>Never stalled by one provider</h3>
+            <p>
+              A limit, an auth error or a failed start moves the run to the next eligible plan. <span class="lp-tag ours">In our setup</span>
+              <a href="/docs/harness/">How the Harness works</a>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="rules">
+        <p class="lp-kicker">The rules</p>
+        <h2 id="rules">Every repeated mistake becomes a rule that blocks</h2>
+        <div class="lp-grid">
+          <div>
+            <h3>A registry, not a reminder</h3>
+            <p>
+              A mistake that happens twice gets a rule with a source and a check. A launch that breaks it fails before any agent starts. <span class="lp-tag ours">In our setup</span>
+            </p>
+          </div>
+          <div>
+            <h3>Moving into the package</h3>
+            <p>
+              The rules registry, launch check, hook and new-repo checks come first, then the router. <span class="lp-tag soon">Planned</span>
+              <a href="/docs/rules/">The rules</a>
+            </p>
+          </div>
+          <div>
+            <h3>Decisions the gate checks</h3>
+            <p>
+              An append-only decisions log, written with <code>waggle decide</code> and checked on every pull request. <span class="lp-tag live">In the package</span>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="milestones">
+        <p class="lp-kicker">Priorities</p>
+        <h2 id="milestones">Milestones with no dates, pulled by priority</h2>
+        <div class="lp-grid">
+          <div>
+            <h3>One finish line per project</h3>
+            <p>
+              Each project has a current milestone, an owner and a source for every value. The next job is the highest-ranked item that is ready. <span class="lp-tag ours">In our setup</span>
+            </p>
+          </div>
+          <div>
+            <h3>Facts, not summaries</h3>
+            <p>
+              Status comes from machine facts such as store state and pull requests, with a searchable history. <span class="lp-tag ours">In our setup</span>
+            </p>
+          </div>
+          <div>
+            <h3>Voting on priority</h3>
+            <p>
+              Reputation from work that survives 30 days sets each voter's weight in <a href="/docs/quorum/">Quorum</a>. <span class="lp-tag live">In the package</span>
+            </p>
+          </div>
+        </div>
+      </section>
+
       <section aria-labelledby="how">
-        <p class="lp-kicker">Example</p>
+        <p class="lp-kicker">Claims and the gate</p>
         <h2 id="how">How it works, with an example</h2>
         <p>
           A coding agent opens a pull request. The gate, our merge check, reads the lease (the
@@ -127,7 +217,7 @@ const description =
       </section>
 
       <section aria-labelledby="fix">
-        <h2 id="fix">The first piece you can use today: the gate</h2>
+        <h2 id="fix">The part you can install today: claims and the gate <span class="lp-tag live">In the package</span></h2>
         <div class="lp-grid">
           <div>
             <h3>A claim</h3>
@@ -176,7 +266,7 @@ const description =
       <div class="lp-wrap">
         <h2>What it does not do</h2>
         <p>
-          It does not schedule or run workers, and it is not a sandbox. It binds only on PRs that must pass the check, an
+          The package runs one worker per task through <code>waggle dispatch</code> (Claude Code only). Model routing, pacing and the rules registry are not in it yet, and it is not a sandbox. It binds only on PRs that must pass the check, an
           admin bypass merges without it, and the required check can be forged by a workflow or token with the right
           permissions. The limits are written down, with the tests that show them, in{' '}
           <a href="/docs/gate/#10-limits-and-known-bypasses">the gate spec</a>.

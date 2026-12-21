@@ -302,6 +302,9 @@ body.lp {
 .lp-tag.live {
   color: var(--wg-pass);
 }
+.lp-tag.ours {
+  color: var(--wg-blue);
+}
 .lp-tag.soon {
   color: var(--wg-wait);
 }
