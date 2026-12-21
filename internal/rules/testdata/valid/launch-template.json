@@ -2,16 +2,16 @@
   "version": 1,
   "clauses": [
     {
-      "id": "scope",
-      "rule": "stay-in-scope",
-      "text": "Work only in the assigned worktree and on item {item}.",
-      "require": "scope"
+      "id": "changelog",
+      "rule": "changelog-entry",
+      "text": "Add a changelog entry for this change.",
+      "require": "changelog"
     },
     {
-      "id": "signoff",
-      "rule": "dco-signoff",
-      "text": "Sign off every commit.",
-      "require": "Signed-off-by"
+      "id": "alt-text",
+      "rule": "alt-text",
+      "text": "Give every image alt text.",
+      "require": "alt"
     }
   ]
 }

@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "r-ok",
+      "source": "s",
+      "class": "c",
+      "summary": "fine"
+    },
+    {
+      "id": "r-bad",
+      "source": "s",
+      "class": "c",
+      "summary": 5
+    },
+    {
+      "id": "r-c",
+      "source": "s",
+      "class": "c"
+    }
+  ]
+}

@@ -1,9 +1,9 @@
 {
-  "_doc": "Fixture shaped like an operator registry written before typed impl values: version 1, bare-path impl values, moved ranks across classes a and b, an unread source. Content is generic.",
+  "_doc": "Fixture shaped like an operator registry written before typed impl values: version 1, bare-path impl values, moved ranks across classes a and b, an unread source. Content is fictional.",
   "version": 1,
   "sources": [
     {
-      "path": "docs/POLICY.md",
+      "path": "docs/STYLE.md",
       "status": "mapped"
     },
     {
@@ -13,113 +13,113 @@
     }
   ],
   "checks": {
-    "launch-gate": {
-      "impl": "scripts/launch.py",
-      "note": "one command for every worker: assemble, lint, start, log"
+    "publish-gate": {
+      "impl": "scripts/publish.py",
+      "note": "one command for every publish: assemble, lint, push, log"
     },
-    "launch-lint": {
-      "impl": "scripts/launch.py",
-      "note": "required clauses present, paths exist"
+    "publish-lint": {
+      "impl": "scripts/publish.py",
+      "note": "front matter present, paths exist"
     },
-    "launch-guard": {
-      "impl": "hooks/launch-guard.py",
+    "edit-guard": {
+      "impl": "hooks/edit-guard.py",
       "note": "pre-tool-use hook"
     },
-    "review-ledger": {
-      "impl": "scripts/review_verdict.py",
-      "note": "author and reviewer recorded at the exact head"
+    "link-ledger": {
+      "impl": "scripts/link_ledger.py",
+      "note": "link results recorded per build"
     },
-    "merge-refusals": {
-      "impl": "scripts/repo-merge",
-      "note": "holds, head match, merge commit"
+    "deploy-refusals": {
+      "impl": "scripts/deploy-check",
+      "note": "freeze file, build match"
     },
-    "apply-wrapper": {
+    "archive-wrapper": {
       "impl": null,
-      "note": "proposed: wrapper that checks a plan digest against an approval"
+      "note": "proposed: wrapper that checks a file list digest against an approval"
     }
   },
   "rules": [
     {
-      "id": "no-raw-worker-start",
+      "id": "no-raw-publish",
       "moved": 1,
-      "source": "docs/POLICY.md:3",
+      "source": "docs/STYLE.md:3",
       "class": "a",
-      "check": "launch-guard",
+      "check": "edit-guard",
       "status": "drafted",
-      "summary": "Workers start only through the launch command; a raw start is blocked."
+      "summary": "Pages publish only through the publish command."
     },
     {
-      "id": "explicit-worktree-and-item",
+      "id": "named-section-and-owner",
       "moved": 2,
-      "source": "docs/POLICY.md:9",
+      "source": "docs/STYLE.md:9",
       "class": "a",
-      "check": "launch-gate",
+      "check": "publish-gate",
       "status": "enforced",
-      "summary": "Every worker launch names one worktree and one positive item."
+      "summary": "Every publish names one section and one owner."
     },
     {
-      "id": "brief-paths-exist",
+      "id": "front-matter-complete",
       "moved": 3,
-      "source": "docs/POLICY.md:14",
+      "source": "docs/STYLE.md:14",
       "class": "a",
-      "check": "launch-lint",
+      "check": "publish-lint",
       "status": "enforced",
-      "summary": "Paths the brief names are checked before the worker starts."
+      "summary": "Front matter fields are checked before publish."
     },
     {
-      "id": "review-at-current-head",
-      "source": "docs/POLICY.md:18",
+      "id": "links-checked-per-build",
+      "source": "docs/STYLE.md:18",
       "class": "a",
-      "check": "review-ledger",
+      "check": "link-ledger",
       "status": "enforced",
-      "summary": "Author and reviewer verdicts are recorded at the exact head."
+      "summary": "Link results are recorded for the exact build."
     },
     {
-      "id": "holds-block-merge",
-      "source": "docs/POLICY.md:22",
+      "id": "freeze-blocks-deploy",
+      "source": "docs/STYLE.md:22",
       "class": "a",
-      "check": "merge-refusals",
+      "check": "deploy-refusals",
       "status": "enforced",
-      "summary": "A hold file makes every merge command refuse."
+      "summary": "A freeze file makes every deploy command refuse."
     },
     {
-      "id": "apply-needs-plan-digest",
-      "source": "docs/POLICY.md:26",
+      "id": "archive-needs-digest",
+      "source": "docs/STYLE.md:26",
       "class": "a",
-      "check": "apply-wrapper",
+      "check": "archive-wrapper",
       "status": "proposed",
-      "summary": "An apply needs an approval of that plan's digest."
+      "summary": "An archive run needs an approval of its file list digest."
     },
     {
-      "id": "stay-in-scope",
+      "id": "one-section",
       "moved": 4,
-      "source": "docs/POLICY.md:30",
+      "source": "docs/STYLE.md:30",
       "class": "b",
-      "clause": "scope",
-      "summary": "Workers stay in the assigned worktree and item."
+      "clause": "section",
+      "summary": "A change touches one section."
     },
     {
-      "id": "dco-signoff",
-      "source": "docs/POLICY.md:31",
+      "id": "second-pair-of-eyes",
+      "source": "docs/STYLE.md:31",
       "class": "b",
-      "clause": "signoff",
-      "summary": "Every commit carries a DCO sign-off."
+      "clause": "review",
+      "summary": "A second person reads each page before publish."
     },
     {
-      "id": "value-first",
-      "source": "docs/POLICY.md:40",
+      "id": "readability-first",
+      "source": "docs/STYLE.md:40",
       "class": "c",
-      "summary": "Value first; idle capacity is fine."
+      "summary": "Readability before cleverness."
     },
     {
-      "id": "merge-ready-prs",
-      "source": "docs/POLICY.md:41",
+      "id": "ship-small",
+      "source": "docs/STYLE.md:41",
       "class": "c",
-      "summary": "A green, mergeable PR merges in that turn."
+      "summary": "Ship small pages often."
     },
     {
-      "id": "restated-rule",
-      "source": "docs/POLICY.md:50",
+      "id": "duplicate-style-note",
+      "source": "docs/STYLE.md:50",
       "class": "d",
       "reason": "Restated elsewhere; keep one copy."
     }

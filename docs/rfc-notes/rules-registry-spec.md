@@ -13,7 +13,7 @@ One JSON object. Default path `.waggle/control/rules.json`.
 
 | Key | Type | Required | Meaning |
 |---|---|---|---|
-| `$schema` | string | no | URL of the schema, for editors. Ignored by the loader. |
+| `$schema` | string | no | URL of the schema, for editors. Ignored by the loader. The schema `$id` is `https://raw.githubusercontent.com/throcken-sh/throcken/main/internal/rules/rules.schema.json`, which does not depend on the site domain. |
 | `_doc` | string | no | Free text for readers. |
 | `version` | integer | yes | Must be `1`. Anything else is problem V00. |
 | `limits` | object | no | `max_prose`: cap on class c rules, default 15. |
@@ -45,7 +45,7 @@ Any other `scheme:` prefix is problem V16.
 
 Common keys: `id` (required), `class` (required), `source` (required), and one of `summary` or `reason` depending on class. `moved` is an optional integer.
 
-- `id`: lowercase letters, digits and hyphens, starting with a letter or digit, at most 80 characters. Unique in the file.
+- `id`: lowercase letters, digits and hyphens, starting with a letter or digit, at most 80 characters. Unique in the file. A nonempty id that breaks the pattern is V17.
 - `class`: `a`, `b`, `c` or `d`.
 - `source`: where the rule came from. Either free text, or `<path>:<line>` or `<path>:<line>-<line>` pointing into a file in the repo. Only the second form is line-checked (V04).
 - `moved`: a rank. The ranks present must be exactly 1 to N with no gap or repeat (V15). It lets a report list the rules that moved from prose into code in order.
@@ -91,11 +91,19 @@ Merge rules, applied per rule id and per check name:
 - A check whose earlier `impl` is null may be given an implementation by a later layer. A check that already has an implementation may not be replaced (L03).
 - Nothing is deleted by a later layer.
 
+Order and precedence for everything else, so the loader result is the same for every caller:
+
+- **Order.** Layers apply 1, 2, then the extra files in the order `rules.extra:` lists them. A path from the environment variable follows the config list, in the order given. Rules and checks keep the position where they were first seen.
+- **`limits`.** Each limit is combined across layers by taking the strictest value. For `max_prose` that is the lowest value any layer declares, so a later layer cannot raise a cap an earlier layer set. A project cap of 1 with an extra layer declaring 2 and adding a second class c rule gives an effective cap of 1, and the merged registry reports V14. A layer that declares no `limits` leaves the others as they are.
+- **`sources`.** Keyed by `path`, in first-seen order. A later layer may change `unread` to `mapped` but not `mapped` to `unread`. A later non-empty `note` replaces the earlier one.
+- **Unknown keys.** At the top level, a later layer's value replaces an earlier one for the same key. Inside a restated rule or check, the governed keys follow the rules above and every other key is taken from the later layer when it has one, else kept from the earlier. Unknown keys never produce a problem.
+- **Dropped built-in rules.** A rule dropped by id in config is removed before layer 2 applies, so a project can restate it.
+
 The merged result is validated as one registry, so a rule in layer 3 that points at a clause or check from layer 2 resolves.
 
 ## 6. Validation
 
-`waggle rules check` runs every rule below on the merged registry and prints one line per problem as `<code> <id>: <message>`, then exits 1 if any problem exists. Codes are stable so other tools can match them. V03 also names the missing key after the id. V00, V14 and V15 name no rule. Problem lines for rules l19-hq's `bin/rules.py` also checks are marked with the message it prints, which is the mapping T-192's parity comparison uses.
+`waggle rules check` runs every rule below on the merged registry and prints one line per problem as `<code> <id>: <message>`, then exits 1 if any problem exists. Codes are stable so other tools can match them. V03 also names the missing key after the id. V00, V14 and V15 name no rule. Loader errors (6.1) use E01 and E02. Problem lines for rules l19-hq's `bin/rules.py` also checks are marked with the message it prints, which is the mapping T-192's parity comparison uses.
 
 | Code | Condition | l19-hq message |
 |---|---|---|
@@ -116,10 +124,24 @@ The merged result is validated as one registry, so a rule in layer 3 that points
 | V14 | More class c rules than `limits.max_prose` | `more than 15 class c rules` |
 | V15 | `moved` ranks are not exactly 1 to N | `moved ranks must be 1..N` |
 | V16 | `impl` has an unknown scheme | none (new) |
+| V17 | A nonempty `id` does not match the id pattern | none (new) |
 
 V09 to V12 run only when a launch template is supplied. Layer problems from section 5 use codes L01 (status lowered), L02 (class changed) and L03 (check replaced), reported against the rule id or check name.
 
-A problem on one rule never stops the others from being reported. The loader reads the whole file before it reports.
+### 6.1 Loader errors and coded problems
+
+Two kinds of finding reach a caller, and they never replace each other.
+
+- **Coded problems** (V and L codes above) are about what the registry says. Every one is reported, in file order, whatever else is wrong. The JSON Schema is for editors and is not run by the loader, so a keyword such as `required` or an enum cannot hide V01, V02, V03 or V06.
+- **Loader errors** are about whether the bytes can be read as a registry at all. Each prints as `<code> <path>: <message>` with a JSON path (`<root>` for the top level):
+  - `E01`: the file is missing, unreadable or not valid JSON. Nothing else can be reported for that file. The CLI exits 2.
+  - `E02`: a value has the wrong JSON type for a key the format defines, for example `rules` is an object, a rule is not an object, or `summary` is a number. The loader skips only that value (a whole rule when the rule itself is mistyped, else only the field) and reports coded problems for everything else, so a mistyped `summary` on one rule still lets V03 appear on another.
+
+`rules check` exits 0 for no findings, 1 when any coded problem or `E02` exists, and 2 for `E01`, where it could not run. A rule skipped for `E02` counts as present for V01 and clause linking, so one bad field does not add a pile of follow-on problems.
+
+V04 follows the reference validator exactly: only the first line number of a range (`path:10-20` checks 10) is compared with the file length, a line past the end is reported, and a source file that is absent is skipped without a problem. A `source` that is not in `<path>:<line>` form is never line-checked.
+
+V14 uses the effective cap from section 5, which is 15 when no layer declares `limits.max_prose`. A registry with exactly 15 class c rules passes, and 16 gives V14, matching `bin/rules.py` at `87cc1011`.
 
 ## 7. Fixtures
 
@@ -129,9 +151,11 @@ A problem on one rule never stops the others from being reported. The loader rea
 - `valid/full.json`: every class, every `impl` form, ranks 1 and 2, a limits block, an unread source and an unknown key.
 - `valid/legacy-shaped.json`: the same field mix as the l19-hq version 1 file, with bare-path implementations and ranks spread over classes a and b, with generic content.
 - `invalid/vNN-*.json`: one file per problem code, each producing exactly the problems the index lists.
-- `layers/`: a base, an extra that merges cleanly, the expected merge, and one failure each for L01, L02 and L03.
+- `layers/`: a base, an extra that merges cleanly, the expected merge, one failure each for L01, L02 and L03, and a limits pair showing the strictest cap wins.
+- `loader/`: one fixture per loader error case, E01 and E02.
+- `valid/prose-at-default-cap.json` and `invalid/v14-default-cap-16.json`: 15 and 16 class c rules with no `limits`, the default-cap parity case.
 
-Fixtures are written for this repo. They carry no l19-hq host, account, person or policy text. `internal/rules/fixtures_test.go` fails on a fixture that does not parse or contains an en or em dash, on an index entry that names a missing file, on a fixture the index does not list, and on a spec problem code with no invalid fixture.
+Fixtures are written for this repo. Their rules, ids and summaries are fictional (a small documentation site), not copied or paraphrased from any operator's policy, and carry no l19-hq host, account, person or policy text. `internal/rules/fixtures_test.go` fails on a fixture that does not parse or contains an en or em dash, on an index entry that names a missing file, on a fixture the index does not list, and on a spec problem code with no invalid fixture.
 
 ## 8. Not decided here
 

@@ -1,116 +1,117 @@
 {
-  "$schema": "https://getwaggle.dev/schema/rules-v1.json",
-  "_doc": "Fixture: every class, every impl form, moved ranks 1..2, an unknown top-level key that must survive a round trip.",
+  "$schema": "https://raw.githubusercontent.com/throcken-sh/throcken/main/internal/rules/rules.schema.json",
+  "_doc": "Fixture: every class, every impl form, moved ranks 1 and 2, a limits block, an unread source and an unknown top-level key that must survive a round trip.",
+  "x-owner-note": "unknown keys are kept",
   "version": 1,
   "limits": {
     "max_prose": 3
   },
   "sources": [
     {
-      "path": "docs/POLICY.md",
+      "path": "docs/STYLE.md",
       "status": "mapped"
     },
     {
-      "path": "notes/team-memory.md",
+      "path": "notes/editor-habits.md",
       "status": "unread",
       "note": "Not yet mapped into the registry."
     }
   ],
   "checks": {
-    "no-force-push": {
-      "impl": "hook:deny-force-push",
-      "note": "blocks git push --force"
+    "no-direct-main-push": {
+      "impl": "hook:deny-main-push",
+      "note": "blocks a push to the main branch"
     },
-    "launch-lint": {
-      "impl": "builtin:launch-lint"
+    "link-check": {
+      "impl": "builtin:link-check"
     },
-    "layout-test": {
-      "impl": "exec:scripts/layout-test.sh",
+    "index-check": {
+      "impl": "exec:scripts/index-check.sh",
       "note": "project script, exit 1 on a break"
     },
     "legacy-check": {
-      "impl": "scripts/legacy-check.py",
+      "impl": "scripts/legacy-check.sh",
       "note": "bare path, read as exec: for compatibility"
     },
-    "release-gate-check": {
+    "screenshot-check": {
       "impl": null,
       "note": "proposed, no code yet"
     }
   },
   "rules": [
     {
-      "id": "no-force-push",
+      "id": "no-direct-main-push",
       "moved": 1,
-      "source": "docs/POLICY.md:12",
+      "source": "docs/STYLE.md:12",
       "class": "a",
-      "check": "no-force-push",
+      "check": "no-direct-main-push",
       "status": "enforced",
-      "summary": "Never force push; add a commit on top."
+      "summary": "Changes reach main through a pull request."
     },
     {
-      "id": "brief-paths-exist",
+      "id": "links-resolve",
       "moved": 2,
-      "source": "docs/POLICY.md:20",
+      "source": "docs/STYLE.md:20",
       "class": "a",
-      "check": "launch-lint",
+      "check": "link-check",
       "status": "drafted",
-      "summary": "Paths a brief names must exist before a worker starts."
+      "summary": "Every internal link in the docs resolves."
     },
     {
-      "id": "generated-file-untouched",
-      "source": "docs/POLICY.md:30",
+      "id": "generated-index-untouched",
+      "source": "docs/STYLE.md:30",
       "class": "a",
-      "check": "layout-test",
+      "check": "index-check",
       "status": "enforced",
-      "summary": "A generated file is never edited by hand."
+      "summary": "The generated index is rebuilt, never edited."
     },
     {
-      "id": "legacy-style",
-      "source": "docs/POLICY.md:31",
+      "id": "bare-path-style",
+      "source": "docs/STYLE.md:31",
       "class": "a",
       "check": "legacy-check",
       "status": "enforced",
       "summary": "A rule whose check uses a bare path."
     },
     {
-      "id": "release-needs-gate",
-      "source": "docs/POLICY.md:40",
+      "id": "screenshots-current",
+      "source": "docs/STYLE.md:40",
       "class": "a",
-      "check": "release-gate-check",
+      "check": "screenshot-check",
       "status": "proposed",
-      "summary": "No release without the automated gate result."
+      "summary": "Screenshots match the current release."
     },
     {
-      "id": "stay-in-scope",
-      "source": "docs/POLICY.md:50",
+      "id": "changelog-entry",
+      "source": "docs/STYLE.md:50",
       "class": "b",
-      "clause": "scope",
-      "summary": "Workers stay in the assigned worktree and item."
+      "clause": "changelog",
+      "summary": "Each change adds a changelog entry."
     },
     {
-      "id": "dco-signoff",
-      "source": "docs/POLICY.md:51",
+      "id": "alt-text",
+      "source": "docs/STYLE.md:51",
       "class": "b",
-      "clause": "signoff",
-      "summary": "Every commit carries a DCO sign-off."
+      "clause": "alt-text",
+      "summary": "Every image has alt text."
     },
     {
-      "id": "value-first",
-      "source": "docs/POLICY.md:60",
+      "id": "short-pages",
+      "source": "docs/STYLE.md:60",
       "class": "c",
-      "summary": "Value first; idle capacity is fine."
+      "summary": "Prefer short pages."
     },
     {
-      "id": "batch-decisions",
-      "source": "docs/POLICY.md:61",
+      "id": "one-topic",
+      "source": "docs/STYLE.md:61",
       "class": "c",
-      "summary": "Batch approval items with a recommendation."
+      "summary": "One topic per page."
     },
     {
-      "id": "old-wrapper",
-      "source": "docs/POLICY.md:70",
+      "id": "old-theme-note",
+      "source": "docs/STYLE.md:70",
       "class": "d",
-      "reason": "The wrapper it describes is retired."
+      "reason": "The theme it describes was replaced."
     }
   ]
 }

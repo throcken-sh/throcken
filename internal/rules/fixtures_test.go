@@ -15,11 +15,12 @@ import (
 var dash = regexp.MustCompile("[" + string(rune(0x2013)) + string(rune(0x2014)) + "]")
 
 type index struct {
-	Valid     []string            `json:"valid"`
-	Templates map[string]string   `json:"templates"`
-	Source    []string            `json:"source_root_files"`
-	Exec      []string            `json:"exec_root_files"`
-	Invalid   map[string][]string `json:"invalid"`
+	Valid     []string                   `json:"valid"`
+	Templates map[string]string          `json:"templates"`
+	Source    []string                   `json:"source_root_files"`
+	Exec      []string                   `json:"exec_root_files"`
+	Invalid   map[string][]string        `json:"invalid"`
+	Loader    map[string]json.RawMessage `json:"loader"`
 	Layers    struct {
 		Base string `json:"base"`
 		OK   struct {
@@ -27,6 +28,11 @@ type index struct {
 			Merged string `json:"merged"`
 		} `json:"ok"`
 		Errors map[string][]string `json:"errors"`
+		Limits struct {
+			Base     string   `json:"base"`
+			Extra    string   `json:"extra"`
+			Problems []string `json:"problems"`
+		} `json:"limits"`
 	} `json:"layers"`
 }
 
@@ -73,7 +79,12 @@ func TestFixturesParseAndAreClean(t *testing.T) {
 			t.Fatal(err)
 		}
 		var v any
-		if err := json.Unmarshal(b, &v); err != nil {
+		err = json.Unmarshal(b, &v)
+		if strings.HasSuffix(f, ".txt") {
+			if err == nil {
+				t.Errorf("%s: a .txt fixture must be invalid JSON", f)
+			}
+		} else if err != nil {
 			t.Errorf("%s: not JSON: %v", f, err)
 		}
 		if dash.Match(b) {
@@ -116,6 +127,23 @@ func TestIndexNamesEveryFixtureOnce(t *testing.T) {
 			}
 		}
 	}
+	add(ix.Layers.Limits.Base)
+	add(ix.Layers.Limits.Extra)
+	for f, raw := range ix.Loader {
+		if f == "_doc" {
+			continue
+		}
+		add(f)
+		var codes []string
+		if err := json.Unmarshal(raw, &codes); err != nil || len(codes) == 0 {
+			t.Errorf("%s: loader entry must list expected findings", f)
+		}
+		for _, c := range codes {
+			if !regexp.MustCompile(`^(E0[12]( \S+)?|V\d\d( \S+){0,2})$`).MatchString(c) {
+				t.Errorf("%s: malformed expected finding %q", f, c)
+			}
+		}
+	}
 	add(ix.Layers.Base)
 	add(ix.Layers.OK.Extra)
 	add(ix.Layers.OK.Merged)
@@ -154,6 +182,28 @@ func TestInvalidCodesCoverSpec(t *testing.T) {
 	for _, m := range regexp.MustCompile(`(?m)^\| (V\d\d) \|`).FindAllSubmatch(spec, -1) {
 		if !seen[string(m[1])] {
 			t.Errorf("spec code %s has no invalid fixture", m[1])
+		}
+	}
+	for _, code := range []string{"E01", "E02"} {
+		found := false
+		for f, raw := range ix.Loader {
+			if f != "_doc" && strings.Contains(string(raw), code) {
+				found = true
+			}
+		}
+		if !found {
+			t.Errorf("loader error %s has no fixture", code)
+		}
+	}
+	for _, code := range []string{"L01", "L02", "L03"} {
+		found := false
+		for _, codes := range ix.Layers.Errors {
+			for _, c := range codes {
+				found = found || strings.HasPrefix(c, code)
+			}
+		}
+		if !found {
+			t.Errorf("layer code %s has no fixture", code)
 		}
 	}
 }

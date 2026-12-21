@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "limits": {
+    "max_prose": 1
+  },
+  "rules": [
+    {
+      "id": "prose-00",
+      "source": "docs/STYLE.md:1",
+      "class": "c",
+      "summary": "A short prose rule."
+    }
+  ]
+}
