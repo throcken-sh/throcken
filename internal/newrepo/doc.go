@@ -7,6 +7,6 @@
 // checks, rules and evidence exist and agree, not that the behavior was
 // observed. The observation stays in the repo's own gate.
 //
-// T-188 ports the gate check, T-189 the config-drift check and T-190 the
-// mobile-history check. A later ticket adds keyboard-done.
+// T-188 ports the gate check, T-189 the config-drift check, T-190 the
+// mobile-history check and T-191 the keyboard-done check.
 package newrepo

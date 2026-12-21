@@ -77,7 +77,7 @@ func findFiles(root string, suffixes map[string]struct{}) []string {
 		if _, ok := skipDirs[d.Name()]; ok {
 			return nil
 		}
-		if _, ok := suffixes[filepath.Ext(d.Name())]; !ok {
+		if _, ok := suffixes[pySuffix(d.Name())]; !ok {
 			return nil
 		}
 		if st, err := os.Stat(path); err != nil || !st.Mode().IsRegular() {

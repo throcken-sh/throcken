@@ -132,5 +132,6 @@ func fromHiveNewrepo(c config.NewrepoConfig) newrepo.Config {
 			IOS:      newrepo.NativeHistory{Driver: c.History.IOS.Driver, Trace: c.History.IOS.Trace},
 			Android:  newrepo.NativeHistory{Driver: c.History.Android.Driver, Trace: c.History.Android.Trace},
 		},
+		Keyboard: newrepo.KeyboardConfig{Enabled: c.Keyboard.Enabled, Platforms: c.Keyboard.Platforms},
 	}
 }

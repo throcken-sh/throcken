@@ -15,6 +15,7 @@ func driftOnly(t *testing.T, root string, release bool, cfg Config) Result {
 	t.Helper()
 	cfg.Gate.Enabled = false
 	cfg.History.Enabled = false
+	cfg.Keyboard.Enabled = false
 	out := Run(root, release, cfg)
 	if len(out) != 1 || out[0].Check != "config-drift" {
 		t.Fatalf("results = %+v", out)
@@ -145,6 +146,7 @@ func TestDriftDisabledIsNotRun(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.Gate.Enabled = false
 	cfg.History.Enabled = false
+	cfg.Keyboard.Enabled = false
 	cfg.Drift.Enabled = false
 	if out := Run(driftApp(t), false, cfg); len(out) != 0 {
 		t.Fatalf("%+v", out)
@@ -153,7 +155,7 @@ func TestDriftDisabledIsNotRun(t *testing.T) {
 
 func TestChecksRunInPythonOrder(t *testing.T) {
 	out := Run(driftApp(t), false, DefaultConfig())
-	if len(out) != 3 || out[0].Check != "gate" || out[1].Check != "config-drift" || out[2].Check != "mobile-history" {
+	if len(out) != 4 || out[0].Check != "gate" || out[1].Check != "config-drift" || out[2].Check != "mobile-history" || out[3].Check != "keyboard-done" {
 		t.Fatalf("%+v", out)
 	}
 }

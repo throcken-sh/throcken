@@ -5,10 +5,11 @@ package newrepo
 // Config is the new-repo check mapping. Empty values mean the scaffold
 // defaults. Enforce defaults to true when a caller uses DefaultConfig.
 type Config struct {
-	Enforce bool
-	Gate    GateConfig
-	Drift   DriftConfig
-	History HistoryConfig
+	Enforce  bool
+	Gate     GateConfig
+	Drift    DriftConfig
+	History  HistoryConfig
+	Keyboard KeyboardConfig
 }
 
 // HistoryConfig maps the mobile-history check. Platform blocks are
@@ -30,6 +31,16 @@ type NativeHistory struct {
 	Driver string
 	// Trace defaults to docs/gate/native-history-<platform>.json.
 	Trace string
+}
+
+// KeyboardConfig maps the keyboard-done check.
+type KeyboardConfig struct {
+	// Enabled runs the check. Default true.
+	Enabled bool
+	// Platforms limits the check to web, ios and android entries. Empty
+	// means every platform that has a text input. A platform left out is
+	// skipped.
+	Platforms []string
 }
 
 // DriftConfig maps the config-drift check.
@@ -69,10 +80,11 @@ type GateConfig struct {
 // DefaultConfig is the mapping used when no newrepo section is present.
 func DefaultConfig() Config {
 	return Config{
-		Enforce: true,
-		Gate:    GateConfig{Enabled: true},
-		Drift:   DriftConfig{Enabled: true},
-		History: HistoryConfig{Enabled: true},
+		Enforce:  true,
+		Gate:     GateConfig{Enabled: true},
+		Drift:    DriftConfig{Enabled: true},
+		History:  HistoryConfig{Enabled: true},
+		Keyboard: KeyboardConfig{Enabled: true},
 	}
 }
 
