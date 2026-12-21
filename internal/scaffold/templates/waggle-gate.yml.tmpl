@@ -83,7 +83,24 @@ jobs:
 
       - name: Check Waggle rules
         run: |
-          "$RUNNER_TEMP/waggle-gate/waggle" rules check --repo .
+          registry=.waggle/control/rules.json
+          if [[ ! -e "$registry" && ! -L "$registry" ]]; then
+            echo "Skipping rules check: no $registry"
+            exit 0
+          fi
+          waggle="$RUNNER_TEMP/waggle-gate/waggle"
+          # Older pins and base builds report unknown subcommands with exit 2.
+          if help=$("$waggle" rules --help 2>&1); then
+            "$waggle" rules check --repo .
+          else
+            status=$?
+            if [[ $status == 2 && $help == 'Unknown subcommand "rules"'* ]]; then
+              echo "Skipping rules check: this waggle has no rules command"
+              exit 0
+            fi
+            echo "$help" >&2
+            exit "$status"
+          fi
 
       - name: Upload gate counts
         if: always()

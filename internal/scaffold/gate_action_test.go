@@ -142,7 +142,12 @@ func TestGateTemplateRules(t *testing.T) {
 	if out, err := exec.Command("go", "build", "-o", bin, "../../cmd/waggle").CombinedOutput(); err != nil {
 		t.Fatalf("build waggle: %v: %s", err, out)
 	}
-	t.Setenv("RUNNER_TEMP", temp)
+	old := t.TempDir()
+	oldBin := filepath.Join(old, "waggle-gate", "waggle")
+	put(t, old, "waggle-gate/waggle", "#!/bin/sh\necho 'Unknown subcommand \"rules\"' >&2\nexit 2\n")
+	if err := os.Chmod(oldBin, 0755); err != nil {
+		t.Fatal(err)
+	}
 	t.Setenv("WAGGLE_RULES_EXTRA", "")
 	for _, mode := range []string{"full", "gate-only"} {
 		t.Run(mode, func(t *testing.T) {
@@ -157,23 +162,35 @@ func TestGateTemplateRules(t *testing.T) {
 			if !ok || len(blocks) != 1 {
 				t.Fatal("missing rules check script")
 			}
-			for _, tc := range []struct {
-				file string
-				exit int
-				code string
-			}{
-				{"valid/minimal.json", 0, ""},
-				{"invalid/v03-missing-summary.json", 1, "V03"},
-				{"loader/truncated.txt", 2, "E01"},
-			} {
-				put(t, dir, ".waggle/control/rules.json", readRepoFile(t, "../rules/testdata/"+tc.file))
+			check := func(runner string, exit int, want string) {
+				t.Helper()
 				cmd := exec.Command("bash", "-ec", blocks[0])
 				cmd.Dir = dir
+				cmd.Env = append(os.Environ(), "RUNNER_TEMP="+runner)
 				out, err := cmd.CombinedOutput()
-				if cmd.ProcessState == nil || cmd.ProcessState.ExitCode() != tc.exit || !strings.Contains(string(out), tc.code) {
-					t.Errorf("%s: want exit %d and %q, got %v: %s", tc.file, tc.exit, tc.code, err, out)
+				if cmd.ProcessState == nil || cmd.ProcessState.ExitCode() != exit || !strings.HasPrefix(string(out), want) ||
+					(exit == 0 && strings.TrimSuffix(string(out), "\n") != want) {
+					t.Errorf("want exit %d and %q, got %v: %s", exit, want, err, out)
 				}
 			}
+			check(temp, 0, "Skipping rules check: no .waggle/control/rules.json")
+			const registry = ".waggle/control/rules.json"
+			put(t, dir, registry, readRepoFile(t, "../rules/testdata/valid/minimal.json"))
+			check(temp, 0, "")
+			put(t, dir, registry, readRepoFile(t, "../rules/testdata/invalid/v03-missing-summary.json"))
+			check(temp, 1, "V03")
+			check(old, 0, "Skipping rules check: this waggle has no rules command")
+			check(t.TempDir(), 127, "")
+			put(t, dir, registry, readRepoFile(t, "../rules/testdata/loader/truncated.txt"))
+			check(temp, 2, "E01")
+			path := filepath.Join(dir, registry)
+			if err := os.Remove(path); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Symlink("missing.json", path); err != nil {
+				t.Fatal(err)
+			}
+			check(temp, 2, "E01")
 		})
 	}
 }
@@ -209,9 +226,8 @@ func TestGateTemplateAction(t *testing.T) {
 	if len(jobs) != 2 {
 		t.Fatalf("workflow lacks the gate-receipt job:\n%s", gate)
 	}
-	rulesStep := "\n      - name: Check Waggle rules\n        run: |\n" +
-		`          "$RUNNER_TEMP/waggle-gate/waggle" rules check --repo .` + "\n"
-	if !strings.HasSuffix(jobs[0], want+rulesStep+upload) {
+	before, after, found := strings.Cut(jobs[0], "\n      - name: Check Waggle rules\n        run: |\n")
+	if !found || !strings.HasSuffix(before, want) || !strings.HasSuffix(after, upload) {
 		t.Errorf("verify job does not end with the Action, rules check and counts upload:\n%s", jobs[0])
 	}
 	if !regexp.MustCompile(`uses: \S+@[0-9a-f]{40} # v\d`).MatchString(upload) || !strings.Contains(upload, "if: always()") {
