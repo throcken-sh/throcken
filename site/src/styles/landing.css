@@ -64,7 +64,7 @@ body.lp {
   padding: 0 var(--wg-gutter);
 }
 
-/* Header: the line mark in sage beside the name, then the links. */
+/* Header: the face mark beside the name, then the links. */
 .lp-nav {
   display: flex;
   flex-wrap: wrap;
@@ -96,7 +96,6 @@ body.lp {
   display: block;
   width: 2.25rem;
   height: 2.25rem;
-  color: var(--wg-pass);
 }
 
 /* Hero: the copy on the left, the moonlit landscape behind it on the right. */
@@ -195,6 +194,20 @@ body.lp {
   content: '';
   width: 21px;
   border-top: 1px solid;
+}
+
+/* The mascot sits in the hero beside the copy, in front of the forest at the landscape's lower left, clear of the
+   moon and the river. Its painted night is a shade lighter than the page, so a radial mask fades the square edges.
+   Width and height attributes reserve its box, so it causes no layout shift. On phones it joins the flow between
+   the buttons and the landscape. */
+.lp-mascot {
+  position: absolute;
+  left: calc(36rem + var(--wg-space) * 3);
+  bottom: 0;
+  width: 15rem;
+  height: auto;
+  -webkit-mask-image: radial-gradient(closest-side at 45% 55%, #000 52%, #0000 80%);
+  mask-image: radial-gradient(closest-side at 45% 55%, #000 52%, #0000 80%);
 }
 
 /* Buttons: sage primary with midnight text, outlined secondaries. */
@@ -364,6 +377,12 @@ body.lp {
   .lp-hero-copy {
     max-width: 26rem;
   }
+  .lp-mascot {
+    left: calc(26rem + var(--wg-space) * 3);
+    top: 14rem;
+    bottom: auto;
+    width: 12rem;
+  }
 }
 @media (max-width: 760px) {
   body.lp {
@@ -387,6 +406,12 @@ body.lp {
   }
   .lp-hero::before {
     display: none;
+  }
+  .lp-mascot {
+    position: static;
+    display: block;
+    width: 13.75rem;
+    margin: calc(var(--wg-space) * 3) auto 0;
   }
   .lp-sky {
     width: 135vw;
