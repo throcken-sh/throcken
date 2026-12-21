@@ -62,14 +62,16 @@ jobs:
           # The checker is built from the base revision, never from the PR head.
           # Repos without the gate source on base run the pinned gate Action instead.
           git worktree add --detach "$RUNNER_TEMP/gate-src" "$BASE_SHA"
-          (cd "$RUNNER_TEMP/gate-src" && go build -o "$RUNNER_TEMP/waggle" ./cmd/waggle)
+          # Match the pinned Action so both paths reuse their checker below.
+          mkdir -p "$RUNNER_TEMP/waggle-gate"
+          (cd "$RUNNER_TEMP/gate-src" && go build -o "$RUNNER_TEMP/waggle-gate/waggle" ./cmd/waggle)
           # A base older than T-107 has no --counts flag and would exit 2 on it.
           counts=()
-          help=$("$RUNNER_TEMP/waggle" gate verify --help 2>&1 || true)
+          help=$("$RUNNER_TEMP/waggle-gate/waggle" gate verify --help 2>&1 || true)
           case "$help" in
             *-counts*) counts=(--counts "$RUNNER_TEMP/waggle-gate-counts.json") ;;
           esac
-          "$RUNNER_TEMP/waggle" gate verify --base "$BASE_SHA" --head "$HEAD_SHA" "${counts[@]}"
+          "$RUNNER_TEMP/waggle-gate/waggle" gate verify --base "$BASE_SHA" --head "$HEAD_SHA" "${counts[@]}"
 
       - name: Waggle gate (Action)
         if: steps.src.outputs.present == 'false'
@@ -78,6 +80,10 @@ jobs:
           base-sha: ${{ github.event.pull_request.base.sha }}
           head-sha: ${{ github.event.pull_request.head.sha }}
           token: ${{ github.token }}
+
+      - name: Check Waggle rules
+        run: |
+          "$RUNNER_TEMP/waggle-gate/waggle" rules check --repo .
 
       - name: Upload gate counts
         if: always()

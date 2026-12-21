@@ -54,7 +54,7 @@ func TestGateTemplateBaseBuilt(t *testing.T) {
 		t.Error("verify job lacks job-level contents: read")
 	}
 	// Only the --counts flag probe may swallow an exit (help text capture).
-	probe := `help=$("$RUNNER_TEMP/waggle" gate verify --help 2>&1 || true)`
+	probe := `help=$("$RUNNER_TEMP/waggle-gate/waggle" gate verify --help 2>&1 || true)`
 	if strings.Contains(strings.ReplaceAll(gate, probe, ""), "|| true") {
 		t.Error("claim fetch swallows its exit")
 	}

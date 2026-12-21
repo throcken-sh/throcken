@@ -4,6 +4,8 @@ package scaffold
 
 import (
 	"os"
+	"os/exec"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -134,6 +136,48 @@ func TestGateActionText(t *testing.T) {
 	}
 }
 
+func TestGateTemplateRules(t *testing.T) {
+	temp := t.TempDir()
+	bin := filepath.Join(temp, "waggle-gate", "waggle")
+	if out, err := exec.Command("go", "build", "-o", bin, "../../cmd/waggle").CombinedOutput(); err != nil {
+		t.Fatalf("build waggle: %v: %s", err, out)
+	}
+	t.Setenv("RUNNER_TEMP", temp)
+	t.Setenv("WAGGLE_RULES_EXTRA", "")
+	for _, mode := range []string{"full", "gate-only"} {
+		t.Run(mode, func(t *testing.T) {
+			dir := t.TempDir()
+			o := gateOpts(dir, commitBuild(pinA))
+			o.GateOnly = mode == "gate-only"
+			mustInit(t, o)
+			gate := get(t, dir, gateWorkflowRel)
+			_, tail, ok := strings.Cut(gate, "      - name: Check Waggle rules\n")
+			step, _, _ := strings.Cut(tail, "\n      - ")
+			blocks := runBlocks(step)
+			if !ok || len(blocks) != 1 {
+				t.Fatal("missing rules check script")
+			}
+			for _, tc := range []struct {
+				file string
+				exit int
+				code string
+			}{
+				{"valid/minimal.json", 0, ""},
+				{"invalid/v03-missing-summary.json", 1, "V03"},
+				{"loader/truncated.txt", 2, "E01"},
+			} {
+				put(t, dir, ".waggle/control/rules.json", readRepoFile(t, "../rules/testdata/"+tc.file))
+				cmd := exec.Command("bash", "-ec", blocks[0])
+				cmd.Dir = dir
+				out, err := cmd.CombinedOutput()
+				if cmd.ProcessState == nil || cmd.ProcessState.ExitCode() != tc.exit || !strings.Contains(string(out), tc.code) {
+					t.Errorf("%s: want exit %d and %q, got %v: %s", tc.file, tc.exit, tc.code, err, out)
+				}
+			}
+		})
+	}
+}
+
 func TestGateTemplateAction(t *testing.T) {
 	dir := t.TempDir()
 	o, _ := opts(dir, "none")
@@ -165,15 +209,17 @@ func TestGateTemplateAction(t *testing.T) {
 	if len(jobs) != 2 {
 		t.Fatalf("workflow lacks the gate-receipt job:\n%s", gate)
 	}
-	if !strings.HasSuffix(jobs[0], want+upload) {
-		t.Errorf("verify job does not end with the Action step and the counts upload:\n%s", jobs[0])
+	rulesStep := "\n      - name: Check Waggle rules\n        run: |\n" +
+		`          "$RUNNER_TEMP/waggle-gate/waggle" rules check --repo .` + "\n"
+	if !strings.HasSuffix(jobs[0], want+rulesStep+upload) {
+		t.Errorf("verify job does not end with the Action, rules check and counts upload:\n%s", jobs[0])
 	}
 	if !regexp.MustCompile(`uses: \S+@[0-9a-f]{40} # v\d`).MatchString(upload) || !strings.Contains(upload, "if: always()") {
 		t.Error("upload step must be pinned by a 40-hex SHA and run if: always()")
 	}
 	// The base-built binary may predate --counts, so the flag is probed first.
 	for _, s := range []string{
-		`help=$("$RUNNER_TEMP/waggle" gate verify --help 2>&1 || true)`,
+		`help=$("$RUNNER_TEMP/waggle-gate/waggle" gate verify --help 2>&1 || true)`,
 		`*-counts*) counts=`,
 		`counts=(--counts "$RUNNER_TEMP/waggle-gate-counts.json")`,
 		`--head "$HEAD_SHA" "${counts[@]}"`,
