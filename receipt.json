@@ -6,13 +6,13 @@
   "co_keepers": [],
   "role": "builder",
   "gate": "full",
-  "claimed_at": "2026-12-21T09:36:19Z",
+  "claimed_at": "2026-12-21T10:12:35Z",
   "branches": [
-    "waggle/T-180"
+    "t-180-records"
   ],
-  "base_sha": "c062289375cd582c3dc3500e2ebe9e721d5a8fa0",
-  "merged_sha": "3fbfbae1552e373525e9819588b3429466851853",
-  "merged_at": "2026-12-21T10:08:06Z",
+  "base_sha": "3fbfbae1552e373525e9819588b3429466851853",
+  "merged_sha": "c57edb3efe120c5c9849bcddd1b5d2cedc548eba",
+  "merged_at": "2026-12-21T10:22:24Z",
   "pr_number": null,
   "pr_author": null,
   "head_branch": null,
