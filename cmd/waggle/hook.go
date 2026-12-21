@@ -1,0 +1,150 @@
+// SPDX-License-Identifier: Apache-2.0
+
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/waggle-sh/waggle/internal/config"
+	"github.com/waggle-sh/waggle/internal/hook"
+	"github.com/waggle-sh/waggle/internal/layout"
+	"github.com/waggle-sh/waggle/internal/rules"
+)
+
+const hookUsage = "Usage: waggle hook pretooluse [--repo <dir>]"
+
+func runHook(args []string, in io.Reader, out, errs io.Writer, getenv func(string) string) int {
+	if len(args) == 1 && (args[0] == "help" || args[0] == "--help" || args[0] == "-h") {
+		fmt.Fprintln(out, hookUsage)
+		return 0
+	}
+	if len(args) == 0 || args[0] != "pretooluse" {
+		fmt.Fprintln(errs, hookUsage)
+		return exitUsage
+	}
+	fs := flag.NewFlagSet("hook pretooluse", flag.ContinueOnError)
+	fs.SetOutput(errs)
+	root := fs.String("repo", "", "repository root")
+	if err := fs.Parse(args[1:]); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return 0
+		}
+		return exitUsage
+	}
+	if fs.NArg() != 0 {
+		fmt.Fprintln(errs, hookUsage)
+		return exitUsage
+	}
+	log, data, err := hookSettings(root, getenv("XDG_STATE_HOME"))
+	var found *hook.Finding
+	var override bool
+	if err == nil {
+		found, override, err = checkTool(in, *root, getenv("WAGGLE_RULES_EXTRA"), data)
+	}
+	if err != nil {
+		fmt.Fprintln(errs, err)
+		found = &hook.Finding{Rule: "hook-error", Message: "Cannot validate PreToolUse request or rules."}
+	}
+	// Permission mode is an audit signal, never permission to skip a deny rule.
+	if override {
+		if err := hook.Record(log, "override", "bypassPermissions"); err != nil {
+			fmt.Fprintln(errs, err)
+			if found == nil {
+				found = &hook.Finding{Rule: "hook-error", Message: "Cannot record permission override."}
+			}
+		}
+	}
+	if found == nil {
+		return 0
+	}
+	if err := hook.Record(log, "block", found.Rule); err != nil {
+		fmt.Fprintln(errs, err)
+	}
+	result := map[string]string{"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "[" + found.Rule + "] " + found.Message}
+	if err := json.NewEncoder(out).Encode(map[string]any{"hookSpecificOutput": result}); err != nil {
+		fmt.Fprintln(errs, err)
+		return 2
+	}
+	return 0
+}
+
+func hookSettings(root *string, state string) (string, []byte, error) {
+	if !filepath.IsAbs(state) {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return "", nil, err
+		}
+		state = filepath.Join(home, ".local", "state")
+	}
+	log := filepath.Join(state, "waggle", "bypass.jsonl")
+	if *root == "" {
+		dir, err := repoRoot("")
+		if err != nil {
+			return log, nil, err
+		}
+		*root = dir
+	} else if info, err := os.Stat(*root); err != nil || !info.IsDir() {
+		return log, nil, errors.New("invalid repository directory")
+	}
+	data, err := os.ReadFile(filepath.Join(*root, layout.Config))
+	if os.IsNotExist(err) {
+		return log, nil, nil
+	}
+	if err != nil {
+		return log, nil, err
+	}
+	p, err := config.ParseHookLog(data)
+	if p != "" {
+		if !filepath.IsAbs(p) {
+			p = filepath.Join(*root, p)
+		}
+		log = p
+	}
+	return log, data, err
+}
+
+func checkTool(in io.Reader, root, extra string, configData []byte) (*hook.Finding, bool, error) {
+	var event struct {
+		Name  string                     `json:"tool_name"`
+		Event string                     `json:"hook_event_name"`
+		Mode  string                     `json:"permission_mode"`
+		Input map[string]json.RawMessage `json:"tool_input"`
+	}
+	data, err := io.ReadAll(in)
+	invalid := errors.New("invalid PreToolUse input")
+	if err != nil || !utf8.Valid(data) || json.Unmarshal(data, &event) != nil {
+		return nil, false, invalid
+	}
+	if strings.TrimSpace(event.Name) == "" || event.Input == nil || (event.Event != "" && event.Event != "PreToolUse") {
+		return nil, false, invalid
+	}
+	override := event.Mode == "bypassPermissions"
+	if event.Name != "Bash" {
+		return nil, override, nil
+	}
+	var command string
+	if json.Unmarshal(event.Input["command"], &command) != nil || strings.TrimSpace(command) == "" || strings.ContainsRune(command, 0) {
+		return nil, override, invalid
+	}
+	opts, err := ruleOptionsFromData(root, extra, configData)
+	if err != nil {
+		return nil, override, err
+	}
+	if _, err := os.Stat(opts.Project); os.IsNotExist(err) {
+		opts.Project = ""
+	}
+	reg, issues := rules.Load(opts)
+	if len(issues) > 0 {
+		return nil, override, fmt.Errorf("invalid registry (%s)", issues[0].Code)
+	}
+	f, err := hook.Evaluate(command, reg)
+	return f, override, err
+}

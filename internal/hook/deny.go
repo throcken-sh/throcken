@@ -23,6 +23,7 @@ type Policy struct {
 	ApplyRule    string
 	MergeWrapper string
 	MergeRule    string
+	Patterns     []Pattern
 }
 
 // Finding is the first deny rule a command breaks.
@@ -64,7 +65,7 @@ func Deny(command string, policy Policy) *Finding {
 		if head == "gh" && updateBranch(cmd.Words) {
 			return &Finding{
 				Rule:    "update-branch",
-				Message: "Never update a DCO branch through the forge: it makes an unsigned merge commit. Merge the default branch locally with a sign-off.",
+				Message: "Never update a DCO branch through GitHub: it makes an unsigned merge commit. Merge main locally with a sign-off.",
 			}
 		}
 		if policy.ApplyAssign != "" && (head == "tofu" || head == "terraform") && contains(cmd.Words, "apply") && !contains(cmd.Assigns, policy.ApplyAssign) {
@@ -85,6 +86,19 @@ func Deny(command string, policy Policy) *Finding {
 			return &Finding{
 				Rule:    rule,
 				Message: "Merges run as the allowed account, never through the other token wrapper.",
+			}
+		}
+	}
+	for _, p := range policy.Patterns {
+		for _, cmd := range expanded {
+			w := cmd.Words
+			if len(w) == 0 || path.Base(w[0]) != p.Command || (p.Subcommand != "" && (len(w) < 2 || w[1] != p.Subcommand)) {
+				continue
+			}
+			for _, arg := range p.ArgsAny {
+				if contains(w[1:], arg) {
+					return &Finding{p.Rule, p.Message}
+				}
 			}
 		}
 	}

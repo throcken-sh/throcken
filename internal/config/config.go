@@ -607,3 +607,22 @@ func ParseRulesExtra(data []byte) ([]string, error) {
 	}
 	return nil, nil
 }
+
+// ParseHookLog returns the optional local audit path.
+func ParseHookLog(data []byte) (string, error) {
+	tree, err := parseTree(data)
+	if err != nil {
+		return "", err
+	}
+	section := tree["hook"]
+	if section == nil {
+		return "", nil
+	}
+	if !section.isMapping() {
+		return "", invalid(section.line, "hook", "must be a mapping")
+	}
+	if n := section.children["log"]; n != nil {
+		return stringValue("hook.log", n)
+	}
+	return "", nil
+}
