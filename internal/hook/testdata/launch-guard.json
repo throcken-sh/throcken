@@ -1,0 +1,275 @@
+{
+  "note": "Copied from the launch-guard hook tests. Host paths and private account names sanitized. Verdicts are the Python hook results on the original commands.",
+  "policy": {
+    "apply_assign": "AWS_PROFILE=allowed-apply",
+    "apply_rule": "apply-wrong-role",
+    "merge_wrapper": "merge-wrapper.sh",
+    "merge_rule": "wrong-account-merge"
+  },
+  "cases": [
+    {
+      "source": "test_launch.HookTests.test_raw_worker_start_is_blocked_in_every_shape",
+      "command": "orca orchestration worker-start --agent codex --spec x",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "test_launch.HookTests.test_raw_worker_start_is_blocked_in_every_shape",
+      "command": "cd ./project && orca orchestration worker-start --agent claude --spec x",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "test_launch.HookTests.test_raw_worker_start_is_blocked_in_every_shape",
+      "command": "orca --json orchestration worker-start --spec x",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "test_launch.HookTests.test_raw_worker_start_is_blocked_in_every_shape",
+      "command": "ORCA_CLI_COMMAND=orca orca orchestration worker-start --spec x",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "test_launch.HookTests.test_raw_worker_start_is_blocked_in_every_shape",
+      "command": "bash -c 'orca orchestration worker-start --spec x'",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "test_launch.HookTests.test_raw_worker_start_is_blocked_in_every_shape",
+      "command": "python3 bin/start-worker --kind build --spec x",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "test_launch.HookTests.test_raw_worker_start_is_blocked_in_every_shape",
+      "command": "./project/bin/start-worker --kind build --spec x",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "test_launch.HookTests.test_raw_worker_start_is_blocked_in_every_shape",
+      "command": "env X=1 orca orchestration worker-start --spec x",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "test_launch.HookTests.test_raw_worker_start_is_blocked_in_every_shape",
+      "command": "result=$(orca orchestration worker-start --json)",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "test_launch.HookTests.test_raw_worker_start_is_blocked_in_every_shape",
+      "command": "echo \"$(orca orchestration worker-start --spec x)\"",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "test_launch.HookTests.test_raw_worker_start_is_blocked_in_every_shape",
+      "command": "x=`orca orchestration worker-start --spec x`",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "test_launch.HookTests.test_raw_worker_start_is_blocked_in_every_shape",
+      "command": "\"$ORCA_CLI_COMMAND\" orchestration worker-start --json",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "test_launch.HookTests.test_raw_worker_start_is_blocked_in_every_shape",
+      "command": "${ORCA_CLI_COMMAND} orchestration worker-start --json",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "test_launch.HookTests.test_raw_worker_start_is_blocked_in_every_shape",
+      "command": "bash -c \"$(orca orchestration worker-start)\"",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "test_launch.HookTests.test_raw_worker_start_is_blocked_in_every_shape",
+      "command": "cat <(orca orchestration worker-start --json)",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "test_launch.HookTests.test_gate_and_record_commands_pass",
+      "command": "python3 bin/launch.py --kind build --repo a/b --worktree current --host laptop --item 1 --task 'x'",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "test_launch.HookTests.test_gate_and_record_commands_pass",
+      "command": "python3 bin/start-worker record-author --repo a/b --pr 1 --head abc --model m --session s",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "test_launch.HookTests.test_gate_and_record_commands_pass",
+      "command": "python3 bin/start-worker record-review --repo a/b",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "test_launch.HookTests.test_gate_and_record_commands_pass",
+      "command": "orca orchestration check",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "test_launch.HookTests.test_gate_and_record_commands_pass",
+      "command": "git commit -m 'explain orca orchestration worker-start in docs'",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "test_launch.HookTests.test_gate_and_record_commands_pass",
+      "command": "gh pr create --body 'the hook blocks orca orchestration worker-start'",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "test_launch.HookTests.test_gate_and_record_commands_pass",
+      "command": "grep -n worker-start bin/start-worker",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "test_launch.HookTests.test_gate_and_record_commands_pass",
+      "command": "echo '$(orca orchestration worker-start)'",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "test_launch.HookTests.test_gate_and_record_commands_pass",
+      "command": "echo \"$(date) launched via bin/launch.py\"",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "test_launch.HookTests.test_gate_and_record_commands_pass",
+      "command": "result=$(python3 bin/launch.py --kind build --repo a/b --worktree current --host laptop --item 1 --task x)",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "test_launch.HookTests.test_start_worker_is_denied_even_with_dry_run_in_any_form",
+      "command": "python3 bin/start-worker --kind review --exclude-model m --spec x --dry-run",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "test_launch.HookTests.test_start_worker_is_denied_even_with_dry_run_in_any_form",
+      "command": "python3 bin/start-worker --kind review --exclude-model m --spec x > --dry-run",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "test_launch.HookTests.test_start_worker_is_denied_even_with_dry_run_in_any_form",
+      "command": "python3 bin/start-worker --kind review --exclude-model m --spec x 2> --dry-run",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "test_launch.HookTests.test_start_worker_is_denied_even_with_dry_run_in_any_form",
+      "command": "python3 bin/start-worker --kind review --exclude-model m --spec x -- --dry-run",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "test_launch.HookTests.test_start_worker_is_denied_even_with_dry_run_in_any_form",
+      "command": "python3 bin/start-worker --kind review --exclude-model m --spec x 2>/dev/null --dry-run",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "test_launch.HookTests.test_start_worker_is_denied_even_with_dry_run_in_any_form",
+      "command": "python3 bin/start-worker --kind review --exclude-model m --spec x 2>&1 --dry-run",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "test_launch.HookTests.test_start_worker_is_denied_even_with_dry_run_in_any_form",
+      "command": "python3 bin/start-worker --kind review --exclude-model m --spec x --worktree current 2>--dry-run",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "test_launch.HookTests.test_start_worker_is_denied_even_with_dry_run_in_any_form",
+      "command": "python3 bin/start-worker --kind review --exclude-model m --spec x --dry-run",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "test_launch.HookTests.test_start_worker_is_denied_even_with_dry_run_in_any_form",
+      "command": "python3 bin/launch.py --kind review --repo a/b --worktree current --host laptop --item 1 --task x --author-model m --dry-run",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "test_launch.HookTests.test_update_branch_is_blocked",
+      "command": "gh pr update-branch 12",
+      "verdict": "deny",
+      "rule": "update-branch"
+    },
+    {
+      "source": "test_launch.HookTests.test_update_branch_is_blocked",
+      "command": "gh api -X PUT repos/o/r/pulls/3/update-branch",
+      "verdict": "deny",
+      "rule": "update-branch"
+    },
+    {
+      "source": "test_launch.HookTests.test_update_branch_is_blocked",
+      "command": "git merge origin/main -s ort --signoff",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "test_launch.HookTests.test_apply_needs_the_allowed_profile",
+      "command": "tofu apply plan.out",
+      "verdict": "deny",
+      "rule": "apply-wrong-role"
+    },
+    {
+      "source": "test_launch.HookTests.test_apply_needs_the_allowed_profile",
+      "command": "AWS_PROFILE=other-profile tofu apply plan.out",
+      "verdict": "deny",
+      "rule": "apply-wrong-role"
+    },
+    {
+      "source": "test_launch.HookTests.test_apply_needs_the_allowed_profile",
+      "command": "AWS_PROFILE=other-tofu terraform -chdir=x apply",
+      "verdict": "deny",
+      "rule": "apply-wrong-role"
+    },
+    {
+      "source": "test_launch.HookTests.test_apply_needs_the_allowed_profile",
+      "command": "AWS_PROFILE=allowed-apply tofu apply plan.out",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "test_launch.HookTests.test_apply_needs_the_allowed_profile",
+      "command": "cd infra && AWS_PROFILE=allowed-apply tofu apply plan.out",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "test_launch.HookTests.test_apply_needs_the_allowed_profile",
+      "command": "tofu plan -out=plan.out",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "test_launch.HookTests.test_wrong_account_merge_is_blocked",
+      "command": "merge-wrapper.sh pr merge 4 --merge",
+      "verdict": "deny",
+      "rule": "wrong-account-merge"
+    }
+  ]
+}
