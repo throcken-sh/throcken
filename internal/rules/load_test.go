@@ -183,3 +183,74 @@ func TestSchemaFields(t *testing.T) {
 	_, f := Load(Options{Project: path})
 	checkFindings(t, f, []string{"E02 limits.max_prose", "E02 sources[0].path", "E02 sources[0].status", "E02 x rules[0].clause", "E02 none checks.none.impl"})
 }
+
+func TestStatusExtension(t *testing.T) {
+	dir := t.TempDir()
+	project := writeFile(t, filepath.Join(dir, "project"), `{"version":1,"rules":[
+ {"id":"x","class":"c","source":"s","summary":"s","status":"done"},
+ {"id":"y","class":"b","source":"s","summary":"s","clause":"c","status":{"custom":true}},
+ {"id":"z","class":"d","source":"s","reason":"s","status":"enforced"}]}`)
+	r, f := Load(Options{Project: project})
+	checkFindings(t, f, nil)
+	compareFile(t, r, project)
+	extra := writeFile(t, filepath.Join(dir, "extra"), `{"version":1,"rules":[{"id":"z","status":"proposed"}]}`)
+	r, f = Load(Options{Project: project, Extra: []string{extra}})
+	checkFindings(t, f, nil)
+	if r.Rules[2].String("status") != "proposed" {
+		t.Fatal("extension was not updated")
+	}
+}
+
+func TestImplementationRestatement(t *testing.T) {
+	dir := t.TempDir()
+	layer := func(name, impl string) string {
+		return writeFile(t, filepath.Join(dir, name), `{"version":1,"rules":[],"checks":{"k":{"impl":`+impl+`}}}`)
+	}
+	for _, tc := range []struct {
+		base, extra string
+		want        []string
+	}{
+		{`"a.sh"`, `"exec:a.sh"`, nil},
+		{`"exec:a.sh"`, `"a.sh"`, nil},
+		{`"a.sh"`, `"b.sh"`, []string{"L03 k"}},
+		{`"a.sh"`, `null`, []string{"L03 k"}},
+	} {
+		t.Run(tc.base+" to "+tc.extra, func(t *testing.T) {
+			r, f := Load(Options{Project: layer("base", tc.base), Extra: []string{layer("extra", tc.extra)}})
+			checkFindings(t, f, tc.want)
+			if len(tc.want) > 0 && r.Checks["k"].String("impl") != "a.sh" {
+				t.Fatal("lost original implementation")
+			}
+		})
+	}
+}
+
+func TestLoaderDiagnostics(t *testing.T) {
+	dir := t.TempDir()
+	root := filepath.Join(dir, "repo")
+	writeFile(t, filepath.Join(root, "script"), "")
+	writeFile(t, filepath.Join(dir, "outside"), "one")
+	const rule = `{"id":"x","class":"a","source":"../outside:2","summary":"s","check":"k","status":"enforced"}`
+	for _, tc := range []struct {
+		checks string
+		want   []string
+	}{
+		{`[]`, []string{"E02 checks"}},
+		{`{"k":5}`, []string{"E02 checks.k"}},
+		{`{"other":5}`, []string{"E02 checks.other", "V05 x"}},
+		{`{"k":{"impl":"exec:"}}`, []string{"V13 k"}},
+		{`{"k":{"impl":"script"}}`, nil},
+	} {
+		t.Run(tc.checks, func(t *testing.T) {
+			path := writeFile(t, filepath.Join(dir, "project"), `{"version":1,"checks":`+tc.checks+`,"rules":[`+rule+`]}`)
+			_, f := Load(Options{Project: path, ExecRoot: root, SourceRoot: root})
+			checkFindings(t, f, tc.want)
+		})
+	}
+	path := writeFile(t, filepath.Join(dir, "project"), `{"version":1}`)
+	_, f := Load(Options{Project: path})
+	checkFindings(t, f, []string{"E02 rules"})
+	if !strings.Contains(f[0].Message, "missing") {
+		t.Fatal(f)
+	}
+}

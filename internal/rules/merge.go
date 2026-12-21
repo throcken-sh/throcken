@@ -54,14 +54,20 @@ func (l *loader) mergeRule(e Entry, duplicate bool) {
 				l.report("L02", e.at("class"), id, "cannot change class of %s", id)
 				delete(e.Fields, "class")
 			}
-			if s := statuses[e.String("status")]; s != 0 && s < statuses[old.String("status")] {
-				l.report("L01", e.at("status"), id, "cannot lower status of %s", id)
-				delete(e.Fields, "status")
+			if old.String("class") == "a" {
+				l.checkTypes(e, "status")
+				if s := statuses[e.String("status")]; s != 0 && s < statuses[old.String("status")] {
+					l.report("L01", e.at("status"), id, "cannot lower status of %s", id)
+					delete(e.Fields, "status")
+				}
 			}
 			l.Rules[i] = overlay(old, e)
 			return
 		}
 		l.rules[id] = len(l.Rules)
+	}
+	if e.String("class") == "a" {
+		l.checkTypes(e, "status")
 	}
 	l.Rules = append(l.Rules, e)
 }

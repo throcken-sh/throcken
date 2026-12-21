@@ -98,8 +98,10 @@ func (r Registry) MarshalJSON() ([]byte, error) {
 
 type loader struct {
 	Registry
-	findings       []Finding
-	rules, sources map[string]int
+	findings          []Finding
+	rules, sources    map[string]int
+	invalidChecks     bool
+	invalidCheckNames map[string]bool
 }
 
 func (l *loader) report(code string, loc location, id, msg string, args ...any) {
@@ -145,6 +147,11 @@ func (l *loader) entry(raw json.RawMessage, loc location, keys ...string) Entry 
 		l.report("E02", loc, "", "expected object")
 		return Entry{}
 	}
+	l.checkTypes(e, keys...)
+	return e
+}
+
+func (l *loader) checkTypes(e Entry, keys ...string) {
 	for _, key := range keys {
 		v, ok := e.Fields[key]
 		if !ok {
@@ -168,7 +175,6 @@ func (l *loader) entry(raw json.RawMessage, loc location, keys ...string) Entry 
 			e.bad[key] = true
 		}
 	}
-	return e
 }
 
 func (l *loader) layer(file string, drop []string) {
@@ -211,7 +217,10 @@ func (l *loader) layer(file string, drop []string) {
 	}
 	for _, key := range []string{"sources", "rules"} {
 		v, ok := root.Fields[key]
-		if !ok && key == "sources" {
+		if !ok {
+			if key == "rules" {
+				l.report("E02", root.at(key), "", "missing required rules array")
+			}
 			continue
 		}
 		var rows []json.RawMessage
@@ -235,7 +244,7 @@ func (l *loader) layer(file string, drop []string) {
 				}
 				continue
 			}
-			e := l.entry(row, loc, "id", "class", "source", "summary", "reason", "check", "status", "clause", "moved")
+			e := l.entry(row, loc, "id", "class", "source", "summary", "reason", "check", "clause", "moved")
 			if e.Fields == nil {
 				continue
 			}
@@ -258,6 +267,7 @@ func (l *loader) loadChecks(raw json.RawMessage, loc location) {
 	d := json.NewDecoder(bytes.NewReader(raw))
 	tok, _ := d.Token()
 	if tok != json.Delim('{') {
+		l.invalidChecks = true
 		l.report("E02", loc, "", "expected object")
 		return
 	}
@@ -271,15 +281,28 @@ func (l *loader) loadChecks(raw json.RawMessage, loc location) {
 		d.Decode(&v) // The complete input passed json.Valid.
 		e := l.entry(v, location{loc.file, loc.path + "." + k}, "impl", "note")
 		if e.Fields == nil {
+			if l.invalidCheckNames == nil {
+				l.invalidCheckNames = map[string]bool{}
+			}
+			l.invalidCheckNames[k] = true
 			continue
 		}
 		old, exists := l.Checks[k]
 		if !exists {
 			l.CheckOrder = append(l.CheckOrder, k)
-		} else if impl := old.String("impl"); impl != "" && e.Fields["impl"] != nil && impl != e.String("impl") {
-			l.report("L03", e.at("impl"), k, "cannot replace implementation of check %s", k)
+		} else if impl := old.String("impl"); impl != "" && e.Fields["impl"] != nil && canonicalImpl(impl) != canonicalImpl(e.String("impl")) {
+			l.report("L03", e.at("impl"), k, "cannot remove or replace implementation of check %s", k)
 			delete(e.Fields, "impl")
 		}
 		l.Checks[k] = overlay(old, e)
 	}
+}
+
+// Bare paths and explicit exec paths name the same implementation. Keep
+// the original spelling in the registry for round trips.
+func canonicalImpl(impl string) string {
+	if impl != "" && !schemePattern.MatchString(impl) {
+		return "exec:" + impl
+	}
+	return impl
 }

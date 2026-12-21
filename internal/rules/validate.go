@@ -69,8 +69,6 @@ func (l *loader) validate(o Options) {
 		}
 		if class == "a" {
 			l.validateStatus(e, id)
-		} else if e.Fields["status"] != nil && statuses[e.String("status")] == 0 {
-			l.report("E02", e.at("status"), id, "expected enforced, drafted or proposed")
 		}
 		for _, key := range []string{"summary", "reason", "check", "clause"} {
 			if key == text || (key == "check" && class == "a") || (key == "clause" && class == "b") {
@@ -122,6 +120,9 @@ func (l *loader) validateLine(e Entry, id, root string, lines map[string]int) {
 		return
 	}
 	path := match[1]
+	if !filepath.IsLocal(path) {
+		return
+	}
 	count, ok := lines[path]
 	if !ok {
 		b, err := os.ReadFile(filepath.Join(root, path))
@@ -143,7 +144,7 @@ func (l *loader) validateLine(e Entry, id, root string, lines map[string]int) {
 func (l *loader) validateStatus(e Entry, id string) {
 	name, status := e.String("check"), e.String("status")
 	c, ok := l.Checks[name]
-	if (!ok || name == "") && !e.bad["check"] {
+	if (name == "" || (!ok && !l.invalidChecks && !l.invalidCheckNames[name])) && !e.bad["check"] {
 		l.report("V05", e.at("check"), id, "check %s is not in checks", name)
 	}
 	if e.bad["status"] {
@@ -189,14 +190,17 @@ func (l *loader) validateImpl(name string, e Entry, root string) {
 		l.report("E02", e.at("impl"), name, "expected nonempty string or null")
 		return
 	}
+	impl = canonicalImpl(impl)
 	scheme := schemePattern.FindString(impl)
 	switch scheme {
 	case "builtin:", "hook:":
 		return
-	case "exec:", "":
+	case "exec:":
 		path := strings.TrimPrefix(impl, "exec:")
 		if root != "" {
-			if _, err := os.Stat(filepath.Join(root, path)); err != nil {
+			if !filepath.IsLocal(path) {
+				l.report("V13", e.at("impl"), name, "check %s: expected a nonempty path relative to the exec root", name)
+			} else if _, err := os.Stat(filepath.Join(root, path)); err != nil {
 				l.report("V13", e.at("impl"), name, "check %s: impl %s does not exist", name, path)
 			}
 		}
