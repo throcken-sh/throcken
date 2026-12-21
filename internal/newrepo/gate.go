@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"unicode/utf8"
 )
 
 var defaultEntries = []string{
@@ -66,10 +67,15 @@ func workflowFiles(root string) []string {
 }
 
 func clip(s string, n int) string {
-	if len(s) <= n {
+	if utf8.RuneCountInString(s) <= n {
 		return s
 	}
-	return s[:n]
+	return string([]rune(s)[:n])
+}
+
+func normalizeNewlines(s string) string {
+	s = strings.ReplaceAll(s, "\r\n", "\n")
+	return strings.ReplaceAll(s, "\r", "\n")
 }
 
 func sortedKeys[V any](m map[string]V) []string {
@@ -146,7 +152,7 @@ func checkGate(root string, release bool, cfg Config) Result {
 
 	deploys := 0
 	for _, wf := range wfFiles {
-		text := readFile(wf)
+		text := normalizeNewlines(readFile(wf))
 		base := filepath.Base(wf)
 		if hasYAMLRedirect(text) {
 			problems = append(problems, base+": YAML anchors or aliases are not supported, so deploy jobs cannot be checked")
@@ -259,7 +265,7 @@ func checkGate(root string, release bool, cfg Config) Result {
 		}
 		if gcfg.MergeGate != "" {
 			wfName, job, _ := strings.Cut(gcfg.MergeGate, ":")
-			text := readFile(filepath.Join(root, ".github", "workflows", wfName))
+			text := normalizeNewlines(readFile(filepath.Join(root, ".github", "workflows", wfName)))
 			_, hasJob := jobsOf(text)[job]
 			if !hasJob || !prOn.MatchString(text) {
 				problems = append(problems, "merge gate "+gcfg.MergeGate+" is missing or not run on pull requests")

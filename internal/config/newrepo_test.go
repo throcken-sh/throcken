@@ -30,8 +30,8 @@ newrepo:
     deploy_jobs:
       release.yml: release
     exempt:
-      apphost-dev.yml:
-        build-and-push: "dev image only"
+      preview-dev.yml:
+        publish-preview: "dev image only"
     deploys: false
     no_deploy_reason: "Vercel deploys main"
     merge_gate: "gate.yml:gate"
@@ -51,7 +51,7 @@ newrepo:
 	if strings.Join(g.DeployJobs["release.yml"], ",") != "release" {
 		t.Fatalf("deploy_jobs = %v", g.DeployJobs)
 	}
-	if g.Exempt["apphost-dev.yml:build-and-push"] != "dev image only" {
+	if g.Exempt["preview-dev.yml:publish-preview"] != "dev image only" {
 		t.Fatalf("exempt = %v", g.Exempt)
 	}
 	if g.Deploys == nil || *g.Deploys {

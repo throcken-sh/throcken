@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"unicode/utf8"
 )
 
 const gateYML = "name: gate\non: pull_request\njobs:\n  gate:\n    runs-on: [self-hosted, self-hosted-ci]\n    steps:\n      - run: npm run gate\n"
@@ -60,6 +61,26 @@ func TestDeployThatNeedsTheGatePasses(t *testing.T) {
 	got := gateStatus(t, repoDeploy(t, deployOK), false, DefaultConfig())
 	if got.Status != "PASS" {
 		t.Fatalf("%+v", got)
+	}
+}
+
+func TestCRLFWorkflowMatchesLF(t *testing.T) {
+	lf := gateStatus(t, repoDeploy(t, deployOK), false, DefaultConfig())
+	crlf := strings.ReplaceAll(deployOK, "\n", "\r\n")
+	got := gateStatus(t, repoDeploy(t, crlf), false, DefaultConfig())
+	if got.Status != lf.Status || got.Detail != lf.Detail {
+		t.Fatalf("CRLF %+v, LF %+v", got, lf)
+	}
+	wantDetail(t, got, "PASS", "gate entry present, 1 deploy job(s) need a gate job")
+}
+
+func TestUnsafeConditionKeepsUnicodeInTheDetail(t *testing.T) {
+	cond := "always() || github.ref == 'refs/heads/" + strings.Repeat("€", 15) + "'"
+	bad := strings.Replace(deployOK, "    needs: gate\n", "    needs: gate\n    if: "+cond+"\n", 1)
+	got := gateStatus(t, repoDeploy(t, bad), false, DefaultConfig())
+	wantDetail(t, got, "FAIL", "deploy.yml: the if on image ("+cond+") can run after a failed or skipped gate")
+	if !utf8.ValidString(got.Detail) {
+		t.Fatal("detail is not valid UTF-8")
 	}
 }
 
