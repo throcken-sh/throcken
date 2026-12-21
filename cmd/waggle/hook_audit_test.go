@@ -203,3 +203,32 @@ func TestHookOversizedOverride(t *testing.T) {
 		t.Fatalf("%s", b)
 	}
 }
+
+func TestHookAuditEpochBounds(t *testing.T) {
+	root := auditRoot(t, auditSample)
+	count := func(args ...string) int {
+		code, out, errs := hookCLI(t, root, append([]string{"audit", "--repo", root, "--json"}, args...)...)
+		var doc struct {
+			Events            []any
+			Blocks, Overrides int
+		}
+		if code != 0 || json.Unmarshal([]byte(out), &doc) != nil || doc.Blocks+doc.Overrides != len(doc.Events) {
+			t.Fatalf("%v: %d %q %q", args, code, out, errs)
+		}
+		return len(doc.Events)
+	}
+	for _, until := range []string{"1970-01-01", "1970-01-01T00:00:00Z", "0", "-100"} {
+		if n := count("--until", until); n != 0 {
+			t.Fatalf("--until %s returned %d events", until, n)
+		}
+	}
+	if n := count("--since", "0"); n != 4 {
+		t.Fatalf("--since 0: %d", n)
+	}
+	if n := count("--since", "1700007200"); n != 2 {
+		t.Fatalf("--since epoch: %d", n)
+	}
+	if n := count("--until", "1700007200"); n != 2 {
+		t.Fatalf("--until epoch: %d", n)
+	}
+}

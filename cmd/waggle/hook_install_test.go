@@ -135,7 +135,7 @@ func TestHookInstallWriteKeepsExistingSettings(t *testing.T) {
 
 func TestHookInstallWriteRefusesBadSettings(t *testing.T) {
 	fakeExecutable(t, "/bin/waggle")
-	for _, content := range []string{"{", "[]", "null", `{"hooks":[]}`, `{"hooks":{"PreToolUse":{}}}`, `{"hooks":null}`} {
+	for _, content := range []string{"{", "[]", "null", `{"hooks":[]}`, `{"hooks":{"PreToolUse":{}}}`, `{"hooks":null}`, `{"hooks":{"PreToolUse":null}}`, `{"hooks":{"PreToolUse":[42]}}`, `{"hooks":{"PreToolUse":[null]}}`, `{"hooks":{"PreToolUse":[{"matcher":1}]}}`, `{"hooks":{"PreToolUse":[{"hooks":null}]}}`, `{"hooks":{"PreToolUse":[{"hooks":[1]}]}}`} {
 		dir := t.TempDir()
 		file := filepath.Join(dir, "settings.json")
 		hookFile(t, file, content)
@@ -153,5 +153,43 @@ func TestHookInstallUsage(t *testing.T) {
 		if code, _, _ := hookCLI(t, dir, append([]string{"install"}, args...)...); code != exitUsage {
 			t.Fatalf("%v: %d", args, code)
 		}
+	}
+}
+
+func TestHookInstallScopedMatcher(t *testing.T) {
+	fakeExecutable(t, "/bin/waggle")
+	const ours = `{"type":"command","command":"/bin/waggle hook pretooluse"}`
+	const other = `{"type":"command","command":"other-hook"}`
+	dir := t.TempDir()
+	file := filepath.Join(dir, "settings.json")
+	hookFile(t, file, `{"hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[`+ours+`,`+other+`],"note":"keep"},{"matcher":"Edit","hooks":[`+ours+`]},{"matcher":"Read","hooks":[`+other+`]}]}}`)
+	for i, want := range []string{"wrote", "already has"} {
+		code, out, errs := hookCLI(t, dir, "install", "--settings", file, "--write")
+		if code != 0 || !strings.Contains(out, want) {
+			t.Fatalf("run %d: %d %q %q", i, code, out, errs)
+		}
+	}
+	data, _ := os.ReadFile(file)
+	_, entries := settingsHooks(t, data)
+	var full, others int
+	for _, e := range entries {
+		for _, h := range e.Hooks {
+			switch {
+			case h.Command == "/bin/waggle hook pretooluse" && e.Matcher == "*":
+				full++
+			case h.Command == "/bin/waggle hook pretooluse":
+				t.Fatalf("scoped entry kept: %s", data)
+			case h.Command == "other-hook":
+				others++
+			}
+		}
+	}
+	if full != 1 || others != 2 || len(entries) != 3 || !strings.Contains(string(data), `"note": "keep"`) {
+		t.Fatalf("%d full, %d others, %d entries: %s", full, others, len(entries), data)
+	}
+	// An entry with no matcher already covers every tool.
+	hookFile(t, file, `{"hooks":{"PreToolUse":[{"hooks":[`+ours+`]}]}}`)
+	if code, out, _ := hookCLI(t, dir, "install", "--settings", file, "--write"); code != 0 || !strings.Contains(out, "already has") {
+		t.Fatal(out)
 	}
 }

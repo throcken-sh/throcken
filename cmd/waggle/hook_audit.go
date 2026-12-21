@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -32,7 +33,7 @@ func runHookAudit(args []string, out, errs io.Writer, getenv func(string) string
 	root := fs.String("repo", "", "repository root")
 	action := fs.String("action", "", "only block or override events")
 	rule := fs.String("rule", "", "only events for this rule")
-	since := fs.String("since", "", "only events at or after this time: an age such as 24h or 7d, a date, or RFC 3339")
+	since := fs.String("since", "", "only events at or after this time: an age such as 24h or 7d, a date, RFC 3339, or epoch seconds")
 	until := fs.String("until", "", "only events before this time, same forms as --since")
 	limit := fs.Int("limit", defaultAuditLimit, "most events to list, 0 for all")
 	asJSON := fs.Bool("json", false, "print one JSON object")
@@ -114,24 +115,28 @@ func runHookAudit(args []string, out, errs io.Writer, getenv func(string) string
 	return 0
 }
 
-// parseAuditTime reads an age (Go duration or Nd for days), a date, or an RFC 3339 time.
-func parseAuditTime(s string) (int64, error) {
+// parseAuditTime reads an age (Go duration or Nd for days), a date, an RFC
+// 3339 time or epoch seconds. An empty string is no bound (nil).
+func parseAuditTime(s string) (*int64, error) {
 	if s == "" {
-		return 0, nil
+		return nil, nil
+	}
+	at := func(n int64) (*int64, error) { return &n, nil }
+	if n, err := strconv.ParseInt(s, 10, 64); err == nil {
+		return at(n)
 	}
 	if days, ok := strings.CutSuffix(s, "d"); ok {
-		var n int
-		if _, err := fmt.Sscanf(days, "%d", &n); err == nil && fmt.Sprint(n) == days && n >= 0 {
-			return hookNow().Add(-time.Duration(n) * 24 * time.Hour).Unix(), nil
+		if n, err := strconv.Atoi(days); err == nil && n >= 0 && fmt.Sprint(n) == days {
+			return at(hookNow().Add(-time.Duration(n) * 24 * time.Hour).Unix())
 		}
 	}
 	if d, err := time.ParseDuration(s); err == nil && d >= 0 {
-		return hookNow().Add(-d).Unix(), nil
+		return at(hookNow().Add(-d).Unix())
 	}
 	for _, layout := range []string{time.RFC3339, "2006-01-02"} {
 		if t, err := time.Parse(layout, s); err == nil {
-			return t.Unix(), nil
+			return at(t.Unix())
 		}
 	}
-	return 0, fmt.Errorf("invalid time %q: use an age like 24h or 7d, a date like 2026-12-01, or RFC 3339", s)
+	return nil, fmt.Errorf("invalid time %q: use an age like 24h or 7d, a date like 2026-12-01, RFC 3339, or epoch seconds", s)
 }

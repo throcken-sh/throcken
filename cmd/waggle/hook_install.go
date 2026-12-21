@@ -3,6 +3,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -116,28 +117,44 @@ func mergeHookSettings(path, command string) (bool, error) {
 			return false, fmt.Errorf("%s: hooks is not an object, left unchanged", path)
 		}
 	}
-	var pre []json.RawMessage
+	var pre []map[string]json.RawMessage
 	if raw, ok := hooks["PreToolUse"]; ok {
-		if err := json.Unmarshal(raw, &pre); err != nil {
-			return false, fmt.Errorf("%s: hooks.PreToolUse is not a list, left unchanged", path)
+		var err error
+		if pre, err = parsePreToolUse(raw); err != nil {
+			return false, fmt.Errorf("%s: %v, left unchanged", path, err)
 		}
 	}
-	for _, raw := range pre {
-		var entry struct {
-			Hooks []struct {
-				Command string `json:"command"`
-			} `json:"hooks"`
+	// An entry that already runs the command on every tool is a complete install.
+	for _, e := range pre {
+		if coversAllTools(e) && runsCommand(e, command) {
+			return false, nil
 		}
-		if json.Unmarshal(raw, &entry) != nil {
+	}
+	// A scoped entry (for example Bash only) misses overrides on other tools.
+	// Take this command out of it, keep every other hook, and add the full entry.
+	var kept []map[string]json.RawMessage
+	for _, e := range pre {
+		if !runsCommand(e, command) {
+			kept = append(kept, e)
 			continue
 		}
-		for _, h := range entry.Hooks {
-			if h.Command == command {
-				return false, nil
+		var list []json.RawMessage
+		_ = json.Unmarshal(e["hooks"], &list)
+		var rest []json.RawMessage
+		for _, h := range list {
+			if hookCommand(h) != command {
+				rest = append(rest, h)
 			}
 		}
+		if len(rest) > 0 {
+			e["hooks"] = mustJSON(rest)
+			kept = append(kept, e)
+		}
 	}
-	pre = append(pre, mustJSON(hookEntry(command)))
+	pre = kept
+	var entry map[string]json.RawMessage
+	_ = json.Unmarshal(mustJSON(hookEntry(command)), &entry)
+	pre = append(pre, entry)
 	hooks["PreToolUse"] = mustJSON(pre)
 	doc["hooks"] = mustJSON(hooks)
 	body, err := json.MarshalIndent(doc, "", "  ")
@@ -164,6 +181,64 @@ func mergeHookSettings(path, command string) (bool, error) {
 		return false, err
 	}
 	return true, os.Rename(tmp.Name(), path)
+}
+
+// parsePreToolUse checks the whole list before anything is written: it must
+// be an array of objects, each with a string matcher (if any) and a hooks
+// array of objects (if any).
+func parsePreToolUse(raw json.RawMessage) ([]map[string]json.RawMessage, error) {
+	var items []json.RawMessage
+	if bytes.Equal(bytes.TrimSpace(raw), []byte("null")) || json.Unmarshal(raw, &items) != nil {
+		return nil, errors.New("hooks.PreToolUse is not a list")
+	}
+	pre := make([]map[string]json.RawMessage, 0, len(items))
+	for i, item := range items {
+		var e map[string]json.RawMessage
+		if json.Unmarshal(item, &e) != nil || e == nil {
+			return nil, fmt.Errorf("hooks.PreToolUse[%d] is not an object", i)
+		}
+		if m, ok := e["matcher"]; ok {
+			var s string
+			if json.Unmarshal(m, &s) != nil {
+				return nil, fmt.Errorf("hooks.PreToolUse[%d].matcher is not a string", i)
+			}
+		}
+		if h, ok := e["hooks"]; ok {
+			var list []map[string]json.RawMessage
+			if json.Unmarshal(h, &list) != nil || list == nil {
+				return nil, fmt.Errorf("hooks.PreToolUse[%d].hooks is not a list of objects", i)
+			}
+		}
+		pre = append(pre, e)
+	}
+	return pre, nil
+}
+
+func coversAllTools(e map[string]json.RawMessage) bool {
+	var m string
+	if raw, ok := e["matcher"]; ok {
+		_ = json.Unmarshal(raw, &m)
+	}
+	return m == "" || m == "*" || m == ".*"
+}
+
+func hookCommand(raw json.RawMessage) string {
+	var h struct {
+		Command string `json:"command"`
+	}
+	_ = json.Unmarshal(raw, &h)
+	return h.Command
+}
+
+func runsCommand(e map[string]json.RawMessage, command string) bool {
+	var list []json.RawMessage
+	_ = json.Unmarshal(e["hooks"], &list)
+	for _, h := range list {
+		if hookCommand(h) == command {
+			return true
+		}
+	}
+	return false
 }
 
 func mustJSON(v any) []byte {

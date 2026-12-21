@@ -19,13 +19,14 @@ type Event struct {
 	Rule   string `json:"rule"`
 }
 
-// Filter selects events. Zero fields match everything. Since is inclusive
-// and Until is exclusive, both in Unix seconds.
+// Filter selects events. Empty strings and nil bounds match everything.
+// Since is inclusive and Until is exclusive, both in Unix seconds. A bound
+// of zero or less is a real cutoff, not an absent one.
 type Filter struct {
 	Action string
 	Rule   string
-	Since  int64
-	Until  int64
+	Since  *int64
+	Until  *int64
 }
 
 // Report is the audited view of a log.
@@ -85,6 +86,6 @@ func Audit(file string, f Filter) (Report, error) {
 func (f Filter) match(e Event) bool {
 	return (f.Action == "" || f.Action == e.Action) &&
 		(f.Rule == "" || f.Rule == e.Rule) &&
-		(f.Since == 0 || e.TS >= f.Since) &&
-		(f.Until == 0 || e.TS < f.Until)
+		(f.Since == nil || e.TS >= *f.Since) &&
+		(f.Until == nil || e.TS < *f.Until)
 }

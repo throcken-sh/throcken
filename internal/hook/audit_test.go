@@ -8,6 +8,8 @@ import (
 	"testing"
 )
 
+func i64(n int64) *int64 { return &n }
+
 func writeLog(t *testing.T, data string) string {
 	t.Helper()
 	file := filepath.Join(t.TempDir(), "bypass.jsonl")
@@ -60,9 +62,12 @@ func TestAuditFilters(t *testing.T) {
 		{Filter{Rule: "a"}, 2},
 		{Filter{Action: "override"}, 1},
 		{Filter{Action: "block", Rule: "a"}, 2},
-		{Filter{Since: 200}, 3},
-		{Filter{Until: 200}, 1},
-		{Filter{Since: 200, Until: 300}, 1},
+		{Filter{Since: i64(200)}, 3},
+		{Filter{Until: i64(200)}, 1},
+		{Filter{Since: i64(200), Until: i64(300)}, 1},
+		{Filter{Until: i64(0)}, 0},
+		{Filter{Until: i64(-5)}, 0},
+		{Filter{Since: i64(0)}, 4},
 		{Filter{Rule: "zzz"}, 0},
 	} {
 		r, err := Audit(file, c.f)
