@@ -1,0 +1,127 @@
+{
+  "_doc": "Fixture shaped like an operator registry written before typed impl values: version 1, bare-path impl values, moved ranks across classes a and b, an unread source. Content is generic.",
+  "version": 1,
+  "sources": [
+    {
+      "path": "docs/POLICY.md",
+      "status": "mapped"
+    },
+    {
+      "path": "home:notes/*.md",
+      "status": "unread",
+      "note": "Lives outside the repo and is mapped by adding entries here."
+    }
+  ],
+  "checks": {
+    "launch-gate": {
+      "impl": "scripts/launch.py",
+      "note": "one command for every worker: assemble, lint, start, log"
+    },
+    "launch-lint": {
+      "impl": "scripts/launch.py",
+      "note": "required clauses present, paths exist"
+    },
+    "launch-guard": {
+      "impl": "hooks/launch-guard.py",
+      "note": "pre-tool-use hook"
+    },
+    "review-ledger": {
+      "impl": "scripts/review_verdict.py",
+      "note": "author and reviewer recorded at the exact head"
+    },
+    "merge-refusals": {
+      "impl": "scripts/repo-merge",
+      "note": "holds, head match, merge commit"
+    },
+    "apply-wrapper": {
+      "impl": null,
+      "note": "proposed: wrapper that checks a plan digest against an approval"
+    }
+  },
+  "rules": [
+    {
+      "id": "no-raw-worker-start",
+      "moved": 1,
+      "source": "docs/POLICY.md:3",
+      "class": "a",
+      "check": "launch-guard",
+      "status": "drafted",
+      "summary": "Workers start only through the launch command; a raw start is blocked."
+    },
+    {
+      "id": "explicit-worktree-and-item",
+      "moved": 2,
+      "source": "docs/POLICY.md:9",
+      "class": "a",
+      "check": "launch-gate",
+      "status": "enforced",
+      "summary": "Every worker launch names one worktree and one positive item."
+    },
+    {
+      "id": "brief-paths-exist",
+      "moved": 3,
+      "source": "docs/POLICY.md:14",
+      "class": "a",
+      "check": "launch-lint",
+      "status": "enforced",
+      "summary": "Paths the brief names are checked before the worker starts."
+    },
+    {
+      "id": "review-at-current-head",
+      "source": "docs/POLICY.md:18",
+      "class": "a",
+      "check": "review-ledger",
+      "status": "enforced",
+      "summary": "Author and reviewer verdicts are recorded at the exact head."
+    },
+    {
+      "id": "holds-block-merge",
+      "source": "docs/POLICY.md:22",
+      "class": "a",
+      "check": "merge-refusals",
+      "status": "enforced",
+      "summary": "A hold file makes every merge command refuse."
+    },
+    {
+      "id": "apply-needs-plan-digest",
+      "source": "docs/POLICY.md:26",
+      "class": "a",
+      "check": "apply-wrapper",
+      "status": "proposed",
+      "summary": "An apply needs an approval of that plan's digest."
+    },
+    {
+      "id": "stay-in-scope",
+      "moved": 4,
+      "source": "docs/POLICY.md:30",
+      "class": "b",
+      "clause": "scope",
+      "summary": "Workers stay in the assigned worktree and item."
+    },
+    {
+      "id": "dco-signoff",
+      "source": "docs/POLICY.md:31",
+      "class": "b",
+      "clause": "signoff",
+      "summary": "Every commit carries a DCO sign-off."
+    },
+    {
+      "id": "value-first",
+      "source": "docs/POLICY.md:40",
+      "class": "c",
+      "summary": "Value first; idle capacity is fine."
+    },
+    {
+      "id": "merge-ready-prs",
+      "source": "docs/POLICY.md:41",
+      "class": "c",
+      "summary": "A green, mergeable PR merges in that turn."
+    },
+    {
+      "id": "restated-rule",
+      "source": "docs/POLICY.md:50",
+      "class": "d",
+      "reason": "Restated elsewhere; keep one copy."
+    }
+  ]
+}

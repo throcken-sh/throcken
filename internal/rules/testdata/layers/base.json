@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "checks": {
+    "hook-a": {
+      "impl": "hook:deny-a"
+    },
+    "later": {
+      "impl": null
+    }
+  },
+  "rules": [
+    {
+      "id": "rule-one",
+      "source": "docs/POLICY.md:1",
+      "class": "a",
+      "check": "hook-a",
+      "status": "enforced",
+      "summary": "One."
+    },
+    {
+      "id": "rule-two",
+      "source": "docs/POLICY.md:2",
+      "class": "a",
+      "check": "later",
+      "status": "proposed",
+      "summary": "Two."
+    }
+  ]
+}

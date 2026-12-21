@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "checks": {
+    "hook-b": {
+      "impl": "hook:deny-b"
+    },
+    "later": {
+      "impl": "exec:scripts/later.sh"
+    }
+  },
+  "rules": [
+    {
+      "id": "rule-two",
+      "source": "docs/POLICY.md:2",
+      "class": "a",
+      "check": "later",
+      "status": "drafted",
+      "summary": "Two."
+    },
+    {
+      "id": "rule-three",
+      "source": "docs/POLICY.md:3",
+      "class": "a",
+      "check": "hook-b",
+      "status": "enforced",
+      "summary": "Three."
+    }
+  ]
+}

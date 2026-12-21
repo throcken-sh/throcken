@@ -1,0 +1,116 @@
+{
+  "$schema": "https://getwaggle.dev/schema/rules-v1.json",
+  "_doc": "Fixture: every class, every impl form, moved ranks 1..2, an unknown top-level key that must survive a round trip.",
+  "version": 1,
+  "limits": {
+    "max_prose": 3
+  },
+  "sources": [
+    {
+      "path": "docs/POLICY.md",
+      "status": "mapped"
+    },
+    {
+      "path": "notes/team-memory.md",
+      "status": "unread",
+      "note": "Not yet mapped into the registry."
+    }
+  ],
+  "checks": {
+    "no-force-push": {
+      "impl": "hook:deny-force-push",
+      "note": "blocks git push --force"
+    },
+    "launch-lint": {
+      "impl": "builtin:launch-lint"
+    },
+    "layout-test": {
+      "impl": "exec:scripts/layout-test.sh",
+      "note": "project script, exit 1 on a break"
+    },
+    "legacy-check": {
+      "impl": "scripts/legacy-check.py",
+      "note": "bare path, read as exec: for compatibility"
+    },
+    "release-gate-check": {
+      "impl": null,
+      "note": "proposed, no code yet"
+    }
+  },
+  "rules": [
+    {
+      "id": "no-force-push",
+      "moved": 1,
+      "source": "docs/POLICY.md:12",
+      "class": "a",
+      "check": "no-force-push",
+      "status": "enforced",
+      "summary": "Never force push; add a commit on top."
+    },
+    {
+      "id": "brief-paths-exist",
+      "moved": 2,
+      "source": "docs/POLICY.md:20",
+      "class": "a",
+      "check": "launch-lint",
+      "status": "drafted",
+      "summary": "Paths a brief names must exist before a worker starts."
+    },
+    {
+      "id": "generated-file-untouched",
+      "source": "docs/POLICY.md:30",
+      "class": "a",
+      "check": "layout-test",
+      "status": "enforced",
+      "summary": "A generated file is never edited by hand."
+    },
+    {
+      "id": "legacy-style",
+      "source": "docs/POLICY.md:31",
+      "class": "a",
+      "check": "legacy-check",
+      "status": "enforced",
+      "summary": "A rule whose check uses a bare path."
+    },
+    {
+      "id": "release-needs-gate",
+      "source": "docs/POLICY.md:40",
+      "class": "a",
+      "check": "release-gate-check",
+      "status": "proposed",
+      "summary": "No release without the automated gate result."
+    },
+    {
+      "id": "stay-in-scope",
+      "source": "docs/POLICY.md:50",
+      "class": "b",
+      "clause": "scope",
+      "summary": "Workers stay in the assigned worktree and item."
+    },
+    {
+      "id": "dco-signoff",
+      "source": "docs/POLICY.md:51",
+      "class": "b",
+      "clause": "signoff",
+      "summary": "Every commit carries a DCO sign-off."
+    },
+    {
+      "id": "value-first",
+      "source": "docs/POLICY.md:60",
+      "class": "c",
+      "summary": "Value first; idle capacity is fine."
+    },
+    {
+      "id": "batch-decisions",
+      "source": "docs/POLICY.md:61",
+      "class": "c",
+      "summary": "Batch approval items with a recommendation."
+    },
+    {
+      "id": "old-wrapper",
+      "source": "docs/POLICY.md:70",
+      "class": "d",
+      "reason": "The wrapper it describes is retired."
+    }
+  ]
+}

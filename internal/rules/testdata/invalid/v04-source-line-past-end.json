@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "r-c",
+      "source": "docs/POLICY.md:9999",
+      "class": "c",
+      "summary": "s"
+    }
+  ]
+}

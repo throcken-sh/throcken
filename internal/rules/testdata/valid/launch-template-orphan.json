@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "clauses": [
+    {
+      "id": "scope",
+      "rule": "r-q",
+      "text": "Work only in the assigned worktree.",
+      "require": "scope"
+    }
+  ]
+}

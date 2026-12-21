@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "checks": {
+    "gone": {
+      "impl": "exec:scripts/does-not-exist.sh"
+    }
+  },
+  "rules": [
+    {
+      "id": "r-a",
+      "source": "s",
+      "class": "a",
+      "check": "gone",
+      "status": "enforced",
+      "summary": "s"
+    }
+  ]
+}
