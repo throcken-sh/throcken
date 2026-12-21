@@ -1,24 +1,24 @@
 {
   "version": 1,
   "source": "release",
-  "ticket_id": "T-173",
+  "ticket_id": "T-178",
   "keeper_id": "paulternate",
   "co_keepers": [],
   "role": "builder",
   "gate": "full",
-  "claimed_at": "2026-12-21T07:21:27Z",
+  "claimed_at": "2026-12-21T07:23:53Z",
   "branches": [
-    "t-173-throcken-primary"
+    "t-178-harness-package-plan-2"
   ],
-  "base_sha": null,
-  "merged_sha": null,
-  "merged_at": null,
+  "base_sha": "43982c0373be15aef3a1cf2302a4c04c8db516d2",
+  "merged_sha": "ec44146e2d4de3c7380ede45e91772e4d3bf4300",
+  "merged_at": "2026-12-21T07:35:24Z",
   "pr_number": null,
   "pr_author": null,
   "head_branch": null,
   "approvers": [],
   "released_by": "paulternate",
-  "status": "unmerged",
+  "status": "merged",
   "incomplete": true,
-  "merge_proof": "none"
+  "merge_proof": "binding"
 }
