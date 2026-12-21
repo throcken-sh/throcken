@@ -402,6 +402,96 @@
       "command": "/opt/bin/orca orchestration check",
       "verdict": "allow",
       "rule": ""
+    },
+    {
+      "source": "review.empty.middle_single_quotes",
+      "command": "printf '%s' '' tail",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "review.empty.middle_double_quotes",
+      "command": "printf \"%s\" \"\" tail",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "review.empty.start",
+      "command": "'' orca orchestration worker-start --spec x",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "review.empty.start_double",
+      "command": "\"\" echo hi",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "review.empty.end",
+      "command": "echo hi ''",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "review.empty.end_double",
+      "command": "echo hi \"\"",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "review.empty.only",
+      "command": "''",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "review.empty.next_to_semicolon",
+      "command": "echo '' ; orca orchestration worker-start --spec x",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "review.empty.after_semicolon",
+      "command": "echo hi; ''",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "review.empty.before_and",
+      "command": "echo hi '' && orca orchestration worker-start --spec x",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "review.empty.after_and",
+      "command": "echo hi && '' orca orchestration worker-start --spec x",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
+    },
+    {
+      "source": "review.empty.next_to_or",
+      "command": "echo hi || '' || tail",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "review.empty.next_to_pipe",
+      "command": "echo hi|''|tail",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "review.empty.splits_orca_words",
+      "command": "orca '' orchestration worker-start",
+      "verdict": "allow",
+      "rule": ""
+    },
+    {
+      "source": "review.empty.after_env",
+      "command": "env '' orca orchestration worker-start --spec x",
+      "verdict": "deny",
+      "rule": "raw-worker-start"
     }
   ]
 }

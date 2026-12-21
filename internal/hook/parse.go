@@ -63,9 +63,9 @@ func parseCommands(command string) []Command {
 }
 
 func isSeparator(tok string) bool {
-	if tok == "" {
-		return false
-	}
+	// Python treats a token as a separator when every character is
+	// punctuation. The empty set is a subset, so an empty quoted word
+	// such as '' or "" closes the current group.
 	for i := 0; i < len(tok); i++ {
 		if !strings.ContainsRune(lexPunctuation, rune(tok[i])) {
 			return false

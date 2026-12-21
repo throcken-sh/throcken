@@ -136,6 +136,21 @@ func TestParseKeepsCompletedGroupsWhenLaterQuoteFails(t *testing.T) {
 	}
 }
 
+func TestParseEmptyQuotedWordClosesTheGroup(t *testing.T) {
+	got := Parse(`printf '%s' '' tail`)
+	want := []Command{
+		{Words: []string{"printf", "%s"}},
+		{Words: []string{"tail"}},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %#v, want %#v", got, want)
+	}
+	quoted := Parse(`printf "%s" "" tail`)
+	if !reflect.DeepEqual(quoted, want) {
+		t.Fatalf("double quotes: got %#v, want %#v", quoted, want)
+	}
+}
+
 func TestParseKeepsBackslashBeforeDollarInDoubleQuotes(t *testing.T) {
 	got := Parse(`echo "cost: \$5"`)
 	want := []Command{{Words: []string{"echo", `cost: \$5`}}}
