@@ -149,11 +149,11 @@ Milestone 1 moves the generic part of the l19-hq Harness into the CLI: the rules
 T-178 · Rules registry spec: JSON schema, layers, and sanitized conformance fixtures (spec at internal/rules/SPEC.md) · S · merged (#482, d54540f7) · harness rules · docs
 T-179 · `internal/rules`: load, merge layers, validate (no CLI yet) · M · merged (#484, e3a7af7f) · harness rules · product
 T-180 · `waggle rules list`, `check`, `summary` and `explain` · S · merged (#486, 3fbfbae1) · harness rules · product
-T-181 · Scaffold templates run `waggle rules check` in the gate · S · ready (T-180 merged, #486) · harness rules · product
+T-181 · Scaffold templates run `waggle rules check` in the gate · S · merged (#490, 152c462d) · harness rules · product
 T-182 · `waggle rules add` with validation and diff output · S · merged (#491, 28c3154d) · harness rules · product
 T-183 · `internal/hook`: shell command parser and deny matching, built from copied l19-hq fixtures first · M · merged (#493, e054d971) · harness hook · product
-T-184 · `waggle hook pretooluse` and the bypass log · S · ready (T-183 merged, #493) · harness hook · product
-T-185 · `waggle hook audit` and `hook install` snippet · S · proposed, after T-184 · harness hook · product
+T-184 · `waggle hook pretooluse` and the bypass log · S · merged (#498, 13bb39fb) · harness hook · product
+T-185 · `waggle hook audit` and `hook install` snippet · S · ready (T-184 merged, #498) · harness hook · product
 T-186 · Launch template and `waggle launch lint` · M · merged (#494, 770479ad) · harness launch · product
 T-187 · `waggle dispatch` runs the launch lint before it claims · S · merged (#497, fdeaac1e) · harness launch · product
 T-188 · `waggle newrepo check`, the `newrepo:` config section and the `gate` check · M · merged (#495, 02fa66fc) · harness newrepo · product
