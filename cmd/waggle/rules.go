@@ -20,7 +20,8 @@ import (
 const rulesUsage = `Usage: waggle rules <command> [--repo <dir>]
   list [--class a|b|c|d] [--json]  Show rules in merge order
   add [--layer project|<extra-path>] [--dry-run] (--file <rule.json> | --id <id> ...)
-  check                            Validate rules (0 clean, 1 problems, 2 cannot load)
+  check [--if-configured]          Validate rules (0 clean, 1 problems, 2 cannot load);
+                                   --if-configured exits 0 when the project names no registry
   summary                          Count layers, classes and statuses and list unread sources
   explain <id>                     Show a rule's origin and how it applies
 
@@ -39,7 +40,7 @@ func runRules(args []string, out, errOut io.Writer, getenv func(string) string) 
 	repo := fs.String("repo", "", "repository root")
 	var add ruleAdd
 	var class string
-	var asJSON bool
+	var asJSON, ifConfigured bool
 	want := 0
 	switch cmd {
 	case "help", "--help", "-h":
@@ -50,7 +51,9 @@ func runRules(args []string, out, errOut io.Writer, getenv func(string) string) 
 		fs.BoolVar(&asJSON, "json", false, "print JSON")
 	case "add":
 		add.flags(fs)
-	case "check", "summary":
+	case "check":
+		fs.BoolVar(&ifConfigured, "if-configured", false, "exit 0 when the project names no registry")
+	case "summary":
 	case "explain":
 		want = 1
 	default:
@@ -74,6 +77,17 @@ func runRules(args []string, out, errOut io.Writer, getenv func(string) string) 
 		if err != nil {
 			fmt.Fprintln(errOut, err)
 			return exitUsage
+		}
+	}
+	if ifConfigured {
+		configured, err := registryConfigured(root)
+		if err != nil {
+			fmt.Fprintln(errOut, err)
+			return exitUsage
+		}
+		if !configured {
+			fmt.Fprintf(out, "Skipping rules check: no rules registry configured (no %s and no rules.path in %s)\n", filepath.ToSlash(filepath.Join(layout.ControlDir, "rules.json")), layout.Config)
+			return 0
 		}
 	}
 	opts, err := ruleOptions(root, getenv("WAGGLE_RULES_EXTRA"))
@@ -163,6 +177,28 @@ func ruleOptionsFromData(root, env string, data []byte) (rules.Options, error) {
 		}
 	}
 	return opts, nil
+}
+
+// registryConfigured reports whether the project has a rules registry: the
+// default file (a dangling symlink counts), or rules.path or rules.template in
+// the config. A configured file that is missing is then an error for the check,
+// not a reason to skip it.
+func registryConfigured(root string) (bool, error) {
+	if _, err := os.Lstat(filepath.Join(root, layout.ControlDir, "rules.json")); err == nil {
+		return true, nil
+	}
+	data, err := os.ReadFile(filepath.Join(root, layout.Config))
+	if os.IsNotExist(err) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	files, err := config.ParseRulesFiles(data)
+	if err != nil {
+		return false, fmt.Errorf("%s: %w", layout.Config, err)
+	}
+	return files.Path != "" || files.Template != "", nil
 }
 
 // templateFile is the launch template path: rules.template in the config, else
