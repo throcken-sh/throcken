@@ -16,7 +16,7 @@ export const POSTHOG_PROJECT_KEY = 'phc_wK3VQZT5yXJ9VKC6FZpMi8ZjTphGJbrKJjTSLZqS
 /** The only host that sends events. Previews, localhost and *.cloudfront.net do not. */
 export const PRODUCTION_HOST = 'throcken.dev';
 
-/** First-party ingest path. CloudFront forwards it to PostHog US (l19-infra stacks/waggle-site). */
+/** First-party ingest path. CloudFront forwards it to PostHog US. */
 export const API_HOST = '/ingest';
 
 const KEY_RE = /^phc_[A-Za-z0-9_-]{10,}$/;
