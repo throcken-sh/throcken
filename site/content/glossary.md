@@ -1,13 +1,13 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Glossary
 
-See [project roles](/docs/hive/) for the path from a task brief to a merged pull request. **On main** marks features that need a build from source.
+See [project roles](/docs/hive/) for the path from a task brief to a merged pull request.
 
 ## People and agents
 
 **Contributor.** A human working on the repo. Each contributor owns a plan and the agents that carry it out.
 
-**Project owner.** The first login in `gate.approvers`. This person sets the project's direction. Only their approval passes a change to the project's steering files. **On main**, their SSH signature on a PR's head commit also passes Tier 3 paths, and only they can run `waggle force-release` and `waggle quorum veto`.
+**Project owner.** The first login in `gate.approvers`. This person sets the project's direction. Only their approval passes a change to the project's steering files. Their SSH signature on a PR's head commit also passes Tier 3 paths, and only they can run `waggle force-release` and `waggle quorum veto`.
 
 **Coordinator.** An agent that agrees on a task with a contributor, records its scope and starts the workers.
 
@@ -37,8 +37,8 @@ See [project roles](/docs/hive/) for the path from a task brief to a merged pull
 
 ## Contributor standing
 
-**Reputation.** Credit for merged work that survives 30 days on `main` without a revert. The release record identifies the contributor. **On main**: `waggle nectar` scores it and `waggle nectar explain` shows one task; the release records and `waggle nectar backfill` are in v0.1.1. See [Reputation](/docs/nectar/).
+**Reputation.** Credit for merged work that survives 30 days on `main` without a revert. The release record identifies the contributor. `waggle nectar` scores it and `waggle nectar explain` shows one task. See [Reputation](/docs/nectar/).
 
-**Quorum.** Quadratic voting on roadmap and issue priority, where each person's weight is the square root of their reputation. The project owner can veto an item or a whole round. **On main**: `waggle vote` and `waggle quorum`. See [Quorum](/docs/quorum/).
+**Quorum.** Quadratic voting on roadmap and issue priority, where each person's weight is the square root of their reputation. The project owner can veto an item or a whole round. The commands are `waggle vote` and `waggle quorum`. See [Quorum](/docs/quorum/).
 
 See [the project](/docs/hive/#built-today-and-coming) for what is built and what is coming.
