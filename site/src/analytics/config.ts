@@ -23,7 +23,7 @@ const KEY_RE = /^phc_[A-Za-z0-9_-]{10,}$/;
 
 /** Named events and their allowed properties. Every value is a fixed string. */
 export const EVENTS = {
-  cta_clicked: { target: ['docs', 'quick_start', 'roles'] },
+  cta_clicked: { target: ['docs', 'quick_start', 'harness'] },
 } as const;
 
 export type EventName = keyof typeof EVENTS;
