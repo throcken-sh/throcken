@@ -150,11 +150,13 @@ func checkTool(in io.Reader, root, extra string, configData []byte) (*hook.Findi
 	if json.Unmarshal(event.Input["command"], &command) != nil || strings.TrimSpace(command) == "" || strings.ContainsRune(command, 0) {
 		return nil, override, invalid
 	}
-	opts, err := ruleOptionsFromData(root, extra, configData)
+	opts, configured, err := ruleOptionsFromData(root, extra, configData, nil)
 	if err != nil {
 		return nil, override, err
 	}
-	if _, err := os.Stat(opts.Project); os.IsNotExist(err) {
+	// Only the implicit default file is optional; a registry the config names
+	// must exist, so rules.Load reports it as missing.
+	if _, err := os.Stat(opts.Project); os.IsNotExist(err) && !configured {
 		opts.Project = ""
 	}
 	reg, issues := rules.Load(opts)

@@ -14,6 +14,7 @@ import (
 	"strings"
 
 	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/waggle-sh/waggle/internal/config"
 	"github.com/waggle-sh/waggle/internal/launch"
 	"github.com/waggle-sh/waggle/internal/layout"
 	"github.com/waggle-sh/waggle/internal/runtime"
@@ -244,13 +245,35 @@ func SavePrompts(runDir string, stable, variable []byte) error {
 	return nil
 }
 
-// lintLaunch uses the template from the same revision as the brief. Hives
-// without a launch template still use ordinary Markdown ticket briefs.
+// lintLaunch uses the template from the same revision as the brief: the file
+// rules.template names, else the default under .waggle/control/. Hives without
+// a launch template still use ordinary Markdown ticket briefs, but a template
+// the config names must exist.
 func lintLaunch(ctx context.Context, g *Git, baseOID, root, brief string) ([]string, error) {
-	const name = layout.ControlDir + "/launch-template.json"
-	data, found, err := blobAt(ctx, g, baseOID, name, maxBrief)
-	if err != nil || !found {
+	name := layout.ControlDir + "/launch-template.json"
+	configured := false
+	cfgData, cfgFound, err := blobAt(ctx, g, baseOID, layout.Config, maxBrief)
+	if err != nil {
 		return nil, err
+	}
+	if cfgFound {
+		files, err := config.ParseRulesFiles(cfgData)
+		if err != nil {
+			return nil, failf(ExitEnv, "%s: %w", layout.Config, err)
+		}
+		if files.Template != "" {
+			name, configured = files.Template, true
+		}
+	}
+	data, found, err := blobAt(ctx, g, baseOID, name, maxBrief)
+	if err != nil {
+		return nil, err
+	}
+	if !found {
+		if configured {
+			return nil, failf(ExitEnv, "rules.template names %s, which is missing at the base revision", name)
+		}
+		return nil, nil
 	}
 	tpl, err := launch.Parse(data, name)
 	if err != nil {

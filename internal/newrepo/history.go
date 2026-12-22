@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -55,9 +56,9 @@ func isDir(path string) bool {
 }
 
 // findFiles lists regular files under root with one of the suffixes, as
-// slash paths relative to root, in path order. Skipped directories are not
-// entered.
-func findFiles(root string, suffixes map[string]struct{}) []string {
+// slash paths relative to root, in path order. A directory named in
+// exclude is not entered.
+func findFiles(root string, suffixes map[string]struct{}, exclude []string) []string {
 	var out []string
 	// WalkDir does not follow a symlinked root, but Python's rglob does.
 	walkRoot := root
@@ -69,12 +70,9 @@ func findFiles(root string, suffixes map[string]struct{}) []string {
 			return nil
 		}
 		if d.IsDir() {
-			if _, skip := skipDirs[d.Name()]; skip && path != walkRoot {
+			if rel, err := filepath.Rel(walkRoot, path); err == nil && slices.Contains(exclude, filepath.ToSlash(rel)) {
 				return filepath.SkipDir
 			}
-			return nil
-		}
-		if _, ok := skipDirs[d.Name()]; ok {
 			return nil
 		}
 		if _, ok := suffixes[pySuffix(d.Name())]; !ok {
@@ -93,9 +91,8 @@ func findFiles(root string, suffixes map[string]struct{}) []string {
 
 func slashClean(p string) string { return filepath.ToSlash(filepath.Clean(p)) }
 
-// checkMobileHistory ports check_mobile_history from l19-hq harness/newrepo.py:
-// canceled edge drags keep state, committed ones move once, and Back and
-// Forward work. A repo with no web UI and no ios/ or android/ shell is NA, and
+// checkMobileHistory checks that canceled edge drags keep state, committed ones
+// move once, and Back and Forward work. A repo with no web UI and no ios/ or android/ shell is NA, and
 // each native platform the repo lacks is skipped.
 func checkMobileHistory(root string, release bool, cfg Config) Result {
 	const name = "mobile-history"
@@ -114,7 +111,7 @@ func checkMobileHistory(root string, release bool, cfg Config) Result {
 				}
 			}
 		} else {
-			for _, p := range findFiles(root, map[string]struct{}{".ts": {}, ".js": {}, ".mjs": {}}) {
+			for _, p := range findFiles(root, map[string]struct{}{".ts": {}, ".js": {}, ".mjs": {}}, cfg.sourceExcludes()) {
 				if historySpecName.MatchString(filepath.Base(p)) {
 					specs = append(specs, p)
 				}

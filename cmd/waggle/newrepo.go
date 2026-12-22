@@ -111,6 +111,8 @@ func loadNewrepoConfig(root string) (newrepo.Config, error) {
 func fromHiveNewrepo(c config.NewrepoConfig) newrepo.Config {
 	return newrepo.Config{
 		Enforce: c.Enforce,
+		Desktop: c.Desktop,
+		Exclude: c.Exclude,
 		Gate: newrepo.GateConfig{
 			Enabled:         c.Gate.Enabled,
 			Entry:           c.Gate.Entry,
