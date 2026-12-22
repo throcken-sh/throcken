@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # CLI reference
 
-`waggle <command> [flags]`. Usage lines and flag help below are the ones the source on `main` defines (`cmd/waggle/`); `waggle <command> -h` prints the same for your build. Commands and flags marked **on main** are merged but not in a release yet, so the install script does not get them; build from source to use them. The commands you need for the gate are `init --gate-only`, `claim`, `release`, `gate` and `doctor`. Other commands manage project roles, worktrees and decisions.
+`waggle <command> [flags]`. Usage lines and flag help below are the ones the source on `main` defines (`cmd/waggle/`); `waggle <command> -h` prints the same for your build. Everything on this page except the Harness commands is in the current release, v0.1.10. The Harness commands `rules`, `hook`, `launch` and `newrepo` are **on main**: merged, not in a release yet. [Using the Harness commands](/docs/using-the-harness/) walks through them in an empty repo. The commands you need for the gate are `init --gate-only`, `claim`, `release`, `gate` and `doctor`. Other commands manage project roles, worktrees and decisions.
 
 ## Exit codes
 
@@ -65,8 +65,6 @@ Give back your claim once its branch has merged. The release also records who he
 
 ### `waggle force-release`
 
-**On main.**
-
 ```
 waggle force-release <task> | --ref <ref> [--oid <id> --reason <text>] [--owner <id>] [--repo <dir>] [--json]
 ```
@@ -108,7 +106,7 @@ The merge-gate checks CI runs against a pull request. Each compares `merge-base(
 waggle doctor [--repo <dir>] [--no-write]
 ```
 
-Checks that claim refs can be pushed and the gate is a required check. It reports `claim-refs`, `required-gate` and `up-to-date`. On main it also prints an informational `claims` finding, which names the first malformed claim and the `waggle force-release --ref` line that clears it, and says who may run `force-release`; it never changes the exit code. `--no-write` skips the temporary refs it would otherwise push under `refs/waggle/probe/`. It does not check that PRs are required, required reviews, code-owner review, or which app may post the check. See [the gate spec](/docs/gate/#12-install-and-waggle-doctor).
+Checks that claim refs can be pushed and the gate is a required check. It reports `claim-refs`, `required-gate` and `up-to-date`. It also prints an informational `claims` finding, which names the first malformed claim and the `waggle force-release --ref` line that clears it, and says who may run `force-release`; it never changes the exit code. `--no-write` skips the temporary refs it would otherwise push under `refs/waggle/probe/`. It does not check that PRs are required, required reviews, code-owner review, or which app may post the check. See [the gate spec](/docs/gate/#12-install-and-waggle-doctor).
 
 ### `waggle telemetry`
 
@@ -120,18 +118,31 @@ Prints the exact JSON that this week's telemetry report would hold, computed fro
 
 A field with no local source is left out, never guessed. Today that is the stage fields, the gate counts, `forge_capability` and the cycle counts. Any of `claim_rate`, `receipt_rate`, `claim_to_merge_hours` and `ticket_to_merge_hours` is also left out when no receipt merged in the last 7 days. The install id lives in a file under `.git/waggle/`. `show` never creates it: without the file it leaves out `install_id` and prints one line on stderr saying so. The payload holds no login, path, URL, commit SHA or ticket text. Every field and the never-sent list are in [the payload schema](https://github.com/throcken-sh/throcken/blob/main/docs/telemetry.md).
 
+## Harness commands
+
+These four commands are on main, not in v0.1.10. Build from source to use them. They read files in your repository and send nothing over the network.
+
+| Command | Usage | Purpose |
+| :--- | :--- | :--- |
+| `waggle rules` | `waggle rules list [--class a\|b\|c\|d] [--json]`, `check`, `summary`, `explain <id>`, `add [--layer project\|<extra-path>] [--dry-run] (--file <rule.json> \| --id <id> ...)`, each with `[--repo <dir>]` | Read, validate and extend the rules registry at `.waggle/control/rules.json` and its extra layers. `check` exits 0 clean, 1 on problems and 2 when it cannot load. |
+| `waggle hook` | `waggle hook pretooluse [--repo <dir>]`, `waggle hook audit [--repo <dir>] [--action block\|override] [--rule <id>] [--since <time>] [--until <time>] [--limit <n>] [--json]`, `waggle hook install [--repo <dir>] [--settings <file>] [--write]` | `pretooluse` reads a tool call on stdin and prints a deny that names the rule, or nothing. `audit` counts the blocks and permission overrides in the local log. `install` prints the settings entry, and merges it with `--write`. |
+| `waggle launch` | `waggle launch lint --kind <k> --brief <file> [--repo <name>] [--worktree <w>] [--host <h>] [--template <file>] [--json]` | Check a worker brief against `.waggle/control/launch-template.json`. Exit 0 clean, 1 findings, 2 cannot run. |
+| `waggle newrepo` | `waggle newrepo check [--release] [--json] [PATH]` | Run the new-repo checks: `gate`, `config-drift`, `mobile-history` and `keyboard-done`. Exit 0 clean, 1 findings, 2 cannot run. |
+
+The full walk-through, with every example, is [Using the Harness commands](/docs/using-the-harness/).
+
 ## Project commands
 
 These serve the full Throcken project workflow: roles (an **investigator** triages and maps leases, a **builder** implements, a **reviewer** checks the work, a **planner** writes briefs), worktrees and a decisions log. You do not need them to run the gate. The Reputation and Quorum commands are in [their own section](#reputation-and-quorum).
 
 | Command | Usage | Purpose |
 | :--- | :--- | :--- |
-| `waggle status` | `waggle status [--repo <dir>]` | Active claims, daemon state and per-ticket token use. On main it also names malformed claims with the `force-release` line that clears them, and warns about two claims whose directories differ only in letter case. It syncs claims once per run, and the table and the warnings read that one sync. |
+| `waggle status` | `waggle status [--repo <dir>]` | Active claims, daemon state and per-ticket token use. It also names malformed claims with the `force-release` line that clears them, and warns about two claims whose directories differ only in letter case. It syncs claims once per run, and the table and the warnings read that one sync. |
 | `waggle claims` | `waggle claims [--mine] [--check <key>] [--owner <id>] [--repo <dir>] [--json]` | List held claims and project leases. `--mine` lists only yours. `--check <key>` exits 0 only if you still hold the key's live claim, as this clone last wrote it. |
 | `waggle next` | `waggle next [--claim] [--source backlog\|github\|hive] [--label <l>]... [--paths a,b] [--lead <name>] [--owner <login>] [--max-per-holder <n>] [--repo <dir>] [--json]` | Print the top task nobody holds, from Backlog.md, GitHub issues and project tasks. Without `--claim` it writes nothing. `--claim` claims the task and tries the next one on a lost race. |
 | `waggle scope` | `waggle scope <key> --paths <a,b> [--owner <id>] [--repo <dir>] [--json]` | Set the paths your live claim on a key touches, or clear them with `--paths ""`. A scope that loses an overlap is reverted and the claim stays. |
 | `waggle renew` | `waggle renew --mine [--ttl <duration>] [--owner <id>] [--repo <dir>] [--json]` | Renew every claim you hold in one push, then re-check overlaps. `--mine` is required. |
-| `waggle sweep` | `waggle sweep [--remote <name>] [--repo <owner/repo>] [--dry-run] [--json]` | On main, not in a release yet. Delete claims past expiry and grace (at most 10 a run, each logged), re-render the issues of the claims left, and remember the claims it saw in `refs/waggle/sweep-state`. It never deletes a project `ticket-<n>` ref or a malformed claim. `--dry-run` prints the plan and writes nothing. Run it from a timer on your own host (see [Claims and leases](/docs/claims-and-leases/)). |
+| `waggle sweep` | `waggle sweep [--remote <name>] [--repo <owner/repo>] [--dry-run] [--json]` | Delete claims past expiry and grace (at most 10 a run, each logged), re-render the issues of the claims left, and remember the claims it saw in `refs/waggle/sweep-state`. It never deletes a project `ticket-<n>` ref or a malformed claim. `--dry-run` prints the plan and writes nothing. Run it from a timer on your own host (see [Claims and leases](/docs/claims-and-leases/)). |
 | `waggle hives` | `waggle hives status [--registry <file>] [--json]`, `waggle hives plan new\|add\|show\|list\|check\|brief\|rm` | A read-only view across several projects listed in a registry file, and cross-repo plans. |
 | `waggle decide` | `waggle decide --file <path \| -> [--repo <dir>] [--dry-run]` | Append one decision entry to `.waggle/hive/DECISIONS.md` from a JSON file. `--dry-run` validates and prints the entry and writes nothing. |
 | `waggle dispatch` | `waggle dispatch <ticket> --role builder\|forager --dir <path>... --gate light\|full --no-cell` | Claim a ticket, run a worker in a worktree and check its changes against the claim. Run `waggle dispatch <ticket> --help` for every flag. |
@@ -152,7 +163,7 @@ These serve the full Throcken project workflow: roles (an **investigator** triag
 
 ## Reputation and Quorum
 
-[Reputation](/docs/nectar/) is the reputation score and [Quorum](/docs/quorum/) the priority rounds weighted by it. `waggle nectar backfill` is in v0.1.1. Every other command here is **on main**.
+[Reputation](/docs/nectar/) is the reputation score and [Quorum](/docs/quorum/) the priority rounds weighted by it.
 
 | Command | Usage | Purpose |
 | :--- | :--- | :--- |

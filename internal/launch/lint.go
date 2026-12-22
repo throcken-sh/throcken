@@ -238,7 +238,7 @@ func Lint(in Input) Result {
 	}
 	taskPart, clauseLines := SplitBrief(in.Brief)
 	item := "?"
-	if m := itemHeader.FindStringSubmatch(in.Brief); m != nil {
+	if m := itemHeader.FindStringSubmatch(trimPreamble(in.Brief)); m != nil {
 		item = m[1]
 	} else if in.Item > 0 {
 		item = fmt.Sprintf("%d", in.Item)
@@ -312,10 +312,36 @@ func Lint(in Input) Result {
 	return Result{Errors: errors, Warnings: warnings}
 }
 
+// briefMarker is a tag line some assemblers write above the header, such as
+// "NAME-LAUNCH id=0123abcd". It carries no rule text.
+var briefMarker = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_-]* id=[0-9A-Za-z]+$`)
+
+// trimPreamble drops blank lines and at most one marker line from the top of a
+// brief, so the header is the first line left. Anything else above the header
+// is kept, and then the header is not found.
+func trimPreamble(brief string) string {
+	marker := false
+	for {
+		line, rest, found := strings.Cut(brief, "\n")
+		text := strings.TrimSpace(line)
+		switch {
+		case text == "":
+		case !marker && briefMarker.MatchString(text):
+			marker = true
+		default:
+			return brief
+		}
+		if !found {
+			return ""
+		}
+		brief = rest
+	}
+}
+
 // ParseHeader reads Item, Repo, Worktree, Host and Kind from an assembled brief.
 // Fields are split on the header delimiters so a worktree path may contain spaces.
 func ParseHeader(brief string) (item int, repo, worktree, host, kind string, ok bool) {
-	line, _, _ := strings.Cut(brief, "\n")
+	line, _, _ := strings.Cut(trimPreamble(brief), "\n")
 	line = strings.TrimSuffix(line, "\r")
 	const (
 		pItem = "Item "
@@ -362,7 +388,7 @@ func ParseHeader(brief string) (item int, repo, worktree, host, kind string, ok 
 
 // TaskFromBrief returns the task text between the header and the marker.
 func TaskFromBrief(brief string) string {
-	head, _ := SplitBrief(brief)
+	head, _ := SplitBrief(trimPreamble(brief))
 	_, rest, found := strings.Cut(head, "\n")
 	if !found {
 		return strings.TrimSpace(head)

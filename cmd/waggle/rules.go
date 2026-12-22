@@ -3,12 +3,14 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 
@@ -20,7 +22,12 @@ import (
 const rulesUsage = `Usage: waggle rules <command> [--repo <dir>]
   list [--class a|b|c|d] [--json]  Show rules in merge order
   add [--layer project|<extra-path>] [--dry-run] (--file <rule.json> | --id <id> ...)
-  check                            Validate rules (0 clean, 1 problems, 2 cannot load)
+  check [--if-configured] [--base <rev> [--head <rev>]]
+                                   Validate rules (0 clean, 1 problems, 2 cannot load);
+                                   --if-configured exits 0 when the project names no registry;
+                                   --base takes rules.path and rules.template from <rev>, so a
+                                   change cannot drop the registry the base requires; a change
+                                   to those settings fails unless the Head Keeper signed --head
   summary                          Count layers, classes and statuses and list unread sources
   explain <id>                     Show a rule's origin and how it applies
 
@@ -39,7 +46,8 @@ func runRules(args []string, out, errOut io.Writer, getenv func(string) string) 
 	repo := fs.String("repo", "", "repository root")
 	var add ruleAdd
 	var class string
-	var asJSON bool
+	var asJSON, ifConfigured bool
+	var base, headRev string
 	want := 0
 	switch cmd {
 	case "help", "--help", "-h":
@@ -50,7 +58,11 @@ func runRules(args []string, out, errOut io.Writer, getenv func(string) string) 
 		fs.BoolVar(&asJSON, "json", false, "print JSON")
 	case "add":
 		add.flags(fs)
-	case "check", "summary":
+	case "check":
+		fs.BoolVar(&ifConfigured, "if-configured", false, "exit 0 when the project names no registry")
+		fs.StringVar(&headRev, "head", "", "with --base, the commit under review, for the Head Keeper signature check")
+		fs.StringVar(&base, "base", "", "revision whose rules.path and rules.template decide what is checked")
+	case "summary":
 	case "explain":
 		want = 1
 	default:
@@ -76,18 +88,53 @@ func runRules(args []string, out, errOut io.Writer, getenv func(string) string) 
 			return exitUsage
 		}
 	}
-	opts, err := ruleOptions(root, getenv("WAGGLE_RULES_EXTRA"))
+	var pin *config.RulesFiles
+	var settingFindings []rules.Finding
+	var checkHead bool
+	if base != "" {
+		var err error
+		if pin, settingFindings, checkHead, err = pinFromBase(root, base, headRev, out); err != nil {
+			fmt.Fprintln(errOut, err)
+			return exitUsage
+		}
+	}
+	if ifConfigured && pin == nil {
+		configured, err := registryConfigured(root)
+		if err != nil {
+			fmt.Fprintln(errOut, err)
+			return exitUsage
+		}
+		if !configured {
+			fmt.Fprintf(out, "Skipping rules check: no rules registry configured (no %s and no rules.path in %s)\n", filepath.ToSlash(filepath.Join(layout.ControlDir, "rules.json")), layout.Config)
+			return 0
+		}
+	}
+	opts, err := ruleOptions(root, getenv("WAGGLE_RULES_EXTRA"), pin)
 	if err != nil {
 		fmt.Fprintln(errOut, err)
 		return exitUsage
 	}
-	template, templateFindings := loadRuleTemplate(root)
+	template, templateFindings := loadRuleTemplate(root, pin)
 	opts.Template = template
 	if cmd == "add" {
 		return add.run(fs, opts, templateFindings, out, errOut)
 	}
 	reg, findings := rules.Load(opts)
 	findings = append(findings, templateFindings...)
+	findings = append(findings, settingFindings...)
+	if headConfigured, _ := registryConfigured(root); checkHead && headConfigured {
+		// An approved change to the settings must leave a configuration that
+		// loads. A change that leaves no registry at all has nothing to load.
+		if headOpts, err := ruleOptions(root, getenv("WAGGLE_RULES_EXTRA"), nil); err != nil {
+			findings = append(findings, rules.Finding{Code: "E01", File: filepath.Join(root, layout.Config), Path: "<root>", Message: err.Error()})
+		} else {
+			headTemplate, headFindings := loadRuleTemplate(root, nil)
+			headOpts.Template = headTemplate
+			_, hf := rules.Load(headOpts)
+			findings = append(findings, hf...)
+			findings = append(findings, headFindings...)
+		}
+	}
 	if cmd == "check" {
 		return reportRules(out, findings, true)
 	}
@@ -132,20 +179,37 @@ func runRules(args []string, out, errOut io.Writer, getenv func(string) string) 
 	return 0
 }
 
-func ruleOptions(root, env string) (rules.Options, error) {
+func ruleOptions(root, env string, pin *config.RulesFiles) (rules.Options, error) {
 	data, err := os.ReadFile(filepath.Join(root, layout.Config))
 	if err != nil && !os.IsNotExist(err) {
 		return rules.Options{}, err
 	}
-	return ruleOptionsFromData(root, env, data)
+	opts, _, err := ruleOptionsFromData(root, env, data, pin)
+	return opts, err
 }
 
-func ruleOptionsFromData(root, env string, data []byte) (rules.Options, error) {
+// ruleOptionsFromData also reports whether the project registry was named by
+// rules.path, as opposed to being the implicit default file.
+func ruleOptionsFromData(root, env string, data []byte, pin *config.RulesFiles) (rules.Options, bool, error) {
 	dir := filepath.Join(root, layout.ControlDir)
 	opts := rules.Options{Project: filepath.Join(dir, "rules.json"), SourceRoot: root, ExecRoot: root, EnvExtra: filepath.SplitList(env)}
+	files, err := config.ParseRulesFiles(data)
+	if err != nil {
+		return opts, false, fmt.Errorf("%s: %w", layout.Config, err)
+	}
+	if pin != nil {
+		files.Path = pin.Path
+	}
+	rel := filepath.ToSlash(filepath.Join(layout.ControlDir, "rules.json"))
+	if files.Path != "" {
+		rel = files.Path
+	}
+	if opts.Project, err = config.ResolveInRepo(root, rel); err != nil {
+		return opts, false, fmt.Errorf("%s: rules.path: %w", layout.Config, err)
+	}
 	extra, err := config.ParseRulesExtra(data)
 	if err != nil {
-		return opts, fmt.Errorf("%s: %w", layout.Config, err)
+		return opts, false, fmt.Errorf("%s: %w", layout.Config, err)
 	}
 	opts.Extra = extra
 	for _, paths := range [][]string{opts.Extra, opts.EnvExtra} {
@@ -155,14 +219,72 @@ func ruleOptionsFromData(root, env string, data []byte) (rules.Options, error) {
 			}
 		}
 	}
-	return opts, nil
+	return opts, files.Path != "", nil
 }
 
-// A missing template disables clause checks until the project supplies one.
-func loadRuleTemplate(root string) (*rules.Template, []rules.Finding) {
-	file := filepath.Join(root, layout.ControlDir, "launch-template.json")
-	data, err := os.ReadFile(file)
+// registryConfigured reports whether the project has a rules registry: the
+// default file (a dangling symlink counts), or rules.path or rules.template in
+// the config. A configured file that is missing is then an error for the check,
+// not a reason to skip it.
+func registryConfigured(root string) (bool, error) {
+	if _, err := os.Lstat(filepath.Join(root, layout.ControlDir, "rules.json")); err == nil {
+		return true, nil
+	}
+	data, err := os.ReadFile(filepath.Join(root, layout.Config))
 	if os.IsNotExist(err) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	files, err := config.ParseRulesFiles(data)
+	if err != nil {
+		return false, fmt.Errorf("%s: %w", layout.Config, err)
+	}
+	return files.Path != "" || files.Template != "", nil
+}
+
+// templateFile is the launch template path and whether the config named it:
+// rules.template in the config, else the default under .waggle/control/. The
+// path has its links resolved and must stay inside the repository.
+func templateFile(root string, pin *config.RulesFiles) (string, bool, error) {
+	rel := filepath.ToSlash(filepath.Join(layout.ControlDir, "launch-template.json"))
+	explicit := false
+	data, err := os.ReadFile(filepath.Join(root, layout.Config))
+	if err != nil && !os.IsNotExist(err) {
+		return "", false, err
+	}
+	if err == nil {
+		files, err := config.ParseRulesFiles(data)
+		if err != nil {
+			return "", false, fmt.Errorf("%s: %w", layout.Config, err)
+		}
+		if pin != nil {
+			files.Template = pin.Template
+		}
+		if files.Template != "" {
+			rel, explicit = files.Template, true
+		}
+	} else if pin != nil && pin.Template != "" {
+		rel, explicit = pin.Template, true
+	}
+	file, err := config.ResolveInRepo(root, rel)
+	if err != nil {
+		return "", false, fmt.Errorf("%s: rules.template: %w", layout.Config, err)
+	}
+	return file, explicit, nil
+}
+
+// A missing default template disables clause checks until the project supplies
+// one. A template named in the config must exist, even when it names the
+// default path.
+func loadRuleTemplate(root string, pin *config.RulesFiles) (*rules.Template, []rules.Finding) {
+	file, configured, err := templateFile(root, pin)
+	if err != nil {
+		return nil, []rules.Finding{{Code: "E01", File: filepath.Join(root, layout.Config), Path: "<root>", Message: err.Error()}}
+	}
+	data, err := os.ReadFile(file)
+	if os.IsNotExist(err) && !configured {
 		return nil, nil
 	}
 	f := rules.Finding{Code: "E01", File: file, Path: "<root>"}
@@ -263,4 +385,93 @@ func reportRules(out io.Writer, findings []rules.Finding, all bool) int {
 		}
 	}
 	return code
+}
+
+// pinFromBase reads rules.path and rules.template from the config at rev, and
+// whether the base requires a registry at all: it names one, or has the default
+// file. When it does, the settings of the change under test do not apply, so a
+// change cannot turn the check into a skip by removing or redirecting them. A
+// base with no registry returns a nil pin and the checkout's own settings
+// decide.
+//
+// A change to rules.path, rules.template or rules.extra is also a finding,
+// because once merged the new values become the base and the next change would
+// be judged by them. It passes only when the Head Keeper signed the head
+// commit (the same approval a Tier 3 path needs, checked against the base's
+// allowed signers); then checkHead is set so the new settings are validated
+// too.
+func pinFromBase(root, rev, headRev string, out io.Writer) (pin *config.RulesFiles, findings []rules.Finding, checkHead bool, err error) {
+	git := func(args ...string) ([]byte, error) {
+		return exec.Command("git", append([]string{"-C", root}, args...)...).Output()
+	}
+	baseOID, err := git("rev-parse", "--verify", "--quiet", rev+"^{commit}")
+	if err != nil {
+		return nil, nil, false, fmt.Errorf("--base %s is not a commit in this clone", rev)
+	}
+	var baseFiles config.RulesFiles
+	var baseData []byte
+	if _, err := git("cat-file", "-e", rev+":"+layout.Config); err == nil {
+		if baseData, err = git("show", rev+":"+layout.Config); err != nil {
+			return nil, nil, false, err
+		}
+		if baseFiles, err = config.ParseRulesFiles(baseData); err != nil {
+			return nil, nil, false, fmt.Errorf("%s at %s: %w", layout.Config, rev, err)
+		}
+	}
+	defaultRegistry := filepath.ToSlash(filepath.Join(layout.ControlDir, "rules.json"))
+	_, defErr := git("cat-file", "-e", rev+":"+defaultRegistry)
+	if baseFiles.Path == "" && baseFiles.Template == "" && defErr != nil {
+		return nil, nil, false, nil
+	}
+	var head config.RulesFiles
+	var headData []byte
+	if data, err := os.ReadFile(filepath.Join(root, layout.Config)); err == nil {
+		headData = data
+		head, _ = config.ParseRulesFiles(data)
+	}
+	baseExtra, _ := config.ParseRulesExtra(baseData)
+	headExtra, _ := config.ParseRulesExtra(headData)
+	type setting struct{ key, base, head string }
+	var changed []setting
+	for _, c := range []setting{
+		{"rules.path", baseFiles.Path, head.Path},
+		{"rules.template", baseFiles.Template, head.Template},
+		{"rules.extra", strings.Join(baseExtra, ", "), strings.Join(headExtra, ", ")},
+	} {
+		if c.base != c.head {
+			changed = append(changed, c)
+			fmt.Fprintf(out, "Judged by the base: %s is %s at %s and %s here. The base setting decides what is checked.\n", c.key, settingText(c.base), rev, settingText(c.head))
+		}
+	}
+	if len(changed) == 0 {
+		return &baseFiles, nil, false, nil
+	}
+	approved := false
+	if headRev != "" {
+		g := gitRunner{context.Background(), root}
+		headOID, e1 := git("rev-parse", "--verify", "--quiet", headRev+"^{commit}")
+		_, approvers, _, e2 := baseTierPolicy(g, strings.TrimSpace(string(baseOID)))
+		if e1 != nil || e2 != nil {
+			return nil, nil, false, fmt.Errorf("--head %s: cannot check the Head Keeper signature", headRev)
+		}
+		sig, e3 := headKeeperSigned(g, strings.TrimSpace(string(baseOID)), strings.TrimSpace(string(headOID)), approvers)
+		approved = e3 == nil && sig.ok
+	}
+	if approved {
+		return &baseFiles, nil, true, nil
+	}
+	for _, c := range changed {
+		findings = append(findings, rules.Finding{
+			Code: "G01", File: filepath.Join(root, layout.Config), Path: c.key,
+			Message: fmt.Sprintf("%s changed from %s to %s; a change to the required rules settings needs the Head Keeper's signature on the head commit", c.key, settingText(c.base), settingText(c.head)),
+		})
+	}
+	return &baseFiles, findings, false, nil
+}
+
+func settingText(v string) string {
+	if v == "" {
+		return "not set"
+	}
+	return v
 }

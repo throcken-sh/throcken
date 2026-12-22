@@ -13,7 +13,6 @@ import (
 	"strings"
 
 	"github.com/waggle-sh/waggle/internal/launch"
-	"github.com/waggle-sh/waggle/internal/layout"
 )
 
 const launchUsage = `Usage: waggle launch lint --kind K --brief FILE [flags]
@@ -95,7 +94,11 @@ func runLaunch(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 	tplFile := *templatePath
 	if tplFile == "" {
-		tplFile = filepath.Join(root, layout.ControlDir, "launch-template.json")
+		tplFile, _, err = templateFile(root, nil)
+		if err != nil {
+			fmt.Fprintln(stderr, err)
+			return exitUsage
+		}
 	}
 	tpl, err := launch.Load(tplFile)
 	if err != nil {
@@ -123,6 +126,15 @@ func runLaunch(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 	if *local == "" {
 		*local = *host
+	}
+	if !headerOK {
+		const msg = "brief has no header: expected a first line like \"Item N. Repo R. Worktree W. Host H. Kind K.\" (a tag line may come first)"
+		if *asJSON {
+			_ = json.NewEncoder(stdout).Encode(map[string]any{"ok": false, "errors": []string{msg}, "warnings": []string{}})
+		} else {
+			fmt.Fprintln(stdout, msg)
+		}
+		return 1
 	}
 	if *repo == "" || *worktree == "" || *host == "" {
 		fmt.Fprintln(stderr, "launch lint needs --repo, --worktree and --host, or a brief header that names them")

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Builds site/src/content/docs/docs/ (generated, gitignored) from two sources:
-//   1. the repo's own markdown: docs/gate.md, docs/nectar.md, docs/quorum.md and docs/recipes/*.md,
+//   1. the repo's own markdown: docs/gate.md, docs/harness.md, docs/nectar.md, docs/quorum.md and docs/recipes/*.md,
 //      so the site never forks them;
 //   2. the pages written for the site in site/content/*.md.
 // Each source starts with an SPDX comment and an H1. The H1 becomes the Starlight title, and the
@@ -20,6 +20,7 @@ const outDir = join(siteDir, 'src', 'content', 'docs');
 // Repo-relative source path -> output route (no leading or trailing slash).
 const routes = new Map([
   ['docs/gate.md', 'gate'],
+  ['docs/harness.md', 'using-the-harness'],
   ['docs/nectar.md', 'nectar'],
   ['docs/quorum.md', 'quorum'],
   ['docs/troubleshooting.md', 'troubleshooting'],

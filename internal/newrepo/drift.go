@@ -10,7 +10,8 @@ import (
 	"strings"
 )
 
-// skipDirs are never searched for drift scripts.
+// skipDirs are never searched for drift scripts. Source scans for the keyboard
+// and history checks read every folder unless newrepo.exclude names it.
 var skipDirs = map[string]struct{}{
 	"node_modules": {}, ".git": {}, "dist": {}, "build": {}, ".next": {},
 	"out": {}, "Pods": {}, ".dashboard": {},
