@@ -185,7 +185,7 @@ A preset is a rules file you share. To start from one, copy it to `.waggle/contr
 
 ### In the scaffolded gate
 
-The gate workflow that `waggle init --gate-only` writes runs `waggle rules check` on a pull request when `.waggle/control/rules.json` exists. It skips the step when the file is absent or the gate's waggle build has no `rules` command. The claim, lease and merge checks themselves do not change. The scaffolded gate has no new-repo step. Run `waggle newrepo check` yourself, or from your own workflow.
+The gate workflow that `waggle init --gate-only` writes runs `waggle rules check --if-configured` on a pull request. A project with no registry (no `.waggle/control/rules.json` and no `rules.path` or `rules.template` in the config) is skipped and the step says so. A project that names a registry is checked, and when the file it names is missing the gate fails and prints which file. A workflow whose waggle build has no `rules` command, or no `--if-configured`, falls back to checking `.waggle/control/rules.json` when it exists. `waggle dispatch` reads the launch template that `rules.template` names, from the base revision, and stops when a template named there is missing. The claim, lease and merge checks themselves do not change. The scaffolded gate has no new-repo step. Run `waggle newrepo check` yourself, or from your own workflow.
 
 ## The hook
 
