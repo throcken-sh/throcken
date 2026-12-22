@@ -52,14 +52,14 @@ Required. Must be `1`.
 
 | Key | Format | Meaning |
 | :--- | :--- | :--- |
-| `protected_paths` | comma separated repo-relative paths, up to 64 | Paths whose change fails the check unless a listed approver's approval and a re-run pass it, the project owner's signature on the head commit passes it (on main), or an admin bypasses. No wildcards, no absolute paths, no `..`. Raise-only: it adds to the hardcoded control paths and never removes one. |
+| `protected_paths` | comma separated repo-relative paths, up to 64 | Paths whose change fails the check unless a listed approver's approval and a re-run pass it, the project owner's signature on the head commit passes it, or an admin bypasses. No wildcards, no absolute paths, no `..`. Raise-only: it adds to the hardcoded control paths and never removes one. |
 | `approvers` | comma separated GitHub logins without `@`, up to 32 | Who may approve a change to a protected path. The first entry is the project owner, the only approver who can pass a change under `.waggle/hive/`. Compared with ASCII case folding. |
 
 The gate spec has the full rules: [protected paths](/docs/gate/#5-risk-tiers-and-protected-paths) and [approvers](/docs/gate/#6-approvers).
 
 ### `quorum`
 
-On main, not in a release yet. Optional: add the block only to change the defaults for [priority rounds](/docs/quorum/). Zero, negative or unknown keys fail the load and name the line.
+Optional: add the block only to change the defaults for [priority rounds](/docs/quorum/). Zero, negative or unknown keys fail the load and name the line.
 
 | Key | Default | Meaning |
 | :--- | :--- | :--- |
@@ -68,7 +68,7 @@ On main, not in a release yet. Optional: add the block only to change the defaul
 
 ## Key files beside the config
 
-On main, not in a release yet. Both files use the `ssh-keygen` allowed_signers format and are read from `main` or the PR base, never from a PR's head.
+Both files use the `ssh-keygen` allowed_signers format and are read from `main` or the PR base, never from a PR's head.
 
 - `.waggle/control/allowed_signers` holds the project owner's SSH public key under the project owner's login. With it on the base branch, the project owner's signature on a PR head commit passes Tier 3 paths ([signed approval](/docs/gate/#signed-project-owner-approval)).
 - `.waggle/control/keepers` is the Quorum registry: one line per voter key, limited to the `waggle-quorum-ballot`, `waggle-quorum-round` and `waggle-quorum-veto` namespaces ([keys and the registry](/docs/quorum/#keys-and-the-registry)).

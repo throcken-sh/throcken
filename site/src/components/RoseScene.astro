@@ -1,0 +1,47 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+
+// The scene on the home page and the 404 (T-199). Two crops of one picture: the wide one, and a
+// closer one for phones. It is the largest thing on the first screen, so the
+// browser is told to fetch it first. The CSS in landing.css reserves its box.
+import { getImage } from 'astro:assets';
+import phone from '../assets/brand/mark/rose-phone.webp';
+import wide from '../assets/brand/mark/rose-wide.webp';
+
+const crops = [
+  { src: phone, widths: [480, 780, 1170], media: '(max-width: 40em)', sizes: '100vw' },
+  {
+    src: wide,
+    widths: [960, 1280, 1672],
+    media: undefined,
+    sizes: '(max-width: 60em) max(100vw, min(121vw, 80rem)), clamp(64rem, 82vw, 92.5rem)',
+  },
+];
+const formats = [
+  { format: 'avif', quality: 60 },
+  { format: 'webp', quality: 82 },
+] as const;
+
+const sources = await Promise.all(
+  crops.flatMap(({ src, widths, media, sizes }) =>
+    formats.map(async ({ format, quality }) => {
+      const image = await getImage({ src, format, quality, widths, width: src.width, height: src.height });
+      return { type: `image/${format}`, srcset: image.srcSet.attribute, media, sizes, width: src.width, height: src.height };
+    }),
+  ),
+);
+const fallback = await getImage({ src: wide, format: 'jpg', quality: 80, width: 1280 });
+---
+
+<picture class="lp-scene">
+  {sources.map((source) => <source {...source} />)}
+  <img
+    src={fallback.src}
+    width={wide.width}
+    height={wide.height}
+    loading="eager"
+    fetchpriority="high"
+    decoding="async"
+    alt="A gray animal, part fox and part raccoon, sits on a rocky ledge at night beside a single red rose. Behind it a big pale moon goes down over mountains, pine woods and a lake."
+  />
+</picture>
