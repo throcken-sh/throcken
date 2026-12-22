@@ -2,6 +2,7 @@
 
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import { docTables } from './src/markdown/doc-tables.mjs';
 
 // The deploy workflow overrides the public origin until the T-173 cutover.
 const site = process.env.SITE_URL || 'https://throcken.dev';
@@ -13,6 +14,7 @@ const site = process.env.SITE_URL || 'https://throcken.dev';
 export default defineConfig({
   site,
   integrations: [
+    docTables(),
     starlight({
       title: 'Throcken',
       description: 'Task claims and a merge gate for AI coding agents on Git.',
@@ -34,18 +36,27 @@ export default defineConfig({
       },
       customCss: ['./src/assets/brand/tokens.css', './src/styles/site.css'],
       sidebar: [
-        { label: 'Overview', slug: 'docs' },
-        { label: 'Why Throcken', slug: 'docs/why-waggle' },
-        { label: 'The Harness', slug: 'docs/harness' },
-        { label: 'The rules', slug: 'docs/rules' },
-        { label: 'Project roles', slug: 'docs/hive' },
-        { label: 'Glossary', slug: 'docs/glossary' },
-        { label: 'Quick start', slug: 'docs/quick-start' },
         {
-          label: 'Concepts',
+          label: 'Start here',
           items: [
-            { label: 'The gate', slug: 'docs/gate' },
+            { label: 'Overview', slug: 'docs' },
+            { label: 'Quick start', slug: 'docs/quick-start' },
+            { label: 'Why Throcken', slug: 'docs/why-waggle' },
+          ],
+        },
+        {
+          label: 'The Harness and the rules',
+          items: [
+            { label: 'The Harness', slug: 'docs/harness' },
+            { label: 'The rules', slug: 'docs/rules' },
+          ],
+        },
+        {
+          label: 'Claims and the gate',
+          items: [
+            { label: 'Project roles', slug: 'docs/hive' },
             { label: 'Claims and leases', slug: 'docs/claims-and-leases' },
+            { label: 'The gate', slug: 'docs/gate' },
             { label: 'Reputation', slug: 'docs/nectar' },
             { label: 'Quorum', slug: 'docs/quorum' },
           ],
@@ -53,8 +64,10 @@ export default defineConfig({
         {
           label: 'Reference',
           items: [
-            { label: 'Configuration', slug: 'docs/config' },
+            { label: 'Troubleshooting', slug: 'docs/troubleshooting' },
             { label: 'CLI', slug: 'docs/cli' },
+            { label: 'Configuration', slug: 'docs/config' },
+            { label: 'Glossary', slug: 'docs/glossary' },
           ],
         },
         {
