@@ -240,6 +240,8 @@ waggle launch lint --kind build --brief bad.md || echo "exit $?"
 
 The second command prints `clause-missing: sign-off (rule sign-off)`. The worktree is a selector (`new-child`, `new-top-level`, `current` or `active`) or an absolute path. The lint also reports a task that is too short, AI attribution wording, an em or en dash, an unknown host, a blocked repository, a missing item number and a named path that does not exist. A brief with no acceptance check gets a warning, and warnings do not fail the command. The format and every finding are in `internal/launch/SPEC.md`.
 
+The lint skips blank lines and one tag line such as `NAME id=0123abcd` above the header, since some assemblers write one. Any other text above the header means the header is not found.
+
 The lint reads the last `Standing rules:` marker, so a task cannot forge the clause section.
 
 `waggle dispatch` runs the same lint before it claims a ticket, but only when `.waggle/control/launch-template.json` exists on the base revision. A hive with no template still dispatches ordinary Markdown briefs.
