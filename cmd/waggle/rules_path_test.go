@@ -174,3 +174,31 @@ func TestMissingConfiguredFilesFail(t *testing.T) {
 		}
 	}
 }
+
+// With --base the settings come from that revision: a change that removes
+// rules.path cannot make the check skip, and the output says the base decided.
+func TestRulesCheckBaseDecides(t *testing.T) {
+	root := t.TempDir()
+	git(t, root, "init", "-q")
+	git(t, root, "config", "user.email", "t@example.com")
+	git(t, root, "config", "user.name", "t")
+	writeRuleFile(t, root, "conf/rules.json", `{"version":1,"rules":[]}`)
+	writeRuleFile(t, root, layout.Config, "version: 1\nrules:\n  path: conf/rules.json\n")
+	git(t, root, "add", "-A")
+	git(t, root, "commit", "-qm", "base")
+	base := strings.TrimSpace(gitOut(t, root, "", "rev-parse", "HEAD"))
+
+	writeRuleFile(t, root, layout.Config, "version: 1\n")
+	if err := os.Remove(filepath.Join(root, "conf/rules.json")); err != nil {
+		t.Fatal(err)
+	}
+	got := rulesCLI(t, root, "", 2, "check", "--if-configured", "--base", base)
+	if !strings.Contains(got, "Judged by the base: rules.path is conf/rules.json at "+base+" and not set here.") || !strings.Contains(got, "E01") || strings.Contains(got, "Skipping") {
+		t.Fatal(got)
+	}
+	// Without --base the same tree skips, which is the hole the flag closes.
+	if got := rulesCLI(t, root, "", 0, "check", "--if-configured"); !strings.Contains(got, "Skipping") {
+		t.Fatal(got)
+	}
+	rulesCLI(t, root, "", 2, "check", "--base", "no-such-rev")
+}

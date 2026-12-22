@@ -278,7 +278,7 @@ func TestGateTemplateAction(t *testing.T) {
 	if len(jobs) != 2 {
 		t.Fatalf("workflow lacks the gate-receipt job:\n%s", gate)
 	}
-	before, after, found := strings.Cut(jobs[0], "\n      - name: Check Waggle rules\n        run: |\n")
+	before, after, found := strings.Cut(jobs[0], "\n      - name: Check Waggle rules\n        env:\n          BASE_SHA: ${{ github.event.pull_request.base.sha }}\n        run: |\n")
 	if !found || !strings.HasSuffix(before, want) || !strings.HasSuffix(after, upload) {
 		t.Errorf("verify job does not end with the Action, rules check and counts upload:\n%s", jobs[0])
 	}
@@ -344,4 +344,87 @@ func TestGateTemplateAction(t *testing.T) {
 	if strings.Count(gate, "GITHUB_TOKEN: ${{ github.token }}") != 1 || strings.Count(gate, "token: ${{ github.token }}") != 2 {
 		t.Error("the base-source gate step must be the only GITHUB_TOKEN env")
 	}
+}
+
+// The base decides what the rules step requires. A change that removes or
+// redirects rules.path or rules.template, or deletes the registry, is judged by
+// the base's settings and the output says so.
+func TestGateTemplateRulesJudgedByBase(t *testing.T) {
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("no git")
+	}
+	temp := t.TempDir()
+	if out, err := exec.Command("go", "build", "-o", filepath.Join(temp, "waggle-gate", "waggle"), "../../cmd/waggle").CombinedOutput(); err != nil {
+		t.Fatalf("build waggle: %v: %s", err, out)
+	}
+	t.Setenv("WAGGLE_RULES_EXTRA", "")
+	dir := t.TempDir()
+	o := gateOpts(dir, commitBuild(pinA))
+	o.GateOnly = true
+	mustInit(t, o)
+	gate := get(t, dir, gateWorkflowRel)
+	_, tail, _ := strings.Cut(gate, "      - name: Check Waggle rules\n")
+	step, _, _ := strings.Cut(tail, "\n      - ")
+	script := runBlocks(step)[0]
+	valid := readRepoFile(t, "../rules/testdata/valid/minimal.json")
+	invalid := readRepoFile(t, "../rules/testdata/invalid/v03-missing-summary.json")
+
+	git(t, dir, "init", "-q")
+	put(t, dir, ".waggle/control/config.yaml", "version: 1\nrules:\n  path: conf/rules.json\n")
+	put(t, dir, "conf/rules.json", valid)
+	git(t, dir, "add", "-A")
+	git(t, dir, "commit", "-qm", "base")
+	base := git(t, dir, "rev-parse", "HEAD")
+
+	check := func(name string, exit int, wants ...string) {
+		t.Helper()
+		cmd := exec.Command("bash", "-ec", script)
+		cmd.Dir = dir
+		cmd.Env = append(os.Environ(), "RUNNER_TEMP="+temp, "BASE_SHA="+base)
+		out, _ := cmd.CombinedOutput()
+		if cmd.ProcessState.ExitCode() != exit {
+			t.Errorf("%s: want exit %d, got %d: %s", name, exit, cmd.ProcessState.ExitCode(), out)
+		}
+		for _, w := range wants {
+			if !strings.Contains(string(out), w) {
+				t.Errorf("%s: missing %q in %s", name, w, out)
+			}
+		}
+	}
+	const noPath = "version: 1\n"
+	judged := "Judged by the base: rules.path is conf/rules.json at " + base + " and not set here."
+
+	// The change leaves the settings alone: checked, silent.
+	check("unchanged", 0)
+
+	// The change removes rules.path and deletes the registry: still fails.
+	put(t, dir, ".waggle/control/config.yaml", noPath)
+	if err := os.Remove(filepath.Join(dir, "conf/rules.json")); err != nil {
+		t.Fatal(err)
+	}
+	check("removed path and file", 2, judged, "E01", "conf/rules.json")
+
+	// The change removes rules.path and leaves a bad registry in place.
+	put(t, dir, "conf/rules.json", invalid)
+	check("removed path", 1, judged, "V03")
+
+	// The change points rules.path at a different, valid file.
+	put(t, dir, "other/rules.json", valid)
+	put(t, dir, ".waggle/control/config.yaml", "version: 1\nrules:\n  path: other/rules.json\n")
+	check("redirected path", 1, "Judged by the base: rules.path is conf/rules.json at "+base+" and other/rules.json here.", "V03")
+
+	// A base without a registry leaves the decision to the change.
+	git(t, dir, "checkout", "-q", "--orphan", "bare")
+	git(t, dir, "rm", "-rqf", ".")
+	put(t, dir, "README.md", "x\n")
+	git(t, dir, "add", "README.md")
+	git(t, dir, "commit", "-qm", "bare base")
+	base = git(t, dir, "rev-parse", "HEAD")
+	put(t, dir, ".waggle/control/config.yaml", "version: 1\nrules:\n  path: other/rules.json\n")
+	put(t, dir, "other/rules.json", invalid)
+	check("added registry", 1, "V03")
+	if err := os.Remove(filepath.Join(dir, ".waggle/control/config.yaml")); err != nil {
+		t.Fatal(err)
+	}
+	check("no registry anywhere", 0, "Skipping rules check")
 }

@@ -56,8 +56,8 @@ func isDir(path string) bool {
 }
 
 // findFiles lists regular files under root with one of the suffixes, as
-// slash paths relative to root, in path order. Skipped directories are not
-// entered.
+// slash paths relative to root, in path order. A directory named in
+// exclude is not entered.
 func findFiles(root string, suffixes map[string]struct{}, exclude []string) []string {
 	var out []string
 	// WalkDir does not follow a symlinked root, but Python's rglob does.
@@ -70,15 +70,9 @@ func findFiles(root string, suffixes map[string]struct{}, exclude []string) []st
 			return nil
 		}
 		if d.IsDir() {
-			if _, skip := skipDirs[d.Name()]; skip && path != walkRoot {
-				return filepath.SkipDir
-			}
 			if rel, err := filepath.Rel(walkRoot, path); err == nil && slices.Contains(exclude, filepath.ToSlash(rel)) {
 				return filepath.SkipDir
 			}
-			return nil
-		}
-		if _, ok := skipDirs[d.Name()]; ok {
 			return nil
 		}
 		if _, ok := suffixes[pySuffix(d.Name())]; !ok {

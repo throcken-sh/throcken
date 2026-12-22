@@ -3,6 +3,7 @@
 package main
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 )
@@ -33,9 +34,23 @@ func TestLaunchLintNeedsHeader(t *testing.T) {
 	root := t.TempDir()
 	writeRuleFile(t, root, "template.json", `{"version":1,"hosts":["laptop"],"clauses":[]}`)
 	writeRuleFile(t, root, "prose.md", "Please add a retry to the sync job and check that the tests pass.\n")
+	args := []string{"launch", "lint", "--kind", "build", "--item", "5", "--repo", "acme/site", "--worktree", "current", "--host", "laptop", "--brief", root + "/prose.md", "--template", root + "/template.json", "--repo-root", root}
 	var out, errb strings.Builder
-	code := runMain([]string{"launch", "lint", "--kind", "build", "--item", "5", "--repo", "acme/site", "--worktree", "current", "--host", "laptop", "--brief", root + "/prose.md", "--template", root + "/template.json", "--repo-root", root}, nil, &out, &errb, func(string) string { return "" })
+	code := runMain(args, nil, &out, &errb, func(string) string { return "" })
 	if code == 0 || !strings.Contains(out.String(), "no header") {
 		t.Fatalf("exit %d: %s%s", code, out.String(), errb.String())
+	}
+	// With --json the finding is JSON a consumer can parse.
+	out.Reset()
+	errb.Reset()
+	if code := runMain(append(args, "--json"), nil, &out, &errb, func(string) string { return "" }); code != 1 {
+		t.Fatalf("exit %d: %s%s", code, out.String(), errb.String())
+	}
+	var got struct {
+		OK     bool
+		Errors []string
+	}
+	if err := json.Unmarshal([]byte(out.String()), &got); err != nil || got.OK || len(got.Errors) != 1 || !strings.Contains(got.Errors[0], "no header") {
+		t.Fatalf("%v: %q", err, out.String())
 	}
 }

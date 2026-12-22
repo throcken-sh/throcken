@@ -82,6 +82,8 @@ jobs:
           token: ${{ github.token }}
 
       - name: Check Waggle rules
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           waggle="$RUNNER_TEMP/waggle-gate/waggle"
           # Older pins and base builds report unknown subcommands with exit 2.
@@ -97,7 +99,13 @@ jobs:
           fi
           if [[ $help == *--if-configured* ]]; then
             # A registry named by rules.path or rules.template must exist, or the check fails.
-            "$waggle" rules check --if-configured --repo .
+            # The base decides what is required: a change that removes or redirects
+            # those settings is still judged by the base's.
+            base=()
+            if [[ $help == *--base* && -n ${BASE_SHA:-} ]]; then
+              base=(--base "$BASE_SHA")
+            fi
+            "$waggle" rules check --if-configured --repo . "${base[@]}"
           else
             registry=.waggle/control/rules.json
             if [[ ! -e "$registry" && ! -L "$registry" ]]; then

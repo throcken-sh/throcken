@@ -150,7 +150,7 @@ func checkTool(in io.Reader, root, extra string, configData []byte) (*hook.Findi
 	if json.Unmarshal(event.Input["command"], &command) != nil || strings.TrimSpace(command) == "" || strings.ContainsRune(command, 0) {
 		return nil, override, invalid
 	}
-	opts, configured, err := ruleOptionsFromData(root, extra, configData)
+	opts, configured, err := ruleOptionsFromData(root, extra, configData, nil)
 	if err != nil {
 		return nil, override, err
 	}

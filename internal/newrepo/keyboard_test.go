@@ -117,10 +117,6 @@ var kbCases = []kbCase{
 		"keys.ts":           `page.press('Enter')`,
 	}, "FAIL", noWebTest},
 	{"dotfile suffix is not a suffix", map[string]string{".tsx": `<input>`, ".swift": `TextField(`}, "NA", "no text input found"},
-	{"skipped directories", map[string]string{
-		"node_modules/a.tsx": `<input>`, ".git/a.tsx": `<input>`, "dist/a.tsx": `<input>`, "build/a.tsx": `<input>`,
-		".next/a.tsx": `<input>`, "out/a.tsx": `<input>`, "Pods/a.swift": `TextField(`, ".dashboard/a.tsx": `<input>`,
-	}, "NA", "no text input found"},
 	{"first source in path order", map[string]string{"a.x/b.tsx": `<input>`, "a/z.tsx": `<input>`, "a/b/c.tsx": `<input>`}, "FAIL",
 		"web has text inputs (a/b/c.tsx) but no keyboard Done or action key (enterkeyhint, submitLabel, keyboard toolbar, imeOptions); no web test presses the keyboard action key"},
 	{"invalid utf8 in a source", map[string]string{"src/a.tsx": "\xff\xfe<input enterkeyhint=\"done\">\x80", "t/a.test.ts": "\xc3x.press('Enter')"}, "PASS", "web affordance, web test"},

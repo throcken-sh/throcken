@@ -94,7 +94,7 @@ func runLaunch(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 	tplFile := *templatePath
 	if tplFile == "" {
-		tplFile, _, err = templateFile(root)
+		tplFile, _, err = templateFile(root, nil)
 		if err != nil {
 			fmt.Fprintln(stderr, err)
 			return exitUsage
@@ -128,9 +128,11 @@ func runLaunch(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		*local = *host
 	}
 	if !headerOK {
-		fmt.Fprintln(stdout, "brief has no header: expected a first line like \"Item N. Repo R. Worktree W. Host H. Kind K.\" (a tag line may come first)")
+		const msg = "brief has no header: expected a first line like \"Item N. Repo R. Worktree W. Host H. Kind K.\" (a tag line may come first)"
 		if *asJSON {
-			fmt.Fprintln(stderr, "brief has no header")
+			_ = json.NewEncoder(stdout).Encode(map[string]any{"ok": false, "errors": []string{msg}, "warnings": []string{}})
+		} else {
+			fmt.Fprintln(stdout, msg)
 		}
 		return 1
 	}

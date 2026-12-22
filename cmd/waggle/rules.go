@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 
@@ -20,8 +21,11 @@ import (
 const rulesUsage = `Usage: waggle rules <command> [--repo <dir>]
   list [--class a|b|c|d] [--json]  Show rules in merge order
   add [--layer project|<extra-path>] [--dry-run] (--file <rule.json> | --id <id> ...)
-  check [--if-configured]          Validate rules (0 clean, 1 problems, 2 cannot load);
-                                   --if-configured exits 0 when the project names no registry
+  check [--if-configured] [--base <rev>]
+                                   Validate rules (0 clean, 1 problems, 2 cannot load);
+                                   --if-configured exits 0 when the project names no registry;
+                                   --base takes rules.path and rules.template from <rev>, so a
+                                   change cannot drop the registry the base requires
   summary                          Count layers, classes and statuses and list unread sources
   explain <id>                     Show a rule's origin and how it applies
 
@@ -41,6 +45,7 @@ func runRules(args []string, out, errOut io.Writer, getenv func(string) string) 
 	var add ruleAdd
 	var class string
 	var asJSON, ifConfigured bool
+	var base string
 	want := 0
 	switch cmd {
 	case "help", "--help", "-h":
@@ -53,6 +58,7 @@ func runRules(args []string, out, errOut io.Writer, getenv func(string) string) 
 		add.flags(fs)
 	case "check":
 		fs.BoolVar(&ifConfigured, "if-configured", false, "exit 0 when the project names no registry")
+		fs.StringVar(&base, "base", "", "revision whose rules.path and rules.template decide what is checked")
 	case "summary":
 	case "explain":
 		want = 1
@@ -79,7 +85,15 @@ func runRules(args []string, out, errOut io.Writer, getenv func(string) string) 
 			return exitUsage
 		}
 	}
-	if ifConfigured {
+	var pin *config.RulesFiles
+	if base != "" {
+		var err error
+		if pin, err = pinFromBase(root, base, out); err != nil {
+			fmt.Fprintln(errOut, err)
+			return exitUsage
+		}
+	}
+	if ifConfigured && pin == nil {
 		configured, err := registryConfigured(root)
 		if err != nil {
 			fmt.Fprintln(errOut, err)
@@ -90,12 +104,12 @@ func runRules(args []string, out, errOut io.Writer, getenv func(string) string) 
 			return 0
 		}
 	}
-	opts, err := ruleOptions(root, getenv("WAGGLE_RULES_EXTRA"))
+	opts, err := ruleOptions(root, getenv("WAGGLE_RULES_EXTRA"), pin)
 	if err != nil {
 		fmt.Fprintln(errOut, err)
 		return exitUsage
 	}
-	template, templateFindings := loadRuleTemplate(root)
+	template, templateFindings := loadRuleTemplate(root, pin)
 	opts.Template = template
 	if cmd == "add" {
 		return add.run(fs, opts, templateFindings, out, errOut)
@@ -146,23 +160,26 @@ func runRules(args []string, out, errOut io.Writer, getenv func(string) string) 
 	return 0
 }
 
-func ruleOptions(root, env string) (rules.Options, error) {
+func ruleOptions(root, env string, pin *config.RulesFiles) (rules.Options, error) {
 	data, err := os.ReadFile(filepath.Join(root, layout.Config))
 	if err != nil && !os.IsNotExist(err) {
 		return rules.Options{}, err
 	}
-	opts, _, err := ruleOptionsFromData(root, env, data)
+	opts, _, err := ruleOptionsFromData(root, env, data, pin)
 	return opts, err
 }
 
 // ruleOptionsFromData also reports whether the project registry was named by
 // rules.path, as opposed to being the implicit default file.
-func ruleOptionsFromData(root, env string, data []byte) (rules.Options, bool, error) {
+func ruleOptionsFromData(root, env string, data []byte, pin *config.RulesFiles) (rules.Options, bool, error) {
 	dir := filepath.Join(root, layout.ControlDir)
 	opts := rules.Options{Project: filepath.Join(dir, "rules.json"), SourceRoot: root, ExecRoot: root, EnvExtra: filepath.SplitList(env)}
 	files, err := config.ParseRulesFiles(data)
 	if err != nil {
 		return opts, false, fmt.Errorf("%s: %w", layout.Config, err)
+	}
+	if pin != nil {
+		files.Path = pin.Path
 	}
 	rel := filepath.ToSlash(filepath.Join(layout.ControlDir, "rules.json"))
 	if files.Path != "" {
@@ -211,7 +228,7 @@ func registryConfigured(root string) (bool, error) {
 // templateFile is the launch template path and whether the config named it:
 // rules.template in the config, else the default under .waggle/control/. The
 // path has its links resolved and must stay inside the repository.
-func templateFile(root string) (string, bool, error) {
+func templateFile(root string, pin *config.RulesFiles) (string, bool, error) {
 	rel := filepath.ToSlash(filepath.Join(layout.ControlDir, "launch-template.json"))
 	explicit := false
 	data, err := os.ReadFile(filepath.Join(root, layout.Config))
@@ -223,9 +240,14 @@ func templateFile(root string) (string, bool, error) {
 		if err != nil {
 			return "", false, fmt.Errorf("%s: %w", layout.Config, err)
 		}
+		if pin != nil {
+			files.Template = pin.Template
+		}
 		if files.Template != "" {
 			rel, explicit = files.Template, true
 		}
+	} else if pin != nil && pin.Template != "" {
+		rel, explicit = pin.Template, true
 	}
 	file, err := config.ResolveInRepo(root, rel)
 	if err != nil {
@@ -237,8 +259,8 @@ func templateFile(root string) (string, bool, error) {
 // A missing default template disables clause checks until the project supplies
 // one. A template named in the config must exist, even when it names the
 // default path.
-func loadRuleTemplate(root string) (*rules.Template, []rules.Finding) {
-	file, configured, err := templateFile(root)
+func loadRuleTemplate(root string, pin *config.RulesFiles) (*rules.Template, []rules.Finding) {
+	file, configured, err := templateFile(root, pin)
 	if err != nil {
 		return nil, []rules.Finding{{Code: "E01", File: filepath.Join(root, layout.Config), Path: "<root>", Message: err.Error()}}
 	}
@@ -344,4 +366,53 @@ func reportRules(out io.Writer, findings []rules.Finding, all bool) int {
 		}
 	}
 	return code
+}
+
+// pinFromBase reads rules.path and rules.template from the config at rev, and
+// whether the base requires a registry at all: it names one, or has the default
+// file. When it does, the settings of the change under test do not apply, so a
+// change cannot turn the check into a skip by removing or redirecting them. A
+// base with no registry returns nil and the checkout's own settings decide.
+func pinFromBase(root, rev string, out io.Writer) (*config.RulesFiles, error) {
+	git := func(args ...string) ([]byte, error) {
+		return exec.Command("git", append([]string{"-C", root}, args...)...).Output()
+	}
+	if _, err := git("rev-parse", "--verify", "--quiet", rev+"^{commit}"); err != nil {
+		return nil, fmt.Errorf("--base %s is not a commit in this clone", rev)
+	}
+	var baseFiles config.RulesFiles
+	if _, err := git("cat-file", "-e", rev+":"+layout.Config); err == nil {
+		data, err := git("show", rev+":"+layout.Config)
+		if err != nil {
+			return nil, err
+		}
+		if baseFiles, err = config.ParseRulesFiles(data); err != nil {
+			return nil, fmt.Errorf("%s at %s: %w", layout.Config, rev, err)
+		}
+	}
+	defaultRegistry := filepath.ToSlash(filepath.Join(layout.ControlDir, "rules.json"))
+	_, err := git("cat-file", "-e", rev+":"+defaultRegistry)
+	if baseFiles.Path == "" && baseFiles.Template == "" && err != nil {
+		return nil, nil
+	}
+	var head config.RulesFiles
+	if data, err := os.ReadFile(filepath.Join(root, layout.Config)); err == nil {
+		head, _ = config.ParseRulesFiles(data)
+	}
+	for _, c := range []struct{ key, base, head string }{
+		{"rules.path", baseFiles.Path, head.Path},
+		{"rules.template", baseFiles.Template, head.Template},
+	} {
+		if c.base != c.head {
+			fmt.Fprintf(out, "Judged by the base: %s is %s at %s and %s here. The base setting decides what is checked.\n", c.key, settingText(c.base), rev, settingText(c.head))
+		}
+	}
+	return &baseFiles, nil
+}
+
+func settingText(v string) string {
+	if v == "" {
+		return "not set"
+	}
+	return v
 }

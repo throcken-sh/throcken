@@ -114,7 +114,7 @@ rules:
   template: config/launch-template.json
 ```
 
-`rules.path` is the project registry and `rules.template` is the launch template that `rules check` and `launch lint` read. Both are paths inside the repository, and a link in the path is followed before that is checked, so a file or folder that links outside the repository is refused. `rules check`, `hook`, `launch lint`, the scaffolded gate and `dispatch` all read them the same way. A file named this way must exist (the hook included, and also when the path is the default location), and `--template` on `launch lint` still overrides `rules.template`.
+`rules.path` is the project registry and `rules.template` is the launch template that `rules check` and `launch lint` read. Both are paths inside the repository, and a link in the path is followed before that is checked, so a file or folder that links outside the repository is refused. `rules check`, `hook`, `launch lint` and the scaffolded gate follow links inside the repository. `dispatch` reads the template from the base revision's git objects and refuses a link at the template path even when it stays inside the repository. A file named this way must exist (the hook included, and also when the path is the default location), and `--template` on `launch lint` still overrides `rules.template`.
 
 ### Adding a rule
 
@@ -185,7 +185,7 @@ A preset is a rules file you share. To start from one, copy it to `.waggle/contr
 
 ### In the scaffolded gate
 
-The gate workflow that `waggle init --gate-only` writes runs `waggle rules check --if-configured` on a pull request. A project with no registry (no `.waggle/control/rules.json` and no `rules.path` or `rules.template` in the config) is skipped and the step says so. A project that names a registry is checked, and when the file it names is missing the gate fails and prints which file. A workflow whose waggle build has no `rules` command, or no `--if-configured`, falls back to checking `.waggle/control/rules.json` when it exists. `waggle dispatch` reads the launch template that `rules.template` names, from the base revision, and stops when a template named there is missing. The claim, lease and merge checks themselves do not change. The scaffolded gate has no new-repo step. Run `waggle newrepo check` yourself, or from your own workflow.
+The gate workflow that `waggle init --gate-only` writes runs `waggle rules check --if-configured` on a pull request. A project with no registry (no `.waggle/control/rules.json` and no `rules.path` or `rules.template` in the config) is skipped and the step says so. A project that names a registry is checked, and when the file it names is missing the gate fails and prints which file. The step passes `--base` with the pull request's base commit, so `rules.path` and `rules.template` come from the base branch, not from the change: if the base names a registry or has `.waggle/control/rules.json`, that file is checked whatever the change does to the config, and a change that moves or removes the setting is judged by the base's (the output says `Judged by the base`). A change that adds the first registry to a project whose base has none is checked by its own settings. A waggle build without `--base` uses the checkout's settings, one without `--if-configured` falls back to checking `.waggle/control/rules.json` when it exists, and one with no `rules` command skips the check entirely. `waggle dispatch` reads the launch template that `rules.template` names, from the base revision, and stops when a template named there is missing. The claim, lease and merge checks themselves do not change. The scaffolded gate has no new-repo step. Run `waggle newrepo check` yourself, or from your own workflow.
 
 ## The hook
 
@@ -288,7 +288,7 @@ The demo has no gate entry (a `scripts/gate/run.*` file or an npm `gate` script)
 
 A desktop app has no mobile history and no on-screen keyboard, so `mobile-history` and `keyboard-done` report `NA` for it. The checks decide it from the repo: a dependency on `electron`, `electron-builder`, `electron-vite`, `@tauri-apps/api` or `@tauri-apps/cli`, or a `src-tauri` directory, with no `ios/` or `android/` shell. Set `newrepo.desktop: true` to say it is one, or `false` to run the checks anyway.
 
-Both checks read every folder by default, except the ones that hold dependencies and build output (`node_modules`, `.git`, `dist`, `build` and `.next`, at any depth). A mockup page with a text input under `design/` is reported. A check that quietly skipped a real page would be worse than a false alarm, so no other folder is left out unless you say so. `newrepo.exclude` names folders, as paths from the repo root, that the two checks do not read as source, as a comma-separated string:
+Both checks read every folder by default, including `node_modules`, `build` and `out`, so a mockup page with a text input under `design/` is reported. A check that quietly skipped a real page would be worse than a false alarm, so no folder is left out unless you say so. Name the dependency and build folders you do not want read (for example `node_modules, build, out`). `newrepo.exclude` names folders, as paths from the repo root, that the two checks do not read as source, as a comma-separated string:
 
 ```text
 newrepo:

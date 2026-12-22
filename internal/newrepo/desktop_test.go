@@ -3,6 +3,8 @@
 package newrepo
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -104,24 +106,24 @@ func TestExcludeAddsDirectories(t *testing.T) {
 	}
 }
 
-// Build output folders are always skipped, and that is the only default: a page
-// under build/ is not read, while a page under any other folder is read until
-// the config excludes it.
-func TestBuildFoldersAreAlwaysSkipped(t *testing.T) {
+// Nothing is skipped unless the config says so: pages under build/ and out/
+// are read, and each stops being read once named in newrepo.exclude.
+func TestSourceFoldersAreOptIn(t *testing.T) {
 	root := t.TempDir()
 	write(t, root, "package.json", `{"dependencies":{"react":"1"}}`)
-	write(t, root, "build/page.html", `<input name="a" />`)
-	if got := keyboardOnly(t, root, DefaultConfig()); got.Status != "NA" {
-		t.Fatalf("build/ is skipped: %+v", got)
-	}
-	write(t, root, "site/page.html", `<input name="a" />`)
-	got := keyboardOnly(t, root, DefaultConfig())
-	if got.Status != "FAIL" || !strings.Contains(got.Detail, "site/page.html") || strings.Contains(got.Detail, "build/") {
-		t.Fatalf("site/ is read, build/ is not: %+v", got)
-	}
-	cfg := DefaultConfig()
-	cfg.Exclude = []string{"site"}
-	if got := keyboardOnly(t, root, cfg); got.Status != "NA" {
-		t.Fatalf("site/ excluded: %+v", got)
+	for _, dir := range []string{"build", "out", "node_modules/pkg"} {
+		write(t, root, dir+"/page.html", `<input name="a" />`)
+		got := keyboardOnly(t, root, DefaultConfig())
+		if got.Status != "FAIL" || !strings.Contains(got.Detail, dir+"/page.html") {
+			t.Fatalf("%s is read by default: %+v", dir, got)
+		}
+		cfg := DefaultConfig()
+		cfg.Exclude = []string{dir}
+		if got := keyboardOnly(t, root, cfg); got.Status != "NA" {
+			t.Fatalf("%s excluded: %+v", dir, got)
+		}
+		if err := os.RemoveAll(filepath.Join(root, strings.Split(dir, "/")[0])); err != nil {
+			t.Fatal(err)
+		}
 	}
 }
