@@ -29,7 +29,7 @@ A validator checks the registry in CI, so a rule cannot name a check that does n
 | --- | --- |
 | Rules registry and validator | In our setup |
 | Launch check: one command builds the brief from a template, lints it and starts the worker; a failed lint starts nothing | In our setup |
-| Hook that blocks a tool call that breaks a rule, with a log of bypass attempts | In our setup (drafted, not yet installed) |
+| Hook that blocks a tool call that breaks a rule, with a log of bypass attempts | In our setup |
 | New-repo checks: test gate, config drift, mobile history and keyboard Done | Planned (in review) |
 | Claims and path leases enforced on every commit by the merge gate | In the package |
 | An append-only decisions log checked by the gate (`waggle decide`) | In the package |
