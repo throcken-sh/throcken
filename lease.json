@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "ticket_id": "T-196",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "full",
+  "directories": [
+    "docs/harness.md"
+  ],
+  "claimed_at": "2026-12-22T17:04:51Z",
+  "expires_at": "2026-12-22T21:04:51Z",
+  "branches": [
+    "t-196"
+  ]
+}
