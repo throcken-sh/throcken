@@ -3,7 +3,7 @@
 /* Landing pages (/, /privacy/ and the 404), T-169. One night palette, the same under both prefers-color-scheme
    values, so there is no light and dark pair here. Every token is scoped to body.lp so the docs keep their own
    light and dark schemes. Contrast on --wg-page (#091728) and --wg-surface (#102338), WCAG 2.2:
-   ink 16.7 and 14.7, muted 11.5 and 10.1, sage 11.9 and 10.5, moonlit blue 10.1 and 8.9, link blue 12.2 and 10.8,
+   ink 16.7 and 14.7, muted 11.5 and 10.1, sage 11.9 and 10.5, faded 6.0 and 5.3, moonlit blue 10.1 and 8.9, link blue 12.2 and 10.8,
    block 10.7 and 9.4. The primary button's midnight text is 11.9 on sage and 16.7 on its ink hover, and the sage
    focus ring is 11.9 on the page. Rules (#40566b) are decoration only. */
 :root:has(> body.lp) {
@@ -16,6 +16,7 @@ body.lp {
   --wg-surface: #102338;
   --wg-ink: #f6f7ed;
   --wg-muted: #c0d0e2;
+  --wg-faded: #7f98b3;
   --wg-rule: #40566b;
   --wg-pass: #badac3;
   --wg-focus: #badac3;
@@ -37,6 +38,8 @@ body.lp {
   --wg-line: 1.5px;
   --wg-radius: 10px;
   --wg-gutter: calc(var(--wg-space) * 3);
+  --wg-section: calc(var(--wg-space) * 12);
+  --wg-tap: 44px; /* smallest touch target */
 
   background: var(--wg-page);
   color: var(--wg-ink);
@@ -58,6 +61,21 @@ body.lp {
   outline: 3px solid var(--wg-focus);
   outline-offset: 3px;
 }
+/* Keyboard users land on this first; it stays off screen until focused. */
+.lp a.lp-skip {
+  position: absolute;
+  z-index: 2;
+  top: var(--wg-space);
+  left: var(--wg-gutter);
+  padding: calc(var(--wg-space) * 1.5) calc(var(--wg-space) * 2);
+  border-radius: var(--wg-radius);
+  background: var(--wg-pass);
+  color: var(--wg-on-sage);
+  font-weight: 600;
+}
+.lp a.lp-skip:not(:focus) {
+  clip-path: inset(50%);
+}
 .lp-wrap {
   max-width: 72rem;
   margin: 0 auto;
@@ -68,14 +86,17 @@ body.lp {
 .lp-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--wg-space) calc(var(--wg-space) * 3);
+  gap: 0 calc(var(--wg-space) * 3);
   align-items: center;
-  padding: calc(var(--wg-space) * 3) 0;
+  padding: calc(var(--wg-space) * 2) 0;
   border-bottom: 1px solid var(--wg-rule);
 }
 .lp-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--wg-tap);
   color: var(--wg-ink);
-  font-size: var(--wg-text-small);
+  font-size: 0.9375rem;
   font-weight: 500;
   text-decoration: none;
 }
@@ -83,8 +104,6 @@ body.lp {
   text-decoration: underline;
 }
 .lp-nav .mark {
-  display: inline-flex;
-  align-items: center;
   gap: 10px;
   margin-right: auto;
   font-family: var(--wg-font-serif);
@@ -136,12 +155,24 @@ body.lp {
   line-height: 1.02;
   letter-spacing: -0.04em;
   margin: 0 0 calc(var(--wg-space) * 3);
-  max-width: 14ch;
   text-wrap: balance;
 }
-.lp h1 em {
-  color: var(--wg-pass);
-  font-style: italic;
+.lp h1 span {
+  display: block;
+}
+/* The name of the thing, set in the type: the agents' line fades once on load, Throcken's line stays. */
+.lp-forget {
+  color: var(--wg-faded);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lp-forget {
+    animation: lp-forget 1.6s 0.5s ease-out backwards;
+  }
+  @keyframes lp-forget {
+    from {
+      color: var(--wg-ink);
+    }
+  }
 }
 .lp h2 {
   font-size: var(--wg-text-h2);
@@ -150,6 +181,7 @@ body.lp {
   margin: 0 0 calc(var(--wg-space) * 2);
 }
 .lp h3 {
+  color: var(--wg-ink);
   font-size: var(--wg-text-h3);
   font-weight: 500;
   letter-spacing: -0.015em;
@@ -169,33 +201,29 @@ body.lp {
   text-wrap: pretty;
 }
 .lp-note {
-  font-size: var(--wg-text-small);
+  font-size: 0.9375rem;
+}
+.lp-actions + .lp-note {
+  margin-top: calc(var(--wg-space) * 3);
+  max-width: 30rem;
+}
+/* A link that ends a block of copy, tall enough to tap. */
+.lp a.lp-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--wg-tap);
+  font-weight: 500;
 }
 .lp code {
   font-family: var(--wg-font-mono);
   font-size: var(--wg-text-code);
+  font-variant-ligatures: none; /* two hyphens stay two hyphens in a flag */
   color: var(--wg-ink);
   background: var(--wg-surface);
   border: 1px solid var(--wg-rule);
   border-radius: 4px;
   padding: 0.05em 0.35em;
 }
-.lp-kicker {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 calc(var(--wg-space) * 1.5);
-  font: 12px/1.5 var(--wg-font-mono);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--wg-pass);
-}
-.lp-kicker::before {
-  content: '';
-  width: 21px;
-  border-top: 1px solid;
-}
-
 /* The mascot sits in the hero beside the copy, in front of the forest at the landscape's lower left, clear of the
    moon and the river. Its painted night is a shade lighter than the page, so a radial mask fades the square edges.
    Width and height attributes reserve its box, so it causes no layout shift. On phones it joins the flow between
@@ -243,52 +271,99 @@ body.lp {
   color: var(--wg-on-sage);
 }
 
-/* Sections and cards. */
+/* Sections. */
 .lp section {
-  padding: calc(var(--wg-space) * 4) 0 0;
+  padding: var(--wg-section) 0 0;
 }
-.lp-panel {
-  border: 1px solid var(--wg-rule);
-  border-radius: 20px;
-  background: var(--wg-surface);
-  padding: calc(var(--wg-space) * 3.5) calc(var(--wg-space) * 4);
-  box-shadow: 0 22px 70px #050f1d55;
+.lp h2 {
+  text-wrap: balance;
 }
-.lp-panel p:last-child {
-  margin-bottom: 0;
+
+/* What each label means, once, before the first label is used. */
+.lp section.lp-legend {
+  padding: calc(var(--wg-space) * 6) 0 0;
 }
-.lp-roles-grid,
+.lp-legend h2 {
+  font-size: 1.625rem;
+}
+.lp-legend dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(var(--wg-space) * 2) calc(var(--wg-space) * 4);
+  margin: 0;
+}
+.lp-legend dd {
+  margin: var(--wg-space) 0 0;
+  color: var(--wg-muted);
+}
+
+/* One part of Throcken: what it is on the left, a ruled list of what it does on the right, and what you can get in
+   its own column so a reader can scan the labels alone. */
+.lp-part {
+  display: grid;
+  grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
+  gap: calc(var(--wg-space) * 3) calc(var(--wg-space) * 8);
+}
+.lp-part-head p:last-child {
+  margin: 0;
+}
+.lp-rows,
+.lp-plain,
+.lp-roles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lp-rows > li,
+.lp-plain > li {
+  padding: calc(var(--wg-space) * 2.5) 0;
+  border-top: 1px solid var(--wg-rule);
+}
+.lp-rows > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8rem;
+  gap: calc(var(--wg-space) * 3);
+  align-items: start;
+}
+.lp-rows .lp-tag {
+  justify-self: end;
+  margin-top: 3px;
+}
+.lp-rows p {
+  margin: 0;
+}
+.lp-plain > li:first-child {
+  border-top: 0;
+  padding-top: 6px;
+}
+
 .lp-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  gap: calc(var(--wg-space) * 2);
-  padding: calc(var(--wg-space) * 2) 0;
-}
-.lp-role {
-  border: 1px solid var(--wg-rule);
-  border-radius: 14px;
-  background: var(--wg-surface);
-  padding: calc(var(--wg-space) * 2.5);
-}
-.lp-role h3 {
-  margin-top: 0;
-}
-.lp-role p {
-  margin-bottom: 0;
-}
-.lp-grid > div {
-  border-top: 1px solid var(--wg-rule);
+  gap: calc(var(--wg-space) * 4);
   padding-top: calc(var(--wg-space) * 2);
 }
-.lp-grid > div h3::before {
-  content: '';
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin: 0 10px 0.2em 0;
-  border-radius: 100%;
-  background: var(--wg-pass);
-  box-shadow: 0 0 0 4px #badac31a;
+.lp-grid p {
+  margin: 0;
+}
+
+/* The roles are a sequence, so they carry numbers. */
+.lp-roles {
+  counter-reset: role;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--wg-space) * 4);
+  padding: calc(var(--wg-space) * 2) 0 calc(var(--wg-space) * 3);
+}
+.lp-roles > li {
+  counter-increment: role;
+}
+.lp-roles h3::before {
+  content: counter(role) '. ';
+  color: var(--wg-pass);
+}
+.lp-roles p {
+  margin: 0;
 }
 .lp-tag {
   display: inline-block;
@@ -302,11 +377,12 @@ body.lp {
 .lp-tag.live {
   color: var(--wg-pass);
 }
+.lp-tag.main,
 .lp-tag.ours {
-  color: var(--wg-blue);
-}
-.lp-tag.soon {
   color: var(--wg-wait);
+}
+.lp-tag.ours {
+  border-style: dashed;
 }
 
 /* The example diagram. Its smallest labels are 12 user units in the wide drawing and 16 in the narrow one, so the
@@ -342,9 +418,9 @@ body.lp {
 }
 
 /* What it does not do, and the footer. */
-.lp-limits {
-  margin-top: calc(var(--wg-space) * 6);
-  padding: calc(var(--wg-space) * 5) 0 calc(var(--wg-space) * 2);
+.lp section.lp-limits {
+  margin-top: var(--wg-section);
+  padding: calc(var(--wg-space) * 7) 0;
   background: var(--wg-surface);
   border-top: 1px solid var(--wg-rule);
   border-bottom: 1px solid var(--wg-rule);
@@ -352,6 +428,18 @@ body.lp {
 .lp-foot {
   padding: calc(var(--wg-space) * 4) var(--wg-gutter) calc(var(--wg-space) * 6);
   font-size: var(--wg-text-small);
+}
+.lp-foot nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 calc(var(--wg-space) * 3);
+  margin-bottom: var(--wg-space);
+}
+.lp-foot nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--wg-tap);
+  min-width: var(--wg-tap);
 }
 .lp-foot p {
   margin: 0 0 var(--wg-space);
@@ -387,17 +475,41 @@ body.lp {
     width: 12rem;
   }
 }
+@media (max-width: 900px) {
+  .lp-part {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Too narrow for a label column: the label goes above its heading. */
+@media (max-width: 560px) {
+  .lp-rows > li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--wg-space);
+  }
+  .lp-rows .lp-tag {
+    justify-self: start;
+    order: -1;
+  }
+}
 @media (max-width: 760px) {
   body.lp {
     --wg-gutter: calc(var(--wg-space) * 2.5);
   }
   .lp-nav {
-    gap: var(--wg-space) calc(var(--wg-space) * 2);
+    gap: 0 calc(var(--wg-space) * 2.5);
+    padding: var(--wg-space) 0;
   }
   .lp-nav .mark {
     font-size: 1.3125rem;
     gap: 6px;
-    flex-basis: 100%;
+  }
+  /* The full list goes under the name in even columns; a single link stays beside it. */
+  .lp-nav:has(> :nth-child(3)) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .lp-nav:has(> :nth-child(3)) .mark {
+    grid-column: 1 / -1;
   }
   .lp-nav .mark-svg {
     width: 1.875rem;
@@ -431,9 +543,21 @@ body.lp {
   .lp .lede {
     font-size: 1.0625rem;
   }
-  .lp-panel {
-    padding: calc(var(--wg-space) * 2.5);
-    border-radius: 15px;
+  body.lp {
+    --wg-section: calc(var(--wg-space) * 8);
+  }
+  .lp-legend dl,
+  .lp-roles {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--wg-space) * 3);
+  }
+  .lp-legend dl > div {
+    display: grid;
+    grid-template-columns: 7.75rem minmax(0, 1fr);
+    gap: calc(var(--wg-space) * 2);
+  }
+  .lp-legend dd {
+    margin: 0;
   }
 }
 @media (max-width: 400px) {
