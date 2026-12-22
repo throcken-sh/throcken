@@ -11,12 +11,10 @@
     "site/public",
     "site/src"
   ],
-  "claimed_at": "2026-12-22T17:04:53Z",
-  "expires_at": "2026-12-23T05:04:53Z",
+  "claimed_at": "2026-12-22T18:25:11Z",
+  "expires_at": "2026-12-23T06:25:11Z",
   "branches": [
-    "throcken-website-docs-harness",
-    "t-199-ux-home",
-    "t-199-ux-docs",
-    "t-199-site-linear"
+    "t-199-site-linear",
+    "t-199-site-current"
   ]
 }
