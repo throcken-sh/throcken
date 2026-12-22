@@ -1,29 +1,48 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # The Harness: rules, hook, launch lint and new-repo checks
 
-The Harness is the part of the CLI that holds your standing rules and checks them where work starts. It has four pieces:
+**These commands are on main. They are not in v0.1.10**, the current release. A release binary answers `unknown subcommand` to `waggle rules`, `waggle hook`, `waggle launch` and `waggle newrepo`. Until a release carries them, build from source (Go 1.23 or later):
 
-- a **rules registry**, one JSON file that lists every standing rule and how it is held;
-- a **hook** that blocks a coding agent's shell command when it breaks a rule;
-- a **launch lint** that checks a worker brief before a worker starts;
-- **new-repo checks** that a fresh repository passes before it ships.
+```text
+git clone https://github.com/throcken-sh/throcken.git
+cd throcken
+go build -o waggle ./cmd/waggle
+```
 
-All four run locally, read files in your repository, and send nothing over the network. The router and pacing, which pick a model per job, are a separate and later milestone. This page covers only what is merged.
+Put the `waggle` binary on your `PATH`. Everything below was run with a binary built this way, in an empty repository, in the order shown.
 
-The command is `waggle` today. The `throcken` name arrives with its own rename and keeps a `waggle` shim for one release.
+## What the Harness is
 
-## What is new
+The Harness is the part of Throcken that decides which model does which job, keeps your subscriptions from running dry or going unused, and keeps work moving when one provider stops. Claims and the merge gate say what an agent may change. The Harness says who works on it and when.
 
-These commands are merged to `main` and wait for a release. Build from source to use them until then.
+Each capability has one label. **In the package** means you can install it today. **On main** means merged, not in a release yet; build from source to use it. **In our setup** means Level 19 runs it daily in a private repo and it cannot be installed yet. **Planned** means designed and not running.
 
-| Command | What it does |
+| Capability | Label |
 | --- | --- |
-| `waggle rules list`, `check`, `summary`, `explain`, `add` | Read, validate and extend the rules registry. |
-| `waggle hook pretooluse`, `audit`, `install` | Block rule-breaking shell commands, count the blocks, and register the hook. |
-| `waggle launch lint` | Check a worker brief against a launch template. `waggle dispatch` runs this check before it claims a ticket. |
-| `waggle newrepo check` | Run the new-repo checks and exit 1 on a finding. The scaffolded gate runs them too. |
+| `waggle dispatch` runs a worker in its own worktree with a claim | In the package |
+| `waggle pace` sets serial, steady or max agent pace for each tool | In the package |
+| `waggle rules`: a rules registry for your own repo, with a validator | On main |
+| `waggle launch lint`: the launch check | On main |
+| `waggle hook`: blocks a tool call that breaks a rule and logs bypasses | On main |
+| `waggle newrepo check`: test gate, config drift, mobile history and keyboard Done | On main |
+| Our private registry, launch check and hook, wired to the router | In our setup |
+| Subscription registry and router that picks a model per job kind | In our setup |
+| Pacing against each plan's window, failover and cooldown across providers | In our setup |
+| `waggle route` and a subscription registry in the package | Planned |
 
-Nothing here changes claims, leases or the merge gate.
+This page covers the four commands labeled On main. They are the generic part of our own setup: the rules, the launch check, the hook and the new-repo checks. The router, pacing and failover are not in the package and not in this guide. The design note is `docs/rfc-notes/harness-package.md`.
+
+All four commands run locally, read files in your repository, and send nothing over the network.
+
+## Start from an empty repository
+
+`waggle init --gate-only` writes a gate workflow, `.waggle/control/config.yaml` and `.waggle/hive/DECISIONS.md`. It does not write a rules registry or a launch template, so you create those below. Every block in this guide is meant to be pasted in order, in one shell.
+
+```sh
+mkdir demo && cd demo && git init -q
+waggle init --gate-only
+export XDG_STATE_HOME="$PWD/.state"   # keeps the hook log inside the demo
+```
 
 ## Rules
 
@@ -36,59 +55,83 @@ A rule is one standing instruction with a class that says how it is held:
 | c | Judgment, kept in prose. The registry caps these at 15 unless a layer sets `limits.max_prose`. |
 | d | Stale or duplicate. Kept with a reason until it is retired. |
 
-The registry lives at `.waggle/control/rules.json`. The full file format and every problem code are in `internal/rules/SPEC.md`.
+The registry lives at `.waggle/control/rules.json`. A new repo has none, and `waggle rules check` exits 2 until you write one. This is the smallest useful file: one class b rule that the launch template below points back at.
 
-```
-waggle rules check              # exit 0 clean, 1 problems, 2 cannot load
-waggle rules list [--class a]   # rules in merge order, with their layer
-waggle rules summary            # counts by layer, class and status, plus unread sources
-waggle rules explain <id>       # where a rule came from and which check holds it
+```sh
+cat > .waggle/control/rules.json <<'EOF'
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "sign-off",
+      "class": "b",
+      "clause": "sign-off",
+      "source": "CONTRIBUTING.md",
+      "summary": "Every commit is signed off."
+    }
+  ]
+}
+EOF
 ```
 
-`rules check` prints one `<code> <id>: <message>` line per problem. The codes are stable, so a script can match them.
+The launch template is the other half of that rule. Write it now so the registry checks out:
+
+```sh
+cat > .waggle/control/launch-template.json <<'EOF'
+{
+  "version": 1,
+  "hosts": ["laptop"],
+  "clauses": [
+    {
+      "id": "sign-off",
+      "rule": "sign-off",
+      "text": "Sign off every commit with git commit -s.",
+      "require": "git commit -s"
+    }
+  ]
+}
+EOF
+```
+
+Now read the registry. `check` prints one `<code> <id>: <message>` line per problem, so a script can match the stable codes, and exits 0 clean, 1 on problems and 2 when it cannot load.
+
+```sh
+waggle rules check
+waggle rules list
+waggle rules summary
+waggle rules explain sign-off
+```
+
+The full file format and every problem code are in `internal/rules/SPEC.md`.
 
 ### Adding a rule
 
-`waggle rules add` validates a rule and shows the diff before it writes anything. Pass `--dry-run` to see the diff only.
+`waggle rules add` validates a rule and shows the diff before it writes. `--dry-run` shows the diff only. `--file` takes one rule as JSON, and `--layer project` (the default) or an extra file's path picks where it is written. Field flags (`--id`, `--class`, `--check`, `--clause` and the rest) build the same rule from the command line; `waggle rules add -h` lists them.
 
-```
+```sh
+cat > rule.json <<'EOF'
+{
+  "id": "small-prs",
+  "class": "c",
+  "source": "CONTRIBUTING.md",
+  "summary": "Keep pull requests small."
+}
+EOF
 waggle rules add --dry-run --file rule.json
-waggle rules add --layer project --file rule.json
+waggle rules add --file rule.json
+waggle rules check
 ```
-
-`--file` takes one rule as JSON. The field flags (`--id`, `--class`, `--check`, `--clause` and the rest) build the same rule from the command line. Run `waggle rules add -h` for the full list.
 
 ### Layers and a private overlay
 
 A project often has rules it cannot commit: host names, account names, personal habits. Layers keep those out of the repository.
 
 1. The **project file**, `.waggle/control/rules.json`, is committed and shared.
-2. **Extra files** are never committed. List them under `rules.extra` in `.waggle/control/config.yaml`, or in the `WAGGLE_RULES_EXTRA` environment variable. Write several paths as one comma-separated string in config. The variable follows the operating system's path-list separator. A relative path starts at the repository root. The config file takes plain values only, so a list is a comma-separated string, not a YAML sequence.
+2. **Extra files** are never committed. List them under `rules.extra` in `.waggle/control/config.yaml`, or in the `WAGGLE_RULES_EXTRA` environment variable. The config file takes plain values only, so several paths are one comma-separated string, not a YAML sequence. The variable follows the operating system's path-list separator. A relative path starts at the repository root.
 
-```yaml
-rules:
-  extra: .private/rules.json
-```
-
-Extra files merge on top of the project file, in the order listed. A later layer can add a rule or a check, and can raise a rule's status from `proposed` to `drafted` to `enforced`. It cannot lower a status, change a class, replace a check that already has an implementation, or delete anything. Each limit takes the strictest value any layer declares. The merged result is validated as one registry, so a private rule can point at a clause or check from the project file.
-
-The format also reserves a built-in layer under the project file. The CLI ships no built-in pack yet, so today you have the project file and your extra files.
-
-Keep generic mechanism in the project file and anything about your own hosts, accounts or people in an extra file. The loader cannot tell the difference. Review is what keeps the line.
-
-### Preset files
-
-A preset is a rules file you share. To start from one, copy it to `.waggle/control/rules.json` for a shared baseline, or list it under `rules.extra` to layer it without committing it. Run `waggle rules check` afterward: it reports any problem the merged registry has.
-
-## The hook
-
-The hook reads a coding agent's tool call before it runs. If the shell command breaks an enforced rule, it answers with a deny that names the rule. Otherwise it prints nothing and the call goes ahead.
-
-The parser reads a command the way a shell does. Quoted text, such as a commit message or a pull request body, is never read as a command. Command substitutions are read too, a leading `env` and `NAME=value` assignments are skipped, and `;`, `&`, `|` and newlines separate commands.
-
-A rule becomes a deny when it is class a, its status is `enforced`, and its check has an `impl` of `hook:<name>`. Two names are built in and generic: `raw-worker-start` and `update-branch`. `apply-wrong-role` and `wrong-account-merge` need a parameter on the check (`apply_assign` and `merge_wrapper`). Any other name is a pattern you write as data, with no code:
-
-```json
+```sh
+mkdir .private && echo ".private/" >> .gitignore
+cat > .private/rules.json <<'EOF'
 {
   "version": 1,
   "checks": {
@@ -99,37 +142,95 @@ A rule becomes a deny when it is class a, its status is `enforced`, and its chec
     }
   },
   "rules": [
-    { "id": "no-force-push", "class": "a", "check": "deny-force-push", "status": "enforced",
-      "source": "CONTRIBUTING.md:1", "summary": "Never force push." }
+    {
+      "id": "no-force-push",
+      "class": "a",
+      "check": "deny-force-push",
+      "status": "enforced",
+      "source": "CONTRIBUTING.md",
+      "summary": "Never force push."
+    }
   ]
 }
+EOF
+cat >> .waggle/control/config.yaml <<'EOF'
+
+rules:
+  extra: .private/rules.json
+EOF
+waggle rules list
 ```
 
-A hook that cannot read its input or its rules denies the call instead of allowing it. Input above 1 MiB is denied.
+The list now shows `no-force-push` from the `extra` layer. Extra files merge on top of the project file, in the order listed. A later layer can add a rule or a check and can raise a rule's status from `proposed` to `drafted` to `enforced`. It cannot lower a status, change a class, replace a check that already has an implementation, or delete anything. Each limit takes the strictest value any layer declares. The merged result is validated as one registry, so a private rule can point at a clause or check from the project file.
+
+The format reserves a built-in layer under the project file. The CLI ships no built-in pack yet, so today you have the project file and your extra files.
+
+Keep generic mechanism in the project file and anything about your own hosts, accounts or people in an extra file. The loader cannot tell the difference. Review keeps the line.
+
+### Preset files
+
+A preset is a rules file you share. To start from one, copy it to `.waggle/control/rules.json` for a shared baseline, or list it under `rules.extra` to layer it without committing it. Run `waggle rules check` afterward: it reports any problem in the merged registry.
+
+### In the scaffolded gate
+
+The gate workflow that `waggle init --gate-only` writes runs `waggle rules check` on a pull request when `.waggle/control/rules.json` exists. It skips the step when the file is absent or the gate's waggle build has no `rules` command. The claim, lease and merge checks themselves do not change. The scaffolded gate has no new-repo step. Run `waggle newrepo check` yourself, or from your own workflow.
+
+## The hook
+
+The hook reads a coding agent's tool call before it runs. If the shell command breaks a rule, it answers with a deny that names the rule. Otherwise it prints nothing and the call goes ahead.
+
+The parser reads a command the way a shell does. Quoted text, such as a commit message or a pull request body, is never read as a command. Command substitutions are read too, a leading `env` and `NAME=value` assignments are skipped, and `;`, `&`, `|` and newlines separate commands.
+
+Two denies always run, with no registry at all: starting a worker with `orca orchestration worker-start` or `start-worker` directly, and `gh pr update-branch` (or `gh api` on an `update-branch` route), which makes an unsigned merge commit on a DCO branch. Every other deny comes from your registry. A rule becomes a deny when it is class a, its status is `enforced`, and its check has an `impl` of `hook:<name>`. `apply-wrong-role` and `wrong-account-merge` need a parameter on the check (`apply_assign` and `merge_wrapper`). Any other name is a pattern you write as data, as the `deny-force-push` check above does. The force-push command is allowed until that rule is in a registry, and now it is:
+
+```sh
+echo '{"tool_name":"Bash","tool_input":{"command":"git push --force origin main"}}' | waggle hook pretooluse
+echo '{"tool_name":"Bash","tool_input":{"command":"git commit -m \"never git push --force\""}}' | waggle hook pretooluse
+echo "exit $?"
+```
+
+The first call prints a deny that names `[no-force-push]`. The second, a quoted mention of the same words, prints nothing. A hook that cannot read its input or its rules denies the call instead of allowing it, and input above 1 MiB is denied.
 
 ### Register and audit it
 
-```
-waggle hook install            # print the settings snippet and the file it goes in
-waggle hook install --write    # merge it into <repo>/.claude/settings.json
-waggle hook audit              # count blocks and permission overrides from the local log
+```sh
+waggle hook install
+waggle hook audit
 ```
 
-`hook install` prints the snippet first. Nothing is written until you pass `--write`, and the merge keeps every other setting in the file. Use `--settings <file>` to target a different settings file.
+`hook install` prints the settings snippet and the file it goes in, `<repo>/.claude/settings.json` unless you pass `--settings <file>`. Pass `--write` to merge it. The merge keeps every other setting in the file.
 
-Each block, and each run in `bypassPermissions` mode, appends one line to a local log. The default is `bypass.jsonl` under `$XDG_STATE_HOME/waggle`, or `~/.local/state/waggle` when that variable is unset. Set `hook.log` in `config.yaml` to move it. A bypass mode is recorded for audit and never skips a deny rule. `hook audit` filters by `--action`, `--rule`, `--since`, `--until` and `--limit`, and prints JSON with `--json`. The log stays on your machine and telemetry never reads it.
+Each block, and each run in `bypassPermissions` mode, appends one line to a local log: `bypass.jsonl` under `$XDG_STATE_HOME/waggle`, or `~/.local/state/waggle` when that variable is unset. Set `hook.log` in `config.yaml` to move it. A bypass mode is recorded for audit and never skips a deny rule. `hook audit` filters by `--action`, `--rule`, `--since`, `--until` and `--limit`, and prints JSON with `--json`. The log stays on your machine and telemetry never reads it.
 
 ## Launch lint
 
-A launch brief is the text you hand a worker. The lint checks it against `.waggle/control/launch-template.json` before the worker starts.
+A launch brief is the text you hand a worker. The lint checks it against `.waggle/control/launch-template.json`. A brief starts with a header line, then the task, then the standing rules the template requires:
 
-```
+```sh
+cat > brief.md <<'EOF'
+Item 1. Repo acme/site. Worktree current. Host laptop. Kind build.
+
+Add a contact page to the site. Check that the page tests pass.
+
+Standing rules:
+- Sign off every commit with git commit -s.
+EOF
 waggle launch lint --kind build --brief brief.md
+echo "exit $?"
 ```
 
-It exits 0 when clean, 1 on a finding and 2 when it cannot run. It reports a task text that is too short, AI attribution wording, an em or en dash, a standing-rules clause the template requires but the brief dropped, an unknown host, a blocked repository, a missing item number and a named path that does not exist. A brief with no acceptance check gets a warning, and warnings do not fail the command. The file format and every finding are in `internal/launch/SPEC.md`.
+A clean brief prints nothing and exits 0. Drop the clause and the lint refuses it. Exit 1 means a finding, and 2 means the lint could not run, for example because the template or brief is missing:
 
-The lint reads the last `Standing rules:` marker in the brief, so a task cannot forge the clause section. `waggle dispatch` runs the same lint before it claims a ticket.
+```sh
+printf 'Item 1. Repo acme/site. Worktree current. Host laptop. Kind build.\n\nAdd a contact page to the site. Check that the page tests pass.\n\nStanding rules:\n' > bad.md
+waggle launch lint --kind build --brief bad.md || echo "exit $?"
+```
+
+The second command prints `clause-missing: sign-off (rule sign-off)`. The worktree is a selector (`new-child`, `new-top-level`, `current` or `active`) or an absolute path. The lint also reports a task that is too short, AI attribution wording, an em or en dash, an unknown host, a blocked repository, a missing item number and a named path that does not exist. A brief with no acceptance check gets a warning, and warnings do not fail the command. The format and every finding are in `internal/launch/SPEC.md`.
+
+The lint reads the last `Standing rules:` marker, so a task cannot forge the clause section.
+
+`waggle dispatch` runs the same lint before it claims a ticket, but only when `.waggle/control/launch-template.json` exists on the base revision. A hive with no template still dispatches ordinary Markdown briefs.
 
 ## New-repo checks
 
@@ -142,9 +243,11 @@ The lint reads the last `Standing rules:` marker in the brief, so a task cannot 
 | `mobile-history` | A repo with a web UI or a native shell has a history test for it. |
 | `keyboard-done` | An app with a text input shows a Done or action key and has a test that presses it. |
 
-A check that does not apply reports `NA`. A platform the repo does not have is skipped, not failed. The checks are on by default. A `newrepo:` section in `config.yaml` maps a repo that does not follow the scaffold layout.
+A check that does not apply reports `NA`. A platform the repo does not have is skipped, not failed. The checks are on by default. A `newrepo:` section in `config.yaml` maps a repo that does not follow the scaffold layout. Add one to the demo and run the checks:
 
-```yaml
+```sh
+cat >> .waggle/control/config.yaml <<'EOF'
+
 newrepo:
   enforce: true
   gate:
@@ -161,9 +264,11 @@ newrepo:
   keyboard_done:
     enabled: true
     platforms: web, ios
+EOF
+waggle newrepo check || echo "exit $?"
 ```
 
-With `enforce: false` the command prints findings as advice and exits 0.
+The demo has no gate entry (a `scripts/gate/run.*` file or an npm `gate` script) for the check to find, so `gate` prints `FAIL` and the command exits 1. The other three print `NA` because the demo has no auth dependency, no web UI and no text input. With `enforce: false` the command prints findings as advice and exits 0.
 
 ### `keyboard_done`
 
@@ -172,7 +277,3 @@ With `enforce: false` the command prints findings as advice and exits 0.
 - **A PASS is static.** It means the code gives the keyboard a Done or action key and a test of that key exists. It does not mean anyone ran the app and watched the key work.
 - `--release` does not change this check. It tightens the checks that read release evidence.
 - A file named like `.tsx`, with no name before the suffix, is a dotfile and is no longer read as a source. The same fix applies to `mobile-history`.
-
-## What is not here yet
-
-The router, the subscription registry and pacing are designed and not built. The design note is `docs/rfc-notes/harness-package.md`. The Harness user guide and site pages for the commands above follow once the site's own pages land.

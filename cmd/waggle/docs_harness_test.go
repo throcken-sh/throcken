@@ -3,6 +3,8 @@
 package main
 
 import (
+	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -22,47 +24,126 @@ func harnessBlocks(doc, lang string) []string {
 	return out
 }
 
-func runHarness(t *testing.T, stdin string, args ...string) (int, string, string) {
-	t.Helper()
-	var out, errb strings.Builder
-	code := runMain(args, strings.NewReader(stdin), &out, &errb, func(string) string { return "" })
-	return code, out.String(), errb.String()
+// TestHarnessDocExamples pastes every sh block of docs/harness.md, in order,
+// into one shell that starts in an empty directory, with a binary built from
+// this tree on PATH. It is a throwaway repository, never this one. The blocks
+// must all succeed, and the output must show what the page says it shows.
+func TestHarnessDocExamples(t *testing.T) {
+	if testing.Short() {
+		t.Skip("builds the binary")
+	}
+	root := driftRepoRoot(t)
+	doc := driftRead(t, root, "docs/harness.md")
+	blocks := harnessBlocks(doc, "sh")
+	if len(blocks) < 10 {
+		t.Fatalf("want the guide's sh examples, got %d blocks", len(blocks))
+	}
+
+	bin := buildCleanWaggle(t, root)
+
+	work := t.TempDir()
+	home := t.TempDir()
+	cmd := exec.Command("sh", "-e", "-c", strings.Join(blocks, "\n"))
+	cmd.Dir = work
+	cmd.Env = []string{
+		"PATH=" + bin + string(os.PathListSeparator) + os.Getenv("PATH"),
+		"HOME=" + home,
+		"GIT_CONFIG_GLOBAL=/dev/null",
+		"GIT_CONFIG_SYSTEM=/dev/null",
+	}
+	raw, err := cmd.CombinedOutput()
+	out := string(raw)
+	if err != nil {
+		t.Fatalf("the guide's examples failed in an empty repo: %v\n%s", err, out)
+	}
+	for _, want := range []string{
+		"sign-off\tproject\tb",
+		"small-prs",
+		"no-force-push\textra",
+		"[no-force-push] Never force push. Add a commit on top.",
+		"clause-missing: sign-off (rule sign-off)",
+		"gate: no gate entry",
+		"exit 1",
+		"exit 0",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("output of the guide's examples lacks %q:\n%s", want, out)
+		}
+	}
+	if strings.Count(out, "Never force push. Add a commit on top.") != 1 {
+		t.Errorf("the quoted mention of the force push must not be denied:\n%s", out)
+	}
 }
 
-// TestHarnessDocExamples runs the examples in docs/harness.md: the config
-// blocks load, the private rules file validates, and the hook denies the
-// documented force push but leaves a quoted mention of it alone.
-func TestHarnessDocExamples(t *testing.T) {
+// buildCleanWaggle builds the working tree into a directory and returns it.
+// The tree is copied into a throwaway repository and committed first, so the
+// binary carries a clean commit stamp, which waggle init needs to pin the gate
+// even when the tree being tested has uncommitted edits.
+func buildCleanWaggle(t *testing.T, root string) string {
+	t.Helper()
+	src := t.TempDir()
+	list, err := exec.Command("git", "-C", root, "ls-files", "-z", "--cached", "--others", "--exclude-standard").Output()
+	if err != nil {
+		t.Fatalf("git ls-files: %v", err)
+	}
+	for _, rel := range strings.Split(string(list), "\x00") {
+		if rel == "" {
+			continue
+		}
+		from := filepath.Join(root, rel)
+		info, err := os.Lstat(from)
+		if err != nil || !info.Mode().IsRegular() {
+			continue
+		}
+		data, err := os.ReadFile(from)
+		if err != nil {
+			t.Fatal(err)
+		}
+		to := filepath.Join(src, rel)
+		if err := os.MkdirAll(filepath.Dir(to), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(to, data, info.Mode().Perm()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	git := func(args ...string) {
+		t.Helper()
+		c := exec.Command("git", append([]string{"-c", "user.name=doctest", "-c", "user.email=doctest@example.invalid", "-c", "commit.gpgsign=false"}, args...)...)
+		c.Dir = src
+		c.Env = append(os.Environ(), "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_SYSTEM=/dev/null")
+		if out, err := c.CombinedOutput(); err != nil {
+			t.Fatalf("git %s: %v\n%s", strings.Join(args, " "), err, out)
+		}
+	}
+	git("init", "-q")
+	git("add", "-A")
+	git("commit", "-q", "-m", "doc test snapshot")
+	bin := t.TempDir()
+	build := exec.Command("go", "build", "-buildvcs=true", "-o", filepath.Join(bin, "waggle"), "./cmd/waggle")
+	build.Dir = src
+	if out, err := build.CombinedOutput(); err != nil {
+		t.Fatalf("go build: %v\n%s", err, out)
+	}
+	return bin
+}
+
+// TestHarnessDocStatus fails when the page stops saying where the commands
+// are and uses a label the site text does not.
+func TestHarnessDocStatus(t *testing.T) {
 	doc := driftRead(t, driftRepoRoot(t), "docs/harness.md")
-	yaml := harnessBlocks(doc, "yaml")
-	json := harnessBlocks(doc, "json")
-	if len(yaml) != 2 || len(json) != 1 {
-		t.Fatalf("want 2 yaml and 1 json example, got %d and %d", len(yaml), len(json))
-	}
-	root := t.TempDir()
-	hookFile(t, filepath.Join(root, ".waggle/control/config.yaml"), "version: 1\n"+yaml[0]+yaml[1])
-	hookFile(t, filepath.Join(root, ".waggle/control/rules.json"), `{"version":1,"rules":[]}`)
-	hookFile(t, filepath.Join(root, ".private/rules.json"), json[0])
-
-	if code, out, errb := runHarness(t, "", "rules", "check", "--repo", root); code != 0 {
-		t.Fatalf("rules check exit %d: %s%s", code, out, errb)
-	}
-	if code, out, _ := runHarness(t, "", "rules", "list", "--repo", root); code != 0 || !strings.Contains(out, "no-force-push\textra") {
-		t.Fatalf("rules list exit %d, want the extra layer rule: %q", code, out)
-	}
-
-	deny := hookRequest(t, root, `{"tool_name":"Bash","tool_input":{"command":"git push --force origin main"}}`)
-	if deny != "[no-force-push] Never force push. Add a commit on top." {
-		t.Fatalf("hook reason %q", deny)
-	}
-	if got := hookRequest(t, root, `{"tool_name":"Bash","tool_input":{"command":"git commit -m \"never git push --force\""}}`); got != "" {
-		t.Fatalf("a quoted mention was denied: %q", got)
-	}
-
-	// The newrepo block must parse. The empty repo still fails the gate check,
-	// so the exit is 1, never 2 (cannot run).
-	if code, out, errb := runHarness(t, "", "newrepo", "check", root); code != 1 {
-		t.Fatalf("newrepo check exit %d, want 1: %s%s", code, out, errb)
+	for _, want := range []string{
+		"They are not in v0.1.10",
+		"go build -o waggle ./cmd/waggle",
+		"**In the package**",
+		"**On main**",
+		"**In our setup**",
+		"**Planned**",
+		"decides which model does which job",
+	} {
+		if !strings.Contains(doc, want) {
+			t.Errorf("harness.md lacks %q", want)
+		}
 	}
 }
 
