@@ -14,11 +14,20 @@ func Run(root string, release bool, cfg Config) []Result {
 	if cfg.Drift.Enabled {
 		out = append(out, checkConfigDrift(root, release, cfg))
 	}
+	desktop, why := desktopApp(root, cfg)
 	if cfg.History.Enabled {
-		out = append(out, checkMobileHistory(root, release, cfg))
+		if desktop {
+			out = append(out, desktopNA("mobile-history", why))
+		} else {
+			out = append(out, checkMobileHistory(root, release, cfg))
+		}
 	}
 	if cfg.Keyboard.Enabled {
-		out = append(out, checkKeyboardDone(root, release, cfg))
+		if desktop {
+			out = append(out, desktopNA("keyboard-done", why))
+		} else {
+			out = append(out, checkKeyboardDone(root, release, cfg))
+		}
 	}
 	return out
 }

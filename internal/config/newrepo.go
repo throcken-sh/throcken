@@ -4,13 +4,20 @@ package config
 
 import (
 	"fmt"
+	"path/filepath"
 	"strings"
 )
 
 // NewrepoConfig is the newrepo: section (T-188). An absent section keeps
 // the defaults: enforce true, gate check enabled, scaffold layout.
 type NewrepoConfig struct {
-	Enforce  bool
+	Enforce bool
+	// Desktop is newrepo.desktop: true marks a desktop app, false says it is
+	// not one, and nil lets the check detect it from the repo.
+	Desktop *bool
+	// Exclude is newrepo.exclude: top-level directories, besides the
+	// defaults, that the history and keyboard checks do not read as source.
+	Exclude  []string
 	Gate     NewrepoGateConfig
 	Drift    NewrepoDriftConfig
 	History  NewrepoHistoryConfig
@@ -91,6 +98,19 @@ func parseNewrepo(tree map[string]*node) (NewrepoConfig, error) {
 		switch k {
 		case "enforce":
 			c.Enforce, err = boolValue(p, child)
+		case "desktop":
+			var v bool
+			if v, err = boolValue(p, child); err == nil {
+				c.Desktop = &v
+			}
+		case "exclude":
+			c.Exclude, err = listValue(p, child)
+			for i, d := range c.Exclude {
+				if err == nil {
+					err = repoRelative(p, child.line, d)
+				}
+				c.Exclude[i] = filepath.ToSlash(filepath.Clean(d))
+			}
 		case "gate":
 			c.Gate, err = parseNewrepoGate(child, c.Gate)
 		case "drift":

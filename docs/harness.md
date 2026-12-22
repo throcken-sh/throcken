@@ -284,6 +284,18 @@ waggle newrepo check || echo "exit $?"
 
 The demo has no gate entry (a `scripts/gate/run.*` file or an npm `gate` script) for the check to find, so `gate` prints `FAIL` and the command exits 1. The other three print `NA` because the demo has no auth dependency, no web UI and no text input. With `enforce: false` the command prints findings as advice and exits 0.
 
+### Desktop apps and source folders
+
+A desktop app has no mobile history and no on-screen keyboard, so `mobile-history` and `keyboard-done` report `NA` for it. The checks decide it from the repo: a dependency on `electron`, `electron-builder`, `electron-vite`, `@tauri-apps/api` or `@tauri-apps/cli`, or a `src-tauri` directory, with no `ios/` or `android/` shell. Set `newrepo.desktop: true` to say it is one, or `false` to run the checks anyway.
+
+The two checks do not read the top-level `design` and `docs` folders as source, so a mockup page with a text input is not mistaken for the app. `newrepo.exclude` adds more folders, as a comma-separated string:
+
+```text
+newrepo:
+  desktop: true
+  exclude: prototypes, notes
+```
+
 ### `keyboard_done`
 
 - `enabled` turns the check on or off. It is on by default.
