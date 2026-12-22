@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "clauses": [
+    {
+      "id": "changelog",
+      "rule": "changelog-entry",
+      "text": "Add a changelog entry for this change.",
+      "require": "changelog"
+    },
+    {
+      "id": "alt-text",
+      "rule": "alt-text",
+      "text": "Give every image alt text.",
+      "require": "alt"
+    }
+  ]
+}

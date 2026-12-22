@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "prose-00",
+      "source": "docs/STYLE.md:1",
+      "class": "c",
+      "summary": "A short prose rule."
+    },
+    {
+      "id": "prose-01",
+      "source": "docs/STYLE.md:1",
+      "class": "c",
+      "summary": "A short prose rule."
+    },
+    {
+      "id": "prose-02",
+      "source": "docs/STYLE.md:1",
+      "class": "c",
+      "summary": "A short prose rule."
+    },
+    {
+      "id": "prose-03",
+      "source": "docs/STYLE.md:1",
+      "class": "c",
+      "summary": "A short prose rule."
+    },
+    {
+      "id": "prose-04",
+      "source": "docs/STYLE.md:1",
+      "class": "c",
+      "summary": "A short prose rule."
+    },
+    {
+      "id": "prose-05",
+      "source": "docs/STYLE.md:1",
+      "class": "c",
+      "summary": "A short prose rule."
+    },
+    {
+      "id": "prose-06",
+      "source": "docs/STYLE.md:1",
+      "class": "c",
+      "summary": "A short prose rule."
+    },
+    {
+      "id": "prose-07",
+      "source": "docs/STYLE.md:1",
+      "class": "c",
+      "summary": "A short prose rule."
+    },
+    {
+      "id": "prose-08",
+      "source": "docs/STYLE.md:1",
+      "class": "c",
+      "summary": "A short prose rule."
+    },
+    {
+      "id": "prose-09",
+      "source": "docs/STYLE.md:1",
+      "class": "c",
+      "summary": "A short prose rule."
+    },
+    {
+      "id": "prose-10",
+      "source": "docs/STYLE.md:1",
+      "class": "c",
+      "summary": "A short prose rule."
+    },
+    {
+      "id": "prose-11",
+      "source": "docs/STYLE.md:1",
+      "class": "c",
+      "summary": "A short prose rule."
+    },
+    {
+      "id": "prose-12",
+      "source": "docs/STYLE.md:1",
+      "class": "c",
+      "summary": "A short prose rule."
+    },
+    {
+      "id": "prose-13",
+      "source": "docs/STYLE.md:1",
+      "class": "c",
+      "summary": "A short prose rule."
+    },
+    {
+      "id": "prose-14",
+      "source": "docs/STYLE.md:1",
+      "class": "c",
+      "summary": "A short prose rule."
+    },
+    {
+      "id": "prose-15",
+      "source": "docs/STYLE.md:1",
+      "class": "c",
+      "summary": "A short prose rule."
+    }
+  ]
+}

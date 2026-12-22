@@ -81,6 +81,8 @@ type Config struct {
 	Telemetry TelemetryConfig
 	// Governance is the governance: block (T-141); zero when absent.
 	Governance GovernanceConfig
+	// Newrepo is the newrepo: section (T-188). An older build ignores it.
+	Newrepo NewrepoConfig
 }
 
 // TelemetryConfig is the telemetry: section (docs/telemetry.md).
@@ -205,7 +207,8 @@ func Parse(data []byte) (*Config, error) {
 			MaxTTLMinutes:           DefaultRelayMaxTTLMinutes,
 			ReleaseOnClose:          true,
 		},
-		Quorum: QuorumConfig{Credits: DefaultQuorumCredits, RoundDays: DefaultQuorumRoundDays},
+		Quorum:  QuorumConfig{Credits: DefaultQuorumCredits, RoundDays: DefaultQuorumRoundDays},
+		Newrepo: defaultNewrepo(),
 	}
 	lines := map[string]int{}
 
@@ -367,6 +370,10 @@ func Parse(data []byte) (*Config, error) {
 	}
 
 	if c.Governance, err = parseGovernance(tree); err != nil {
+		return nil, err
+	}
+
+	if c.Newrepo, err = parseNewrepo(tree); err != nil {
 		return nil, err
 	}
 
@@ -580,4 +587,42 @@ func invalid(line int, key, format string, args ...any) error {
 	}
 	fmt.Fprintf(&b, format, args...)
 	return fmt.Errorf("%w: %s", ErrInvalidConfig, b.String())
+}
+
+// ParseRulesExtra reads the ordered, comma-separated registry paths.
+func ParseRulesExtra(data []byte) ([]string, error) {
+	tree, err := parseTree(data)
+	if err != nil {
+		return nil, err
+	}
+	section := tree["rules"]
+	if section == nil {
+		return nil, nil
+	}
+	if !section.isMapping() {
+		return nil, invalid(section.line, "rules", "must be a mapping")
+	}
+	if n := section.children["extra"]; n != nil {
+		return listValue("rules.extra", n)
+	}
+	return nil, nil
+}
+
+// ParseHookLog returns the optional local audit path.
+func ParseHookLog(data []byte) (string, error) {
+	tree, err := parseTree(data)
+	if err != nil {
+		return "", err
+	}
+	section := tree["hook"]
+	if section == nil {
+		return "", nil
+	}
+	if !section.isMapping() {
+		return "", invalid(section.line, "hook", "must be a mapping")
+	}
+	if n := section.children["log"]; n != nil {
+		return stringValue("hook.log", n)
+	}
+	return "", nil
 }

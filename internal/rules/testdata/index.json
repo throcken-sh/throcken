@@ -1,0 +1,135 @@
+{
+  "_doc": "Fixture index. Files under valid must produce no problems when run with no source root and no exec root, so the source line rule (V04) and the exec path rule (V13) are skipped for them. Each file under invalid must produce exactly the listed problems, each written as the code, a space, then the rule, check or clause id it names (V00, V14 and V15 carry no id; V03 also carries the missing key after the id). templates maps a fixture to the launch template its clause links resolve against; a fixture with no entry is run with no template and no clause rules (V09 to V12 skipped). source_root_files run the V04 rule against a 10 line file the harness supplies as docs/POLICY.md. exec_root_files run the V13 rule against an empty directory.",
+  "valid": [
+    "valid/minimal.json",
+    "valid/full.json",
+    "valid/legacy-shaped.json",
+    "valid/prose-at-default-cap.json"
+  ],
+  "source_root_files": [
+    "invalid/v04-source-line-past-end.json"
+  ],
+  "exec_root_files": [
+    "invalid/v13-missing-exec-path.json"
+  ],
+  "invalid": {
+    "invalid/v00-wrong-version.json": [
+      "V00"
+    ],
+    "invalid/v01-duplicate-id.json": [
+      "V01 r-a"
+    ],
+    "invalid/v01-missing-id.json": [
+      "V01 <missing>"
+    ],
+    "invalid/v02-bad-class.json": [
+      "V02 r-x"
+    ],
+    "invalid/v03-missing-reason.json": [
+      "V03 r-d reason"
+    ],
+    "invalid/v03-missing-source.json": [
+      "V03 r-c source"
+    ],
+    "invalid/v03-missing-summary.json": [
+      "V03 r-c summary"
+    ],
+    "invalid/v04-source-line-past-end.json": [
+      "V04 r-c"
+    ],
+    "invalid/v05-unknown-check.json": [
+      "V05 r-a"
+    ],
+    "invalid/v06-bad-status.json": [
+      "V06 r-a"
+    ],
+    "invalid/v07-enforced-without-impl.json": [
+      "V07 r-a"
+    ],
+    "invalid/v08-proposed-with-impl.json": [
+      "V08 r-a"
+    ],
+    "invalid/v09-unknown-clause.json": [
+      "V09 r-b"
+    ],
+    "invalid/v10-clause-names-other-rule.json": [
+      "V10 r-b",
+      "V11 scope"
+    ],
+    "invalid/v11-clause-rule-missing.json": [
+      "V11 scope"
+    ],
+    "invalid/v12-clause-rule-not-class-b.json": [
+      "V12 scope"
+    ],
+    "invalid/v13-missing-exec-path.json": [
+      "V13 gone"
+    ],
+    "invalid/v14-too-many-prose.json": [
+      "V14"
+    ],
+    "invalid/v15-moved-gap.json": [
+      "V15"
+    ],
+    "invalid/v16-unknown-impl-scheme.json": [
+      "V16 c3"
+    ],
+    "invalid/v14-default-cap-16.json": [
+      "V14"
+    ],
+    "invalid/v17-bad-id-form.json": [
+      "V17 Bad_ID"
+    ]
+  },
+  "templates": {
+    "valid/full.json": "valid/launch-template.json",
+    "valid/legacy-shaped.json": "valid/launch-template-legacy.json",
+    "invalid/v09-unknown-clause.json": "valid/launch-template-scope.json",
+    "invalid/v10-clause-names-other-rule.json": "valid/launch-template-orphan.json",
+    "invalid/v11-clause-rule-missing.json": "valid/launch-template-scope.json",
+    "invalid/v12-clause-rule-not-class-b.json": "valid/launch-template-scope.json"
+  },
+  "layers": {
+    "_doc": "Merge base then extra in order. ok must produce merged-ok.json (checks map and rules in first-seen order). Each error file must fail with the listed problems. A check that is null in an earlier layer may be filled in by a later one (the proposed rule gets its implementation); a check with an implementation may not be replaced. limits: the effective cap is the lowest max_prose across layers, so the extra layer cannot raise the base cap; the merged registry has two class c rules against a cap of 1 and reports V14.",
+    "base": "layers/base.json",
+    "ok": {
+      "extra": "layers/extra-ok.json",
+      "merged": "layers/merged-ok.json"
+    },
+    "errors": {
+      "layers/extra-downgrade.json": [
+        "L01 rule-one"
+      ],
+      "layers/extra-reclass.json": [
+        "L02 rule-one"
+      ],
+      "layers/extra-replace-check.json": [
+        "L03 hook-a"
+      ]
+    },
+    "limits": {
+      "base": "layers/limits-base.json",
+      "extra": "layers/limits-extra.json",
+      "effective_max_prose": 1,
+      "problems": [
+        "V14"
+      ]
+    }
+  },
+  "loader": {
+    "_doc": "Loader errors, not coded problems. The loader reports each as E01 or E02 with the JSON path (<root> for the top level), skips only the value that has the wrong type, and still reports coded problems for everything else. A file that is not JSON (truncated.txt) is E01 and nothing else can be reported for it.",
+    "loader/truncated.txt": [
+      "E01"
+    ],
+    "loader/top-level-array.json": [
+      "E02 <root>"
+    ],
+    "loader/wrong-type-rules.json": [
+      "E02 rules"
+    ],
+    "loader/wrong-type-field.json": [
+      "E02 rules[1].summary",
+      "V03 r-c summary"
+    ]
+  }
+}

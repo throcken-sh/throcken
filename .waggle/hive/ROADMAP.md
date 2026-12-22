@@ -141,4 +141,30 @@ T-174 · Follow the throcken-sh/throcken rename: module path, install script, li
 T-175 · Rename the command to throcken with a waggle shim for one release · M · proposed, after T-174 · rebrand · product
 T-176 · Rename .waggle/ to .throcken/ with a migrate command · M · proposed, after T-175 · rebrand · product
 T-177 · Rename claim refs, trailers, approve comment and check name, old names read for one release · M · proposed, after T-176 · rebrand · gate
+
+### Throcken Harness package (the Head Keeper, Orca item 362, event e20254; design in docs/rfc-notes/harness-package.md)
+
+Milestone 1 moves the generic part of the l19-hq Harness into the CLI: the rules registry, the launch lint, the hook that blocks a launch and the new-repo checks. l19-hq keeps working throughout and switches only after parity against a frozen Python baseline (design note section 8). Milestone 2, the router, is a separate milestone and starts only after milestone 1 has shipped and adoption is complete (T-195 and T-196). l19-hq PR 294 merged at 87cc1011; PR 295 is still open. Rows are in build order; each is exactly one PR.
+
+T-178 · Rules registry spec: JSON schema, layers, and sanitized conformance fixtures (spec at internal/rules/SPEC.md) · S · merged (#482, d54540f7) · harness rules · docs
+T-179 · `internal/rules`: load, merge layers, validate (no CLI yet) · M · merged (#484, e3a7af7f) · harness rules · product
+T-180 · `waggle rules list`, `check`, `summary` and `explain` · S · merged (#486, 3fbfbae1) · harness rules · product
+T-181 · Scaffold templates run `waggle rules check` in the gate · S · merged (#490, 152c462d) · harness rules · product
+T-182 · `waggle rules add` with validation and diff output · S · merged (#491, 28c3154d) · harness rules · product
+T-183 · `internal/hook`: shell command parser and deny matching, built from copied l19-hq fixtures first · M · merged (#493, e054d971) · harness hook · product
+T-184 · `waggle hook pretooluse` and the bypass log · S · merged (#498, 13bb39fb) · harness hook · product
+T-185 · `waggle hook audit` and `hook install` snippet · S · merged (#502, 2775011e) · harness hook · product
+T-186 · Launch template and `waggle launch lint` · M · merged (#494, 770479ad) · harness launch · product
+T-187 · `waggle dispatch` runs the launch lint before it claims · S · merged (#497, fdeaac1e) · harness launch · product
+T-188 · `waggle newrepo check`, the `newrepo:` config section and the `gate` check · M · merged (#495, 02fa66fc) · harness newrepo · product
+T-189 · `newrepo` check `config-drift` · S · merged (#500, da7fa6ff) · harness newrepo · product
+T-190 · `newrepo` check `mobile-history` with platform params and skip-when-absent · M · merged (#503, 320effd2) · harness newrepo · product
+T-191 · `newrepo` check `keyboard-done` with platform params and skip-when-absent · S · merged (#505, 98700a50) · harness newrepo · product
+T-192 · l19-hq: tag the Python baseline, with `harness/newrepo.py` in the tag, and add parity CI for rules, hook and launch lint, run against the tag, not the working tree (l19-hq repo, tracked here) · M · merged (l19-hq #317, 6ca2ecdb, tag harness-baseline-1) · harness adoption · ops
+T-193 · l19-hq: parity CI for the new-repo checks against the same baseline tag (l19-hq repo, tracked here) · S · proposed, after T-189, T-190, T-191 and T-192 · harness adoption · ops
+T-194 · l19-hq: swap the Python entry points to wrappers and the hook settings to `waggle hook pretooluse`, with a rollback test; parity keeps running against the tag; routing stays (l19-hq repo, tracked here) · M · proposed, after T-193 and one green release window · harness adoption · ops
+T-195 · l19-hq: delete the Python and retire the baseline tag and parity step, one release after T-194 (l19-hq repo, tracked here) · S · proposed, after T-194 and one release · harness adoption · ops
+T-196 · Harness user guide and release notes: layers, private overlay, preset files. Also document `newrepo.keyboard_done` (`enabled`, and `platforms` as web, ios or android, empty meaning all, a platform left out is skipped), that keyboard-done is a static check so PASS means the Done or action key and a test of it exist and not that anyone observed them, that `--release` does not change it, and that a file named like `.tsx` is no longer read as a source (also applies to mobile-history) · S · ready (T-191 merged, #505) · harness docs · docs
+T-197 · Router design note: subscription registry, meters over `internal/usage`, pacing over `internal/pace`, `waggle route`, and the dependent rows · S · proposed, after T-195 and T-196 · harness router · design
+T-198 · Router subscription registry schema and loader (the one row decided now; T-197 defines the rest) · S · proposed, after T-197 · harness router · product
 T-199 · Throcken site and docs: the Harness and the rules, hero "Agents forget. Throcken remembers." · M · in progress, homepage after T-169 · rebrand · docs

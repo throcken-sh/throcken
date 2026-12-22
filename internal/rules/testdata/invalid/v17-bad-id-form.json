@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "Bad_ID",
+      "source": "s",
+      "class": "c",
+      "summary": "s"
+    }
+  ]
+}

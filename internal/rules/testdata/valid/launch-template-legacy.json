@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "clauses": [
+    {
+      "id": "section",
+      "rule": "one-section",
+      "text": "Touch one section only.",
+      "require": "section"
+    },
+    {
+      "id": "review",
+      "rule": "second-pair-of-eyes",
+      "text": "A second person reads the page before publish.",
+      "require": "review"
+    }
+  ]
+}

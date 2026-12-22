@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/throcken-sh/throcken/main/internal/rules/rules.schema.json",
+  "title": "Waggle rules registry, version 1",
+  "description": "Structural shape only. Cross-reference checks (check and clause links, source line numbers, prose cap, moved ranks) are in internal/rules/SPEC.md section 6 and are not expressible here. The loader does not run this schema; it is for editors, and coded problems are what rules check reports.",
+  "type": "object",
+  "required": ["version", "rules"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "_doc": {"type": "string"},
+    "version": {"const": 1},
+    "limits": {
+      "type": "object",
+      "properties": {"max_prose": {"type": "integer", "minimum": 0}},
+      "additionalProperties": true
+    },
+    "sources": {"type": "array", "items": {"$ref": "#/$defs/source"}},
+    "checks": {"type": "object", "additionalProperties": {"$ref": "#/$defs/check"}},
+    "rules": {"type": "array", "items": {"$ref": "#/$defs/rule"}}
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 80},
+    "source": {
+      "type": "object",
+      "required": ["path", "status"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "status": {"enum": ["mapped", "unread"]},
+        "note": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "check": {
+      "type": "object",
+      "required": ["impl"],
+      "properties": {
+        "impl": {"oneOf": [{"type": "null"}, {"type": "string", "minLength": 1}]},
+        "note": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "rule": {
+      "type": "object",
+      "required": ["id", "class", "source"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "class": {"enum": ["a", "b", "c", "d"]},
+        "source": {"type": "string", "minLength": 1},
+        "summary": {"type": "string", "minLength": 1},
+        "reason": {"type": "string", "minLength": 1},
+        "check": {"type": "string", "minLength": 1},
+        "status": {"enum": ["enforced", "drafted", "proposed"]},
+        "clause": {"type": "string", "minLength": 1},
+        "moved": {"type": "integer", "minimum": 1}
+      },
+      "additionalProperties": true,
+      "allOf": [
+        {"if": {"properties": {"class": {"const": "a"}}}, "then": {"required": ["summary", "check", "status"]}},
+        {"if": {"properties": {"class": {"const": "b"}}}, "then": {"required": ["summary", "clause"]}},
+        {"if": {"properties": {"class": {"const": "c"}}}, "then": {"required": ["summary"]}},
+        {"if": {"properties": {"class": {"const": "d"}}}, "then": {"required": ["reason"]}}
+      ]
+    }
+  }
+}

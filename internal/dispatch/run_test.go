@@ -408,3 +408,52 @@ func TestOffBranchReturnsBranchPoint(t *testing.T) {
 		t.Fatalf("behind branch: %q %v, want %q", got, err, oldBase)
 	}
 }
+
+func TestRunLaunchLint(t *testing.T) {
+	const template = `{"hosts":["local"],"clauses":[{"id":"verify","rule":"checks","text":"Verify item {item}.","require":"Verify","kinds":["build"]}]}`
+	const header = "Item 23. Repo repo. Worktree new-child. Host local. Kind build.\n\n"
+	const rules = "\n\nStanding rules:\n- Verify item 23.\n"
+	for _, tc := range []struct {
+		name, tpl, brief string
+		code             int
+		findings         []string
+		warn             bool
+	}{
+		{"clean", template, header + "Test the updated command." + rules, 0, nil, false},
+		{"warning", template, header + "Update the command." + rules, 0, nil, true},
+		{"blocked", template, header + "Short", ExitFailed, []string{"task-text:", "clause-missing: verify (rule checks)"}, false},
+		{"mixed", template, header + "Update the command.", ExitFailed, []string{"clause-missing:", "portable-jobs:"}, false},
+		{"bad header", template, "Test the updated command." + rules, ExitFailed, []string{"brief header"}, false},
+		{"bad template", "{", header + "Test the updated command." + rules, ExitEnv, []string{"launch-template.json"}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newFixture(t, false, false)
+			const name = ".waggle/control/launch-template.json"
+			write(t, f.real, name, tc.tpl)
+			write(t, f.real, ".waggle/hive/tasks/T-023.md", tc.brief)
+			f.git("add", ".waggle")
+			f.git("commit", "-qm", "configure launch lint")
+			// An uncommitted template must neither enable nor disable a check.
+			write(t, f.real, name, "{}")
+			res, err := f.run(okScenario)
+			if ExitCode(err) != tc.code {
+				t.Fatalf("wanted exit %d, got %v", tc.code, err)
+			}
+			claim := f.git("for-each-ref", "--format=%(refname)", "refs/waggle/claims")
+			if tc.code != 0 {
+				for _, finding := range tc.findings {
+					if !strings.Contains(err.Error(), finding) {
+						t.Errorf("missing %q in %v", finding, err)
+					}
+				}
+				if claim != "" || res.RunDir != "" || f.git("branch", "--list", "t-023") != "" {
+					t.Fatalf("refused dispatch left claim %q or started work: %+v", claim, res)
+				}
+				return
+			}
+			if claim == "" || res.End != "done" || strings.Contains(strings.Join(res.Warnings, "\n"), "portable-jobs:") != tc.warn {
+				t.Fatalf("claim %q, end %q, warnings %v", claim, res.End, res.Warnings)
+			}
+		})
+	}
+}

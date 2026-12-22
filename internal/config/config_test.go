@@ -98,6 +98,7 @@ func TestDefaults(t *testing.T) {
 		Gate:    GateConfig{Mode: "guard"},
 		Relay:   RelayConfig{MaxActiveClaimsPerLogin: 2, MaxTTLMinutes: 1440, ReleaseOnClose: true},
 		Quorum:  QuorumConfig{Credits: 100, RoundDays: 14},
+		Newrepo: NewrepoConfig{Enforce: true, Gate: NewrepoGateConfig{Enabled: true}, Drift: NewrepoDriftConfig{Enabled: true}, History: NewrepoHistoryConfig{Enabled: true}, Keyboard: NewrepoKeyboardConfig{Enabled: true}},
 	}
 	if !reflect.DeepEqual(c, want) {
 		t.Fatalf("got %+v, want %+v", *c, *want)

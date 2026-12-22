@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "checks": {
+    "c1": {
+      "impl": "builtin:x"
+    },
+    "c2": {
+      "impl": null
+    },
+    "c3": {
+      "impl": "magic:thing"
+    }
+  },
+  "rules": [
+    {
+      "id": "r-a",
+      "source": "docs/POLICY.md:1",
+      "class": "a",
+      "check": "c1",
+      "status": "enforced",
+      "summary": "s"
+    }
+  ]
+}
