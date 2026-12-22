@@ -56,7 +56,7 @@ T-123: path is outside the claim directories
 
 It checks each commit, so a later commit that reverts the stray edit does not hide it. A pull request from a branch the claim does not list fails too, with `claim does not name this pull request's branch`, and a commit that names no task fails closed.
 
-Some paths fail no matter what the claim says. Workflows under `.github/workflows/`, `.gitlab-ci.yml`, `.devcontainer/`, Throcken's own `.waggle/` config, and Go's `go.mod`, `go.sum` and `vendor/` are hardcoded control paths. No claim can lease them and no approval passes them; only an admin merge does, or, on `main` but not in a release yet, the project owner's SSH signature on the pull request's head commit.
+Some paths fail no matter what the claim says. Workflows under `.github/workflows/`, `.gitlab-ci.yml`, `.devcontainer/`, Throcken's own `.waggle/` config, and Go's `go.mod`, `go.sum` and `vendor/` are hardcoded control paths. No claim can lease them and no approval passes them; only an admin merge does, or the project owner's SSH signature on the pull request's head commit.
 
 If you run workers through `waggle dispatch`, it also checks the worker's changes against the claim when the run ends, so you hear about a stray edit early. Then you choose: widen the claim if the task needs it, or have the agent back the change out.
 
@@ -68,7 +68,7 @@ GitHub does not let you approve your own pull request, so an approver who opened
 
 The first login in `gate.approvers` is the project owner. Only the project owner's approval passes a change under `.waggle/hive/`, the shared files that steer every later agent. The gate reads both lists from the base branch, so a pull request cannot add its author as an approver.
 
-An approval never passes the hardcoded control paths above. Those need an admin merge, on purpose. On `main`, not in a release yet, the project owner can pass them instead by signing the pull request's head commit with an SSH key listed in `.waggle/control/allowed_signers` on the base branch. The full rules are in [Approvers](/docs/gate/#6-approvers).
+An approval never passes the hardcoded control paths above. Those need an admin merge, on purpose. The project owner can pass them instead by signing the pull request's head commit with an SSH key listed in `.waggle/control/allowed_signers` on the base branch. The full rules are in [Approvers](/docs/gate/#6-approvers).
 
 ## Does it work with Claude Code and other agents?
 
@@ -88,7 +88,7 @@ Outside contributors, including anyone opening a pull request from a fork, canno
 
 ## What are Reputation and Quorum?
 
-Both are on `main` but not in a release yet, so the install script does not get them; build from source to try them. They are the other half of the vision, and they build on the gate's records.
+Both are in the current release. They are the other half of the vision, and they build on the gate's records.
 
 - **[Reputation](/docs/nectar/)** comes from merged work that survives 30 days on `main` without a revert. `waggle nectar` scores it from the merge history and the release records written when claims are given back. Anyone with a clone gets the same number.
 - **[Quorum](/docs/quorum/)** is weighted voting on what gets picked up next. `waggle vote` casts a signed ballot, and each voter's weight is the square root of their reputation. The project owner can veto the result with `waggle quorum veto`.

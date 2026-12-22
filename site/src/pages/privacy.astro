@@ -19,9 +19,10 @@ const description = 'What throcken.dev counts, what it does not, and how to opt 
     <Analytics />
   </head>
   <body class="lp">
+    <a class="lp-skip" href="#main">Skip to content</a>
     <div class="lp-wrap">
       <LandingNav />
-      <main class="lp-prose">
+      <main id="main" class="lp-prose">
         <h1>Privacy</h1>
         <p>
           This site counts visits so we can tell which pages people read. It uses PostHog (PostHog Inc., US), set up so
@@ -59,7 +60,10 @@ const description = 'What throcken.dev counts, what it does not, and how to opt 
       </main>
     </div>
     <footer class="lp-wrap lp-foot">
-      <p><a href="/">Throcken</a>, <a href="/docs/">Docs</a></p>
+      <nav aria-label="Footer">
+        <a href="/">Throcken</a>
+        <a href="/docs/">Docs</a>
+      </nav>
       <p>Copyright 2026 Level 19 Ventures, LLC.</p>
     </footer>
   </body>
