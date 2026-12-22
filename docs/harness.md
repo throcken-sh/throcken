@@ -114,7 +114,7 @@ rules:
   template: config/launch-template.json
 ```
 
-`rules.path` is the project registry and `rules.template` is the launch template that `rules check` and `launch lint` read. Both are paths inside the repository. A file named this way must exist, and `--template` on `launch lint` still overrides `rules.template`.
+`rules.path` is the project registry and `rules.template` is the launch template that `rules check` and `launch lint` read. Both are paths inside the repository, and a link in the path is followed before that is checked, so a file or folder that links outside the repository is refused. `rules check`, `hook`, `launch lint`, the scaffolded gate and `dispatch` all read them the same way. A file named this way must exist (the hook included, and also when the path is the default location), and `--template` on `launch lint` still overrides `rules.template`.
 
 ### Adding a rule
 
@@ -288,7 +288,7 @@ The demo has no gate entry (a `scripts/gate/run.*` file or an npm `gate` script)
 
 A desktop app has no mobile history and no on-screen keyboard, so `mobile-history` and `keyboard-done` report `NA` for it. The checks decide it from the repo: a dependency on `electron`, `electron-builder`, `electron-vite`, `@tauri-apps/api` or `@tauri-apps/cli`, or a `src-tauri` directory, with no `ios/` or `android/` shell. Set `newrepo.desktop: true` to say it is one, or `false` to run the checks anyway.
 
-Both checks read every folder by default, so a mockup page with a text input under `design/` is reported. A check that quietly skipped a real page would be worse than a false alarm, so nothing is left out unless you say so. `newrepo.exclude` names top-level folders the two checks do not read as source, as a comma-separated string:
+Both checks read every folder by default, except the ones that hold dependencies and build output (`node_modules`, `.git`, `dist`, `build` and `.next`, at any depth). A mockup page with a text input under `design/` is reported. A check that quietly skipped a real page would be worse than a false alarm, so no other folder is left out unless you say so. `newrepo.exclude` names folders, as paths from the repo root, that the two checks do not read as source, as a comma-separated string:
 
 ```text
 newrepo:

@@ -3,6 +3,7 @@
 package main
 
 import (
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -80,5 +81,96 @@ func TestHookReadsConfiguredRegistry(t *testing.T) {
 	hookFile(t, filepath.Join(root, layout.Config), "version: 1\nrules:\n  path: conf/rules.json\n")
 	if got := hookRequest(t, root, `{"tool_name":"Bash","tool_input":{"command":"git push --force origin main"}}`); !strings.HasPrefix(got, "[no-force-push]") {
 		t.Fatalf("the hook ignored rules.path: %q", got)
+	}
+}
+
+// A link that leaves the repository is refused whether it is the file or one
+// of its folders, for both settings, and a link that stays inside is followed.
+func TestConfiguredPathsResolveLinks(t *testing.T) {
+	outside := t.TempDir()
+	writeRuleFile(t, outside, "rules.json", `{"version":1,"rules":[]}`)
+	writeRuleFile(t, outside, "template.json", `{"version":1,"clauses":[]}`)
+	for _, setting := range []string{"path", "template"} {
+		for _, shape := range []string{"file", "folder", "chain"} {
+			root := t.TempDir()
+			target := "rules.json"
+			if setting == "template" {
+				target = "template.json"
+			}
+			rel := "conf/" + target
+			switch shape {
+			case "file":
+				if err := os.MkdirAll(filepath.Join(root, "conf"), 0o755); err != nil {
+					t.Fatal(err)
+				}
+				mustLink(t, filepath.Join(outside, target), filepath.Join(root, rel))
+			case "folder":
+				mustLink(t, outside, filepath.Join(root, "conf"))
+			case "chain":
+				if err := os.MkdirAll(filepath.Join(root, "conf"), 0o755); err != nil {
+					t.Fatal(err)
+				}
+				mustLink(t, filepath.Join(outside, target), filepath.Join(root, "hop"))
+				mustLink(t, filepath.Join(root, "hop"), filepath.Join(root, rel))
+			}
+			writeRuleFile(t, root, layout.Config, "version: 1\nrules:\n  "+setting+": "+rel+"\n")
+			if setting == "template" {
+				ruleFixture(t, root, projectRules, "valid/minimal.json")
+			}
+			name := setting + "/" + shape
+			if got := rulesCLI(t, root, "", 2, "check"); !strings.Contains(got, "outside the repository") {
+				t.Fatalf("%s: %q", name, got)
+			}
+			if setting == "path" {
+				got := hookRequest(t, root, `{"tool_name":"Bash","tool_input":{"command":"git status"}}`)
+				if !strings.HasPrefix(got, "[hook-error]") {
+					t.Fatalf("%s: the hook must refuse a registry outside the repository: %q", name, got)
+				}
+			}
+		}
+	}
+
+	// A link inside the repository is fine.
+	root := t.TempDir()
+	writeRuleFile(t, root, "real/rules.json", `{"version":1,"rules":[]}`)
+	mustLink(t, filepath.Join(root, "real"), filepath.Join(root, "conf"))
+	writeRuleFile(t, root, layout.Config, "version: 1\nrules:\n  path: conf/rules.json\n")
+	if got := rulesCLI(t, root, "", 0, "check"); got != "" {
+		t.Fatal(got)
+	}
+}
+
+func mustLink(t *testing.T, target, link string) {
+	t.Helper()
+	if err := os.Symlink(target, link); err != nil {
+		t.Skipf("no symlinks here: %v", err)
+	}
+}
+
+// Every reader treats a configured file that is missing as an error. Naming the
+// default location in the config does not make it optional.
+func TestMissingConfiguredFilesFail(t *testing.T) {
+	root := t.TempDir()
+	writeRuleFile(t, root, layout.Config, "version: 1\nrules:\n  path: conf/rules.json\n")
+	got := hookRequest(t, root, `{"tool_name":"Bash","tool_input":{"command":"git status"}}`)
+	if !strings.HasPrefix(got, "[hook-error]") {
+		t.Fatalf("the hook allowed a command with no registry: %q", got)
+	}
+
+	for _, name := range []string{"rules.json", "launch-template.json"} {
+		root := t.TempDir()
+		setting := "path"
+		if name == "launch-template.json" {
+			setting = "template"
+			ruleFixture(t, root, projectRules, "valid/minimal.json")
+		}
+		// Implicit default: optional, the check passes or skips.
+		if setting == "template" {
+			rulesCLI(t, root, "", 0, "check")
+		}
+		writeRuleFile(t, root, layout.Config, "version: 1\nrules:\n  "+setting+": .waggle/control/"+name+"\n")
+		if got := rulesCLI(t, root, "", 2, "check"); !strings.Contains(got, "E01") {
+			t.Fatalf("explicit %s: %q", name, got)
+		}
 	}
 }

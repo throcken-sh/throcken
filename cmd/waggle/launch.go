@@ -94,7 +94,7 @@ func runLaunch(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 	tplFile := *templatePath
 	if tplFile == "" {
-		tplFile, err = templateFile(root)
+		tplFile, _, err = templateFile(root)
 		if err != nil {
 			fmt.Fprintln(stderr, err)
 			return exitUsage
@@ -126,6 +126,13 @@ func runLaunch(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 	if *local == "" {
 		*local = *host
+	}
+	if !headerOK {
+		fmt.Fprintln(stdout, "brief has no header: expected a first line like \"Item N. Repo R. Worktree W. Host H. Kind K.\" (a tag line may come first)")
+		if *asJSON {
+			fmt.Fprintln(stderr, "brief has no header")
+		}
+		return 1
 	}
 	if *repo == "" || *worktree == "" || *host == "" {
 		fmt.Fprintln(stderr, "launch lint needs --repo, --worktree and --host, or a brief header that names them")

@@ -27,3 +27,15 @@ func TestLaunchLintAcceptsMarkerLine(t *testing.T) {
 		t.Fatalf("exit %d: %s", code, got)
 	}
 }
+
+// Prose with no header is not a brief, even when every flag is given.
+func TestLaunchLintNeedsHeader(t *testing.T) {
+	root := t.TempDir()
+	writeRuleFile(t, root, "template.json", `{"version":1,"hosts":["laptop"],"clauses":[]}`)
+	writeRuleFile(t, root, "prose.md", "Please add a retry to the sync job and check that the tests pass.\n")
+	var out, errb strings.Builder
+	code := runMain([]string{"launch", "lint", "--kind", "build", "--item", "5", "--repo", "acme/site", "--worktree", "current", "--host", "laptop", "--brief", root + "/prose.md", "--template", root + "/template.json", "--repo-root", root}, nil, &out, &errb, func(string) string { return "" })
+	if code == 0 || !strings.Contains(out.String(), "no header") {
+		t.Fatalf("exit %d: %s%s", code, out.String(), errb.String())
+	}
+}

@@ -151,22 +151,29 @@ func ruleOptions(root, env string) (rules.Options, error) {
 	if err != nil && !os.IsNotExist(err) {
 		return rules.Options{}, err
 	}
-	return ruleOptionsFromData(root, env, data)
+	opts, _, err := ruleOptionsFromData(root, env, data)
+	return opts, err
 }
 
-func ruleOptionsFromData(root, env string, data []byte) (rules.Options, error) {
+// ruleOptionsFromData also reports whether the project registry was named by
+// rules.path, as opposed to being the implicit default file.
+func ruleOptionsFromData(root, env string, data []byte) (rules.Options, bool, error) {
 	dir := filepath.Join(root, layout.ControlDir)
 	opts := rules.Options{Project: filepath.Join(dir, "rules.json"), SourceRoot: root, ExecRoot: root, EnvExtra: filepath.SplitList(env)}
 	files, err := config.ParseRulesFiles(data)
 	if err != nil {
-		return opts, fmt.Errorf("%s: %w", layout.Config, err)
+		return opts, false, fmt.Errorf("%s: %w", layout.Config, err)
 	}
+	rel := filepath.ToSlash(filepath.Join(layout.ControlDir, "rules.json"))
 	if files.Path != "" {
-		opts.Project = filepath.Join(root, filepath.FromSlash(files.Path))
+		rel = files.Path
+	}
+	if opts.Project, err = config.ResolveInRepo(root, rel); err != nil {
+		return opts, false, fmt.Errorf("%s: rules.path: %w", layout.Config, err)
 	}
 	extra, err := config.ParseRulesExtra(data)
 	if err != nil {
-		return opts, fmt.Errorf("%s: %w", layout.Config, err)
+		return opts, false, fmt.Errorf("%s: %w", layout.Config, err)
 	}
 	opts.Extra = extra
 	for _, paths := range [][]string{opts.Extra, opts.EnvExtra} {
@@ -176,7 +183,7 @@ func ruleOptionsFromData(root, env string, data []byte) (rules.Options, error) {
 			}
 		}
 	}
-	return opts, nil
+	return opts, files.Path != "", nil
 }
 
 // registryConfigured reports whether the project has a rules registry: the
@@ -201,35 +208,40 @@ func registryConfigured(root string) (bool, error) {
 	return files.Path != "" || files.Template != "", nil
 }
 
-// templateFile is the launch template path: rules.template in the config, else
-// the default under .waggle/control/.
-func templateFile(root string) (string, error) {
-	file := filepath.Join(root, layout.ControlDir, "launch-template.json")
+// templateFile is the launch template path and whether the config named it:
+// rules.template in the config, else the default under .waggle/control/. The
+// path has its links resolved and must stay inside the repository.
+func templateFile(root string) (string, bool, error) {
+	rel := filepath.ToSlash(filepath.Join(layout.ControlDir, "launch-template.json"))
+	explicit := false
 	data, err := os.ReadFile(filepath.Join(root, layout.Config))
-	if os.IsNotExist(err) {
-		return file, nil
+	if err != nil && !os.IsNotExist(err) {
+		return "", false, err
 	}
+	if err == nil {
+		files, err := config.ParseRulesFiles(data)
+		if err != nil {
+			return "", false, fmt.Errorf("%s: %w", layout.Config, err)
+		}
+		if files.Template != "" {
+			rel, explicit = files.Template, true
+		}
+	}
+	file, err := config.ResolveInRepo(root, rel)
 	if err != nil {
-		return "", err
+		return "", false, fmt.Errorf("%s: rules.template: %w", layout.Config, err)
 	}
-	files, err := config.ParseRulesFiles(data)
-	if err != nil {
-		return "", fmt.Errorf("%s: %w", layout.Config, err)
-	}
-	if files.Template != "" {
-		file = filepath.Join(root, filepath.FromSlash(files.Template))
-	}
-	return file, nil
+	return file, explicit, nil
 }
 
 // A missing default template disables clause checks until the project supplies
-// one. A template named in the config must exist.
+// one. A template named in the config must exist, even when it names the
+// default path.
 func loadRuleTemplate(root string) (*rules.Template, []rules.Finding) {
-	file, err := templateFile(root)
+	file, configured, err := templateFile(root)
 	if err != nil {
 		return nil, []rules.Finding{{Code: "E01", File: filepath.Join(root, layout.Config), Path: "<root>", Message: err.Error()}}
 	}
-	configured := file != filepath.Join(root, layout.ControlDir, "launch-template.json")
 	data, err := os.ReadFile(file)
 	if os.IsNotExist(err) && !configured {
 		return nil, nil

@@ -53,3 +53,34 @@ func TestRunLaunchLintConfiguredTemplate(t *testing.T) {
 		})
 	}
 }
+
+// A template that is a link in the committed tree is not followed: dispatch
+// reads blobs, and a link could point anywhere on the machine that runs it.
+func TestRunLaunchLintConfiguredTemplateLink(t *testing.T) {
+	for _, linkDir := range []bool{false, true} {
+		f := newFixture(t, false, false)
+		outside := t.TempDir()
+		write(t, outside, "t.json", `{"hosts":["local"],"clauses":[]}`)
+		existing, err := os.ReadFile(filepath.Join(f.real, ".waggle/control/config.yaml"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		write(t, f.real, ".waggle/control/config.yaml", string(existing)+"\nrules:\n  template: conf/t.json\n")
+		if linkDir {
+			if err := os.Symlink(outside, filepath.Join(f.real, "conf")); err != nil {
+				t.Fatal(err)
+			}
+		} else {
+			write(t, f.real, "conf/keep", "x")
+			if err := os.Symlink(filepath.Join(outside, "t.json"), filepath.Join(f.real, "conf/t.json")); err != nil {
+				t.Fatal(err)
+			}
+		}
+		write(t, f.real, ".waggle/hive/tasks/T-023.md", "Item 23. Repo repo. Worktree new-child. Host local. Kind build.\n\nTest the updated command.\n")
+		f.git("add", "-A")
+		f.git("commit", "-qm", "link the template")
+		if _, err := f.run(okScenario); ExitCode(err) != ExitEnv {
+			t.Fatalf("linkDir=%v: wanted exit %d, got %v", linkDir, ExitEnv, err)
+		}
+	}
+}

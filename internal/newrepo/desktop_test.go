@@ -103,3 +103,25 @@ func TestExcludeAddsDirectories(t *testing.T) {
 		t.Fatalf("with exclude: %+v", got)
 	}
 }
+
+// Build output folders are always skipped, and that is the only default: a page
+// under build/ is not read, while a page under any other folder is read until
+// the config excludes it.
+func TestBuildFoldersAreAlwaysSkipped(t *testing.T) {
+	root := t.TempDir()
+	write(t, root, "package.json", `{"dependencies":{"react":"1"}}`)
+	write(t, root, "build/page.html", `<input name="a" />`)
+	if got := keyboardOnly(t, root, DefaultConfig()); got.Status != "NA" {
+		t.Fatalf("build/ is skipped: %+v", got)
+	}
+	write(t, root, "site/page.html", `<input name="a" />`)
+	got := keyboardOnly(t, root, DefaultConfig())
+	if got.Status != "FAIL" || !strings.Contains(got.Detail, "site/page.html") || strings.Contains(got.Detail, "build/") {
+		t.Fatalf("site/ is read, build/ is not: %+v", got)
+	}
+	cfg := DefaultConfig()
+	cfg.Exclude = []string{"site"}
+	if got := keyboardOnly(t, root, cfg); got.Status != "NA" {
+		t.Fatalf("site/ excluded: %+v", got)
+	}
+}
