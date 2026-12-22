@@ -3,6 +3,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -21,11 +22,12 @@ import (
 const rulesUsage = `Usage: waggle rules <command> [--repo <dir>]
   list [--class a|b|c|d] [--json]  Show rules in merge order
   add [--layer project|<extra-path>] [--dry-run] (--file <rule.json> | --id <id> ...)
-  check [--if-configured] [--base <rev>]
+  check [--if-configured] [--base <rev> [--head <rev>]]
                                    Validate rules (0 clean, 1 problems, 2 cannot load);
                                    --if-configured exits 0 when the project names no registry;
                                    --base takes rules.path and rules.template from <rev>, so a
-                                   change cannot drop the registry the base requires
+                                   change cannot drop the registry the base requires; a change
+                                   to those settings fails unless the Head Keeper signed --head
   summary                          Count layers, classes and statuses and list unread sources
   explain <id>                     Show a rule's origin and how it applies
 
@@ -45,7 +47,7 @@ func runRules(args []string, out, errOut io.Writer, getenv func(string) string) 
 	var add ruleAdd
 	var class string
 	var asJSON, ifConfigured bool
-	var base string
+	var base, headRev string
 	want := 0
 	switch cmd {
 	case "help", "--help", "-h":
@@ -58,6 +60,7 @@ func runRules(args []string, out, errOut io.Writer, getenv func(string) string) 
 		add.flags(fs)
 	case "check":
 		fs.BoolVar(&ifConfigured, "if-configured", false, "exit 0 when the project names no registry")
+		fs.StringVar(&headRev, "head", "", "with --base, the commit under review, for the Head Keeper signature check")
 		fs.StringVar(&base, "base", "", "revision whose rules.path and rules.template decide what is checked")
 	case "summary":
 	case "explain":
@@ -86,9 +89,11 @@ func runRules(args []string, out, errOut io.Writer, getenv func(string) string) 
 		}
 	}
 	var pin *config.RulesFiles
+	var settingFindings []rules.Finding
+	var checkHead bool
 	if base != "" {
 		var err error
-		if pin, err = pinFromBase(root, base, out); err != nil {
+		if pin, settingFindings, checkHead, err = pinFromBase(root, base, headRev, out); err != nil {
 			fmt.Fprintln(errOut, err)
 			return exitUsage
 		}
@@ -116,6 +121,20 @@ func runRules(args []string, out, errOut io.Writer, getenv func(string) string) 
 	}
 	reg, findings := rules.Load(opts)
 	findings = append(findings, templateFindings...)
+	findings = append(findings, settingFindings...)
+	if headConfigured, _ := registryConfigured(root); checkHead && headConfigured {
+		// An approved change to the settings must leave a configuration that
+		// loads. A change that leaves no registry at all has nothing to load.
+		if headOpts, err := ruleOptions(root, getenv("WAGGLE_RULES_EXTRA"), nil); err != nil {
+			findings = append(findings, rules.Finding{Code: "E01", File: filepath.Join(root, layout.Config), Path: "<root>", Message: err.Error()})
+		} else {
+			headTemplate, headFindings := loadRuleTemplate(root, nil)
+			headOpts.Template = headTemplate
+			_, hf := rules.Load(headOpts)
+			findings = append(findings, hf...)
+			findings = append(findings, headFindings...)
+		}
+	}
 	if cmd == "check" {
 		return reportRules(out, findings, true)
 	}
@@ -372,42 +391,82 @@ func reportRules(out io.Writer, findings []rules.Finding, all bool) int {
 // whether the base requires a registry at all: it names one, or has the default
 // file. When it does, the settings of the change under test do not apply, so a
 // change cannot turn the check into a skip by removing or redirecting them. A
-// base with no registry returns nil and the checkout's own settings decide.
-func pinFromBase(root, rev string, out io.Writer) (*config.RulesFiles, error) {
+// base with no registry returns a nil pin and the checkout's own settings
+// decide.
+//
+// A change to rules.path, rules.template or rules.extra is also a finding,
+// because once merged the new values become the base and the next change would
+// be judged by them. It passes only when the Head Keeper signed the head
+// commit (the same approval a Tier 3 path needs, checked against the base's
+// allowed signers); then checkHead is set so the new settings are validated
+// too.
+func pinFromBase(root, rev, headRev string, out io.Writer) (pin *config.RulesFiles, findings []rules.Finding, checkHead bool, err error) {
 	git := func(args ...string) ([]byte, error) {
 		return exec.Command("git", append([]string{"-C", root}, args...)...).Output()
 	}
-	if _, err := git("rev-parse", "--verify", "--quiet", rev+"^{commit}"); err != nil {
-		return nil, fmt.Errorf("--base %s is not a commit in this clone", rev)
+	baseOID, err := git("rev-parse", "--verify", "--quiet", rev+"^{commit}")
+	if err != nil {
+		return nil, nil, false, fmt.Errorf("--base %s is not a commit in this clone", rev)
 	}
 	var baseFiles config.RulesFiles
+	var baseData []byte
 	if _, err := git("cat-file", "-e", rev+":"+layout.Config); err == nil {
-		data, err := git("show", rev+":"+layout.Config)
-		if err != nil {
-			return nil, err
+		if baseData, err = git("show", rev+":"+layout.Config); err != nil {
+			return nil, nil, false, err
 		}
-		if baseFiles, err = config.ParseRulesFiles(data); err != nil {
-			return nil, fmt.Errorf("%s at %s: %w", layout.Config, rev, err)
+		if baseFiles, err = config.ParseRulesFiles(baseData); err != nil {
+			return nil, nil, false, fmt.Errorf("%s at %s: %w", layout.Config, rev, err)
 		}
 	}
 	defaultRegistry := filepath.ToSlash(filepath.Join(layout.ControlDir, "rules.json"))
-	_, err := git("cat-file", "-e", rev+":"+defaultRegistry)
-	if baseFiles.Path == "" && baseFiles.Template == "" && err != nil {
-		return nil, nil
+	_, defErr := git("cat-file", "-e", rev+":"+defaultRegistry)
+	if baseFiles.Path == "" && baseFiles.Template == "" && defErr != nil {
+		return nil, nil, false, nil
 	}
 	var head config.RulesFiles
+	var headData []byte
 	if data, err := os.ReadFile(filepath.Join(root, layout.Config)); err == nil {
+		headData = data
 		head, _ = config.ParseRulesFiles(data)
 	}
-	for _, c := range []struct{ key, base, head string }{
+	baseExtra, _ := config.ParseRulesExtra(baseData)
+	headExtra, _ := config.ParseRulesExtra(headData)
+	type setting struct{ key, base, head string }
+	var changed []setting
+	for _, c := range []setting{
 		{"rules.path", baseFiles.Path, head.Path},
 		{"rules.template", baseFiles.Template, head.Template},
+		{"rules.extra", strings.Join(baseExtra, ", "), strings.Join(headExtra, ", ")},
 	} {
 		if c.base != c.head {
+			changed = append(changed, c)
 			fmt.Fprintf(out, "Judged by the base: %s is %s at %s and %s here. The base setting decides what is checked.\n", c.key, settingText(c.base), rev, settingText(c.head))
 		}
 	}
-	return &baseFiles, nil
+	if len(changed) == 0 {
+		return &baseFiles, nil, false, nil
+	}
+	approved := false
+	if headRev != "" {
+		g := gitRunner{context.Background(), root}
+		headOID, e1 := git("rev-parse", "--verify", "--quiet", headRev+"^{commit}")
+		_, approvers, _, e2 := baseTierPolicy(g, strings.TrimSpace(string(baseOID)))
+		if e1 != nil || e2 != nil {
+			return nil, nil, false, fmt.Errorf("--head %s: cannot check the Head Keeper signature", headRev)
+		}
+		sig, e3 := headKeeperSigned(g, strings.TrimSpace(string(baseOID)), strings.TrimSpace(string(headOID)), approvers)
+		approved = e3 == nil && sig.ok
+	}
+	if approved {
+		return &baseFiles, nil, true, nil
+	}
+	for _, c := range changed {
+		findings = append(findings, rules.Finding{
+			Code: "G01", File: filepath.Join(root, layout.Config), Path: c.key,
+			Message: fmt.Sprintf("%s changed from %s to %s; a change to the required rules settings needs the Head Keeper's signature on the head commit", c.key, settingText(c.base), settingText(c.head)),
+		})
+	}
+	return &baseFiles, findings, false, nil
 }
 
 func settingText(v string) string {

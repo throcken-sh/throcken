@@ -278,7 +278,7 @@ func TestGateTemplateAction(t *testing.T) {
 	if len(jobs) != 2 {
 		t.Fatalf("workflow lacks the gate-receipt job:\n%s", gate)
 	}
-	before, after, found := strings.Cut(jobs[0], "\n      - name: Check Waggle rules\n        env:\n          BASE_SHA: ${{ github.event.pull_request.base.sha }}\n        run: |\n")
+	before, after, found := strings.Cut(jobs[0], "\n      - name: Check Waggle rules\n        env:\n          BASE_SHA: ${{ github.event.pull_request.base.sha }}\n          HEAD_SHA: ${{ github.event.pull_request.head.sha }}\n        run: |\n")
 	if !found || !strings.HasSuffix(before, want) || !strings.HasSuffix(after, upload) {
 		t.Errorf("verify job does not end with the Action, rules check and counts upload:\n%s", jobs[0])
 	}
@@ -369,9 +369,14 @@ func TestGateTemplateRulesJudgedByBase(t *testing.T) {
 	valid := readRepoFile(t, "../rules/testdata/valid/minimal.json")
 	invalid := readRepoFile(t, "../rules/testdata/invalid/v03-missing-summary.json")
 
+	const baseConfig = "version: 1\nrules:\n  path: conf/rules.json\n  template: conf/template.json\n"
+	const template = `{"version":1,"clauses":[]}`
 	git(t, dir, "init", "-q")
-	put(t, dir, ".waggle/control/config.yaml", "version: 1\nrules:\n  path: conf/rules.json\n")
+	put(t, dir, ".waggle/control/config.yaml", baseConfig)
 	put(t, dir, "conf/rules.json", valid)
+	put(t, dir, "conf/template.json", template)
+	put(t, dir, "other/rules.json", valid)
+	put(t, dir, "other/template.json", template)
 	git(t, dir, "add", "-A")
 	git(t, dir, "commit", "-qm", "base")
 	base := git(t, dir, "rev-parse", "HEAD")
@@ -380,7 +385,7 @@ func TestGateTemplateRulesJudgedByBase(t *testing.T) {
 		t.Helper()
 		cmd := exec.Command("bash", "-ec", script)
 		cmd.Dir = dir
-		cmd.Env = append(os.Environ(), "RUNNER_TEMP="+temp, "BASE_SHA="+base)
+		cmd.Env = append(os.Environ(), "RUNNER_TEMP="+temp, "BASE_SHA="+base, "HEAD_SHA="+git(t, dir, "rev-parse", "HEAD"))
 		out, _ := cmd.CombinedOutput()
 		if cmd.ProcessState.ExitCode() != exit {
 			t.Errorf("%s: want exit %d, got %d: %s", name, exit, cmd.ProcessState.ExitCode(), out)
@@ -391,27 +396,32 @@ func TestGateTemplateRulesJudgedByBase(t *testing.T) {
 			}
 		}
 	}
-	const noPath = "version: 1\n"
-	judged := "Judged by the base: rules.path is conf/rules.json at " + base + " and not set here."
 
 	// The change leaves the settings alone: checked, silent.
 	check("unchanged", 0)
 
-	// The change removes rules.path and deletes the registry: still fails.
-	put(t, dir, ".waggle/control/config.yaml", noPath)
+	// Each setting changes on its own with the original files left valid. The
+	// change fails by itself, and the output says the base decided.
+	for _, tc := range []struct{ name, config, key, was, now string }{
+		{"remove path", "version: 1\nrules:\n  template: conf/template.json\n", "rules.path", "conf/rules.json", "not set"},
+		{"redirect path", "version: 1\nrules:\n  path: other/rules.json\n  template: conf/template.json\n", "rules.path", "conf/rules.json", "other/rules.json"},
+		{"remove template", "version: 1\nrules:\n  path: conf/rules.json\n", "rules.template", "conf/template.json", "not set"},
+		{"redirect template", "version: 1\nrules:\n  path: conf/rules.json\n  template: other/template.json\n", "rules.template", "conf/template.json", "other/template.json"},
+	} {
+		put(t, dir, ".waggle/control/config.yaml", tc.config)
+		check(tc.name, 1,
+			"Judged by the base: "+tc.key+" is "+tc.was+" at "+base+" and "+tc.now+" here.",
+			"G01: "+tc.key+" changed from "+tc.was+" to "+tc.now)
+	}
+
+	// The change also deletes the original registry: still a failure, naming it.
+	put(t, dir, ".waggle/control/config.yaml", "version: 1\n")
 	if err := os.Remove(filepath.Join(dir, "conf/rules.json")); err != nil {
 		t.Fatal(err)
 	}
-	check("removed path and file", 2, judged, "E01", "conf/rules.json")
-
-	// The change removes rules.path and leaves a bad registry in place.
+	check("removed path and file", 2, "Judged by the base: rules.path", "E01", "conf/rules.json")
 	put(t, dir, "conf/rules.json", invalid)
-	check("removed path", 1, judged, "V03")
-
-	// The change points rules.path at a different, valid file.
-	put(t, dir, "other/rules.json", valid)
-	put(t, dir, ".waggle/control/config.yaml", "version: 1\nrules:\n  path: other/rules.json\n")
-	check("redirected path", 1, "Judged by the base: rules.path is conf/rules.json at "+base+" and other/rules.json here.", "V03")
+	check("removed path, bad registry", 1, "V03")
 
 	// A base without a registry leaves the decision to the change.
 	git(t, dir, "checkout", "-q", "--orphan", "bare")

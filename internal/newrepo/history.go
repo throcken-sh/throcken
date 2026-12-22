@@ -91,9 +91,8 @@ func findFiles(root string, suffixes map[string]struct{}, exclude []string) []st
 
 func slashClean(p string) string { return filepath.ToSlash(filepath.Clean(p)) }
 
-// checkMobileHistory ports check_mobile_history from l19-hq harness/newrepo.py:
-// canceled edge drags keep state, committed ones move once, and Back and
-// Forward work. A repo with no web UI and no ios/ or android/ shell is NA, and
+// checkMobileHistory checks that canceled edge drags keep state, committed ones
+// move once, and Back and Forward work. A repo with no web UI and no ios/ or android/ shell is NA, and
 // each native platform the repo lacks is skipped.
 func checkMobileHistory(root string, release bool, cfg Config) Result {
 	const name = "mobile-history"
