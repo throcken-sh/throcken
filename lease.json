@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "ticket_id": "T-202",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "full",
+  "directories": [
+    "cmd/waggle",
+    "docs/harness.md",
+    "internal/config",
+    "internal/launch",
+    "internal/newrepo"
+  ],
+  "claimed_at": "2026-12-22T18:36:24Z",
+  "expires_at": "2026-12-23T02:36:24Z",
+  "branches": [
+    "t-202-rules-path"
+  ]
+}
