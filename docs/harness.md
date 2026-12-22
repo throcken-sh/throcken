@@ -104,6 +104,18 @@ waggle rules explain sign-off
 
 The full file format and every problem code are in `internal/rules/SPEC.md`.
 
+### A registry that already lives elsewhere
+
+If your project already keeps these files outside `.waggle/control/`, name them in `config.yaml` instead of copying them:
+
+```text
+rules:
+  path: config/rules.json
+  template: config/launch-template.json
+```
+
+`rules.path` is the project registry and `rules.template` is the launch template that `rules check` and `launch lint` read. Both are paths inside the repository. A file named this way must exist, and `--template` on `launch lint` still overrides `rules.template`.
+
 ### Adding a rule
 
 `waggle rules add` validates a rule and shows the diff before it writes. `--dry-run` shows the diff only. `--file` takes one rule as JSON, and `--layer project` (the default) or an extra file's path picks where it is written. Field flags (`--id`, `--class`, `--check`, `--clause` and the rest) build the same rule from the command line; `waggle rules add -h` lists them.

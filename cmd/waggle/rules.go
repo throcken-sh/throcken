@@ -143,6 +143,13 @@ func ruleOptions(root, env string) (rules.Options, error) {
 func ruleOptionsFromData(root, env string, data []byte) (rules.Options, error) {
 	dir := filepath.Join(root, layout.ControlDir)
 	opts := rules.Options{Project: filepath.Join(dir, "rules.json"), SourceRoot: root, ExecRoot: root, EnvExtra: filepath.SplitList(env)}
+	files, err := config.ParseRulesFiles(data)
+	if err != nil {
+		return opts, fmt.Errorf("%s: %w", layout.Config, err)
+	}
+	if files.Path != "" {
+		opts.Project = filepath.Join(root, filepath.FromSlash(files.Path))
+	}
 	extra, err := config.ParseRulesExtra(data)
 	if err != nil {
 		return opts, fmt.Errorf("%s: %w", layout.Config, err)
@@ -158,11 +165,37 @@ func ruleOptionsFromData(root, env string, data []byte) (rules.Options, error) {
 	return opts, nil
 }
 
-// A missing template disables clause checks until the project supplies one.
-func loadRuleTemplate(root string) (*rules.Template, []rules.Finding) {
+// templateFile is the launch template path: rules.template in the config, else
+// the default under .waggle/control/.
+func templateFile(root string) (string, error) {
 	file := filepath.Join(root, layout.ControlDir, "launch-template.json")
-	data, err := os.ReadFile(file)
+	data, err := os.ReadFile(filepath.Join(root, layout.Config))
 	if os.IsNotExist(err) {
+		return file, nil
+	}
+	if err != nil {
+		return "", err
+	}
+	files, err := config.ParseRulesFiles(data)
+	if err != nil {
+		return "", fmt.Errorf("%s: %w", layout.Config, err)
+	}
+	if files.Template != "" {
+		file = filepath.Join(root, filepath.FromSlash(files.Template))
+	}
+	return file, nil
+}
+
+// A missing default template disables clause checks until the project supplies
+// one. A template named in the config must exist.
+func loadRuleTemplate(root string) (*rules.Template, []rules.Finding) {
+	file, err := templateFile(root)
+	if err != nil {
+		return nil, []rules.Finding{{Code: "E01", File: filepath.Join(root, layout.Config), Path: "<root>", Message: err.Error()}}
+	}
+	configured := file != filepath.Join(root, layout.ControlDir, "launch-template.json")
+	data, err := os.ReadFile(file)
+	if os.IsNotExist(err) && !configured {
 		return nil, nil
 	}
 	f := rules.Finding{Code: "E01", File: file, Path: "<root>"}

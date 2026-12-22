@@ -13,7 +13,6 @@ import (
 	"strings"
 
 	"github.com/waggle-sh/waggle/internal/launch"
-	"github.com/waggle-sh/waggle/internal/layout"
 )
 
 const launchUsage = `Usage: waggle launch lint --kind K --brief FILE [flags]
@@ -95,7 +94,11 @@ func runLaunch(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 	tplFile := *templatePath
 	if tplFile == "" {
-		tplFile = filepath.Join(root, layout.ControlDir, "launch-template.json")
+		tplFile, err = templateFile(root)
+		if err != nil {
+			fmt.Fprintln(stderr, err)
+			return exitUsage
+		}
 	}
 	tpl, err := launch.Load(tplFile)
 	if err != nil {
