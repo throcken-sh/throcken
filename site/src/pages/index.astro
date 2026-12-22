@@ -5,8 +5,7 @@ import '../styles/site.css';
 import Analytics from '../components/Analytics.astro';
 import LandingHead from '../components/LandingHead.astro';
 import LandingNav from '../components/LandingNav.astro';
-import { Picture } from 'astro:assets';
-import lookout from '../assets/brand/mark/throcken-lookout.webp';
+import RoseScene from '../components/RoseScene.astro';
 import heroWide from '../assets/brand/diagrams/checkout-example.svg?raw';
 import heroNarrow from '../assets/brand/diagrams/checkout-example-narrow.svg?raw';
 
@@ -28,9 +27,8 @@ const description =
     </div>
 
     <main id="main">
-      <div class="lp-wrap">
-        <header class="lp-hero">
-          <img class="lp-sky" src="/brand/throcken/moonlit-landscape.svg" width="1000" height="580" alt="" aria-hidden="true" />
+      <header class="lp-top">
+        <div class="lp-wrap">
           <div class="lp-hero-copy">
             <h1><span class="lp-forget">Agents forget.</span> <span class="lp-remember">Throcken remembers.</span></h1>
             <p class="lede">
@@ -47,21 +45,11 @@ const description =
               The Harness router runs in our own setup and is not installable yet.
             </p>
           </div>
-          <Picture
-            class="lp-mascot"
-            src={lookout}
-            formats={['avif', 'webp']}
-            fallbackFormat="jpg"
-            widths={[280, 420, 560, 840]}
-            sizes="(min-width: 971px) 15rem, (min-width: 761px) 12rem, 13.75rem"
-            width={560}
-            height={560}
-            loading="lazy"
-            decoding="async"
-            alt="The Throcken mascot, a gray fox-raccoon with gold eyes and a ringed tail, sits on a rock ledge under a crescent moon and looks out over a pine valley."
-          />
-        </header>
+        </div>
+        <RoseScene />
+      </header>
 
+      <div class="lp-wrap">
         <section class="lp-legend" aria-labelledby="labels">
           <h2 id="labels">What you can get today</h2>
           <dl>

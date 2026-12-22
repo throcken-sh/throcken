@@ -38,32 +38,32 @@ test('the installer is a shell script for the renamed repository', async ({ requ
   expect(script).toContain('SHA256SUMS');
 });
 
-test('the home page shows the mascot and the face mark', async ({ page, request }) => {
+test('the home page shows the scene and the face mark', async ({ page, request }) => {
   await page.route('**/ingest/**', (route) => route.fulfill({ status: 204 }));
   await page.goto('/');
   await expect(page.locator('.lp-nav .mark img')).toHaveAttribute('src', '/brand/throcken/throcken-face.svg');
-  const mascot = page.locator('header.lp-hero > picture img.lp-mascot');
-  await expect(mascot).toHaveAttribute('loading', 'lazy');
-  await expect(mascot).toHaveAttribute('width', '560');
-  await expect(mascot).toHaveAttribute('height', '560');
-  await expect(mascot).toHaveAttribute('alt', /mascot/);
-  await expect(page.locator('header.lp-hero picture source[type="image/avif"]')).toHaveCount(1);
-  await expect(page.locator('header.lp-hero picture source[type="image/webp"]')).toHaveCount(1);
-  await expect(page.locator('header.lp-hero img.lp-sky')).toBeVisible();
-  // Beside the hero copy on wide screens, before the example on phones.
-  for (const width of [390, 1280]) {
+  const scene = page.locator('header.lp-top > picture.lp-scene');
+  const img = scene.locator('img');
+  await expect(img).toHaveAttribute('loading', 'eager');
+  await expect(img).toHaveAttribute('fetchpriority', 'high');
+  await expect(img).toHaveAttribute('width', '1672');
+  await expect(img).toHaveAttribute('height', '941');
+  await expect(img).toHaveAttribute('alt', /rocky ledge .* red rose/);
+  // Two crops, each as AVIF and WebP.
+  await expect(scene.locator('source[type="image/avif"]')).toHaveCount(2);
+  await expect(scene.locator('source[type="image/webp"]')).toHaveCount(2);
+  for (const width of [320, 390, 768, 1024, 1440, 1920, 2560]) {
     await page.setViewportSize({ width, height: 900 });
-    const pic = (await mascot.boundingBox())!;
-    const example = (await page.locator('#how').boundingBox())!;
-    expect(pic.y + pic.height, `${width}`).toBeLessThan(example.y);
-    if (width === 1280) {
-      const copy = (await page.locator('.lp-hero-copy').boundingBox())!;
-      expect(pic.x).toBeGreaterThan(copy.x + copy.width);
-      expect(pic.y + pic.height).toBeLessThanOrEqual(900);
-    }
+    // The phone crop on phones, the wide one everywhere else.
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.currentSrc), `${width}`).toMatch(width <= 640 ? /rose-phone/ : /rose-wide/);
+    const pic = (await scene.boundingBox())!;
+    const copy = (await page.locator('.lp-hero-copy').boundingBox())!;
+    // The picture ends at the window's right edge.
+    expect(Math.abs(pic.x + pic.width - width), `${width}`).toBeLessThanOrEqual(1);
+    if (width < 961) expect(pic.y, `${width}`).toBeGreaterThanOrEqual(copy.y + copy.height);
+    // The moon's left edge is 55% of the way across the wide crop.
+    else expect(copy.x + copy.width, `${width}`).toBeLessThan(pic.x + pic.width * 0.55);
   }
-  await mascot.scrollIntoViewIfNeeded();
-  await expect.poll(() => mascot.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(0);
   for (const href of await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]').evaluateAll((links) => links.map((l) => l.getAttribute('href')))) {
     expect((await request.get(href!)).ok(), href!).toBeTruthy();
   }

@@ -49,7 +49,7 @@ test('the first Tab stop skips to the content', async ({ page }) => {
 for (const path of ['/', '/privacy/', '/404.html']) {
   test(`${path} fits a phone and its links are 44 px tall`, async ({ page }) => {
     await page.goto(path);
-    for (const width of [320, 390, 768, 1280]) {
+    for (const width of [320, 390, 768, 1024, 1440, 1920, 2560]) {
       await page.setViewportSize({ width, height: 844 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${width}`).toBe(0);
     }

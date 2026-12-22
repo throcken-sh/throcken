@@ -9,7 +9,7 @@
 :root:has(> body.lp) {
   background: #091728;
   color-scheme: dark;
-  overflow-x: clip; /* the landscape bleeds to the window edge; nothing scrolls sideways */
+  overflow-x: clip; /* the scene bleeds to the window edge; nothing scrolls sideways */
 }
 body.lp {
   --wg-page: #091728;
@@ -117,7 +117,91 @@ body.lp {
   height: 2.25rem;
 }
 
-/* Hero: the copy on the left, the moonlit landscape behind it on the right. */
+/* Home page hero: one picture, edge to edge, with the copy in its dark left side. The scene stands on the hero's
+   bottom edge at the window's right edge, and gradients in the page color cover its other edges, so no edge shows.
+   Its height comes from the window width alone, so the page never moves while it loads. The breakpoints are in em:
+   a reader with large text gets the stacked layout sooner, and the words stay off the moon. */
+.lp-top {
+  --scene-h: clamp(36rem, 46vw, 52rem);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: var(--scene-h);
+}
+.lp-top > .lp-wrap {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(72rem + var(--wg-gutter) * 2);
+  padding-block: calc(var(--wg-space) * 6);
+}
+.lp-top .lp-hero-copy {
+  max-width: min(36rem, 46vw);
+}
+.lp-top h1 {
+  font-size: clamp(40px, 5vw, var(--wg-text-h1));
+}
+.lp-scene {
+  display: block;
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: 0;
+  height: var(--scene-h);
+  aspect-ratio: 1672 / 941;
+}
+.lp-scene::after {
+  content: '';
+  position: absolute;
+  inset: 0 -1px -1px;
+  background:
+    linear-gradient(90deg, var(--wg-page) 2px, #09172800 40%),
+    linear-gradient(var(--wg-page) 2px, #09172800 20%),
+    linear-gradient(0deg, var(--wg-page) 2px, #09172800 16%);
+}
+.lp-scene img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 70%;
+}
+@media (max-width: 60em) {
+  .lp-top {
+    --scene-h: min(68vw, 45rem);
+    display: block;
+    min-height: 0;
+  }
+  .lp-top > .lp-wrap {
+    padding-bottom: 0;
+  }
+  .lp-top .lp-hero-copy {
+    max-width: 36rem;
+  }
+  .lp-scene {
+    position: relative;
+    aspect-ratio: auto;
+  }
+}
+/* The phone crop: the same scene, closer, under the copy. */
+@media (max-width: 40em) {
+  .lp-top {
+    --scene-h: auto;
+  }
+  .lp-top > .lp-wrap {
+    padding-top: calc(var(--wg-space) * 4);
+  }
+  .lp-scene {
+    aspect-ratio: 1170 / 1400;
+  }
+  .lp-scene::after {
+    background:
+      linear-gradient(var(--wg-page) 2px, #09172800 18%),
+      linear-gradient(0deg, var(--wg-page) 2px, #09172800 16%);
+  }
+}
+
+/* The 404: the copy on the left, the moonlit landscape behind it on the right. */
 .lp-hero {
   position: relative;
   isolation: isolate;
@@ -224,20 +308,6 @@ body.lp {
   border-radius: 4px;
   padding: 0.05em 0.35em;
 }
-/* The mascot sits in the hero beside the copy, in front of the forest at the landscape's lower left, clear of the
-   moon and the river. Its painted night is a shade lighter than the page, so a radial mask fades the square edges.
-   Width and height attributes reserve its box, so it causes no layout shift. On phones it joins the flow between
-   the buttons and the landscape. */
-.lp-mascot {
-  position: absolute;
-  left: calc(36rem + var(--wg-space) * 3);
-  bottom: 0;
-  width: 15rem;
-  height: auto;
-  -webkit-mask-image: radial-gradient(closest-side at 45% 55%, #000 52%, #0000 80%);
-  mask-image: radial-gradient(closest-side at 45% 55%, #000 52%, #0000 80%);
-}
-
 /* Buttons: sage primary with midnight text, outlined secondaries. */
 .lp-actions {
   display: flex;
@@ -468,12 +538,6 @@ body.lp {
   .lp-hero-copy {
     max-width: 26rem;
   }
-  .lp-mascot {
-    left: calc(26rem + var(--wg-space) * 3);
-    top: 14rem;
-    bottom: auto;
-    width: 12rem;
-  }
 }
 @media (max-width: 900px) {
   .lp-part {
@@ -521,12 +585,6 @@ body.lp {
   }
   .lp-hero::before {
     display: none;
-  }
-  .lp-mascot {
-    position: static;
-    display: block;
-    width: 13.75rem;
-    margin: calc(var(--wg-space) * 3) auto 0;
   }
   .lp-sky {
     width: 135vw;
