@@ -5,12 +5,14 @@
   "role": "builder",
   "gate": "full",
   "directories": [
+    "cmd/waggle/main.go",
+    "cmd/waggle/newrepo.go",
     "site/astro.config.mjs",
     "site/content",
     "site/scripts/sync-docs.mjs"
   ],
-  "claimed_at": "2026-12-22T19:13:26Z",
-  "expires_at": "2026-12-23T03:13:26Z",
+  "claimed_at": "2026-12-22T22:09:35Z",
+  "expires_at": "2026-12-23T06:09:35Z",
   "branches": [
     "t-200-help3"
   ]
