@@ -5,10 +5,11 @@
   "role": "builder",
   "gate": "full",
   "directories": [
+    "cmd/waggle/docs_harness_test.go",
     "docs/harness.md"
   ],
-  "claimed_at": "2026-12-22T17:04:51Z",
-  "expires_at": "2026-12-22T21:04:51Z",
+  "claimed_at": "2026-12-22T17:05:58Z",
+  "expires_at": "2026-12-22T21:05:58Z",
   "branches": [
     "t-196"
   ]
