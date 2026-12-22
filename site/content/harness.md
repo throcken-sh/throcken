@@ -3,7 +3,7 @@
 
 The Harness is the part of Throcken that decides which model does which job, keeps your subscriptions from running dry or going unused, and keeps work moving when one provider stops. Claims and the merge gate say what an agent may change. The Harness says who works on it and when.
 
-Each capability below has one label. **In the package** means you can install it today. **In our setup** means Level 19 runs it daily in a private repo and it cannot be installed yet. **Planned** means designed and not running.
+Each capability below has one label. **In the package** means you can install it today. **On main** means merged, not in a release yet; build from source to use it. **In our setup** means Level 19 runs it daily in a private repo and it cannot be installed yet. **Planned** means designed and not running.
 
 ## The right model for each job
 
@@ -52,4 +52,4 @@ Work has no due dates. Each project has one current milestone with a finish line
 
 ## What moves into the package
 
-The plan is to move the generic parts first: the rules registry, the launch check, the hook and the new-repo checks (see [the rules](/docs/rules/)). The router and pacing follow in a second step, designed after the first ships. Nothing in this page is promised on a date. Level 19 keeps running its own setup the whole way.
+The generic parts come first. The rules registry, the launch check, the hook and the new-repo checks are merged to `main` and wait for a release (see [the rules](/docs/rules/)). The router and pacing follow in a second step, designed after the first ships. Nothing in this page is promised on a date. Level 19 keeps running its own setup the whole way.
