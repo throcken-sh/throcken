@@ -1,12 +1,12 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
 
-// The home page scene (T-199). Two crops of one picture: the wide one, and a
+// The scene on the home page and the 404 (T-199). Two crops of one picture: the wide one, and a
 // closer one for phones. It is the largest thing on the first screen, so the
 // browser is told to fetch it first. The CSS in landing.css reserves its box.
 import { getImage } from 'astro:assets';
-import phone from '../assets/brand/scene/rose-phone.webp';
-import wide from '../assets/brand/scene/rose-wide.webp';
+import phone from '../assets/brand/mark/rose-phone.webp';
+import wide from '../assets/brand/mark/rose-wide.webp';
 
 const crops = [
   { src: phone, widths: [480, 780, 1170], media: '(max-width: 40em)', sizes: '100vw' },

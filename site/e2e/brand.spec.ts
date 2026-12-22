@@ -27,6 +27,7 @@ test('all public pages use the Throcken identity', async ({ page, request }) => 
   }
   await page.goto('/404.html');
   await expect(page).toHaveTitle('Page not found | Throcken');
+  await expect(page.locator('main.lp-top > picture.lp-scene img')).toBeVisible();
 });
 
 test('the installer is a shell script for the renamed repository', async ({ request }) => {

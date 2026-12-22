@@ -4,6 +4,7 @@
 import '../styles/site.css';
 import LandingHead from '../components/LandingHead.astro';
 import LandingNav from '../components/LandingNav.astro';
+import RoseScene from '../components/RoseScene.astro';
 ---
 
 <!doctype html>
@@ -16,8 +17,9 @@ import LandingNav from '../components/LandingNav.astro';
     <a class="lp-skip" href="#main">Skip to content</a>
     <div class="lp-wrap">
       <LandingNav />
-      <main id="main" class="lp-hero">
-        <img class="lp-sky" src="/brand/throcken/moonlit-landscape.svg" width="1000" height="580" alt="" aria-hidden="true" />
+    </div>
+    <main id="main" class="lp-top">
+      <div class="lp-wrap">
         <div class="lp-hero-copy">
           <h1>That page is not here.</h1>
           <p class="lede">We looked and could not find it. The link may be old, or the address may have a typo.</p>
@@ -26,7 +28,8 @@ import LandingNav from '../components/LandingNav.astro';
             <a class="lp-btn" href="/">Back to the start</a>
           </div>
         </div>
-      </main>
-    </div>
+      </div>
+      <RoseScene />
+    </main>
   </body>
 </html>
