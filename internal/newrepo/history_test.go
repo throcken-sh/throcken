@@ -126,19 +126,22 @@ func TestHistoryWebSpec(t *testing.T) {
 func TestHistorySpecSearch(t *testing.T) {
 	root := t.TempDir()
 	write(t, root, "package.json", nextPkg)
-	// Wrong suffix, test name outside the pattern, and skipped directories do not count.
+	// Wrong suffix and a test name outside the pattern do not count, and neither
+	// does a spec in a folder the config excludes.
 	write(t, root, "e2e/history.spec.tsx", historySpec)
 	write(t, root, "e2e/history.test.ts", historySpec)
 	write(t, root, "node_modules/pkg/history.spec.ts", historySpec)
 	write(t, root, "dist/history.spec.js", historySpec)
-	wantDetail(t, historyOnly(t, root, false, DefaultConfig()), "FAIL",
+	cfg := DefaultConfig()
+	cfg.Exclude = []string{"node_modules", "dist"}
+	wantDetail(t, historyOnly(t, root, false, cfg), "FAIL",
 		"web app has no history spec: reverse edge drags from both edges, then Back and Forward")
 	// The first spec in path order is named, and every spec adds to the text.
 	write(t, root, "tests/b/history.spec.mjs", "goBack goForward")
 	write(t, root, "tests/a-b/history.spec.js", "touchCancel touchEnd")
-	wantDetail(t, historyOnly(t, root, false, DefaultConfig()), "PASS", "web spec tests/a-b/history.spec.js")
+	wantDetail(t, historyOnly(t, root, false, cfg), "PASS", "web spec tests/a-b/history.spec.js")
 	write(t, root, "tests/a/history.spec.ts", "")
-	wantDetail(t, historyOnly(t, root, false, DefaultConfig()), "PASS", "web spec tests/a/history.spec.ts")
+	wantDetail(t, historyOnly(t, root, false, cfg), "PASS", "web spec tests/a/history.spec.ts")
 }
 
 func TestHistoryConfiguredWebSpecs(t *testing.T) {

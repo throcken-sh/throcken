@@ -82,24 +82,42 @@ jobs:
           token: ${{ github.token }}
 
       - name: Check Waggle rules
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          registry=.waggle/control/rules.json
-          if [[ ! -e "$registry" && ! -L "$registry" ]]; then
-            echo "Skipping rules check: no $registry"
-            exit 0
-          fi
           waggle="$RUNNER_TEMP/waggle-gate/waggle"
           # Older pins and base builds report unknown subcommands with exit 2.
-          if help=$("$waggle" rules --help 2>&1); then
-            "$waggle" rules check --repo .
-          else
-            status=$?
+          status=0
+          help=$("$waggle" rules --help 2>&1) || status=$?
+          if [[ $status != 0 ]]; then
             if [[ $status == 2 && $help == 'Unknown subcommand "rules"'* ]]; then
               echo "Skipping rules check: this waggle has no rules command"
               exit 0
             fi
             echo "$help" >&2
             exit "$status"
+          fi
+          if [[ $help == *--if-configured* ]]; then
+            # A registry named by rules.path or rules.template must exist, or the check fails.
+            # The base decides what is required: a change that removes or redirects
+            # those settings is still judged by the base's, and fails unless the
+            # Head Keeper signed the head commit.
+            base=()
+            if [[ $help == *--base* && -n ${BASE_SHA:-} ]]; then
+              base=(--base "$BASE_SHA")
+              if [[ $help == *--head* && -n ${HEAD_SHA:-} ]]; then
+                base+=(--head "$HEAD_SHA")
+              fi
+            fi
+            "$waggle" rules check --if-configured --repo . "${base[@]}"
+          else
+            registry=.waggle/control/rules.json
+            if [[ ! -e "$registry" && ! -L "$registry" ]]; then
+              echo "Skipping rules check: no $registry"
+              exit 0
+            fi
+            "$waggle" rules check --repo .
           fi
 
       - name: Upload gate counts

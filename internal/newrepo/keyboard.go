@@ -285,7 +285,7 @@ func checkKeyboardDone(root string, release bool, cfg Config) Result {
 		texts[rel] = s
 		return s
 	}
-	all := findFiles(root, keyboardSuffixes)
+	all := findFiles(root, keyboardSuffixes, cfg.sourceExcludes())
 	surfaces := map[string][]string{}
 	var code []string
 	for _, p := range all {
