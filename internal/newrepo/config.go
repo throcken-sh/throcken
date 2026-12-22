@@ -5,7 +5,13 @@ package newrepo
 // Config is the new-repo check mapping. Empty values mean the scaffold
 // defaults. Enforce defaults to true when a caller uses DefaultConfig.
 type Config struct {
-	Enforce  bool
+	Enforce bool
+	// Desktop is true for a desktop app, false for one that is not, and nil
+	// to detect it. A desktop app has no mobile-history or keyboard-done.
+	Desktop *bool
+	// Exclude lists top-level directories the history and keyboard checks
+	// do not read as source. Empty means every folder is read.
+	Exclude  []string
 	Gate     GateConfig
 	Drift    DriftConfig
 	History  HistoryConfig

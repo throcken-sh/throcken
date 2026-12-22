@@ -169,3 +169,21 @@ newrepo:
 		t.Fatalf("other defaults lost: %+v", c.Newrepo)
 	}
 }
+
+func TestNewrepoDesktopAndExclude(t *testing.T) {
+	c := mustParse(t, "version: 1\nnewrepo:\n  desktop: true\n  exclude: \"prototypes, ./notes/\"\n")
+	if c.Newrepo.Desktop == nil || !*c.Newrepo.Desktop {
+		t.Fatalf("desktop = %v", c.Newrepo.Desktop)
+	}
+	if got := strings.Join(c.Newrepo.Exclude, "|"); got != "prototypes|notes" {
+		t.Fatalf("exclude = %q", got)
+	}
+	if c := mustParse(t, "version: 1\n"); c.Newrepo.Desktop != nil || len(c.Newrepo.Exclude) != 0 {
+		t.Fatalf("defaults = %+v", c.Newrepo)
+	}
+	for _, bad := range []string{"newrepo:\n  desktop: yes\n", "newrepo:\n  exclude: ../x\n", "newrepo:\n  exclude: /abs\n"} {
+		if _, err := Parse([]byte("version: 1\n" + bad)); err == nil {
+			t.Fatalf("%q must be refused", bad)
+		}
+	}
+}

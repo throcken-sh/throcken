@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -55,9 +56,9 @@ func isDir(path string) bool {
 }
 
 // findFiles lists regular files under root with one of the suffixes, as
-// slash paths relative to root, in path order. Skipped directories are not
-// entered.
-func findFiles(root string, suffixes map[string]struct{}) []string {
+// slash paths relative to root, in path order. A directory named in
+// exclude is not entered.
+func findFiles(root string, suffixes map[string]struct{}, exclude []string) []string {
 	var out []string
 	// WalkDir does not follow a symlinked root, but Python's rglob does.
 	walkRoot := root
@@ -69,12 +70,9 @@ func findFiles(root string, suffixes map[string]struct{}) []string {
 			return nil
 		}
 		if d.IsDir() {
-			if _, skip := skipDirs[d.Name()]; skip && path != walkRoot {
+			if rel, err := filepath.Rel(walkRoot, path); err == nil && slices.Contains(exclude, filepath.ToSlash(rel)) {
 				return filepath.SkipDir
 			}
-			return nil
-		}
-		if _, ok := skipDirs[d.Name()]; ok {
 			return nil
 		}
 		if _, ok := suffixes[pySuffix(d.Name())]; !ok {
@@ -114,7 +112,7 @@ func checkMobileHistory(root string, release bool, cfg Config) Result {
 				}
 			}
 		} else {
-			for _, p := range findFiles(root, map[string]struct{}{".ts": {}, ".js": {}, ".mjs": {}}) {
+			for _, p := range findFiles(root, map[string]struct{}{".ts": {}, ".js": {}, ".mjs": {}}, cfg.sourceExcludes()) {
 				if historySpecName.MatchString(filepath.Base(p)) {
 					specs = append(specs, p)
 				}

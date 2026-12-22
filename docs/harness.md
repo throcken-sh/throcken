@@ -104,6 +104,18 @@ waggle rules explain sign-off
 
 The full file format and every problem code are in `internal/rules/SPEC.md`.
 
+### A registry that already lives elsewhere
+
+If your project already keeps these files outside `.waggle/control/`, name them in `config.yaml` instead of copying them:
+
+```text
+rules:
+  path: config/rules.json
+  template: config/launch-template.json
+```
+
+`rules.path` is the project registry and `rules.template` is the launch template that `rules check` and `launch lint` read. Both are paths inside the repository, and a link in the path is followed before that is checked, so a file or folder that links outside the repository is refused. `rules check`, `hook`, `launch lint` and the scaffolded gate follow links inside the repository. `dispatch` reads the template from the base revision's git objects and refuses a link at the template path even when it stays inside the repository. A file named this way must exist (the hook included, and also when the path is the default location), and `--template` on `launch lint` still overrides `rules.template`.
+
 ### Adding a rule
 
 `waggle rules add` validates a rule and shows the diff before it writes. `--dry-run` shows the diff only. `--file` takes one rule as JSON, and `--layer project` (the default) or an extra file's path picks where it is written. Field flags (`--id`, `--class`, `--check`, `--clause` and the rest) build the same rule from the command line; `waggle rules add -h` lists them.
@@ -173,7 +185,7 @@ A preset is a rules file you share. To start from one, copy it to `.waggle/contr
 
 ### In the scaffolded gate
 
-The gate workflow that `waggle init --gate-only` writes runs `waggle rules check` on a pull request when `.waggle/control/rules.json` exists. It skips the step when the file is absent or the gate's waggle build has no `rules` command. The claim, lease and merge checks themselves do not change. The scaffolded gate has no new-repo step. Run `waggle newrepo check` yourself, or from your own workflow.
+The gate workflow that `waggle init --gate-only` writes runs `waggle rules check --if-configured` on a pull request. A project with no registry (no `.waggle/control/rules.json` and no `rules.path` or `rules.template` in the config) is skipped and the step says so. A project that names a registry is checked, and when the file it names is missing the gate fails and prints which file. The step passes `--base` with the pull request's base commit, so `rules.path` and `rules.template` come from the base branch, not from the change: if the base names a registry or has `.waggle/control/rules.json`, that file is checked whatever the change does to the config, and a change that moves or removes the setting is judged by the base's (the output says `Judged by the base`). A change that adds the first registry to a project whose base has none is checked by its own settings. A waggle build without `--base` uses the checkout's settings, one without `--if-configured` falls back to checking `.waggle/control/rules.json` when it exists, and one with no `rules` command skips the check entirely. `waggle dispatch` reads the launch template that `rules.template` names, from the base revision, and stops when a template named there is missing. The claim, lease and merge checks themselves do not change. The scaffolded gate has no new-repo step. Run `waggle newrepo check` yourself, or from your own workflow.
 
 ## The hook
 
@@ -228,6 +240,8 @@ waggle launch lint --kind build --brief bad.md || echo "exit $?"
 
 The second command prints `clause-missing: sign-off (rule sign-off)`. The worktree is a selector (`new-child`, `new-top-level`, `current` or `active`) or an absolute path. The lint also reports a task that is too short, AI attribution wording, an em or en dash, an unknown host, a blocked repository, a missing item number and a named path that does not exist. A brief with no acceptance check gets a warning, and warnings do not fail the command. The format and every finding are in `internal/launch/SPEC.md`.
 
+The lint skips blank lines and one tag line such as `NAME id=0123abcd` above the header, since some assemblers write one. Any other text above the header means the header is not found.
+
 The lint reads the last `Standing rules:` marker, so a task cannot forge the clause section.
 
 `waggle dispatch` runs the same lint before it claims a ticket, but only when `.waggle/control/launch-template.json` exists on the base revision. A hive with no template still dispatches ordinary Markdown briefs.
@@ -269,6 +283,18 @@ waggle newrepo check || echo "exit $?"
 ```
 
 The demo has no gate entry (a `scripts/gate/run.*` file or an npm `gate` script) for the check to find, so `gate` prints `FAIL` and the command exits 1. The other three print `NA` because the demo has no auth dependency, no web UI and no text input. With `enforce: false` the command prints findings as advice and exits 0.
+
+### Desktop apps and source folders
+
+A desktop app has no mobile history and no on-screen keyboard, so `mobile-history` and `keyboard-done` report `NA` for it. The checks decide it from the repo: a dependency on `electron`, `electron-builder`, `electron-vite`, `@tauri-apps/api` or `@tauri-apps/cli`, or a `src-tauri` directory, with no `ios/` or `android/` shell. Set `newrepo.desktop: true` to say it is one, or `false` to run the checks anyway.
+
+Both checks read every folder by default, including `node_modules`, `build` and `out`, so a mockup page with a text input under `design/` is reported. A check that quietly skipped a real page would be worse than a false alarm, so no folder is left out unless you say so. Name the dependency and build folders you do not want read (for example `node_modules, build, out`). `newrepo.exclude` names folders, as paths from the repo root, that the two checks do not read as source, as a comma-separated string:
+
+```text
+newrepo:
+  desktop: true
+  exclude: design, docs
+```
 
 ### `keyboard_done`
 
