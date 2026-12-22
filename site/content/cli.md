@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # CLI reference
 
-`waggle <command> [flags]`. Usage lines and flag help below are the ones the source on `main` defines (`cmd/waggle/`); `waggle <command> -h` prints the same for your build. Everything on this page is in the current release, v0.1.10. The Harness commands `rules`, `hook`, `launch` and `newrepo` are **on main**: merged, not in a release yet. [Using the Harness commands](/docs/using-the-harness/) walks through them in an empty repo. The commands you need for the gate are `init --gate-only`, `claim`, `release`, `gate` and `doctor`. Other commands manage project roles, worktrees and decisions.
+`waggle <command> [flags]`. Usage lines and flag help below are the ones the source on `main` defines (`cmd/waggle/`); `waggle <command> -h` prints the same for your build. Everything on this page except the Harness commands is in the current release, v0.1.10. The Harness commands `rules`, `hook`, `launch` and `newrepo` are **on main**: merged, not in a release yet. [Using the Harness commands](/docs/using-the-harness/) walks through them in an empty repo. The commands you need for the gate are `init --gate-only`, `claim`, `release`, `gate` and `doctor`. Other commands manage project roles, worktrees and decisions.
 
 ## Exit codes
 
