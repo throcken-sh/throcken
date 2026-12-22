@@ -52,4 +52,4 @@ Work has no due dates. Each project has one current milestone with a finish line
 
 ## What moves into the package
 
-The generic parts come first. The rules registry, the launch check, the hook and the new-repo checks are merged to `main` and wait for a release (see [the rules](/docs/rules/)). The router and pacing follow in a second step, designed after the first ships. Nothing in this page is promised on a date. Level 19 keeps running its own setup the whole way.
+The generic parts come first. The rules registry, the launch check, the hook and the new-repo checks are merged to `main` and wait for a release (see [the rules](/docs/rules/), and [Using the Harness commands](/docs/using-the-harness/) for a walk-through). The router and pacing follow in a second step, designed after the first ships. Nothing in this page is promised on a date. Level 19 keeps running its own setup the whole way.

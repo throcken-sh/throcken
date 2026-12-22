@@ -159,7 +159,6 @@ func printUsage() { printUsageTo(os.Stdout) }
 
 // printUsageTo writes the usage to w.
 func printUsageTo(w io.Writer) {
-	// ROADMAP T-196: list rules here when site/content/cli.md gains its entry.
 	fmt.Fprintln(w, `waggle - task claims and a merge gate for AI coding agents on Git
 
 Usage:
@@ -185,6 +184,10 @@ Commands:
   status    Active claims, daemon state and per-ticket token use
   hives     Read-only view across your hives from a registry file: waggle hives status [--registry <file>] [--json]; cross-repo plans: waggle hives plan
   pace      Show the agent pace set for this repo and how to apply it in each agent tool [--tool]
+  rules     The standing-rules registry: waggle rules list|check|summary|explain|add [--repo <dir>]
+  hook      Block an agent's tool call that breaks a rule, and audit the blocks: waggle hook pretooluse|audit|install
+  launch    Check a worker brief against the launch template: waggle launch lint --kind <k> --brief <file>
+  newrepo   New-repo checks (gate, config-drift, mobile-history, keyboard-done): waggle newrepo check [--release] [--json] [PATH]
   upgrade   Print the plan to re-render managed files from this build and move waggle.pin; --apply executes it
   doctor    Check that claim refs can be pushed and the gate is a required check [--no-write]
   telemetry Print the exact weekly telemetry report, with no network: waggle telemetry show [--repo <dir>]

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # CLI reference
 
-`waggle <command> [flags]`. Usage lines and flag help below are the ones the source on `main` defines (`cmd/waggle/`); `waggle <command> -h` prints the same for your build. Everything on this page is in the current release, v0.1.10. The Harness commands `rules`, `hook`, `launch` and `newrepo` are **on main**: merged, not in a release yet, and documented when they ship. The commands you need for the gate are `init --gate-only`, `claim`, `release`, `gate` and `doctor`. Other commands manage project roles, worktrees and decisions.
+`waggle <command> [flags]`. Usage lines and flag help below are the ones the source on `main` defines (`cmd/waggle/`); `waggle <command> -h` prints the same for your build. Everything on this page is in the current release, v0.1.10. The Harness commands `rules`, `hook`, `launch` and `newrepo` are **on main**: merged, not in a release yet. [Using the Harness commands](/docs/using-the-harness/) walks through them in an empty repo. The commands you need for the gate are `init --gate-only`, `claim`, `release`, `gate` and `doctor`. Other commands manage project roles, worktrees and decisions.
 
 ## Exit codes
 
@@ -117,6 +117,19 @@ waggle telemetry show [--repo <dir>]
 Prints the exact JSON that this week's telemetry report would hold, computed from local refs. It needs no network, writes nothing and works whether `telemetry.enabled` is true or false. Nothing is sent today: the sender is not built yet, and the `telemetry:` section in `.waggle/control/config.yaml` (`enabled`, default `false`) is only read. An older build ignores the section.
 
 A field with no local source is left out, never guessed. Today that is the stage fields, the gate counts, `forge_capability` and the cycle counts. Any of `claim_rate`, `receipt_rate`, `claim_to_merge_hours` and `ticket_to_merge_hours` is also left out when no receipt merged in the last 7 days. The install id lives in a file under `.git/waggle/`. `show` never creates it: without the file it leaves out `install_id` and prints one line on stderr saying so. The payload holds no login, path, URL, commit SHA or ticket text. Every field and the never-sent list are in [the payload schema](https://github.com/throcken-sh/throcken/blob/main/docs/telemetry.md).
+
+## Harness commands
+
+These four commands are on main, not in v0.1.10. Build from source to use them. They read files in your repository and send nothing over the network.
+
+| Command | Usage | Purpose |
+| :--- | :--- | :--- |
+| `waggle rules` | `waggle rules list [--class a\|b\|c\|d] [--json]`, `check`, `summary`, `explain <id>`, `add [--layer project\|<extra-path>] [--dry-run] (--file <rule.json> \| --id <id> ...)`, each with `[--repo <dir>]` | Read, validate and extend the rules registry at `.waggle/control/rules.json` and its extra layers. `check` exits 0 clean, 1 on problems and 2 when it cannot load. |
+| `waggle hook` | `waggle hook pretooluse [--repo <dir>]`, `waggle hook audit [--repo <dir>] [--action block\|override] [--rule <id>] [--since <time>] [--until <time>] [--limit <n>] [--json]`, `waggle hook install [--repo <dir>] [--settings <file>] [--write]` | `pretooluse` reads a tool call on stdin and prints a deny that names the rule, or nothing. `audit` counts the blocks and permission overrides in the local log. `install` prints the settings entry, and merges it with `--write`. |
+| `waggle launch` | `waggle launch lint --kind <k> --brief <file> [--repo <name>] [--worktree <w>] [--host <h>] [--template <file>] [--json]` | Check a worker brief against `.waggle/control/launch-template.json`. Exit 0 clean, 1 findings, 2 cannot run. |
+| `waggle newrepo` | `waggle newrepo check [--release] [--json] [PATH]` | Run the new-repo checks: `gate`, `config-drift`, `mobile-history` and `keyboard-done`. Exit 0 clean, 1 findings, 2 cannot run. |
+
+The full walk-through, with every example, is [Using the Harness commands](/docs/using-the-harness/).
 
 ## Project commands
 
