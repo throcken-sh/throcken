@@ -66,21 +66,27 @@ func TestDesktopDetectionAndConfig(t *testing.T) {
 	}
 }
 
-// A mockup or documentation page with a text input is not the app.
-func TestDesignAndDocsFoldersAreNotSource(t *testing.T) {
+// Nothing is skipped by default: a text input in a design or docs folder is
+// reported, and naming the folder in the config leaves it out.
+func TestFoldersAreReadUnlessExcluded(t *testing.T) {
 	root := t.TempDir()
 	write(t, root, "package.json", `{"dependencies":{"react":"1"}}`)
 	write(t, root, "design/mockup.html", `<input name="a" />`)
 	write(t, root, "docs/example.html", `<textarea></textarea>`)
 	got := keyboardOnly(t, root, DefaultConfig())
-	if got.Status != "NA" {
-		t.Fatalf("design and docs are not read: %+v", got)
+	if got.Status != "FAIL" || !strings.Contains(got.Detail, "design/mockup.html") {
+		t.Fatalf("by default the design folder is read: %+v", got)
 	}
 
+	cfg := DefaultConfig()
+	cfg.Exclude = []string{"design", "docs"}
+	if got := keyboardOnly(t, root, cfg); got.Status != "NA" {
+		t.Fatalf("excluded folders are not read: %+v", got)
+	}
 	write(t, root, "src/page.html", `<input name="a" />`)
-	got = keyboardOnly(t, root, DefaultConfig())
+	got = keyboardOnly(t, root, cfg)
 	if got.Status != "FAIL" || !strings.Contains(got.Detail, "src/page.html") || strings.Contains(got.Detail, "design/") {
-		t.Fatalf("source is still read: %+v", got)
+		t.Fatalf("source outside the excluded folders is still read: %+v", got)
 	}
 }
 

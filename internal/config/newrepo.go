@@ -15,8 +15,8 @@ type NewrepoConfig struct {
 	// Desktop is newrepo.desktop: true marks a desktop app, false says it is
 	// not one, and nil lets the check detect it from the repo.
 	Desktop *bool
-	// Exclude is newrepo.exclude: top-level directories, besides the
-	// defaults, that the history and keyboard checks do not read as source.
+	// Exclude is newrepo.exclude: top-level directories that the history
+	// and keyboard checks do not read as source. Nothing is excluded by default.
 	Exclude  []string
 	Gate     NewrepoGateConfig
 	Drift    NewrepoDriftConfig

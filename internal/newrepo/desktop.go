@@ -7,17 +7,14 @@ import (
 	"strings"
 )
 
-// defaultExcludes are top-level directories that hold design mockups and
-// documentation, not the app. The history and keyboard checks do not read
-// them as source.
-var defaultExcludes = []string{"design", "docs"}
-
 // desktopDeps are package.json dependencies that mean a desktop shell.
 var desktopDeps = []string{"electron", "electron-builder", "electron-vite", "@tauri-apps/api", "@tauri-apps/cli"}
 
-// sourceExcludes is the directories the source scans skip.
+// sourceExcludes is the directories the source scans skip: only those the
+// project names in newrepo.exclude. Nothing is skipped by default, so a real
+// page under any folder is never passed over without being asked to.
 func (c Config) sourceExcludes() []string {
-	out := append([]string{}, defaultExcludes...)
+	var out []string
 	for _, d := range c.Exclude {
 		out = append(out, filepath.ToSlash(filepath.Clean(d)))
 	}

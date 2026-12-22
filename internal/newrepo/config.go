@@ -10,7 +10,7 @@ type Config struct {
 	// to detect it. A desktop app has no mobile-history or keyboard-done.
 	Desktop *bool
 	// Exclude lists top-level directories the history and keyboard checks
-	// do not read as source, besides design and docs.
+	// do not read as source. Empty means every folder is read.
 	Exclude  []string
 	Gate     GateConfig
 	Drift    DriftConfig
