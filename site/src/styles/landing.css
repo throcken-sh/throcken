@@ -117,10 +117,10 @@ body.lp {
   height: 2.25rem;
 }
 
-/* Home page hero: one picture, edge to edge, with the copy in its dark left side. The scene stands on the hero's
-   bottom edge at the window's right edge, and gradients in the page color cover its other edges, so no edge shows.
-   Its height comes from the window width alone, so the page never moves while it loads. The breakpoints are in em:
-   a reader with large text gets the stacked layout sooner, and the words stay off the moon. */
+/* The hero on the home page and the 404: one picture, edge to edge, with the copy in its dark left side. The scene
+   stands on the hero's bottom edge at the window's right edge, and gradients in the page color cover its other edges,
+   so no edge shows. Its height comes from the window width alone, so the page never moves while it loads. The
+   breakpoints are in em: a reader with large text gets the stacked layout sooner, and the words stay off the moon. */
 .lp-top {
   --scene-h: clamp(36rem, 46vw, 52rem);
   position: relative;
@@ -201,34 +201,6 @@ body.lp {
   }
 }
 
-/* The 404: the copy on the left, the moonlit landscape behind it on the right. */
-.lp-hero {
-  position: relative;
-  isolation: isolate;
-  min-height: 30rem;
-  padding: calc(var(--wg-space) * 8) 0 calc(var(--wg-space) * 6);
-}
-.lp-hero::before {
-  content: '';
-  position: absolute;
-  inset: 0 -10%;
-  background: linear-gradient(90deg, var(--wg-page) 18%, #091728c4 48%, transparent 72%);
-  z-index: -1;
-}
-.lp-sky {
-  position: absolute;
-  z-index: -2;
-  top: 0;
-  right: calc((100% - 100vw) / 2);
-  width: 62.5rem;
-  height: 36.25rem;
-  max-width: none;
-  -webkit-mask-image: linear-gradient(#0000, #000 14%, #000 82%, #0000);
-  mask-image: linear-gradient(#0000, #000 14%, #000 82%, #0000);
-}
-.lp-hero-copy {
-  max-width: 36rem;
-}
 .lp h1,
 .lp h2 {
   font-family: var(--wg-font-serif);
@@ -528,17 +500,6 @@ body.lp {
   font-size: 1.625rem;
 }
 
-@media (max-width: 970px) {
-  .lp-sky {
-    width: 41.875rem;
-    height: 24.3125rem;
-    top: 3.75rem;
-    right: -19%;
-  }
-  .lp-hero-copy {
-    max-width: 26rem;
-  }
-}
 @media (max-width: 900px) {
   .lp-part {
     grid-template-columns: minmax(0, 1fr);
@@ -578,22 +539,6 @@ body.lp {
   .lp-nav .mark-svg {
     width: 1.875rem;
     height: 1.875rem;
-  }
-  .lp-hero {
-    min-height: 0;
-    padding: calc(var(--wg-space) * 4) 0 70vw;
-  }
-  .lp-hero::before {
-    display: none;
-  }
-  .lp-sky {
-    width: 135vw;
-    height: 78.3vw;
-    top: auto;
-    bottom: 0;
-    right: -5.5vw;
-    -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 85%, transparent);
-    mask-image: linear-gradient(transparent, #000 22%, #000 85%, transparent);
   }
   .lp h1 {
     font-size: var(--wg-text-h1-sm);
