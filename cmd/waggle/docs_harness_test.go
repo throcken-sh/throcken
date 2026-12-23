@@ -133,7 +133,7 @@ func buildCleanWaggle(t *testing.T, root string) string {
 func TestHarnessDocStatus(t *testing.T) {
 	doc := driftRead(t, driftRepoRoot(t), "docs/harness.md")
 	for _, want := range []string{
-		"They are not in v0.1.10",
+		"These commands ship in v0.1.11 and later",
 		"go build -o waggle ./cmd/waggle",
 		"**In the package**",
 		"**On main**",

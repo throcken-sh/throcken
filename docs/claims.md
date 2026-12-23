@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Waggle claims: specification
 
-**Release status.** v0.1.9 includes cooperative claims for GitHub issues and Backlog.md, renewal, scope changes, listing, release, task selection and reconciliation. [Run a local example](../examples/claims/README.md). A ticket lease is still required for the [gate](gate.md). The two main-only changes here are claims setup and remote inference for `next`. See [product direction](direction.md) for longer-term plans.
+**Release status.** v0.1.9 includes cooperative claims for GitHub issues and Backlog.md, renewal, scope changes, listing, release, task selection and reconciliation. v0.1.10 adds claims setup and remote inference for `next`. [Run a local example](../examples/claims/README.md). A ticket lease is still required for the [gate](gate.md). See [product direction](direction.md) for longer-term plans.
 
 Backlog.md (or a GitHub issue, or a hive task) says what the work is. Waggle says who holds it now, until when, and what it touches.
 
@@ -204,7 +204,7 @@ Only `claims.sources` and `claims.max_per_holder` are named in the design. The o
 
 ### Set up with `waggle init --claims`
 
-**Main only.** In v0.1.9, use the CLI directly and provide `GITHUB_TOKEN` and set `GITHUB_REPOSITORY=owner/repo` for GitHub issue discovery with `next`. Main can infer this from the claims remote.
+**Since v0.1.10.** In v0.1.9, use the CLI directly and provide `GITHUB_TOKEN` and set `GITHUB_REPOSITORY=owner/repo` for GitHub issue discovery with `next`. From v0.1.10, `next` can infer the repository from the claims remote.
 
 `waggle init --claims [--no-labels]` sets up a repo for claims only. It adds no hive, no gate and no ruleset. It works in the current directory and has no `--repo` flag. It prints `Initializing Waggle claims...` and then one line per step. It commits nothing.
 

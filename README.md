@@ -24,7 +24,7 @@ Claims are cooperative. A claim stops honest agents and people from colliding. I
 | The gate: a required GitHub check that fails a PR whose commits change paths outside the claim of the task they name | Ships today; see the [quick start](#quick-start) |
 | `waggle claim` and `waggle release` for task ids such as `T-001` | Ships today; see [Writing a claim](#writing-a-claim) |
 | Backlog.md and GitHub issue claims, including `scope`, `renew`, `release`, `claims`, `next` and `sweep` | Shipped in v0.1.9 or earlier. [Try a local example](examples/claims/README.md). |
-| `waggle init --claims` and GitHub repository inference from the remote for `next` | Main only. These changes are outside v0.1.9. |
+| `waggle init --claims` and GitHub repository inference from the remote for `next` | Shipped in v0.1.10. |
 
 The gate is a required check named `verify-leases-and-tiers`. It works with any agent that pushes a branch and opens a PR. Each person runs their own agents on their own plan, so nobody shares agent credentials.
 
