@@ -25,10 +25,38 @@ jobs:
         with:
           persist-credentials: false
 
+      # setup-go's own cache stays off: the module is stdlib only and has no
+      # go.sum (T-019). T-119 caches compile and test results instead, below.
       - uses: actions/setup-go@v6
+        id: setup-go
         with:
           go-version-file: go.mod
           cache: false
+
+      # T-119: restore Go's build and test cache (GOCACHE) so unchanged packages
+      # are not recompiled and, where Go accepts it, not retested. The race run
+      # below stays on every pull request and every push to main. The primary
+      # key ends in the commit SHA so each run saves a fresh entry; the
+      # restore-keys prefix (OS, Go version, go.mod and go.sum) lets a typical
+      # PR restore the newest earlier cache. GitHub scopes caches by ref: a PR
+      # run reads its own ref and the base branch (main) and writes only to its
+      # own merge ref, so a PR cannot write an entry that main or a tag run
+      # restores. Entries are evicted after 7 days idle or at the 10 GB repo cap.
+      - name: Resolve Go cache paths
+        id: gocache
+        run: |
+          echo "build=$(go env GOCACHE)" >> "$GITHUB_OUTPUT"
+          echo "key=go-${RUNNER_OS}-${GO_VERSION}-${{ hashFiles('go.mod', 'go.sum') }}" >> "$GITHUB_OUTPUT"
+        env:
+          GO_VERSION: ${{ steps.setup-go.outputs.go-version }}
+
+      - name: Restore Go build and test cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.gocache.outputs.build }}
+          key: ${{ steps.gocache.outputs.key }}-${{ github.sha }}
+          restore-keys: |
+            ${{ steps.gocache.outputs.key }}-
 
       - name: Build
         run: go build ./...
