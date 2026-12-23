@@ -82,7 +82,7 @@ jobs:
 
       - name: Throcken gate (Action)
         if: steps.src.outputs.present == 'false'
-        uses: throcken-sh/throcken/gate@9bc2434f21c8fb274617a1c03c69810bbed0464c # throcken.pin 9bc2434f21c8fb274617a1c03c69810bbed0464c
+        uses: throcken-sh/throcken/gate@f7052a46525ed6da1159e71c445d73a085b6b0cf # throcken.pin f7052a46525ed6da1159e71c445d73a085b6b0cf
         with:
           base-sha: ${{ github.event.pull_request.base.sha }}
           head-sha: ${{ github.event.pull_request.head.sha }}
@@ -118,7 +118,7 @@ jobs:
           fetch-depth: 0
 
       - name: Throcken gate receipt
-        uses: throcken-sh/throcken/gate@9bc2434f21c8fb274617a1c03c69810bbed0464c # throcken.pin 9bc2434f21c8fb274617a1c03c69810bbed0464c
+        uses: throcken-sh/throcken/gate@f7052a46525ed6da1159e71c445d73a085b6b0cf # throcken.pin f7052a46525ed6da1159e71c445d73a085b6b0cf
         with:
           mode: gate-receipt
           before: ${{ github.event.before }}

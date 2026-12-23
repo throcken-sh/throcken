@@ -6,7 +6,7 @@
 version: 1
 
 throcken:
-  pin: 9bc2434f21c8fb274617a1c03c69810bbed0464c # the Throcken build this hive runs: a release tag or a 40-hex commit. Change only through a logged upgrade.
+  pin: f7052a46525ed6da1159e71c445d73a085b6b0cf # the Throcken build this hive runs: a release tag or a 40-hex commit. Change only through a logged upgrade.
 
 hive:
   profile: cli
