@@ -127,3 +127,7 @@ func Line(owner Pace, s Settings) string {
 // probe: throwaway change for T-119 timing run, never merged.
 
 var probeT119 = 1
+
+func init() { probeT119 += len(runtimeProbeArgs()) }
+
+func runtimeProbeArgs() []string { return make([]string, probeT119) }
