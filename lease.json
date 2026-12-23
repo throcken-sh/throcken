@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "ticket_id": "T-170",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "full",
+  "directories": [
+    "AGENTS.md",
+    "CONTRIBUTING.md",
+    "INSTALL-AGENT.md",
+    "SECURITY.md"
+  ],
+  "claimed_at": "2026-12-23T09:11:04Z",
+  "expires_at": "2026-12-23T11:11:04Z",
+  "branches": [
+    "t-170-throcken-docs"
+  ]
+}
