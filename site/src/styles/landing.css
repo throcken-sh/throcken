@@ -548,8 +548,8 @@ body.lp {
 .lp-term .bad {
   color: var(--wg-block);
 }
-.lp-hero-copy .lp-install {
-  margin: calc(var(--wg-space) * 3) 0 var(--wg-space);
+.lp .lp-hero-copy pre.lp-term.lp-install {
+  margin: calc(var(--wg-space) * 5) 0 var(--wg-space);
   max-width: 30rem;
 }
 .lp-examples {
@@ -560,4 +560,7 @@ body.lp {
 }
 .lp-name {
   font-size: 0.9375rem;
+}
+.lp-examples p {
+  margin: 0 0 calc(var(--wg-space) * 1.5);
 }

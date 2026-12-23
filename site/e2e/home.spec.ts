@@ -19,7 +19,7 @@ test('the hero line is one heading, and the page uses no release label or team w
   }
   // The only place that says what is not installable yet is the first screen.
   expect(text.match(/not installable|not finished|not yet/gi) ?? []).toEqual([]);
-  await expect(page.getByRole('link', { name: 'View on GitHub' })).toHaveAttribute('href', 'https://github.com/throcken-sh/throcken');
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/throcken-sh/throcken');
 });
 
 for (const width of [320, 390, 1440]) {
@@ -43,7 +43,7 @@ for (const width of [320, 390, 1440]) {
 test('every tracked button sends a value the analytics allow list keeps', async ({ page }) => {
   await page.goto('/');
   const tracked = await page.locator('[data-track]').evaluateAll((els) => els.map((el) => el.getAttribute('data-track')!));
-  expect(tracked.length).toBe(3);
+  expect(tracked.length).toBe(2);
   for (const value of tracked) {
     const [event, target] = value.split(':');
     expect(event).toBe('cta_clicked');
@@ -82,4 +82,13 @@ test('the hero does not animate when reduced motion is asked for', async ({ page
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.locator('.lp-forget')).toHaveCSS('animation-name', 'none');
+});
+
+test('on a phone the headline, the name line and the first button fit on the first screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  for (const target of [page.getByRole('heading', { level: 1 }), page.locator('.lp-name'), page.locator('.lp-actions a').first()]) {
+    const box = await target.boundingBox();
+    expect(box!.y + box!.height).toBeLessThanOrEqual(844);
+  }
 });

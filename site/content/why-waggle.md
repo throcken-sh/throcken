@@ -14,7 +14,7 @@ Throcken gives each task a **claim**. It records who owns the work, which direct
 
 ## The name
 
-Throcken is the name of our Harness for teams of coding agents. It comes from Stephen King's Dark Tower books, where the author's own [glossary](https://stephenking.com/DarkTower/glossary.html) gives it as another name for the billy-bumblers of Mid-World. A [reread of the book](https://reactormag.com/a-read-of-the-dark-tower-redux-constant-reader-tackles-the-wind-through-the-keyhole-the-wind-through-the-keyhole-part-6/) calls six of them throcken at once, which is why the headline says "Throcken remember". Everywhere else on this site Throcken is the product and takes a singular verb.
+Throcken is the name of our Harness for teams of coding agents. It comes from Stephen King's Dark Tower books. A [recap of one of the books](https://reactormag.com/a-read-of-the-dark-tower-redux-constant-reader-tackles-the-wind-through-the-keyhole-the-wind-through-the-keyhole-part-6/) describes six "throcken", or bumblers, gathering around Tim in a half circle. That is the plural behind the headline "Throcken remember". Everywhere else on this site Throcken is the product and takes a singular verb.
 
 Throcken is not affiliated with or endorsed by Stephen King or his publishers.
 

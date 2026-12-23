@@ -63,7 +63,7 @@ test('page views go to /ingest only, with nothing stored and no @ in any payload
   await page.goto('/?ref=someone@example.com#mail@example.com');
   await expect.poll(() => seen.bodies.join('\n'), { timeout: 30_000 }).toContain('$pageview');
 
-  await page.locator('.lp-actions').getByRole('link', { name: 'Try the gate' }).click();
+  await page.locator('.lp-actions').getByRole('link', { name: 'Quick start' }).click();
   await page.waitForURL('**/docs/quick-start/');
   await page.goto('/privacy/?email=a@b.example');
   await expect.poll(() => seen.bodies.filter((b) => b.includes('cta_clicked')).length, { timeout: 30_000 }).toBeGreaterThan(0);
@@ -103,8 +103,8 @@ for (const [name, script] of [
     await page.addInitScript(script);
     const seen = await watch(page);
     await page.goto('/');
-    await page.getByRole('link', { name: 'Read the docs' }).first().click();
-    await page.waitForURL('**/docs/');
+    await page.getByRole('link', { name: 'What works today' }).first().click();
+    await page.waitForURL('**/docs/roadmap/');
     await page.waitForTimeout(3_000);
     expect(seen.ingest.map((r) => r.url())).toEqual([]);
     expect(seen.posthogHost).toEqual([]);

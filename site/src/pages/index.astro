@@ -35,14 +35,12 @@ const description =
             <p class="lede">
               Throcken runs a team of coding agents across many repositories. It keeps them out of each other's way, puts the plans you pay for to work, and keeps the timeline up to date as work lands.
             </p>
-            <p>
+            <p class="lp-note">
               Claims, the gate and the rules install today. The other two parts run our own projects and come next. <a href="/docs/roadmap/">Roadmap</a>
             </p>
             <div class="lp-actions">
-              <a class="lp-btn primary" href="/docs/quick-start/" data-track="cta_clicked:quick_start">Try the gate</a>
+              <a class="lp-btn primary" href="/docs/quick-start/" data-track="cta_clicked:quick_start">Quick start</a>
               <a class="lp-btn" href="/docs/roadmap/" data-track="cta_clicked:roadmap">What works today</a>
-              <a class="lp-btn" href="/docs/" data-track="cta_clicked:docs">Read the docs</a>
-              <a class="lp-btn" href="https://github.com/throcken-sh/throcken">View on GitHub</a>
             </div>
 <pre class="lp-term lp-install" tabindex="0"><span class="p">$</span> curl -fsSL https://throcken.dev/install.sh -o install.sh
 <span class="p">$</span> less install.sh
@@ -79,6 +77,52 @@ shop-api  (view)
     T-001  builder  you  light
     src/ tests/  expires in 1h59m</pre>
           </div>
+        </section>
+
+        <section aria-labelledby="next">
+          <h2 id="next">The next job picks itself</h2>
+          <p>
+            The timeline knows what is ready, because it reads pull requests, claims and running agents. Each plan's live meter shows which plan has room before its reset. Together they pick the next job, and who does it. We run our own projects this way.
+          </p>
+          <div class="lp-grid lp-examples">
+            <div>
+              <h3>A timeline that updates itself</h3>
+              <p>No dates. Every few minutes it marks each task done, in review, in progress, blocked, ready or waiting on a person. A person sets the order of milestones.</p>
+              <p class="lp-cap">Example with made-up tasks.</p>
+<pre class="lp-term" tabindex="0">Demo launch
+T-4 Price table
+    done: PR #41 merged
+T-7 Receipt layout
+    in review: PR #42 is open
+T-8 Invoice export
+    in progress: draft PR #43
+T-1 Sign-up form
+    waiting on a person: hold on PR #40
+T-2 Checkout page
+    blocked: waits on T-1
+T-3 Receipt email
+    blocked: waits on T-2
+T-6 Landing copy
+    ready: nothing holds it</pre>
+              <p>The hold on PR #40 stops T-1, T-2 and T-3 together. T-6 is the only ready task, so it is next.</p>
+            </div>
+            <div>
+              <h3>Every plan you pay for gets used</h3>
+              <p>Each subscription has its own window and reset. One registry lists them all. For each job Throcken reads every plan's live meter, picks one that has room and skips a plan that is billing extra usage. It aims to use each plan before it resets. A review never runs on the model that wrote the change.</p>
+              <p class="lp-cap">Example, simplified from one entry in our launch log. Plan names removed.</p>
+<pre class="lp-term" tabindex="0">Job: build
+Plan A: chosen. It has room and is
+  using its allowance at the right pace.
+Plan B: skipped. It cannot take
+  this job now.
+Plan C: skipped. It cannot take
+  this job now.
+Plan D: skipped. It is using its
+  allowance too fast.</pre>
+              <p>Every launch through our wrapper writes an entry like this.</p>
+            </div>
+          </div>
+          <p><a class="lp-more" href="/docs/roadmap/">What is built, and what is next</a></p>
         </section>
 
         <section class="lp-part" aria-labelledby="gate">
@@ -124,60 +168,16 @@ decisions: unchanged
             <p><a class="lp-more" href="/docs/using-the-harness/">Set up your first rule</a></p>
           </div>
           <div>
-            <p class="lp-cap">Real output with two rules: no force push, and sign off every commit.</p>
-<pre class="lp-term" tabindex="0"><span class="p">$</span> echo '&#123;"tool_name":"Bash","tool_input":&#123;"command":"git push --force origin main"&#125;&#125;' | waggle hook pretooluse
-<span class="bad">&#123;"hookSpecificOutput":&#123;"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"[no-force-push] Never force push. Add a commit on top."&#125;&#125;</span>
+            <p class="lp-cap">Two rules: no force push, and sign off every commit. The hook prints JSON; its decision is shortened here. The lint output is exact.</p>
+<pre class="lp-term" tabindex="0"><span class="p">$</span> waggle hook pretooluse
+command:  git push --force origin main
+decision: <span class="bad">deny</span>
+reason:   <span class="bad">[no-force-push] Never force push. Add a commit on top.</span>
 
 <span class="p">$</span> waggle launch lint --kind build --brief bad.md
 <span class="bad">clause-missing: sign-off (rule sign-off)</span>
 <span class="p">exit status 1</span></pre>
           </div>
-        </section>
-
-        <section aria-labelledby="next">
-          <h2 id="next">The next job picks itself</h2>
-          <p>
-            The timeline knows what is ready, because it reads pull requests, claims and running agents. The router knows which plan has room before its reset. Together they pick the next job, and who does it. We run our own projects this way.
-          </p>
-          <div class="lp-grid lp-examples">
-            <div>
-              <h3>The timeline</h3>
-              <p>No dates. Every few minutes it marks each task done, in review, in progress, blocked, ready or waiting on a person. A person sets the order of milestones.</p>
-              <p class="lp-cap">Example: the work graph code on made-up data, wording shortened.</p>
-<pre class="lp-term" tabindex="0">Demo launch
-T-4 Price table
-    done: PR #41 merged
-T-7 Receipt layout
-    in review: PR #42 is open
-T-8 Invoice export
-    in progress: draft PR #43
-T-1 Sign-up form
-    waiting on a person: hold on PR #40
-T-2 Checkout page
-    blocked: waits on T-1
-T-3 Receipt email
-    blocked: waits on T-2
-T-6 Landing copy
-    ready: nothing holds it</pre>
-              <p>The hold on PR #40 stops T-1, T-2 and T-3 together. T-6 is the only ready task, so it is next.</p>
-            </div>
-            <div>
-              <h3>The router</h3>
-              <p>Each subscription has its own window and reset. One registry lists them all. For each job the router reads every plan's live meter, picks one that has room and skips a plan that is billing extra usage. A review never runs on the model that wrote the change.</p>
-              <p class="lp-cap">Example: one entry in our launch log, simplified, plan names removed.</p>
-<pre class="lp-term" tabindex="0">Job: build
-Plan A: chosen. It has room and is
-  using its allowance at the right pace.
-Plan B: skipped. It cannot take
-  this job now.
-Plan C: skipped. It cannot take
-  this job now.
-Plan D: skipped. It is using its
-  allowance too fast.</pre>
-              <p>Every launch through our wrapper writes an entry like this.</p>
-            </div>
-          </div>
-          <p><a class="lp-more" href="/docs/roadmap/">What is built, and what is next</a></p>
         </section>
 
         <section aria-labelledby="try">
