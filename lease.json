@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "ticket_id": "T-207",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "full",
+  "directories": [
+    "site/src/pages/index.astro"
+  ],
+  "claimed_at": "2026-12-23T00:59:32Z",
+  "expires_at": "2026-12-23T08:59:32Z",
+  "branches": [
+    "t-207-home-label"
+  ]
+}
