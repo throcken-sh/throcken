@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "ticket_id": "T-217",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "full",
+  "directories": [
+    "internal/quorum"
+  ],
+  "claimed_at": "2026-12-23T04:58:31Z",
+  "expires_at": "2026-12-23T06:58:31Z",
+  "branches": [
+    "t-217"
+  ]
+}
