@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
 
 test('the hero line is one heading, and the page uses no release label or team word', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Agents forget. Throcken remembers.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Agents forget. Throcken remember.');
   const text = await page.locator('main').innerText();
   for (const word of ['In the package', 'On main', 'In our setup', 'Keeper', 'nectar', 'queen', 'lease and', 'ineligible', 'throttled', 'must-fix', 'ready lint']) {
     expect(text, word).not.toContain(word);

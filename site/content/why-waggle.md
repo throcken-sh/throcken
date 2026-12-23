@@ -12,6 +12,12 @@ One contributor can keep a plan in their head. When five contributors run agents
 
 Throcken gives each task a **claim**. It records who owns the work, which directories may change and which branches may submit it. A required GitHub check enforces the claim on every commit.
 
+## The name
+
+Throcken is the name of our Harness for teams of coding agents. It comes from Stephen King's Dark Tower books, where the author's own [glossary](https://stephenking.com/DarkTower/glossary.html) gives it as another name for the billy-bumblers of Mid-World. A [reread of the book](https://reactormag.com/a-read-of-the-dark-tower-redux-constant-reader-tackles-the-wind-through-the-keyhole-the-wind-through-the-keyhole-part-6/) calls six of them throcken at once, which is why the headline says "Throcken remember". Everywhere else on this site Throcken is the product and takes a singular verb.
+
+Throcken is not affiliated with or endorsed by Stephen King or his publishers.
+
 ## Many repositories, one team
 
 Most teams of agents work across several repositories. Claims and the gate are per repository, because that is where agents collide. The rest of Throcken spans all of them: one ranked queue, one set of rules checked before every launch, one registry of the plans you pay for, and one view of what is ready, blocked or waiting. The [roadmap](/docs/roadmap/) says which of those parts you can install today.

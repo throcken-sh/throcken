@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Roadmap
 
-Throcken is built in the open, runs the work of all our repositories from one place and is not finished. This page lists what works today and what is planned. It has no dates.
+The Throcken command line tool is open source. The router and the timeline run the work of all our repositories from one private setup. Throcken is not finished. This page lists what works today and what is planned. It has no dates.
 
 "Works today" means we can point to it running on our own projects. It does not always mean you can install it, and each item says which.
 

@@ -3,7 +3,7 @@
 
 Throcken is one way to run a team of coding agents across many repositories. Claims and a merge gate keep agents from colliding or breaking rules. In our own setup, a router spreads work over the plans we pay for and aims to use each one before it resets. A timeline reads the work itself, so the next job is always known.
 
-Throcken is built in the open and runs all our own repositories from one place. It is not finished. The [roadmap](/docs/roadmap/) says what works today and what is planned.
+The command line tool is open source. The router and timeline run all our own repositories from one private setup. It is not finished. The [roadmap](/docs/roadmap/) says what works today and what is planned.
 
 The command is still `waggle`, with a `.waggle/` directory and a `refs/waggle/` namespace. Copy commands and configuration keys exactly as shown.
 
