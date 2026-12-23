@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "ticket_id": "T-177",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "full",
+  "directories": [
+    "cmd/waggle/gate.go",
+    "cmd/waggle/gate_approve.go",
+    "cmd/waggle/gate_rename_test.go",
+    "docs/gate.md",
+    "internal/comb"
+  ],
+  "claimed_at": "2026-12-23T16:44:14Z",
+  "expires_at": "2026-12-23T18:44:14Z",
+  "branches": [
+    "t-177-gate-reads-throcken"
+  ]
+}
