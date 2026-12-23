@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "ticket_id": "T-215",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "light",
+  "directories": [
+    "cmd/waggle/next.go",
+    "cmd/waggle/next_test.go",
+    "docs/claims.md"
+  ],
+  "claimed_at": "2026-12-23T05:06:33Z",
+  "expires_at": "2026-12-23T13:06:33Z",
+  "branches": [
+    "t-215-next-claim-gate"
+  ]
+}
