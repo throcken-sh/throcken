@@ -125,3 +125,5 @@ func Line(owner Pace, s Settings) string {
 }
 
 // probe: throwaway change for T-119 timing run, never merged.
+
+var probeT119 = 1
