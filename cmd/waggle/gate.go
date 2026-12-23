@@ -196,11 +196,13 @@ func gateDecisions(g gitRunner, base, head string) ([]int, error) {
 	}
 	changed := false
 	for _, p := range strings.Split(string(out), "\x00") {
-		switch {
-		case p == layout.Decisions:
-			changed = true
-		case strings.EqualFold(p, layout.Decisions):
-			return nil, fmt.Errorf("%s is a case variant of %s and would shadow it on case-insensitive checkouts", p, layout.Decisions)
+		for _, log := range decisionsPaths {
+			switch {
+			case p == log:
+				changed = true
+			case strings.EqualFold(p, log):
+				return nil, fmt.Errorf("%s is a case variant of %s and would shadow it on case-insensitive checkouts", p, log)
+			}
 		}
 	}
 	if !changed {
@@ -245,11 +247,39 @@ func (g gitRunner) resolve(rev string) (string, error) {
 	return oid, nil
 }
 
+// nextDecisions is layout.Decisions under the renamed control folder (T-176).
+const nextDecisions = ".throcken/hive/DECISIONS.md"
+
+// decisionsPaths lists the two places the decisions log may live. A commit
+// holds it at one of them, so a pull request that moves the control folder
+// carries the log from one path to the other and is still judged as an
+// append: the head log, wherever it is, must start with the base log.
+var decisionsPaths = []string{layout.Decisions, nextDecisions}
+
 // readLog returns the raw DECISIONS.md blob at commit, or exists=false when
-// the path is absent. Anything but a regular 100644 blob under the size cap
-// is a check failure.
+// neither path holds one. A commit that holds a log at both paths is a check
+// failure, since nothing says which one is the record.
 func (g gitRunner) readLog(commit, side string) (data []byte, exists bool, err error) {
-	out, err := g.run("ls-tree", "-z", "--full-tree", commit, "--", layout.Decisions)
+	for _, log := range decisionsPaths {
+		d, ok, err := g.readLogAt(commit, side, log)
+		if err != nil {
+			return nil, false, err
+		}
+		if !ok {
+			continue
+		}
+		if exists {
+			return nil, false, fmt.Errorf("%s: both %s and %s exist; keep one decisions log", side, decisionsPaths[0], decisionsPaths[1])
+		}
+		data, exists = d, true
+	}
+	return data, exists, nil
+}
+
+// readLogAt is readLog for one path. Anything but a regular 100644 blob under
+// the size cap is a check failure.
+func (g gitRunner) readLogAt(commit, side, log string) (data []byte, exists bool, err error) {
+	out, err := g.run("ls-tree", "-z", "--full-tree", commit, "--", log)
 	if err != nil || len(out) == 0 {
 		return nil, false, err
 	}
@@ -260,7 +290,7 @@ func (g gitRunner) readLog(commit, side string) (data []byte, exists bool, err e
 		return nil, false, fmt.Errorf("%w ls-tree: unexpected output %q", errGit, rec)
 	}
 	if f[0] != "100644" || f[1] != "blob" {
-		return nil, false, fmt.Errorf("%s: %s is mode %s type %s; it must be a regular file (100644 blob)", side, layout.Decisions, f[0], f[1])
+		return nil, false, fmt.Errorf("%s: %s is mode %s type %s; it must be a regular file (100644 blob)", side, log, f[0], f[1])
 	}
 	out, err = g.run("cat-file", "-s", f[2])
 	if err != nil {
@@ -271,7 +301,7 @@ func (g gitRunner) readLog(commit, side string) (data []byte, exists bool, err e
 		return nil, false, fmt.Errorf("%w cat-file -s: unexpected output %q", errGit, out)
 	}
 	if size > decisions.MaxLogBytes {
-		return nil, false, fmt.Errorf("%s: %s is %d bytes, over the %d byte cap", side, layout.Decisions, size, decisions.MaxLogBytes)
+		return nil, false, fmt.Errorf("%s: %s is %d bytes, over the %d byte cap", side, log, size, decisions.MaxLogBytes)
 	}
 	data, err = g.run("cat-file", "blob", f[2])
 	return data, err == nil, err
