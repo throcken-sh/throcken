@@ -9,7 +9,8 @@ A required GitHub check, `verify-leases-and-tiers`, that fails a pull request wh
 
 ## Before you start
 
-- A GitHub repository you administer. Throcken supports GitHub only (`waggle init` refuses any other host).
+- A GitHub repository you administer. The gate supports GitHub only.
+- The GitHub CLI, `gh`, signed in, for the example below.
 - macOS or Linux for the installer. On Windows, download the ZIP from [GitHub releases](https://github.com/throcken-sh/throcken/releases).
 
 ## Install
@@ -17,30 +18,33 @@ A required GitHub check, `verify-leases-and-tiers`, that fails a pull request wh
 Save the [installer](/install.sh) as `install.sh`, read it, then run it:
 
 ```sh
+curl -fsSL https://throcken.dev/install.sh -o install.sh
 less install.sh
 sh install.sh
 waggle version
 ```
 
-It checks the release archive against `SHA256SUMS` and puts `waggle` in `~/.local/bin`, or in `WAGGLE_INSTALL_DIR` when you set it. The command is still called `waggle`; keep that name below.
+It checks the release archive against `SHA256SUMS` and puts `waggle` in `~/.local/bin`, or in `/usr/local/bin` when `~/.local/bin` cannot be used. Set `WAGGLE_INSTALL_DIR` to choose another folder. The command is called `waggle`; keep that name below.
 
 ## Add the gate to a repository
 
-From an empty folder:
+From an empty folder, with the GitHub CLI signed in:
 
 ```sh
 mkdir shop && cd shop
 git init -b main
 gh repo create shop --private --source . --remote origin
-waggle init --gate-only
+waggle init --gate-only --mode guard
 git add -A && git commit -m "Add the gate" && git push -u origin main
 ```
 
-The gate needs a GitHub remote named `origin`; `gh repo create` makes one. `init` writes `.github/workflows/waggle-gate.yml`, `.waggle/control/config.yaml` and `.waggle/hive/DECISIONS.md`.
+The gate needs a GitHub remote named `origin`; `gh repo create` makes one. `init` writes `.github/workflows/waggle-gate.yml`, `.waggle/control/config.yaml` and `.waggle/hive/DECISIONS.md`. Pass `--mode guard` so a finding fails the check. In `open` mode the gate only warns, and it would not block the example below. Without `--mode`, `init` asks on a terminal and uses `guard` otherwise.
 
-Then, in the repository's settings, require the check `verify-leases-and-tiers` and require pull requests on `main`. Without both, the gate binds nothing. The install pull request changes the workflow, so it fails its own gate. If the rule already exists, an admin merges it.
+Then, in the repository's settings, require the check `verify-leases-and-tiers` and require pull requests on `main`. Without both, the gate binds nothing. In an existing repository, the pull request that adds the gate changes the workflow and `.waggle/`, so it fails its own gate; if a rule already requires the check, an admin merges it.
 
 Run `waggle doctor`. It checks that this clone can push claim refs and that a rule requires the check with up-to-date branches. It does not check that pull requests are required, required reviews, code-owner review or which app may post the check.
+
+To gate a second repository, repeat the same steps in it. Each repository has its own claims.
 
 ## Write a claim
 

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # The Harness commands: rules, hook, launch lint and new-repo checks
 
-These four commands keep a coding agent inside your project's rules. They need `waggle` v0.1.11 or later; install it with the [quick start](/docs/quick-start/). They run locally, read files in your repository and send nothing over the network.
+These four commands keep a coding agent inside your project's rules. Install `waggle` with the [quick start](/docs/quick-start/). They run locally, read files in your repository and send nothing over the network.
 
 - `waggle rules` keeps a registry of your project's standing rules and validates it.
 - `waggle launch lint` checks a task brief against the clauses your rules require.
@@ -10,7 +10,7 @@ These four commands keep a coding agent inside your project's rules. They need `
 
 Model routing, usage pacing and failover are not in these commands. See the [roadmap](/docs/roadmap/).
 
-Everything below was run with a release binary in an empty repository, in the order shown.
+Follow the examples in a new repository, in the order shown.
 
 ## Start from an empty repository
 
@@ -222,7 +222,7 @@ The lint skips blank lines and one tag line such as `NAME id=0123abcd` above the
 
 The lint reads the last `Standing rules:` marker, so a task cannot forge the clause section.
 
-`waggle dispatch` runs the same lint before it claims a ticket, but only when `.waggle/control/launch-template.json` exists on the base revision. A repository with no template still dispatches ordinary Markdown briefs.
+`waggle dispatch` runs the same lint before it claims a ticket. It reads the template that `rules.template` names, or else `.waggle/control/launch-template.json`, from the base revision. A repository with neither still dispatches ordinary Markdown briefs, but a template that `rules.template` names must exist or dispatch stops.
 
 ## New-repo checks
 

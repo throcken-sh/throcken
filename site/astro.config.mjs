@@ -13,6 +13,8 @@ const site = process.env.SITE_URL || 'https://throcken.dev';
 // catch-all route serves them at /docs/ and the sidebar slugs include that prefix.
 export default defineConfig({
   site,
+  // The Harness page became the roadmap.
+  redirects: { '/docs/harness': '/docs/roadmap/' },
   integrations: [
     docTables(),
     starlight({

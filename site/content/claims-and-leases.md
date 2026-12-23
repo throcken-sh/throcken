@@ -3,6 +3,12 @@
 
 A **claim** is the record that a task is being worked on. A **lease** is the list of directories in it. The gate compares every commit in a PR with the claim of the task that commit names.
 
+## An example
+
+A task may change `src/checkout/` and `src/payments/`. A pull request has four commits. Three stay inside those directories and pass. The fourth edits `infra/prod/database.tf`, so the check fails and the pull request cannot merge until that commit is removed or the claim is widened.
+
+![A pull request with four commits: three inside the claim pass, one outside it fails and blocks the merge.](../../../assets/brand/diagrams/checkout-example-narrow.svg)
+
 ## Who writes a claim
 
 A coordinator records the task, directories and branches before assigning a worker. A worker never authorizes its own changes. `waggle dispatch` acquires the claim as part of dispatch. In a gate-only installation, you or your orchestrator run `waggle claim` directly.

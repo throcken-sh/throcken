@@ -120,7 +120,7 @@ A field with no local source is left out, never guessed. Today that is the stage
 
 ## Harness commands
 
-These four commands need v0.1.11 or later; older releases answer `unknown subcommand`. They read files in your repository and send nothing over the network.
+They read files in your repository and send nothing over the network.
 
 | Command | Usage | Purpose |
 | :--- | :--- | :--- |

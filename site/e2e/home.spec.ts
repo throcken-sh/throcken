@@ -10,15 +10,35 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/ingest/**', (route) => route.fulfill({ status: 204 }));
 });
 
-test('the hero line is one heading, and the page names no release label', async ({ page }) => {
+test('the hero line is one heading, and the page uses no release label or team word', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Agents forget. Throcken remembers.');
   const text = await page.locator('main').innerText();
-  for (const label of ['In the package', 'On main', 'In our setup', 'Keeper', 'nectar', 'queen']) {
-    expect(text, label).not.toContain(label);
+  for (const word of ['In the package', 'On main', 'In our setup', 'Keeper', 'nectar', 'queen', 'lease and', 'ineligible', 'throttled', 'must-fix', 'ready lint']) {
+    expect(text, word).not.toContain(word);
   }
-  await expect(page.locator('pre.lp-term')).toHaveCount(4);
+  // The only place that says what is not installable yet is the first screen.
+  expect(text.match(/not installable|not finished|not yet/gi) ?? []).toEqual([]);
+  await expect(page.getByRole('link', { name: 'View on GitHub' })).toHaveAttribute('href', 'https://github.com/throcken-sh/throcken');
 });
+
+for (const width of [320, 390, 1440]) {
+  test(`every example reads without sideways scrolling at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    const blocks = page.locator('pre.lp-term');
+    expect(await blocks.count()).toBeGreaterThanOrEqual(6);
+    const wide = await blocks.evaluateAll((els) =>
+      els.filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => (el.textContent ?? '').slice(0, 40)),
+    );
+    expect(wide).toEqual([]);
+    // The reason a change fails sits inside the viewport.
+    const fail = page.locator('.lp-term .bad', { hasText: 'path is outside the claim directories' });
+    await expect(fail).toBeVisible();
+    const box = await fail.boundingBox();
+    expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+  });
+}
 
 test('every tracked button sends a value the analytics allow list keeps', async ({ page }) => {
   await page.goto('/');

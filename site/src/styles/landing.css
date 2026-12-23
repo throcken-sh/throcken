@@ -531,6 +531,8 @@ body.lp {
   margin: 0 0 calc(var(--wg-space) * 2);
   padding: calc(var(--wg-space) * 2);
   overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   background: var(--wg-surface);
   border: 1px solid var(--wg-rule);
   border-radius: var(--wg-radius);
@@ -545,4 +547,14 @@ body.lp {
 }
 .lp-term .bad {
   color: var(--wg-block);
+}
+.lp-hero-copy .lp-install {
+  margin: calc(var(--wg-space) * 3) 0 var(--wg-space);
+  max-width: 30rem;
+}
+.lp-examples {
+  grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr));
+}
+.lp-examples h3 {
+  margin-top: 0;
 }

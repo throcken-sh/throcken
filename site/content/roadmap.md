@@ -7,7 +7,7 @@ Throcken is built in the open, runs the work of all our repositories from one pl
 
 ## Works today
 
-The parts below work on different scopes. Claims and the gate are per repository. The rules, router, pacing, queue and milestones span all our repositories: over two days of launch logs they started agents in 9 repositories, on 2 machines and 4 plans, and over 14 days they ran cloud jobs in 16 repositories.
+The parts below work on different scopes. Claims and the gate are per repository. The rules, router, pacing, queue and milestones span all our repositories.
 
 ### Claims and the merge gate (per repository; you can install this)
 
@@ -19,6 +19,7 @@ Start at the [quick start](/docs/quick-start/).
 - **A decisions log.** An append-only file of what the team decided, checked by the gate.
 - **The next task.** `waggle next` picks the top unclaimed task from Backlog.md or GitHub issues. Our own worker queue uses it to take tickets for one project.
 - **Reputation.** `waggle nectar` scores merged work that is still on `main` after 30 days, and takes the credit back if the work is reverted. It scores the Throcken repository's own history today.
+- **One view across repositories.** `waggle hives status` lists the claims, open tasks and blocked tasks of every checkout in a registry file you keep. It only reads.
 - **One worker per task.** `waggle dispatch` claims a task, runs Claude Code in its own worktree and checks the result against the claim. Claude Code is the only tool it runs.
 
 ### Rules that block a repeated mistake (you can install the commands)
@@ -30,7 +31,7 @@ A mistake that happens twice becomes an entry in a registry and, where a check c
 - **One registry of subscriptions.** Each plan is one row: provider, model, job kinds, how much of each window to keep free and where it resets. Adding a provider is a new row.
 - **The right model for each job.** The router reads each plan's live meter and picks one for a build, a review or a hard design. A review skips the model that wrote the change.
 - **Included usage only.** A plan that is billing extra usage, has no fresh meter or is nearly full is skipped.
-- **Pacing toward the reset.** Work goes to the plan that is behind its window. Every launch writes down which plan it chose, how that plan was pacing and which plans it skipped, with the reason. Each weekly reset is scored as hit target, ran out early or left unused.
+- **Pacing toward the reset.** Work goes to the plan that is behind its window. Every launch writes down which plan it chose, how that plan was pacing and which plans it skipped, with the reason. Each weekly reset is scored as hit target, ran out early or left unused. The first reset it scored ran out about three days early, so hitting the target is still in progress.
 
 ### A timeline that updates itself (across all our repositories, not installable)
 
