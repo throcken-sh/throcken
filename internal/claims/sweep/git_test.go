@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/claims"
-	"github.com/waggle-sh/waggle/internal/claims/store"
+	"github.com/throcken-sh/throcken/internal/claims"
+	"github.com/throcken-sh/throcken/internal/claims/store"
 )
 
 func isolate(t *testing.T) {
@@ -107,7 +107,7 @@ func TestStateRefRoundTrip(t *testing.T) {
 	if files := g(t, remote, "", "ls-tree", "-r", "--name-only", oid1); files != "state.json" {
 		t.Fatalf("tree: %q", files)
 	}
-	if who := g(t, remote, "", "log", "-1", "--format=%an <%ae> %cn <%ce>", oid1); who != "waggle <waggle@localhost> waggle <waggle@localhost>" {
+	if who := g(t, remote, "", "log", "-1", "--format=%an <%ae> %cn <%ce>", oid1); who != "throcken <throcken@localhost> throcken <throcken@localhost>" {
 		t.Fatalf("identity: %q", who)
 	}
 	oid2, err := s.Write(ctx, []byte("two\n"), oid1)
@@ -240,8 +240,8 @@ func newE2E(t *testing.T) *e2e {
 	e.exp = mkClaim("EXP-1", t0.Add(-time.Hour))
 	e.grace = mkClaim("GRACE-1", t0.Add(-5*time.Minute))
 	e.live = mkClaim("LIVE-1", t0.Add(time.Hour))
-	plant(t, e.remote, "refs/waggle/claims/ticket-9", "lease.json", []byte("{}"))
-	plant(t, e.remote, "refs/waggle/other/x", "x", []byte("x"))
+	plant(t, e.remote, "refs/throcken/claims/ticket-9", "lease.json", []byte("{}"))
+	plant(t, e.remote, "refs/throcken/other/x", "x", []byte("x"))
 	e.dir = newClone(t, e.remote)
 	if e.st, err = store.New(store.Options{RepoDir: e.dir, Remote: "origin", Now: now}); err != nil {
 		t.Fatal(err)
@@ -274,7 +274,7 @@ func (e *e2e) count(prefix string) int {
 func TestEndToEndLocal(t *testing.T) {
 	e := newE2E(t)
 	sentinels := map[string]string{}
-	for _, ref := range []string{"refs/waggle/claims/ticket-9", "refs/waggle/other/x", e.grace.Ref, e.live.Ref} {
+	for _, ref := range []string{"refs/throcken/claims/ticket-9", "refs/throcken/other/x", e.grace.Ref, e.live.Ref} {
 		sentinels[ref] = refOID(t, e.remote, ref)
 	}
 	if res := e.run(t); res.Expired != 1 || !res.StateWritten {
@@ -323,11 +323,11 @@ func TestNothingElseWritten(t *testing.T) {
 	e := newE2E(t)
 	e.run(t)
 	for _, ref := range strings.Fields(g(t, e.remote, "", "for-each-ref", "--format=%(refname)")) {
-		if !strings.HasPrefix(ref, "refs/waggle/claims/") && ref != "refs/waggle/claim-log" && ref != StateRef && ref != "refs/waggle/other/x" {
+		if !strings.HasPrefix(ref, "refs/throcken/claims/") && ref != "refs/throcken/claim-log" && ref != StateRef && ref != "refs/throcken/other/x" {
 			t.Errorf("unexpected ref %s", ref)
 		}
 	}
-	if got := g(t, e.dir, "", "for-each-ref", "refs/waggle/claims/"); got != "" {
+	if got := g(t, e.dir, "", "for-each-ref", "refs/throcken/claims/"); got != "" {
 		t.Errorf("the local clone has claim refs: %s", got)
 	}
 }

@@ -169,7 +169,7 @@ func (l *loader) validateStatus(e Entry, id string) {
 func (l *loader) validateClauses(t *Template) {
 	file := t.File
 	if file == "" {
-		file = ".waggle/control/launch-template.json"
+		file = ".throcken/control/launch-template.json"
 	}
 	for i, c := range t.Clauses {
 		loc := location{file, fmt.Sprintf("clauses[%d].rule", i)}

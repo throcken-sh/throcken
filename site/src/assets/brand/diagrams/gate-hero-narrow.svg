@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="wg" viewBox="0 0 360 904" width="360" height="904" role="img" aria-labelledby="wg-gate-n-t wg-gate-n-d">
-<title id="wg-gate-n-t">An agent PR through Waggle Gate</title>
-<desc id="wg-gate-n-d">Task T-123 has a lease written before work starts: internal/comb/ and cmd/waggle/. An agent opens a PR with four commits. Waggle Gate checks each commit against the lease. a41c9e and 7d02b3 stay inside the lease and pass. e19f60 changes deploy/production.tf, a protected path listed in the repo config, which no lease can cover, so it waits until dana, a listed approver, approves the PR at its head commit c3d81f; then it passes. c3d81f changes internal/forge/, outside the lease, so it is must-fix and the PR is blocked. The PR merges only when every commit passes.</desc>
+<title id="wg-gate-n-t">An agent PR through Throcken Gate</title>
+<desc id="wg-gate-n-d">Task T-123 has a lease written before work starts: internal/comb/ and cmd/throcken/. An agent opens a PR with four commits. Throcken Gate checks each commit against the lease. a41c9e and 7d02b3 stay inside the lease and pass. e19f60 changes deploy/production.tf, a protected path listed in the repo config, which no lease can cover, so it waits until dana, a listed approver, approves the PR at its head commit c3d81f; then it passes. c3d81f changes internal/forge/, outside the lease, so it is must-fix and the PR is blocked. The PR merges only when every commit passes.</desc>
 <style>.wg{--wg-page:#FFFFFF;--wg-surface:#F4F5F7;--wg-ink:#181B1E;--wg-muted:#575B60;--wg-rule:#D5D8DB;--wg-pass:#1A7F37;--wg-block:#CF222E;--wg-wait:#9A6700}
 @media (prefers-color-scheme:dark){.wg{--wg-page:#101214;--wg-surface:#181B1E;--wg-ink:#ECEFF1;--wg-muted:#A0A5AB;--wg-rule:#323639;--wg-pass:#3FB950;--wg-block:#F85149;--wg-wait:#D29922}}
 [data-theme="light"] .wg{--wg-page:#FFFFFF;--wg-surface:#F4F5F7;--wg-ink:#181B1E;--wg-muted:#575B60;--wg-rule:#D5D8DB;--wg-pass:#1A7F37;--wg-block:#CF222E;--wg-wait:#9A6700}
@@ -20,7 +20,7 @@
 <text x="87.34" y="74" class=" f-ink">Add claim verbs</text>
 <path d="M44 90H36V150H44M316 90H324V150H316" fill="none" class="s-ink" stroke-width="2" stroke-linecap="square"/>
 <text x="52" y="115" class="mono f-ink">internal/comb/</text>
-<text x="52" y="137" class="mono f-ink">cmd/waggle/</text>
+<text x="52" y="137" class="mono f-ink">cmd/throcken/</text>
 <text x="36" y="166" class="sm f-muted">The queen writes it. Never the worker.</text>
 <text x="20" y="212" class="sm b f-muted">2. The agent opens a PR</text>
 <text x="20" y="234" class="b f-ink">PR #1042, 4 commits, from any agent</text>
@@ -29,7 +29,7 @@
 <text x="40" y="286" class="mono f-ink">internal/comb/lease.go</text>
 <circle cx="24" cy="314" r="5" class="f-page s-ink" stroke-width="1.5"/>
 <text x="40" y="318" class="mono f-muted">7d02b3</text>
-<text x="40" y="338" class="mono f-ink">cmd/waggle/claim.go</text>
+<text x="40" y="338" class="mono f-ink">cmd/throcken/claim.go</text>
 <rect x="32" y="372" width="308" height="26" class="f-page s-ink" stroke-width="1.5"/><rect x="35" y="375" width="302" height="20" fill="none" class="s-ink" stroke-width="1"/>
 <circle cx="24" cy="366" r="5" class="f-page s-ink" stroke-width="1.5"/>
 <text x="40" y="370" class="mono f-muted">e19f60</text>
@@ -39,7 +39,7 @@
 <text x="40" y="442" class="mono f-ink">internal/forge/github.go</text>
 <line x1="24" y1="267" x2="24" y2="413" class="s-ink" stroke-width="1.5"/>
 <line x1="20" y1="474" x2="340" y2="474" class="s-ink" stroke-width="3" stroke-linecap="square"/>
-<text x="20" y="498" class="sm b f-muted">3. Waggle Gate checks every commit</text>
+<text x="20" y="498" class="sm b f-muted">3. Throcken Gate checks every commit</text>
 <text x="20" y="516" class="sm f-muted">against the lease, read from its claim ref</text>
 <text x="20" y="550" class="mono f-muted">a41c9e</text>
 <text x="84" y="550" class="f-muted">inside the lease</text>

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # RFC-0004: Multi-repo queen
 
-> **ROADMAP ONLY. NOT IMPLEMENTED.** Nothing in this RFC exists in the code today. No command, config key, ref or role described here ships in any Waggle build. It is a proposal for discussion, and the proposed decision in Appendix A is not recorded.
+> **ROADMAP ONLY. NOT IMPLEMENTED.** Nothing in this RFC exists in the code today. No command, config key, ref or role described here ships in any Throcken build. It is a proposal for discussion, and the proposed decision in Appendix A is not recorded.
 
 - **Status:** Proposed, roadmap (ticket T-062). Nothing is frozen.
 - **Date:** 2026-11-19
@@ -49,7 +49,7 @@ What must not change: claims, leases, protected paths and the gate stay per repo
 
 ### Option A: Hub queen with per-repo workers
 
-One queen, running on the Keeper's machine, holds a registry of home hives. For any action inside a hive it uses that hive's own commands (`waggle claim`, `waggle status`, `waggle dispatch`) with that hive's credentials. Workers run exactly as today, one per task, in one hive.
+One queen, running on the Keeper's machine, holds a registry of home hives. For any action inside a hive it uses that hive's own commands (`throcken claim`, `throcken status`, `throcken dispatch`) with that hive's credentials. Workers run exactly as today, one per task, in one hive.
 
 - **For:** One conversation, one list of cards. Smallest change to the existing model: the queen role gains a registry and nothing else. Workers and the gate are untouched.
 - **Against:** The hub is a single point of confusion. If it mixes up two hives it can act in the wrong one. One session carries context for many repos, so its context fills faster. Its credentials are the union of what it was granted, so a compromised hub session reaches every home hive it was granted.
@@ -94,7 +94,7 @@ All names here are placeholders for discussion.
 
 Everything in RFC-0003 section 3 and `docs/gate.md` is unchanged and still enforced by the home hive alone:
 
-- **Claims** live in that hive's refs, `refs/waggle/claims/ticket-<n>`, written by `CombBackend` against that hive's remote. There is no cross-hive claim and no ref that names another hive.
+- **Claims** live in that hive's refs, `refs/throcken/claims/ticket-<n>`, written by `CombBackend` against that hive's remote. There is no cross-hive claim and no ref that names another hive.
 - **Leases** name directories inside one repo. A lease cannot name a path in another repo.
 - **The gate** runs in that repo's CI from that repo's pinned tree and reads only that repo's claims. It does not know the hub exists.
 - **Decisions** are appended to that hive's `DECISIONS.md`, through that hive's own approval path.
@@ -116,7 +116,7 @@ A Keeper-owned file outside any repo, for example in the Keeper's user config di
 
 ### 6.1 Claims stay per repo
 
-A hive's claim is written only by that hive's tooling, in that hive's checkout, under the Keeper identity registered for it, through that hive's `waggle claim`. The hub never writes a ref into a hive on its own: it asks that hive's commands to do it, as the Keeper would. **No cross-repo claim writing**: no operation exists, or is proposed, that writes a claim in hive X as a side effect of work in hive Y.
+A hive's claim is written only by that hive's tooling, in that hive's checkout, under the Keeper identity registered for it, through that hive's `throcken claim`. The hub never writes a ref into a hive on its own: it asks that hive's commands to do it, as the Keeper would. **No cross-repo claim writing**: no operation exists, or is proposed, that writes a claim in hive X as a side effect of work in hive Y.
 
 ### 6.2 Leases do not cross
 
@@ -138,14 +138,14 @@ Each registry entry carries one level, set by the Keeper, and each is a ceiling:
 
 - **`view`:** read the hive's refs, `DECISIONS.md`, tasks and status. No writes.
 - **`plan`:** `view`, plus the hub keeps a cross-repo plan about the hive. Still no write to the hive.
-- **`work`:** `plan`, plus the hub may run the hive's own `waggle claim` and `waggle dispatch` for the Keeper.
+- **`work`:** `plan`, plus the hub may run the hive's own `throcken claim` and `throcken dispatch` for the Keeper.
 
 A hive is `view` until the Keeper raises it, one hive at a time.
 
 ### 7.2 Least privilege per repo
 
 - Credentials are per hive: a token or key that reaches hive X does not reach hive Y. The hub never holds one broad credential for all repos.
-- Read access for `view` and `plan` uses a read-only credential. Only `work` is given write access, and only for what `waggle claim` and `waggle dispatch` need there.
+- Read access for `view` and `plan` uses a read-only credential. Only `work` is given write access, and only for what `throcken claim` and `throcken dispatch` need there.
 - The hub passes a hive's credential only to that hive's commands, never to workers. Workers keep today's rule: they get no credential that can write claim refs (the README's limit on whoever can push claim refs).
 - A worker's lease and the hub's access level are independent. Raising the hub's level never widens a lease.
 
@@ -182,7 +182,7 @@ This RFC, plus the glossary entries it needs (hub queen, home hive, registry) in
 
 ### Phase 1: Read-only cross-repo view
 
-A registry file, and a queen that can answer "what is open, claimed, blocked or waiting on me" across home hives from each hive's refs and records, at `view`. No writes to any hive. One merged decision-card list. **Exit:** for a Keeper with at least three hives, the view matches what each hive's own `waggle status` says, and no hive state changes.
+A registry file, and a queen that can answer "what is open, claimed, blocked or waiting on me" across home hives from each hive's refs and records, at `view`. No writes to any hive. One merged decision-card list. **Exit:** for a Keeper with at least three hives, the view matches what each hive's own `throcken status` says, and no hive state changes.
 
 ### Phase 2: Cross-repo planning
 
@@ -190,7 +190,7 @@ At `plan`, the hub keeps cross-repo plans: ordered per-hive tasks, with dependen
 
 ### Phase 3: Coordinated work
 
-At `work`, the hub runs a hive's own `waggle claim` and `waggle dispatch` on the Keeper's behalf, hive by hive, with that hive's credential, in the order the plan gives. Decide here between Option A and Option B (section 4) on the evidence from phases 1 and 2. **Exit:** a two-repo change is claimed, run and merged with every claim written in its own hive under the right `keeper_id`, and the gates unchanged.
+At `work`, the hub runs a hive's own `throcken claim` and `throcken dispatch` on the Keeper's behalf, hive by hive, with that hive's credential, in the order the plan gives. Decide here between Option A and Option B (section 4) on the evidence from phases 1 and 2. **Exit:** a two-repo change is claimed, run and merged with every claim written in its own hive under the right `keeper_id`, and the gates unchanged.
 
 ## 10. Open questions
 
@@ -202,7 +202,7 @@ At `work`, the hub runs a hive's own `waggle claim` and `waggle dispatch` on the
 
 ## Appendix A: Proposed decision entry (not recorded)
 
-This is the text proposed for the hive's decision log. It is **not** in `.waggle/hive/DECISIONS.md`: that file is append-only through the queen and the Head Keeper (the `queen` row of the roster table in RFC-0003 section 2.2, and `docs/gate.md` section 8), and this ticket does not edit `.waggle/hive/`. The ID is left open for the queen to assign.
+This is the text proposed for the hive's decision log. It is **not** in `.throcken/hive/DECISIONS.md`: that file is append-only through the queen and the Head Keeper (the `queen` row of the roster table in RFC-0003 section 2.2, and `docs/gate.md` section 8), and this ticket does not edit `.throcken/hive/`. The ID is left open for the queen to assign.
 
 ```
 ## D-<next>: T-062: multi-repo queen is roadmap; phase 0 is the RFC
@@ -212,7 +212,7 @@ This is the text proposed for the hive's decision log. It is **not** in `.waggle
 - **Status:** proposed (roadmap, not implemented)
 - **Tickets:** T-062
 
-**Question:** Should Waggle add a multi-repo queen, one queen that a Keeper talks to across all of that Keeper's hives, and in what order?
+**Question:** Should Throcken add a multi-repo queen, one queen that a Keeper talks to across all of that Keeper's hives, and in what order?
 
 **Options considered:**
 1. Accept docs/RFC-0004-multi-repo-queen.md as the roadmap: phase 0 docs, phase 1 read-only cross-repo view, phase 2 cross-repo planning, phase 3 coordinated work, choosing hub queen or federated queens at phase 3. Claims, leases and the gate stay per repo.

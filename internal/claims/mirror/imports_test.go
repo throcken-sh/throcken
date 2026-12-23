@@ -35,7 +35,7 @@ func TestImportAllowList(t *testing.T) {
 		for _, im := range af.Imports {
 			p, _ := strconv.Unquote(im.Path.Value)
 			std := !strings.Contains(strings.Split(p, "/")[0], ".")
-			if banned[p] || (!std && p != "github.com/waggle-sh/waggle/internal/claims") {
+			if banned[p] || (!std && p != "github.com/throcken-sh/throcken/internal/claims") {
 				t.Errorf("%s imports %s", f, p)
 			}
 		}

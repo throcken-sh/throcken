@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0
+[Unit]
+Description=Throcken claims sweep (one repository)
+
+[Service]
+Type=oneshot
+User=throcken-sweep
+Group=throcken-sweep
+# GITHUB_TOKEN, GITHUB_REPOSITORY and optionally SWEEP_REMOTE come from this
+# file (mode 0600, owned by root), never from the unit text.
+EnvironmentFile=/etc/throcken-sweep/env
+# The pinned binary and this wrapper are root-owned and read-only to the user.
+ExecStart=/opt/throcken-sweep/throcken-sweep-run.sh
+Nice=10
+TimeoutStartSec=420
+# /var/lib/throcken-sweep holds the fresh clone and the lock file.
+StateDirectory=throcken-sweep
+WorkingDirectory=/var/lib/throcken-sweep
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes

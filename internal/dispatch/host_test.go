@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 // Test 20 (and 26): host state changes are exit 1, nothing pushed, the worktree
@@ -116,11 +116,11 @@ func TestRunBaseAndBranch(t *testing.T) {
 			if code(err) != ExitUsage || !strings.Contains(err.Error(), "base is on the branch") {
 				t.Fatalf("base %s: %v", base, err)
 			}
-			if _, serr := os.Stat(filepath.Join(f.real, ".waggle/worktrees/T-023-builder")); serr == nil {
+			if _, serr := os.Stat(filepath.Join(f.real, ".throcken/worktrees/T-023-builder")); serr == nil {
 				t.Fatalf("base %s created a worktree", base)
 			}
 		}
-		if sh(t, f.real, "for-each-ref", "refs/waggle/claims/") != "" {
+		if sh(t, f.real, "for-each-ref", "refs/throcken/claims/") != "" {
 			t.Fatal("a refused base wrote a claim")
 		}
 		// An older main commit is accepted.
@@ -166,7 +166,7 @@ func claimFetches(log string) int {
 	b, _ := os.ReadFile(log)
 	n := 0
 	for _, l := range strings.Split(string(b), "\n") {
-		if strings.Contains(l, "fetch") && strings.Contains(l, "refs/waggle/claims") {
+		if strings.Contains(l, "fetch") && strings.Contains(l, "refs/throcken/claims") {
 			n++
 		}
 	}
@@ -179,7 +179,7 @@ func claimFetches(log string) int {
 func TestRunClaims(t *testing.T) {
 	f := newFixture(t, true, false)
 	bin, log := gitWrapper(t)
-	for _, d := range []string{".github/workflows", ".waggle/hive"} {
+	for _, d := range []string{".github/workflows", ".throcken/hive"} {
 		_, err := f.run(okScenario, withDirs(d), func(_ *Request, dd *Deps) { dd.GitBin = bin })
 		if code(err) != ExitClaim {
 			t.Fatalf("%s: %v", d, err)
@@ -191,8 +191,8 @@ func TestRunClaims(t *testing.T) {
 	if b, _ := os.ReadFile(log); strings.Contains(string(b), "fetch") {
 		t.Fatal("a refused directory fetched")
 	}
-	if _, err := os.Stat(filepath.Join(f.real, ".waggle/worktrees")); err == nil {
-		t.Fatal("a refused directory created .waggle/worktrees")
+	if _, err := os.Stat(filepath.Join(f.real, ".throcken/worktrees")); err == nil {
+		t.Fatal("a refused directory created .throcken/worktrees")
 	}
 
 	// Another keeper's claim for ticket 24, mirrored locally.
@@ -204,9 +204,9 @@ func TestRunClaims(t *testing.T) {
 	if err := bob.AcquireLease(context.Background(), comb.Lease{TicketID: "T-024", KeeperID: "bob", Role: "builder", Gate: "full", Directories: []string{"internal/y"}}); err != nil {
 		t.Fatal(err)
 	}
-	mirror := f.git("rev-parse", "refs/waggle/claims/ticket-24")
+	mirror := f.git("rev-parse", "refs/throcken/claims/ticket-24")
 	snap := filepath.Join(t.TempDir(), "snap.log")
-	res, err := f.run("cp '"+log+"' '"+snap+"'\n"+okScenario+"git update-ref refs/waggle/claims/ticket-24 HEAD\n",
+	res, err := f.run("cp '"+log+"' '"+snap+"'\n"+okScenario+"git update-ref refs/throcken/claims/ticket-24 HEAD\n",
 		func(_ *Request, dd *Deps) { dd.GitBin = bin })
 	if err != nil || res.ExitCode != 0 || len(res.Violations) != 0 {
 		t.Fatalf("exit %d err %v violations %v", res.ExitCode, err, res.Violations)
@@ -214,7 +214,7 @@ func TestRunClaims(t *testing.T) {
 	if n := claimFetches(snap); n != 2 {
 		t.Fatalf("%d claim fetches before launch, want 2", n)
 	}
-	if got := f.git("rev-parse", "refs/waggle/claims/ticket-24"); got != mirror {
+	if got := f.git("rev-parse", "refs/throcken/claims/ticket-24"); got != mirror {
 		t.Fatalf("mirror not restored: %s, want %s", got, mirror)
 	}
 }
@@ -223,25 +223,25 @@ func TestRunClaims(t *testing.T) {
 func TestRunDispatchLock(t *testing.T) {
 	f := newFixture(t, false, false)
 	host, _ := os.Hostname()
-	lock := filepath.Join(f.real, ".waggle/worktrees/dispatch.lock")
+	lock := filepath.Join(f.real, ".throcken/worktrees/dispatch.lock")
 	body := func(pid string) string {
 		return `{"pid":` + pid + `,"host":"` + host + `","started":"2026-10-18T12:00:00Z"}`
 	}
-	write(t, f.real, ".waggle/worktrees/dispatch.lock", body(itoa(os.Getpid())))
+	write(t, f.real, ".throcken/worktrees/dispatch.lock", body(itoa(os.Getpid())))
 	_, err := f.run(okScenario)
 	if code(err) != ExitEnv || !strings.Contains(err.Error(), "another dispatch run is in progress") {
 		t.Fatalf("held lock: %v", err)
 	}
-	if sh(t, f.real, "for-each-ref", "refs/waggle/claims/", "refs/heads/t-023") != "" {
+	if sh(t, f.real, "for-each-ref", "refs/throcken/claims/", "refs/heads/t-023") != "" {
 		t.Fatal("a refused run wrote a ref")
 	}
-	if _, serr := os.Stat(filepath.Join(f.real, ".waggle/worktrees/T-023-builder")); serr == nil {
+	if _, serr := os.Stat(filepath.Join(f.real, ".throcken/worktrees/T-023-builder")); serr == nil {
 		t.Fatal("a refused run created a worktree")
 	}
 	old := pidAlive
 	t.Cleanup(func() { pidAlive = old })
 	pidAlive = func(int) bool { return false }
-	write(t, f.real, ".waggle/worktrees/dispatch.lock", body("999999"))
+	write(t, f.real, ".throcken/worktrees/dispatch.lock", body("999999"))
 	res, err := f.run(okScenario)
 	if err != nil || res.ExitCode != 0 || !strings.Contains(strings.Join(res.Warnings, "|"), "took over stale run lock") {
 		t.Fatalf("stale lock: exit %d warnings %v err %v", res.ExitCode, res.Warnings, err)

@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/waggle-sh/waggle/internal/comb"
-	"github.com/waggle-sh/waggle/internal/runtime"
+	"github.com/throcken-sh/throcken/internal/comb"
+	"github.com/throcken-sh/throcken/internal/runtime"
 )
 
 const (
@@ -21,7 +21,7 @@ const (
 	mkTail = " head=" + head40 + " -->"
 )
 
-func mk(verdict string) string { return "<!-- waggle-review v1 verdict=" + verdict + mkTail }
+func mk(verdict string) string { return "<!-- throcken-review v1 verdict=" + verdict + mkTail }
 
 func TestCountReviewMustFix(t *testing.T) {
 	legacy := strings.Join([]string{
@@ -38,13 +38,13 @@ func TestCountReviewMustFix(t *testing.T) {
 		{"legacy then marker", "Verdict: must-fix\n\n" + mk("must-fix") + "\n\nVerdict: must-fix\n", 2},
 		{"marker then marker-less round", mk("pass") + "\n\nVerdict: pass\n\nVerdict: must-fix\n", 0},
 		{"leading space", " " + mk("must-fix") + "\n", 0},
-		{"uppercase hex", "<!-- waggle-review v1 verdict=must-fix head=" + strings.ToUpper(head40) + " -->\n", 0},
-		{"39 hex", "<!-- waggle-review v1 verdict=must-fix head=" + head40[1:] + " -->\n", 0},
-		{"v2", "<!-- waggle-review v2 verdict=must-fix head=" + head40 + " -->\n", 0},
-		{"verdict fail", "<!-- waggle-review v1 verdict=fail head=" + head40 + " -->\n", 0},
+		{"uppercase hex", "<!-- throcken-review v1 verdict=must-fix head=" + strings.ToUpper(head40) + " -->\n", 0},
+		{"39 hex", "<!-- throcken-review v1 verdict=must-fix head=" + head40[1:] + " -->\n", 0},
+		{"v2", "<!-- throcken-review v2 verdict=must-fix head=" + head40 + " -->\n", 0},
+		{"verdict fail", "<!-- throcken-review v1 verdict=fail head=" + head40 + " -->\n", 0},
 		{"trailing text", mk("must-fix") + " x\n", 0},
 		{"CR and spaces", mk("must-fix") + "  \r\n" + mk("must-fix") + "\r\n", 2},
-		{"64 hex", "<!-- waggle-review v1 verdict=must-fix head=" + strings.Repeat("ab", 32) + " -->\n", 1},
+		{"64 hex", "<!-- throcken-review v1 verdict=must-fix head=" + strings.Repeat("ab", 32) + " -->\n", 1},
 	}
 	for _, c := range cases {
 		if got := countReviewMustFix([]byte(c.data)); got != c.want {
@@ -119,7 +119,7 @@ func TestGuardReviewMarker(t *testing.T) {
 				}
 				want := c.want
 				if c.verdict != "" {
-					want = "<!-- waggle-review v1 verdict=" + c.verdict + " head=" + head + " -->\n\n" + want
+					want = "<!-- throcken-review v1 verdict=" + c.verdict + " head=" + head + " -->\n\n" + want
 				}
 				if string(review) != want {
 					t.Fatalf("review.md = %q, want %q", review, want)
@@ -135,10 +135,10 @@ func TestInputsMarkerRounds(t *testing.T) {
 	dir, g := newRepo(t)
 	ctx := context.Background()
 	round := func(v string) string { return mk(v) + "\n\nVerdict: " + v + "\nbody\nVerdict: " + v + "\n" }
-	write(t, dir, ".waggle/hive/reviews/T-023.md", round("must-fix")+"\n"+round("must-fix"))
+	write(t, dir, ".throcken/hive/reviews/T-023.md", round("must-fix")+"\n"+round("must-fix"))
 	// Two phase files for another ticket branch: each one must-fix round.
-	write(t, dir, ".waggle/hive/reviews/T-023-opus.md", round("must-fix"))
-	write(t, dir, ".waggle/hive/reviews/T-023-fable.md", round("must-fix"))
+	write(t, dir, ".throcken/hive/reviews/T-023-opus.md", round("must-fix"))
+	write(t, dir, ".throcken/hive/reviews/T-023-fable.md", round("must-fix"))
 	sh(t, dir, "add", "-A")
 	sh(t, dir, "commit", "-q", "-m", "review")
 	base, _ := ResolveBase(ctx, g, "", "")

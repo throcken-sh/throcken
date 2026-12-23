@@ -33,7 +33,7 @@ func TestRenamedControlFolderTiers(t *testing.T) {
 	for p, want := range map[string]bool{
 		".throcken/hive":       true,
 		".throcken/hive/x":     true,
-		".waggle/hive/x":       true,
+		".throcken/hive/x":     true,
 		".throcken/HIVE/x":     false,
 		".throcken/hivex":      false,
 		".throcken/control/x":  false,
@@ -53,8 +53,8 @@ func TestAcquireLeaseRejectsRenamedControlFolder(t *testing.T) {
 	ctx := context.Background()
 	for _, d := range []string{".throcken/hive/tasks", ".throcken/hive", ".throcken", ".Throcken/hive/x", ".throcken/control"} {
 		err := b.AcquireLease(ctx, mkLease("T-001", "k1", "internal/ok", d))
-		if !errors.Is(err, ErrWaggleDir) || !errors.Is(err, ErrTier3Path) {
-			t.Errorf("dir %q: got %v; want ErrWaggleDir and ErrTier3Path", d, err)
+		if !errors.Is(err, ErrThrockenDir) || !errors.Is(err, ErrTier3Path) {
+			t.Errorf("dir %q: got %v; want ErrThrockenDir and ErrTier3Path", d, err)
 		}
 	}
 	if refs := claimRefs(t, dir); refs != "" {

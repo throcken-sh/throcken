@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 // Section 4 of the brief with nudgeTokens = 200000.
@@ -105,8 +105,8 @@ func TestSettingsGuardFloor(t *testing.T) {
 
 func TestSettingsErrors(t *testing.T) {
 	c := ContextPolicy{Default: ProfileBalanced}
-	_, err := c.Settings("waggled", &TaskContext{TaskID: "T-7"}, 200000)
-	wantErr(t, err, ErrNoModelRole, "waggled", "T-7")
+	_, err := c.Settings("throckend", &TaskContext{TaskID: "T-7"}, 200000)
+	wantErr(t, err, ErrNoModelRole, "throckend", "T-7")
 	_, err = c.Settings("builder", nil, 999)
 	wantErr(t, err, ErrInvalidNudgeTokens, "999")
 	if _, err := c.Settings("builder", nil, 1000); err != nil {

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 // The receipt is a pure function of ballot.json, ballot.sig and the parent:

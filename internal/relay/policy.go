@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
-	"github.com/waggle-sh/waggle/internal/config"
+	"github.com/throcken-sh/throcken/internal/comb"
+	"github.com/throcken-sh/throcken/internal/config"
 )
 
 // Kind is the outcome of a policy decision.
@@ -40,7 +40,7 @@ type Decision struct {
 }
 
 // Claim is a checked claim request, ready for dispatch.ClaimTask. The checks
-// `waggle claim` makes (Tier 3, .waggle/, protected paths, overlap, held by
+// `throcken claim` makes (Tier 3, .throcken/, protected paths, overlap, held by
 // another owner) are not repeated here; ClaimTask and AcquireLease make them.
 type Claim struct {
 	Task       string
@@ -64,7 +64,7 @@ func (c Claim) Trailers(requestURL, requester string) []comb.Trailer {
 }
 
 // ActiveClaim is an active claim as policy sees it. RelayRequester is the
-// login in the newest Waggle-Relay-Requester trailer of the claim's chain
+// login in the newest Throcken-Relay-Requester trailer of the claim's chain
 // (comb.GitBackend.RelayRequester), "" for a maintainer claim.
 type ActiveClaim struct {
 	Lease          comb.Lease
@@ -263,7 +263,7 @@ func DecideRelease(req Request, ev Event, existing *comb.Lease) Decision {
 // without a newline, so one field per line cannot be confused with another.
 func Digest(c Claim, requester string, commentID int64) string {
 	var sb strings.Builder
-	sb.WriteString("waggle-relay-v1\n")
+	sb.WriteString("throcken-relay-v1\n")
 	sb.WriteString("task=" + c.Task + "\n")
 	for _, d := range c.Dirs {
 		sb.WriteString("dir=" + d + "\n")

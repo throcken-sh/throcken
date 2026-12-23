@@ -12,8 +12,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/waggle-sh/waggle/internal/layout"
-	"github.com/waggle-sh/waggle/internal/runtime"
+	"github.com/throcken-sh/throcken/internal/layout"
+	"github.com/throcken-sh/throcken/internal/runtime"
 )
 
 // checkIgnored requires, before anything is written, that the runtime
@@ -22,7 +22,7 @@ import (
 func checkIgnored(ctx context.Context, pg *Git) error {
 	for _, p := range []string{layout.Worktrees + "/", layout.Usage} {
 		if _, err := pg.Run(ctx, "-c", "core.excludesFile=/dev/null", "check-ignore", "-q", p); err != nil {
-			return failf(ExitEnv, "%s is not gitignored; add the line %q to .gitignore (waggle upgrade adds it)", p, p)
+			return failf(ExitEnv, "%s is not gitignored; add the line %q to .gitignore (throcken upgrade adds it)", p, p)
 		}
 	}
 	return nil
@@ -124,10 +124,10 @@ func checkHostRecord(ctx context.Context, pg *Git, dir, common string) error {
 		err = json.Unmarshal(data, &rec)
 	}
 	if err != nil {
-		return failf(ExitEnv, "%s is unreadable (%v); inspect the host files, then run waggle dispatch clean --host-record", hostRecordName, err)
+		return failf(ExitEnv, "%s is unreadable (%v); inspect the host files, then run throcken dispatch clean --host-record", hostRecordName, err)
 	}
 	if keys := diffKeys(rec.Files, recordFiles(hostFiles(common, ""), configKeys(ctx, pg, common))); len(keys) > 0 {
-		return failf(ExitEnv, "host files changed since run %s: %s; inspect them, then run waggle dispatch clean --host-record", rec.Run, strings.Join(keys, ", "))
+		return failf(ExitEnv, "host files changed since run %s: %s; inspect them, then run throcken dispatch clean --host-record", rec.Run, strings.Join(keys, ", "))
 	}
 	return nil
 }

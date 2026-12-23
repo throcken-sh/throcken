@@ -97,7 +97,7 @@ func TestFetchCommitKeyCommit(t *testing.T) {
 		isolate(t)
 		remote := newRemote(t)
 		head := plant(t, remote, "refs/heads/main", "f", []byte("x"), "")
-		plant(t, remote, "refs/waggle/claims/commit", claimFile, data, "")
+		plant(t, remote, "refs/throcken/claims/commit", claimFile, data, "")
 		s := newStore(t, remote, t0)
 		ctx := context.Background()
 		if listFirst {
@@ -131,7 +131,7 @@ func TestFetchCommitLocalFailure(t *testing.T) {
 	}
 	// A ref where the mirror directory must go makes update-ref fail locally.
 	g(t, s.repoDir, "", "update-ref", "-d", commitSeenPrefix+oid)
-	g(t, s.repoDir, "", "update-ref", "refs/waggle/claims-seen-commit", oid)
+	g(t, s.repoDir, "", "update-ref", "refs/throcken/claims-seen-commit", oid)
 	err := s.FetchCommit(context.Background(), oid)
 	if err == nil || errors.Is(err, ErrFetchByOID) {
 		t.Fatalf("err %v, want a local failure that is not ErrFetchByOID", err)

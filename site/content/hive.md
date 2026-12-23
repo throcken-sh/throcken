@@ -21,11 +21,11 @@ The **gate** is a required GitHub check named `verify-leases-and-tiers`. It read
 
 Throcken scores contributions that survive 30 days on `main`. A release record ties each task to its contributors. Reverting the work removes the credit. See [reputation scoring](/docs/nectar/) for the rules.
 
-In a [priority vote](/docs/quorum/), each voter's weight is the square root of their score. Anyone with a clone can verify the signed ballots and recompute the tally. The project owner can veto an item or a round with `waggle quorum veto`. The veto must cite a recorded decision and leaves scores intact.
+In a [priority vote](/docs/quorum/), each voter's weight is the square root of their score. Anyone with a clone can verify the signed ballots and recompute the tally. The project owner can veto an item or a round with `throcken quorum veto`. The veto must cite a recorded decision and leaves scores intact.
 
 ## Where to go next
 
 - What works today and what is planned is on the [roadmap](/docs/roadmap/).
 - New to Throcken? The [quick start](/docs/quick-start/) takes a repo to a required check in about ten minutes.
-- Want the reasons behind it? [Why Throcken](/docs/why-waggle/) answers the questions teams ask first.
+- Want the reasons behind it? [Why Throcken](/docs/why-throcken/) answers the questions teams ask first.
 - Unsure what a term means? The [glossary](/docs/glossary/) has every one.

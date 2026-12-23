@@ -14,7 +14,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 // RecordVersion is the v of a claim record.
@@ -312,7 +312,7 @@ func CapText(s string, max int) string {
 }
 
 // NormalizePaths cleans, deduplicates and sorts a claim's paths. An empty
-// list is allowed. Anything in .waggle is refused, in any case.
+// list is allowed. Anything in .throcken is refused, in any case.
 func NormalizePaths(paths []string) ([]string, error) {
 	if len(paths) == 0 {
 		return []string{}, nil
@@ -322,8 +322,8 @@ func NormalizePaths(paths []string) ([]string, error) {
 		return nil, bad("paths", "not a valid path list")
 	}
 	for _, p := range out {
-		if first, _, _ := strings.Cut(p, "/"); asciiLower(first) == ".waggle" {
-			return nil, bad("paths", ".waggle is not claimable")
+		if first, _, _ := strings.Cut(p, "/"); asciiLower(first) == ".throcken" {
+			return nil, bad("paths", ".throcken is not claimable")
 		}
 	}
 	return out, nil

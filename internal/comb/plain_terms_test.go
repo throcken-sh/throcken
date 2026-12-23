@@ -11,7 +11,7 @@ func TestSentinelPlainTerms(t *testing.T) {
 		err  error
 		want string
 	}{
-		{"ErrWaggleDir", ErrWaggleDir, "comb: leases never include .waggle/; files there change only through waggle commands or an admin merge"},
+		{"ErrThrockenDir", ErrThrockenDir, "comb: leases never include .throcken/; files there change only through throcken commands or an admin merge"},
 		{"ErrNotOwner", ErrNotOwner, "comb: claim held by another owner"},
 	} {
 		if got := c.err.Error(); got != c.want {

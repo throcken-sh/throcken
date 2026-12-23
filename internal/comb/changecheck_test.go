@@ -17,8 +17,8 @@ func TestCheckChanges(t *testing.T) {
 	light := full
 	light.Gate = "light"
 	// The tier 2 cases use a lease no claim could hold (validation forbids
-	// .waggle), so the tier rule is tested on its own.
-	hive := Lease{Gate: "light", Directories: []string{".waggle/hive"}}
+	// .throcken), so the tier rule is tested on its own.
+	hive := Lease{Gate: "light", Directories: []string{".throcken/hive"}}
 	hiveFull := hive
 	hiveFull.Gate = "full"
 	ch := func(p string) Change { return Change{Path: p, OldMode: "100644", NewMode: "100644"} }
@@ -38,9 +38,9 @@ func TestCheckChanges(t *testing.T) {
 		{"submodule", full, Change{"docs/s", "000000", "160000"}, []string{RuleLinkMode}},
 		{"symlink deleted", full, Change{"docs/l", "120000", "000000"}, nil},
 		{"tier 3", full, ch(".github/workflows/x.yml"), []string{RuleOutsideLease, RuleTier3}},
-		{"tier 3 case", full, ch(".WAGGLE/control/waggle.md"), []string{RuleOutsideLease, RuleTier3}},
-		{"tier 2 light", hive, ch(".waggle/hive/tasks/T-099.md"), []string{RuleTier2Light}},
-		{"tier 2 full", hiveFull, ch(".waggle/hive/tasks/T-099.md"), nil},
+		{"tier 3 case", full, ch(".THROCKEN/control/throcken.md"), []string{RuleOutsideLease, RuleTier3}},
+		{"tier 2 light", hive, ch(".throcken/hive/tasks/T-099.md"), []string{RuleTier2Light}},
+		{"tier 2 full", hiveFull, ch(".throcken/hive/tasks/T-099.md"), nil},
 		{"tier 2 light outside", light, ch("CLAUDE.md"), []string{RuleOutsideLease, RuleTier2Light}},
 		{"empty lease", Lease{}, ch("docs/a"), []string{RuleOutsideLease}},
 	}
@@ -71,10 +71,10 @@ func TestLoadClaimsSizeCap(t *testing.T) {
 			`"gate":"full","directories":["docs"],"claimed_at":"2026-10-17T00:00:00Z",`+
 			`"expires_at":"2026-10-17T02:00:00Z"%s}`, n, strings.Repeat(" ", pad))
 	}
-	forgeClaim(t, dir, "refs/waggle/claims/ticket-1", lease(1, 0))
-	big := forgeClaim(t, dir, "refs/waggle/claims/ticket-2", lease(2, MaxLeaseBytes))
+	forgeClaim(t, dir, "refs/throcken/claims/ticket-1", lease(1, 0))
+	big := forgeClaim(t, dir, "refs/throcken/claims/ticket-2", lease(2, MaxLeaseBytes))
 	bigBlob := runGit(t, dir, "", nil, "rev-parse", big+":lease.json")
-	forgeClaim(t, dir, "refs/waggle/claims/ticket-3", lease(3, 0))
+	forgeClaim(t, dir, "refs/throcken/claims/ticket-3", lease(3, 0))
 	// A git wrapper logs what cat-file --batch is asked to print, to show the
 	// oversized blob is never read.
 	tmp := t.TempDir()

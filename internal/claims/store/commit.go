@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/claims"
+	"github.com/throcken-sh/throcken/internal/claims"
 )
 
 const (
@@ -52,8 +52,8 @@ func commitArgs(tree, parent, msg string, now time.Time) (args, env []string) {
 	args = append(args, "-m", msg)
 	date := fmt.Sprintf("@%d +0000", now.Unix())
 	env = []string{
-		"GIT_AUTHOR_NAME=waggle", "GIT_AUTHOR_EMAIL=waggle@localhost", "GIT_AUTHOR_DATE=" + date,
-		"GIT_COMMITTER_NAME=waggle", "GIT_COMMITTER_EMAIL=waggle@localhost", "GIT_COMMITTER_DATE=" + date,
+		"GIT_AUTHOR_NAME=throcken", "GIT_AUTHOR_EMAIL=throcken@localhost", "GIT_AUTHOR_DATE=" + date,
+		"GIT_COMMITTER_NAME=throcken", "GIT_COMMITTER_EMAIL=throcken@localhost", "GIT_COMMITTER_DATE=" + date,
 	}
 	return args, env
 }

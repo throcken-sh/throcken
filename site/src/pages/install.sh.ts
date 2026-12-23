@@ -5,7 +5,7 @@
 import installer from '../../../install.sh?raw';
 
 export function GET() {
-  return new Response(installer.replaceAll('waggle-sh/waggle', 'throcken-sh/throcken'), {
+  return new Response(installer.replaceAll('throcken-sh/throcken', 'throcken-sh/throcken'), {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' },
   });
 }

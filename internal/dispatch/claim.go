@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 // ClaimBackend is the slice of *comb.GitBackend that dispatch uses.
@@ -66,7 +66,7 @@ func AcquireClaim(ctx context.Context, cb ClaimBackend, g *Git, req Request, kee
 			want.Branches = old.Branches
 			if req.addBranch && !slices.Contains(old.Branches, req.Branch) {
 				if len(old.Branches) >= 4 {
-					return Claim{}, failf(ExitClaim, "%s: claim already names 4 branches and not this run's; set the list with waggle claim %s --branch, or release the claim: %w", req.Ticket, req.Ticket, comb.ErrInvalidLease)
+					return Claim{}, failf(ExitClaim, "%s: claim already names 4 branches and not this run's; set the list with throcken claim %s --branch, or release the claim: %w", req.Ticket, req.Ticket, comb.ErrInvalidLease)
 				}
 				want.Branches = slices.Concat(old.Branches, []string{req.Branch})
 			}
@@ -110,7 +110,7 @@ func malformedRef(err error) string {
 func claimError(err error) error {
 	switch {
 	case errors.Is(err, comb.ErrMalformedClaim):
-		return failf(ExitClaim, "%w; the first login in gate.approvers can clear it with waggle force-release --ref %s, or delete the ref by hand on the remote", err, malformedRef(err))
+		return failf(ExitClaim, "%w; the first login in gate.approvers can clear it with throcken force-release --ref %s, or delete the ref by hand on the remote", err, malformedRef(err))
 	case errors.Is(err, comb.ErrAlreadyClaimed), errors.Is(err, comb.ErrLeaseOverlap),
 		errors.Is(err, comb.ErrTier3Path), errors.Is(err, comb.ErrGateTooLow), errors.Is(err, comb.ErrInvalidLease):
 		return failf(ExitClaim, "%w", err)

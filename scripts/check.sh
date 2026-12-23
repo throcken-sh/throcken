@@ -67,7 +67,7 @@ if [ "$cross" -eq 1 ]; then
 		goarch="${target#*/}"
 		step="cross build $target"
 		printf '\n==> %s\n' "$step"
-		GOOS="$goos" GOARCH="$goarch" go build -o /dev/null ./cmd/waggle
+		GOOS="$goos" GOARCH="$goarch" go build -o /dev/null ./cmd/throcken
 		case "$goos" in
 		darwin | windows)
 			step="cross vet $target"

@@ -12,10 +12,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
-const claimRef23 = "refs/waggle/claims/ticket-23"
+const claimRef23 = "refs/throcken/claims/ticket-23"
 
 // forceFixture is a fixture whose committed config lists approvers (none when
 // empty), pushed to the origin in remote mode.
@@ -34,7 +34,7 @@ func forceFixture(t *testing.T, remote bool, approvers string) *fixture {
 
 // setApprovers writes gate.approvers into the working tree config.
 func setApprovers(f *fixture, approvers string) {
-	p := filepath.Join(f.real, ".waggle/control/config.yaml")
+	p := filepath.Join(f.real, ".throcken/control/config.yaml")
 	data, err := os.ReadFile(p)
 	if err != nil {
 		f.t.Fatal(err)
@@ -43,7 +43,7 @@ func setApprovers(f *fixture, approvers string) {
 	if i := strings.Index(s, "\ngate:\n"); i >= 0 {
 		s = s[:i+1]
 	}
-	write(f.t, f.real, ".waggle/control/config.yaml", s+"gate:\n  approvers: "+approvers+"\n")
+	write(f.t, f.real, ".throcken/control/config.yaml", s+"gate:\n  approvers: "+approvers+"\n")
 }
 
 func doForce(f *fixture, mut ...func(*ForceReleaseRequest)) (ForceReleaseResult, error) {
@@ -99,7 +99,7 @@ func TestForceMalformedAndAudit(t *testing.T) {
 	}{
 		{"commit", claimRef23, "tree has no lease.json", func(f *fixture) string { return f.git("rev-parse", "HEAD") }},
 		{"blob", claimRef23, "points to a blob", func(f *fixture) string { return f.git("hash-object", "-w", "README") }},
-		{"noncanonical", "refs/waggle/claims/ticket-023", "not canonical", func(f *fixture) string { return f.git("rev-parse", "HEAD") }},
+		{"noncanonical", "refs/throcken/claims/ticket-023", "not canonical", func(f *fixture) string { return f.git("rev-parse", "HEAD") }},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			f := forceFixture(t, false, "alice")
@@ -226,7 +226,7 @@ func TestForceRefusals(t *testing.T) {
 func TestForceRefusesDispatchWorktree(t *testing.T) {
 	f := forceFixture(t, false, "alice")
 	releaseClaim(t, f, "carol")
-	wt := filepath.Join(f.real, ".waggle/worktrees/T-023-builder")
+	wt := filepath.Join(f.real, ".throcken/worktrees/T-023-builder")
 	f.git("worktree", "add", "-q", "-b", "t-023", wt)
 	before := snapshot(f)
 	for _, m := range []func(*ForceReleaseRequest){nil, execute(refOID(f, f.real, claimRef23))} {

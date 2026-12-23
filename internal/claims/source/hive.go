@@ -9,8 +9,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/waggle-sh/waggle/internal/claims"
-	"github.com/waggle-sh/waggle/internal/layout"
+	"github.com/throcken-sh/throcken/internal/claims"
+	"github.com/throcken-sh/throcken/internal/layout"
 )
 
 const (
@@ -26,7 +26,7 @@ var hiveName = regexp.MustCompile(`^T-[1-9][0-9]{0,5}\.md$`)
 
 type hive struct{ t Tree }
 
-// NewHive returns the source of hive tasks: .waggle/hive/tasks/T-<n>.md files
+// NewHive returns the source of hive tasks: .throcken/hive/tasks/T-<n>.md files
 // with exactly one "- **Stage:** ready" line.
 func NewHive(t Tree) Source { return hive{t} }
 
@@ -127,7 +127,7 @@ func hiveHeading(lines []string) string {
 	return ""
 }
 
-// hiveStage reads the stage like cmd/waggle taskStage: any line that looks like
+// hiveStage reads the stage like cmd/throcken taskStage: any line that looks like
 // a stage line must be exact, and there must be at most one. ok is false for a
 // malformed or repeated stage line. A file with none has an empty stage.
 func hiveStage(lines []string) (stage string, ok bool) {

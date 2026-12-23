@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/waggle-sh/waggle/internal/comb"
-	"github.com/waggle-sh/waggle/internal/runtime"
+	"github.com/throcken-sh/throcken/internal/comb"
+	"github.com/throcken-sh/throcken/internal/runtime"
 )
 
 var bashTick = regexp.MustCompile("`([^`]*)`")
@@ -74,7 +74,7 @@ func TestBashLineForms(t *testing.T) {
 
 // The Bash line sits in the variable half, so the stable prompt does not change.
 func TestBashLineStablePromptUnchanged(t *testing.T) {
-	in := Inputs{RolePrompt: []byte("role"), WaggleMD: []byte("md"), Brief: []byte("brief")}
+	in := Inputs{RolePrompt: []byte("role"), ThrockenMD: []byte("md"), Brief: []byte("brief")}
 	lease := comb.Lease{Directories: []string{"d"}, Gate: "full"}
 	req := Request{Ticket: "T-1", Role: "builder", Branch: "t-1"}
 	var stables [][]byte

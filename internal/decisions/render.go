@@ -12,7 +12,7 @@ import (
 
 // header opens every rendered log; one blank line precedes each entry.
 const header = "<!-- SPDX-License-Identifier: MIT-0 -->\n" +
-	"<!-- GENERATED FILE: append-only, written by `waggle decide`. Never edit or delete an entry; record a new one that supersedes it. -->\n" +
+	"<!-- GENERATED FILE: append-only, written by `throcken decide`. Never edit or delete an entry; record a new one that supersedes it. -->\n" +
 	"# DECISIONS\n"
 
 // Render returns the whole log for entries: header, then each entry

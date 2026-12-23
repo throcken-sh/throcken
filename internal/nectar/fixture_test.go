@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 var t0 = time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
@@ -39,8 +39,8 @@ func newFx(t *testing.T) *fx {
 func (f *fx) env(name string) []string {
 	d := fmt.Sprintf("%d +0000", f.clock.Unix())
 	email := name + "@example.test"
-	if name == "waggle" {
-		email = "waggle@localhost"
+	if name == "throcken" {
+		email = "throcken@localhost"
 	}
 	return append(os.Environ(), "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1",
 		"GIT_AUTHOR_NAME="+name, "GIT_AUTHOR_EMAIL="+email, "GIT_COMMITTER_NAME="+name, "GIT_COMMITTER_EMAIL="+email,
@@ -133,9 +133,9 @@ func (f *fx) receipt(task, keeper, sha string, mut ...func(*comb.Receipt)) comb.
 	return r
 }
 
-// addReceipt appends a receipt commit as waggle; claim is an optional second parent.
+// addReceipt appends a receipt commit as throcken; claim is an optional second parent.
 func (f *fx) addReceipt(r comb.Receipt, claim string) string {
-	return f.addReceiptAs("waggle", r, claim)
+	return f.addReceiptAs("throcken", r, claim)
 }
 
 func (f *fx) addReceiptAs(who string, r comb.Receipt, claim string) string {

@@ -69,7 +69,7 @@ func TestUpdate(t *testing.T) {
 	if w.pushes.Load() != 2 { // listed's Create, then the update
 		t.Fatalf("pushes = %d, want 2", w.pushes.Load())
 	}
-	if g(t, remote, "", "for-each-ref", "refs/waggle/claim-log") != "" {
+	if g(t, remote, "", "for-each-ref", "refs/throcken/claim-log") != "" {
 		t.Fatal("Update must not write a log entry")
 	}
 }

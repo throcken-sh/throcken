@@ -13,7 +13,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/waggle-sh/waggle/internal/layout"
+	"github.com/throcken-sh/throcken/internal/layout"
 )
 
 // github is the GitHub forge: pull requests, comments and real merge commits
@@ -52,7 +52,7 @@ func newGitHub(opt Options, apiBase string) (*github, error) {
 
 func (g *github) Name() string { return "github" }
 
-// pull is the part of a GitHub pull request object Waggle reads.
+// pull is the part of a GitHub pull request object Throcken reads.
 type pull struct {
 	Number  int    `json:"number"`
 	HTMLURL string `json:"html_url"`
@@ -192,5 +192,5 @@ func (g *github) autoMerge(ctx context.Context, path string, req MergeRequest) e
 
 // CIShim is the GitHub Actions gate workflow.
 func (g *github) CIShim() (Shim, bool) {
-	return Shim{Path: layout.GateWorkflow, Template: "waggle-gate.yml.tmpl"}, true
+	return Shim{Path: layout.GateWorkflow, Template: "throcken-gate.yml.tmpl"}, true
 }

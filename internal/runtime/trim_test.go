@@ -34,7 +34,7 @@ func TestTrimOutputHeadTail(t *testing.T) {
 	kept, trimmed := TrimOutput(in, 10, "/tmp/T-9/guard/full.log")
 	var want strings.Builder
 	want.Write(numbered(4, "\n"))
-	want.WriteString("[waggle: 90 lines trimmed, full output in /tmp/T-9/guard/full.log]\n")
+	want.WriteString("[throcken: 90 lines trimmed, full output in /tmp/T-9/guard/full.log]\n")
 	for i := 95; i <= 100; i++ {
 		fmt.Fprintf(&want, "line %d\n", i)
 	}
@@ -75,10 +75,10 @@ func TestTrimOutputKeepsFailures(t *testing.T) {
 	if strings.Contains(s, "not an error") {
 		t.Error("non-failure middle line kept")
 	}
-	if trimmed != 300-20-6 || !strings.Contains(s, "[waggle: 274 lines trimmed, full output in /f]\n") {
+	if trimmed != 300-20-6 || !strings.Contains(s, "[throcken: 274 lines trimmed, full output in /f]\n") {
 		t.Errorf("trimmed = %d, kept:\n%s", trimmed, s)
 	}
-	if strings.Index(s, "line 8\n") > strings.Index(s, "--- FAIL") || strings.Index(s, "[waggle:") > strings.Index(s, "line 289\n") {
+	if strings.Index(s, "line 8\n") > strings.Index(s, "--- FAIL") || strings.Index(s, "[throcken:") > strings.Index(s, "line 289\n") {
 		t.Errorf("order wrong:\n%s", s)
 	}
 	if n := strings.Count(s, "\n"); n != 20+6+1 {
@@ -105,7 +105,7 @@ func TestTrimOutputCRLF(t *testing.T) {
 	if strings.Contains(s, "\r") {
 		t.Errorf("kept output has CR:\n%q", s)
 	}
-	if !strings.HasPrefix(s, "line 1\nline 2\nline 3\nline 4\n--- FAIL: TestCR\n[waggle: 90 lines trimmed, full output in C:\\out\\full.log]\nline 45\n") || !strings.HasSuffix(s, "line 50\n") {
+	if !strings.HasPrefix(s, "line 1\nline 2\nline 3\nline 4\n--- FAIL: TestCR\n[throcken: 90 lines trimmed, full output in C:\\out\\full.log]\nline 45\n") || !strings.HasSuffix(s, "line 50\n") {
 		t.Errorf("CRLF trim:\n%s", s)
 	}
 	if trimmed != 90 {

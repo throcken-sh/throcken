@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Docs impact check (proposal, T-061). Fails a pull request that changes what users run or install
-# without touching README.md, site/ or docs/. Not part of the hive gate (waggle-gate.yml) and not
+# without touching README.md, site/ or docs/. Not part of the hive gate (throcken-gate.yml) and not
 # scaffolded into other hives.
 #
 # User-facing paths: non-test Go under cmd/, install.sh, gate/action.yml, relay/action.yml,

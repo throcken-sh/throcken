@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 // hivePolicy is this hive's shape since D-224: opus, sonnet, haiku, with

@@ -93,16 +93,16 @@ type commit struct {
 	parents []string
 	at      time.Time // committer time
 	subject string
-	trailer string // Waggle-Ticket trailer values, comma separated, as the gate reads them
+	trailer string // Throcken-Ticket trailer values, comma separated, as the gate reads them
 	body    string
 	ident   string // author and committer name and email, for receipts
 }
 
 const (
 	fieldSep = "\x1f"
-	// logFormat carries the same trailer expression the gate uses (cmd/waggle/gate_commits.go).
+	// logFormat carries the same trailer expression the gate uses (cmd/throcken/gate_commits.go).
 	logFormat = "--format=%H" + "%x1f" + "%P" + "%x1f" + "%ct" + "%x1f" + "%s" + "%x1f" +
-		"%(trailers:key=Waggle-Ticket,valueonly,unfold,separator=%x2C)" + "%x1f" + "%an <%ae> / %cn <%ce>" + "%x1f" + "%b"
+		"%(trailers:key=Throcken-Ticket,valueonly,unfold,separator=%x2C)" + "%x1f" + "%an <%ae> / %cn <%ce>" + "%x1f" + "%b"
 )
 
 // log reads commits with git log -z. The body is the last field, so a field

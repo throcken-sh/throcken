@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/claims"
-	"github.com/waggle-sh/waggle/internal/claims/store"
+	"github.com/throcken-sh/throcken/internal/claims"
+	"github.com/throcken-sh/throcken/internal/claims/store"
 )
 
 // Merged is a merged pull request; Task is the key it names ("" for none),

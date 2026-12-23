@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/claims"
-	"github.com/waggle-sh/waggle/internal/forge"
+	"github.com/throcken-sh/throcken/internal/claims"
+	"github.com/throcken-sh/throcken/internal/forge"
 )
 
 type fakeLister struct {
@@ -39,8 +39,8 @@ func TestIssueCandidateRules(t *testing.T) { // I1
 		{"plain", forge.Issue{Number: 1}, true},
 		{"assignee", forge.Issue{Number: 2, Assignees: []string{"a"}}, false},
 		{"blocked", forge.Issue{Number: 3, Labels: []string{"Blocked"}}, false},
-		{"window label", forge.Issue{Number: 4, Labels: []string{"waggle-task"}}, false},
-		{"window body", forge.Issue{Number: 5, Body: "x\n<!-- waggle:task key=bl-back-260 -->\n"}, false},
+		{"window label", forge.Issue{Number: 4, Labels: []string{"throcken-task"}}, false},
+		{"window body", forge.Issue{Number: 5, Body: "x\n<!-- throcken:task key=bl-back-260 -->\n"}, false},
 		{"number zero", forge.Issue{Number: 0}, false},
 		{"number too long", forge.Issue{Number: 1000000000}, false},
 		{"blocked past the label cap", forge.Issue{Number: 6, Labels: append(make([]string, 60), "blocked")}, false},
@@ -70,7 +70,7 @@ func TestIssuePathsLine(t *testing.T) { // I2
 		{"middle", "see Paths: x", nil},
 		{"glob", "Paths: a/*", nil},
 		{"dotdot", "Paths: ../x", nil},
-		{"waggle", "Paths: .waggle/x", nil},
+		{"throcken", "Paths: .throcken/x", nil},
 		{"six", "Paths: a, b, c, d, e, f", nil},
 		{"non-ascii", "Paths: café", nil},
 		{"empty", "Paths:", nil},

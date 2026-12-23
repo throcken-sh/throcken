@@ -57,8 +57,8 @@ func TestGateActionText(t *testing.T) {
 		"  head-sha:\n    description: Head commit of the pull request.\n    default: ${{ github.event.pull_request.head.sha }}\n",
 		"    default: ${{ github.token }}\n",
 		"cd \"$GITHUB_ACTION_PATH/..\"",
-		"go build -o \"$RUNNER_TEMP/waggle-gate/waggle\" ./cmd/waggle",
-		"git fetch --prune origin '+refs/waggle/claims/*:refs/waggle/claims/*'\n",
+		"go build -o \"$RUNNER_TEMP/throcken-gate/throcken\" ./cmd/throcken",
+		"git fetch --prune origin '+refs/throcken/claims/*:refs/throcken/claims/*'\n",
 		"cache: false",
 	} {
 		if !strings.Contains(action, s) {
@@ -117,7 +117,7 @@ func TestGateActionText(t *testing.T) {
 		t.Errorf("action has --counts %d times, want once (verify mode only)", n)
 	}
 	for _, s := range []string{
-		`gate verify --base "$BASE_SHA" --head "$HEAD_SHA" --counts "$RUNNER_TEMP/waggle-gate-counts.json"`,
+		`gate verify --base "$BASE_SHA" --head "$HEAD_SHA" --counts "$RUNNER_TEMP/throcken-gate-counts.json"`,
 		`nectar gate-receipt --before "$BEFORE_SHA" --after "$AFTER_SHA" --actor "$GITHUB_ACTOR"`,
 		"MODE: ${{ inputs.mode }}",
 		"  mode:\n    description:",
@@ -138,17 +138,17 @@ func TestGateActionText(t *testing.T) {
 
 func TestGateTemplateRules(t *testing.T) {
 	temp := t.TempDir()
-	bin := filepath.Join(temp, "waggle-gate", "waggle")
-	if out, err := exec.Command("go", "build", "-o", bin, "../../cmd/waggle").CombinedOutput(); err != nil {
-		t.Fatalf("build waggle: %v: %s", err, out)
+	bin := filepath.Join(temp, "throcken-gate", "throcken")
+	if out, err := exec.Command("go", "build", "-o", bin, "../../cmd/throcken").CombinedOutput(); err != nil {
+		t.Fatalf("build throcken: %v: %s", err, out)
 	}
 	old := t.TempDir()
-	oldBin := filepath.Join(old, "waggle-gate", "waggle")
-	put(t, old, "waggle-gate/waggle", "#!/bin/sh\necho 'Unknown subcommand \"rules\"' >&2\nexit 2\n")
+	oldBin := filepath.Join(old, "throcken-gate", "throcken")
+	put(t, old, "throcken-gate/throcken", "#!/bin/sh\necho 'Unknown subcommand \"rules\"' >&2\nexit 2\n")
 	if err := os.Chmod(oldBin, 0755); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("WAGGLE_RULES_EXTRA", "")
+	t.Setenv("THROCKEN_RULES_EXTRA", "")
 	for _, mode := range []string{"full", "gate-only"} {
 		t.Run(mode, func(t *testing.T) {
 			dir := t.TempDir()
@@ -156,7 +156,7 @@ func TestGateTemplateRules(t *testing.T) {
 			o.GateOnly = mode == "gate-only"
 			mustInit(t, o)
 			gate := get(t, dir, gateWorkflowRel)
-			_, tail, ok := strings.Cut(gate, "      - name: Check Waggle rules\n")
+			_, tail, ok := strings.Cut(gate, "      - name: Check Throcken rules\n")
 			step, _, _ := strings.Cut(tail, "\n      - ")
 			blocks := runBlocks(step)
 			if !ok || len(blocks) != 1 {
@@ -173,13 +173,13 @@ func TestGateTemplateRules(t *testing.T) {
 					t.Errorf("want exit %d and %q, got %v: %s", exit, want, err, out)
 				}
 			}
-			check(temp, 0, "Skipping rules check: no rules registry configured (no .waggle/control/rules.json and no rules.path in .waggle/control/config.yaml)")
-			const registry = ".waggle/control/rules.json"
+			check(temp, 0, "Skipping rules check: no rules registry configured (no .throcken/control/rules.json and no rules.path in .throcken/control/config.yaml)")
+			const registry = ".throcken/control/rules.json"
 			put(t, dir, registry, readRepoFile(t, "../rules/testdata/valid/minimal.json"))
 			check(temp, 0, "")
 			put(t, dir, registry, readRepoFile(t, "../rules/testdata/invalid/v03-missing-summary.json"))
 			check(temp, 1, "V03")
-			check(old, 0, "Skipping rules check: this waggle has no rules command")
+			check(old, 0, "Skipping rules check: this throcken has no rules command")
 			check(t.TempDir(), 127, "")
 			put(t, dir, registry, readRepoFile(t, "../rules/testdata/loader/truncated.txt"))
 			check(temp, 2, "E01")
@@ -197,8 +197,8 @@ func TestGateTemplateRules(t *testing.T) {
 			if err := os.Remove(path); err != nil {
 				t.Fatal(err)
 			}
-			check(temp, 0, "Skipping rules check: no rules registry configured (no .waggle/control/rules.json and no rules.path in .waggle/control/config.yaml)")
-			put(t, dir, ".waggle/control/config.yaml", "version: 1\nrules:\n  path: conf/rules.json\n")
+			check(temp, 0, "Skipping rules check: no rules registry configured (no .throcken/control/rules.json and no rules.path in .throcken/control/config.yaml)")
+			put(t, dir, ".throcken/control/config.yaml", "version: 1\nrules:\n  path: conf/rules.json\n")
 			check(temp, 2, "E01 <root>: open conf/rules.json: no such file or directory")
 			put(t, dir, "conf/rules.json", readRepoFile(t, "../rules/testdata/invalid/v03-missing-summary.json"))
 			check(temp, 1, "V03")
@@ -206,18 +206,18 @@ func TestGateTemplateRules(t *testing.T) {
 			check(temp, 0, "")
 			// rules.template alone also makes the project configured, and a missing
 			// template is reported.
-			put(t, dir, ".waggle/control/config.yaml", "version: 1\nrules:\n  path: conf/rules.json\n  template: conf/none.json\n")
+			put(t, dir, ".throcken/control/config.yaml", "version: 1\nrules:\n  path: conf/rules.json\n  template: conf/none.json\n")
 			check(temp, 2, "E01")
 		})
 	}
 }
 
-// A waggle with rules but without --if-configured keeps the old behavior: the
+// A throcken with rules but without --if-configured keeps the old behavior: the
 // default registry is checked when present and skipped when absent.
 func TestGateTemplateRulesWithoutIfConfigured(t *testing.T) {
 	mid := t.TempDir()
-	put(t, mid, "waggle-gate/waggle", "#!/bin/sh\ncase \"$*\" in\n'rules --help') echo 'Usage: waggle rules <command>'; exit 0 ;;\n'rules check --repo .') echo legacy-check-ran; exit 0 ;;\nesac\necho \"unexpected: $*\" >&2; exit 9\n")
-	if err := os.Chmod(filepath.Join(mid, "waggle-gate", "waggle"), 0755); err != nil {
+	put(t, mid, "throcken-gate/throcken", "#!/bin/sh\ncase \"$*\" in\n'rules --help') echo 'Usage: throcken rules <command>'; exit 0 ;;\n'rules check --repo .') echo legacy-check-ran; exit 0 ;;\nesac\necho \"unexpected: $*\" >&2; exit 9\n")
+	if err := os.Chmod(filepath.Join(mid, "throcken-gate", "throcken"), 0755); err != nil {
 		t.Fatal(err)
 	}
 	dir := t.TempDir()
@@ -225,7 +225,7 @@ func TestGateTemplateRulesWithoutIfConfigured(t *testing.T) {
 	o.GateOnly = true
 	mustInit(t, o)
 	gate := get(t, dir, gateWorkflowRel)
-	_, tail, _ := strings.Cut(gate, "      - name: Check Waggle rules\n")
+	_, tail, _ := strings.Cut(gate, "      - name: Check Throcken rules\n")
 	step, _, _ := strings.Cut(tail, "\n      - ")
 	script := runBlocks(step)[0]
 	run := func() string {
@@ -238,10 +238,10 @@ func TestGateTemplateRulesWithoutIfConfigured(t *testing.T) {
 		}
 		return strings.TrimSpace(string(out))
 	}
-	if got := run(); got != "Skipping rules check: no .waggle/control/rules.json" {
+	if got := run(); got != "Skipping rules check: no .throcken/control/rules.json" {
 		t.Fatal(got)
 	}
-	put(t, dir, ".waggle/control/rules.json", "{}")
+	put(t, dir, ".throcken/control/rules.json", "{}")
 	if got := run(); got != "legacy-check-ran" {
 		t.Fatal(got)
 	}
@@ -252,15 +252,15 @@ func TestGateTemplateAction(t *testing.T) {
 	o, _ := opts(dir, "none")
 	o.BuildInfo = commitBuild(pinA)
 	mustInit(t, o)
-	gate := get(t, dir, ".github/workflows/waggle-gate.yml")
+	gate := get(t, dir, ".github/workflows/throcken-gate.yml")
 	for _, bad := range []string{"relay-claim", "issue_comment", "for file in", "::notice file=", "pull_request_target"} {
 		if strings.Contains(gate, bad) {
 			t.Errorf("workflow contains %q", bad)
 		}
 	}
-	want := "      - name: Waggle gate (Action)\n" +
+	want := "      - name: Throcken gate (Action)\n" +
 		"        if: steps.src.outputs.present == 'false'\n" +
-		"        uses: waggle-sh/waggle/gate@" + pinA + " # waggle.pin " + pinA + "\n" +
+		"        uses: throcken-sh/throcken/gate@" + pinA + " # throcken.pin " + pinA + "\n" +
 		"        with:\n" +
 		"          base-sha: ${{ github.event.pull_request.base.sha }}\n" +
 		"          head-sha: ${{ github.event.pull_request.head.sha }}\n" +
@@ -269,8 +269,8 @@ func TestGateTemplateAction(t *testing.T) {
 		"        if: always()\n" +
 		"        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2\n" +
 		"        with:\n" +
-		"          name: waggle-gate-counts\n" +
-		"          path: ${{ runner.temp }}/waggle-gate-counts.json\n" +
+		"          name: throcken-gate-counts\n" +
+		"          path: ${{ runner.temp }}/throcken-gate-counts.json\n" +
 		"          if-no-files-found: ignore\n" +
 		"          retention-days: 7\n" +
 		"          overwrite: true\n"
@@ -278,7 +278,7 @@ func TestGateTemplateAction(t *testing.T) {
 	if len(jobs) != 2 {
 		t.Fatalf("workflow lacks the gate-receipt job:\n%s", gate)
 	}
-	before, after, found := strings.Cut(jobs[0], "\n      - name: Check Waggle rules\n        env:\n          BASE_SHA: ${{ github.event.pull_request.base.sha }}\n          HEAD_SHA: ${{ github.event.pull_request.head.sha }}\n        run: |\n")
+	before, after, found := strings.Cut(jobs[0], "\n      - name: Check Throcken rules\n        env:\n          BASE_SHA: ${{ github.event.pull_request.base.sha }}\n          HEAD_SHA: ${{ github.event.pull_request.head.sha }}\n        run: |\n")
 	if !found || !strings.HasSuffix(before, want) || !strings.HasSuffix(after, upload) {
 		t.Errorf("verify job does not end with the Action, rules check and counts upload:\n%s", jobs[0])
 	}
@@ -287,9 +287,9 @@ func TestGateTemplateAction(t *testing.T) {
 	}
 	// The base-built binary may predate --counts, so the flag is probed first.
 	for _, s := range []string{
-		`help=$("$RUNNER_TEMP/waggle-gate/waggle" gate verify --help 2>&1 || true)`,
+		`help=$("$RUNNER_TEMP/throcken-gate/throcken" gate verify --help 2>&1 || true)`,
 		`*-counts*) counts=`,
-		`counts=(--counts "$RUNNER_TEMP/waggle-gate-counts.json")`,
+		`counts=(--counts "$RUNNER_TEMP/throcken-gate-counts.json")`,
 		`--head "$HEAD_SHA" "${counts[@]}"`,
 	} {
 		if !strings.Contains(gate, s) {
@@ -304,7 +304,7 @@ func TestGateTemplateAction(t *testing.T) {
 		"  gate-receipt:\n    if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)\n",
 		"    permissions:\n      contents: write\n      pull-requests: read\n",
 		"          ref: ${{ github.sha }}\n",
-		"        uses: waggle-sh/waggle/gate@" + pinA + " # waggle.pin " + pinA + "\n",
+		"        uses: throcken-sh/throcken/gate@" + pinA + " # throcken.pin " + pinA + "\n",
 		"          mode: gate-receipt\n",
 	} {
 		if !strings.Contains(receipt, s) {
@@ -326,7 +326,7 @@ func TestGateTemplateAction(t *testing.T) {
 	for _, s := range []string{
 		"      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0\n",
 		"      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0\n",
-		"waggle gate source not on base; running the pinned gate Action",
+		"throcken gate source not on base; running the pinned gate Action",
 		"Repos without the gate source on base run the pinned gate Action instead.",
 	} {
 		if !strings.Contains(gate, s) {
@@ -354,16 +354,16 @@ func TestGateTemplateRulesJudgedByBase(t *testing.T) {
 		t.Skip("no git")
 	}
 	temp := t.TempDir()
-	if out, err := exec.Command("go", "build", "-o", filepath.Join(temp, "waggle-gate", "waggle"), "../../cmd/waggle").CombinedOutput(); err != nil {
-		t.Fatalf("build waggle: %v: %s", err, out)
+	if out, err := exec.Command("go", "build", "-o", filepath.Join(temp, "throcken-gate", "throcken"), "../../cmd/throcken").CombinedOutput(); err != nil {
+		t.Fatalf("build throcken: %v: %s", err, out)
 	}
-	t.Setenv("WAGGLE_RULES_EXTRA", "")
+	t.Setenv("THROCKEN_RULES_EXTRA", "")
 	dir := t.TempDir()
 	o := gateOpts(dir, commitBuild(pinA))
 	o.GateOnly = true
 	mustInit(t, o)
 	gate := get(t, dir, gateWorkflowRel)
-	_, tail, _ := strings.Cut(gate, "      - name: Check Waggle rules\n")
+	_, tail, _ := strings.Cut(gate, "      - name: Check Throcken rules\n")
 	step, _, _ := strings.Cut(tail, "\n      - ")
 	script := runBlocks(step)[0]
 	valid := readRepoFile(t, "../rules/testdata/valid/minimal.json")
@@ -372,7 +372,7 @@ func TestGateTemplateRulesJudgedByBase(t *testing.T) {
 	const baseConfig = "version: 1\nrules:\n  path: conf/rules.json\n  template: conf/template.json\n"
 	const template = `{"version":1,"clauses":[]}`
 	git(t, dir, "init", "-q")
-	put(t, dir, ".waggle/control/config.yaml", baseConfig)
+	put(t, dir, ".throcken/control/config.yaml", baseConfig)
 	put(t, dir, "conf/rules.json", valid)
 	put(t, dir, "conf/template.json", template)
 	put(t, dir, "other/rules.json", valid)
@@ -408,14 +408,14 @@ func TestGateTemplateRulesJudgedByBase(t *testing.T) {
 		{"remove template", "version: 1\nrules:\n  path: conf/rules.json\n", "rules.template", "conf/template.json", "not set"},
 		{"redirect template", "version: 1\nrules:\n  path: conf/rules.json\n  template: other/template.json\n", "rules.template", "conf/template.json", "other/template.json"},
 	} {
-		put(t, dir, ".waggle/control/config.yaml", tc.config)
+		put(t, dir, ".throcken/control/config.yaml", tc.config)
 		check(tc.name, 1,
 			"Judged by the base: "+tc.key+" is "+tc.was+" at "+base+" and "+tc.now+" here.",
 			"G01: "+tc.key+" changed from "+tc.was+" to "+tc.now)
 	}
 
 	// The change also deletes the original registry: still a failure, naming it.
-	put(t, dir, ".waggle/control/config.yaml", "version: 1\n")
+	put(t, dir, ".throcken/control/config.yaml", "version: 1\n")
 	if err := os.Remove(filepath.Join(dir, "conf/rules.json")); err != nil {
 		t.Fatal(err)
 	}
@@ -430,10 +430,10 @@ func TestGateTemplateRulesJudgedByBase(t *testing.T) {
 	git(t, dir, "add", "README.md")
 	git(t, dir, "commit", "-qm", "bare base")
 	base = git(t, dir, "rev-parse", "HEAD")
-	put(t, dir, ".waggle/control/config.yaml", "version: 1\nrules:\n  path: other/rules.json\n")
+	put(t, dir, ".throcken/control/config.yaml", "version: 1\nrules:\n  path: other/rules.json\n")
 	put(t, dir, "other/rules.json", invalid)
 	check("added registry", 1, "V03")
-	if err := os.Remove(filepath.Join(dir, ".waggle/control/config.yaml")); err != nil {
+	if err := os.Remove(filepath.Join(dir, ".throcken/control/config.yaml")); err != nil {
 		t.Fatal(err)
 	}
 	check("no registry anywhere", 0, "Skipping rules check")

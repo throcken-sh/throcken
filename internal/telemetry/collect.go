@@ -13,14 +13,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
-	"github.com/waggle-sh/waggle/internal/config"
-	"github.com/waggle-sh/waggle/internal/layout"
+	"github.com/throcken-sh/throcken/internal/comb"
+	"github.com/throcken-sh/throcken/internal/config"
+	"github.com/throcken-sh/throcken/internal/layout"
 )
 
 // InstallIDPath is the install id file, relative to the git directory. It is
 // under .git/, so it is never committed (D-405).
-const InstallIDPath = "waggle/install-id"
+const InstallIDPath = "throcken/install-id"
 
 var installIDPattern = regexp.MustCompile(`^[0-9a-f]{32}$`)
 
@@ -174,7 +174,7 @@ func readInstallID(ctx context.Context, g gitRepo) (id, note string) {
 	}
 	data, err := os.ReadFile(path)
 	if err != nil {
-		return "", "install_id omitted: no install id file yet (waggle telemetry send creates it)"
+		return "", "install_id omitted: no install id file yet (throcken telemetry send creates it)"
 	}
 	id = strings.TrimSpace(string(data))
 	if !installIDPattern.MatchString(id) {

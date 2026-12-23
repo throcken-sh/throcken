@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/waggle-sh/waggle/internal/rules"
+	"github.com/throcken-sh/throcken/internal/rules"
 )
 
 // Pattern matches a simple command containing any one of the named arguments.

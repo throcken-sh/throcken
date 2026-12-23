@@ -15,10 +15,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/waggle-sh/waggle/internal/comb"
-	"github.com/waggle-sh/waggle/internal/decisions"
-	"github.com/waggle-sh/waggle/internal/forge"
-	"github.com/waggle-sh/waggle/internal/layout"
+	"github.com/throcken-sh/throcken/internal/comb"
+	"github.com/throcken-sh/throcken/internal/decisions"
+	"github.com/throcken-sh/throcken/internal/forge"
+	"github.com/throcken-sh/throcken/internal/layout"
 )
 
 func backfill(t *testing.T, f *fixture, mut ...func(*BackfillRequest)) BackfillResult {
@@ -62,7 +62,7 @@ func writeDecision(f *fixture, tickets ...int) {
 func TestBackfillLiveClaim(t *testing.T) {
 	f := newFixture(t, false, false)
 	claimFor(t, f, "bob", "t-023")
-	claimOID := f.git("rev-parse", "refs/waggle/claims/ticket-23")
+	claimOID := f.git("rev-parse", "refs/throcken/claims/ticket-23")
 	squash := squashOnMain(f, "internal/x/s.go", "T-023: squash")
 
 	res := backfill(t, f)
@@ -87,7 +87,7 @@ func TestBackfillLiveClaim(t *testing.T) {
 		len(r.Branches) != 1 || r.Branches[0] != "t-023" || len(r.CoKeepers) != 0 || r.PRNumber != nil {
 		t.Errorf("receipt = %+v", r)
 	}
-	if f.git("for-each-ref", "refs/waggle/claims/ticket-23") == "" {
+	if f.git("for-each-ref", "refs/throcken/claims/ticket-23") == "" {
 		t.Error("backfill released the live claim")
 	}
 	before := f.git("rev-parse", receiptRef)
@@ -101,26 +101,26 @@ func TestBackfillLiveClaim(t *testing.T) {
 func TestBackfillClaimHistory(t *testing.T) {
 	f := newFixture(t, false, false)
 	b := claimFor(t, f, "bob", "t-023")
-	oid23 := f.git("rev-parse", "refs/waggle/claims/ticket-23")
+	oid23 := f.git("rev-parse", "refs/throcken/claims/ticket-23")
 	squashOnMain(f, "internal/x/s23.go", "T-023: first")
 	l := comb.Lease{TicketID: "T-024", KeeperID: "carol", Role: "builder", Gate: "full", Directories: []string{"internal/y"}, Branches: []string{"t-024"}}
 	if err := b.AcquireLease(context.Background(), l); err != nil {
 		t.Fatal(err)
 	}
-	oid24 := f.git("rev-parse", "refs/waggle/claims/ticket-24")
+	oid24 := f.git("rev-parse", "refs/throcken/claims/ticket-24")
 	squashOnMain(f, "internal/x/s24.go", "T-024: second")
 	empty := f.git("mktree")
 	// T-023 sits in the force-release audit chain, T-024 in a receipt that does not decode.
 	root := f.git("commit-tree", empty, "-m", "root")
 	audit := f.git("commit-tree", empty, "-p", root, "-p", oid23, "-m", "force release")
-	f.git("update-ref", "refs/waggle/audit/force-releases", audit)
+	f.git("update-ref", "refs/throcken/audit/force-releases", audit)
 	blob := shIn(t, f.real, "{}\n", "hash-object", "-w", "--stdin")
 	tree := shIn(t, f.real, "100644 blob "+blob+"\treceipt.json\n", "mktree")
 	rroot := f.git("commit-tree", empty, "-m", "root")
 	bad := f.git("commit-tree", tree, "-p", rroot, "-p", oid24, "-m", "bad receipt")
 	f.git("update-ref", receiptRef, bad)
-	f.git("update-ref", "-d", "refs/waggle/claims/ticket-23")
-	f.git("update-ref", "-d", "refs/waggle/claims/ticket-24")
+	f.git("update-ref", "-d", "refs/throcken/claims/ticket-23")
+	f.git("update-ref", "-d", "refs/throcken/claims/ticket-24")
 
 	res := backfill(t, f)
 	a, c := item(t, res, "T-023"), item(t, res, "T-024")
@@ -299,12 +299,12 @@ func TestBackfillRemote(t *testing.T) {
 	}
 }
 
-// Apply needs a keeper id to record as released_by, from .waggle/local.yaml.
+// Apply needs a keeper id to record as released_by, from .throcken/local.yaml.
 func TestBackfillApplyNeedsKeeper(t *testing.T) {
 	f := newFixture(t, false, false)
 	claimFor(t, f, "bob", "t-023")
 	squashOnMain(f, "internal/x/s.go", "T-023: squash")
-	if err := os.Remove(filepath.Join(f.real, ".waggle/control/local.yaml")); err != nil {
+	if err := os.Remove(filepath.Join(f.real, ".throcken/control/local.yaml")); err != nil {
 		t.Fatal(err)
 	}
 	backfill(t, f) // a dry run does not need it

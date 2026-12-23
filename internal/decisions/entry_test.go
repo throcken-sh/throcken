@@ -16,7 +16,7 @@ func valid() Input {
 	return Input{
 		Kind:           "technical",
 		Title:          "Config parser is a hand-written YAML subset",
-		Question:       "Which parser reads .waggle/config.yaml?",
+		Question:       "Which parser reads .throcken/config.yaml?",
 		Options:        []string{"A: add a YAML dependency", "B: hand-written subset parser"},
 		Recommendation: "B",
 		Choice:         "B: hand-written YAML subset parser, stdlib only, fuzz tested",

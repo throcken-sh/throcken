@@ -18,11 +18,11 @@ func TestB4Backlog(t *testing.T) {
 	expect(t, fixture(t), 4, "pass") // the record carries no issue field
 	for name, issues := range map[string]string{
 		"no marker":      fmt.Sprintf(window11, "queen-a", "no marker here"),
-		"stranger":       fmt.Sprintf(window11, "stranger", "<!-- waggle:task key=bl-demo-1 -->"),
-		"other key":      fmt.Sprintf(window11, "queen-a", "<!-- waggle:task key=bl-demo-9 -->"),
-		"sticky marker":  fmt.Sprintf(window11, "queen-a", "<!-- waggle:claim v1 key=bl-demo-1 -->"),
-		"marker line 2":  fmt.Sprintf(window11, "queen-a", "intro\n<!-- waggle:task key=bl-demo-1 -->"),
-		"over 200 bytes": fmt.Sprintf(window11, "queen-a", "<!-- waggle:task key=bl-demo-1 -->"+strings.Repeat(" ", 200)),
+		"stranger":       fmt.Sprintf(window11, "stranger", "<!-- throcken:task key=bl-demo-1 -->"),
+		"other key":      fmt.Sprintf(window11, "queen-a", "<!-- throcken:task key=bl-demo-9 -->"),
+		"sticky marker":  fmt.Sprintf(window11, "queen-a", "<!-- throcken:claim v1 key=bl-demo-1 -->"),
+		"marker line 2":  fmt.Sprintf(window11, "queen-a", "intro\n<!-- throcken:task key=bl-demo-1 -->"),
+		"over 200 bytes": fmt.Sprintf(window11, "queen-a", "<!-- throcken:task key=bl-demo-1 -->"+strings.Repeat(" ", 200)),
 	} {
 		d := fixture(t)
 		put(t, d, "issues.json", issues)
@@ -34,12 +34,12 @@ func TestB4Backlog(t *testing.T) {
 	put(t, d, "issues.json", fmt.Sprintf(window11, "queen-a", "no marker here"))
 	expect(t, d, 4, "fail") // a hand-set issue field on a backlog record is not used
 	e := fixture(t)
-	put(t, e, "issues.json", strings.Replace(fmt.Sprintf(window11, "queen-a", "<!-- waggle:task key=bl-demo-1 -->"), `{"number":12,`, `{"number":13,"state":"open","title":"w","user":"queen-b","body":"<!-- waggle:task key=bl-demo-1 -->"},{"number":12,`, 1))
+	put(t, e, "issues.json", strings.Replace(fmt.Sprintf(window11, "queen-a", "<!-- throcken:task key=bl-demo-1 -->"), `{"number":12,`, `{"number":13,"state":"open","title":"w","user":"queen-b","body":"<!-- throcken:task key=bl-demo-1 -->"},{"number":12,`, 1))
 	expect(t, e, 4, "fail") // two window issues of one key
 }
 
 func sticky(login, key string, more bool, edits ...string) string {
-	return fmt.Sprintf(`[{"login":%q,"body":"<!-- waggle:claim v1 key=%s -->\nbody","more":%v,"edits":[%s]}]`, login, key, more, strings.Join(edits, ","))
+	return fmt.Sprintf(`[{"login":%q,"body":"<!-- throcken:claim v1 key=%s -->\nbody","more":%v,"edits":[%s]}]`, login, key, more, strings.Join(edits, ","))
 }
 
 func edit(created, edited string) string {
@@ -141,18 +141,18 @@ func prs(body, commit string) string {
 // or commit messages, as well as by title and branch.
 func TestTrailers(t *testing.T) {
 	d := fixture(t)
-	put(t, d, "prs.json", prs("Fixes the sync.\n\nWaggle-Task: bl-demo-1", ""))
+	put(t, d, "prs.json", prs("Fixes the sync.\n\nThrocken-Task: bl-demo-1", ""))
 	expect(t, d, 5, "pass") // merged 10:00, released 10:20
 	put(t, d, "claim-log.jsonl", `{"v":1,"key":"bl-demo-1","holder":"queen-a","reason":"merged","at":"2026-12-10T10:26:00Z"}`+"\n")
 	expect(t, d, 5, "fail") // and counted: released late
 	e := fixture(t)
-	put(t, e, "prs.json", prs("", "Fix\n\nwaggle-task: BL-DEMO-1\n"))
+	put(t, e, "prs.json", prs("", "Fix\n\nthrocken-task: BL-DEMO-1\n"))
 	expect(t, e, 5, "pass") // commit message trailer, case folded
 	f := fixture(t)
 	put(t, f, "prs.json", `[{"number":31,"state":"closed","title":"Fix","user":"queen-b","created_at":"2026-12-11T09:20:00Z","merged_at":"2026-12-11T10:50:00Z","commits":["Fix\n\nCloses #12"]}]`)
 	expect(t, f, 5, "pass") // issue 12 released at 11:00
 	g := fixture(t)
-	put(t, g, "prs.json", prs("", "Fix\n\nWaggle-Task: bl-demo-9"))
+	put(t, g, "prs.json", prs("", "Fix\n\nThrocken-Task: bl-demo-9"))
 	expect(t, g, 8, "fail") // a queen PR naming an unclaimed task by trailer
 	h := fixture(t)
 	put(t, h, "prs.json", prs("see DEMO-9 and bl-demo-9 for context", "mentions bl-demo-9"))
@@ -169,16 +169,16 @@ func TestTrailers(t *testing.T) {
 // and a final-paragraph trailer does.
 func TestTrailerLastParagraph(t *testing.T) {
 	for name, c := range map[string]struct{ body, commit, want string }{
-		"plain body":         {"Docs.\n\nWaggle-Task: bl-demo-1\n", "", "pass"},
-		"plain commit":       {"", "Docs\n\nWaggle-Task: bl-demo-1", "pass"},
-		"mid-body example":   {"Docs.\n\nWaggle-Task: bl-demo-1\n\nMore prose.\n", "", "fail"},
-		"tilde fence":        {"Docs.\n\n~~~\nWaggle-Task: bl-demo-1\n~~~\n\nMore prose.", "", "fail"},
-		"nested fence":       {"Docs.\n\n````md\n```\nWaggle-Task: bl-demo-1\n```\n````\n\nMore prose.", "", "fail"},
-		"mid-commit example": {"", "Docs\n\nWaggle-Task: bl-demo-1\n\nMore prose.", "fail"},
-		"unclosed fence":     {"Docs.\n\n```\nunclosed", "Docs\n\nWaggle-Task: bl-demo-1", "pass"},
-		"crlf body":          {"Docs.\r\n\r\nWaggle-Task: bl-demo-1\r\n", "", "pass"},
-		"trailing blanks":    {"Docs.\n\nWaggle-Task: bl-demo-1  \n \n\n", "", "pass"},
-		"no blank line":      {"Waggle-Task: bl-demo-1", "", "pass"},
+		"plain body":         {"Docs.\n\nThrocken-Task: bl-demo-1\n", "", "pass"},
+		"plain commit":       {"", "Docs\n\nThrocken-Task: bl-demo-1", "pass"},
+		"mid-body example":   {"Docs.\n\nThrocken-Task: bl-demo-1\n\nMore prose.\n", "", "fail"},
+		"tilde fence":        {"Docs.\n\n~~~\nThrocken-Task: bl-demo-1\n~~~\n\nMore prose.", "", "fail"},
+		"nested fence":       {"Docs.\n\n````md\n```\nThrocken-Task: bl-demo-1\n```\n````\n\nMore prose.", "", "fail"},
+		"mid-commit example": {"", "Docs\n\nThrocken-Task: bl-demo-1\n\nMore prose.", "fail"},
+		"unclosed fence":     {"Docs.\n\n```\nunclosed", "Docs\n\nThrocken-Task: bl-demo-1", "pass"},
+		"crlf body":          {"Docs.\r\n\r\nThrocken-Task: bl-demo-1\r\n", "", "pass"},
+		"trailing blanks":    {"Docs.\n\nThrocken-Task: bl-demo-1  \n \n\n", "", "pass"},
+		"no blank line":      {"Throcken-Task: bl-demo-1", "", "pass"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			d := fixture(t)

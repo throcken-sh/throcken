@@ -22,7 +22,7 @@ test('all public pages use the Throcken identity', async ({ page, request }) => 
       copy.querySelectorAll('script, style, pre, code, .expressive-code, starlight-toc, mobile-starlight-toc, .sl-anchor-link').forEach((el) => el.remove());
       return copy.textContent;
     });
-    const legacy = /\b(waggle|hives?|queens?|comb|nectar|keepers?|honey|bees?|foragers?)\b/gi;
+    const legacy = /\b(throcken|hives?|queens?|comb|nectar|keepers?|honey|bees?|foragers?)\b/gi;
     expect(prose?.match(legacy), url.pathname).toBeNull();
   }
   await page.goto('/404.html');

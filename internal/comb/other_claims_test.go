@@ -150,7 +150,7 @@ func TestOtherClaimKeyRules(t *testing.T) {
 			t.Errorf("otherClaimKey(%q) = %v; want %v", key, got, want)
 		}
 	}
-	if _, ok := otherClaimKey("refs/waggle/other/gh-1"); ok {
+	if _, ok := otherClaimKey("refs/throcken/other/gh-1"); ok {
 		t.Error("a ref outside the claim namespace is not an other claim")
 	}
 }

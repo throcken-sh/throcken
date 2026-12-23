@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 // mixed is n lines of tag with the first k replaced.
@@ -159,9 +159,9 @@ func TestSurvival(t *testing.T) {
 	})
 	t.Run("hive-only lines count too", func(t *testing.T) {
 		f := newFx(t)
-		one(f, map[string]string{".waggle/hive/notes.md": lines(10, "n")})
+		one(f, map[string]string{".throcken/hive/notes.md": lines(10, "n")})
 		f.tick(day)
-		f.commit("T-002: gone", map[string]string{".waggle/hive/notes.md": del})
+		f.commit("T-002: gone", map[string]string{".throcken/hive/notes.md": del})
 		if u := unitFor(t, f.score(late), "T-001"); u.State != StateDropped {
 			t.Fatalf("%+v", u)
 		}
@@ -188,7 +188,7 @@ func TestSupersedes(t *testing.T) {
 	f := newFx(t)
 	sha := one(f, nil)
 	f.tick(day)
-	f.commit("T-002: rewrite\n\nWaggle-Supersedes: T-001", map[string]string{"src/T-001.txt": lines(10, "new")})
+	f.commit("T-002: rewrite\n\nThrocken-Supersedes: T-001", map[string]string{"src/T-001.txt": lines(10, "new")})
 	u := unitFor(t, f.score(late), "T-001")
 	if u.State != StateMatured || u.AliveRatio != nil || !slices.Contains(u.Reasons, "superseded") {
 		t.Fatalf("exempt from rule 2: %+v", u)
@@ -201,7 +201,7 @@ func TestSupersedes(t *testing.T) {
 	}
 	// An earlier commit naming the task does not exempt it.
 	g := newFx(t)
-	g.commit("T-009: early\n\nWaggle-Supersedes: T-001", map[string]string{"e.txt": "e\n"})
+	g.commit("T-009: early\n\nThrocken-Supersedes: T-001", map[string]string{"e.txt": "e\n"})
 	one(g, nil)
 	g.tick(day)
 	g.commit("T-002: rewrite", map[string]string{"src/T-001.txt": lines(10, "new")})
@@ -396,7 +396,7 @@ func TestDailyCap(t *testing.T) {
 
 func TestSelfMerge(t *testing.T) {
 	cfg := func(approvers string) map[string]string {
-		return map[string]string{".waggle/control/config.yaml": "version: 1\ngate:\n  approvers: " + approvers + "\n"}
+		return map[string]string{".throcken/control/config.yaml": "version: 1\ngate:\n  approvers: " + approvers + "\n"}
 	}
 	score := func(t *testing.T, approvers string, mut ...func(*comb.Receipt)) (Report, Unit) {
 		f := newFx(t)
@@ -459,7 +459,7 @@ func TestReciprocity(t *testing.T) {
 	// Owners alice and bob, five units in all. approvedBy lists who approved each.
 	build := func(t *testing.T, approvedBy map[string]string) Report {
 		f := newFx(t)
-		f.commit("base", map[string]string{".waggle/control/config.yaml": "version: 1\ngate:\n  approvers: alice, bob, maint\n"})
+		f.commit("base", map[string]string{".throcken/control/config.yaml": "version: 1\ngate:\n  approvers: alice, bob, maint\n"})
 		for _, row := range []struct{ task, owner string }{
 			{"T-001", "alice"}, {"T-002", "alice"}, {"T-003", "alice"}, {"T-004", "bob"}, {"T-005", "bob"}} {
 			sha := f.squash(row.task, nil)
@@ -535,7 +535,7 @@ func TestCache(t *testing.T) {
 		f.commit("T-003: rewrite", map[string]string{"src/b.txt": mixed(8, 12, "b")})
 		return f
 	}
-	path := func(f *fx) string { return filepath.Join(f.dir, ".git", "waggle", "nectar", "1.json") }
+	path := func(f *fx) string { return filepath.Join(f.dir, ".git", "throcken", "nectar", "1.json") }
 	score := func(t *testing.T, f *fx, mut func(*Input)) string {
 		in := f.in(late)
 		if mut != nil {

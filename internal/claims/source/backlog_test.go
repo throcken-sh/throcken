@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/claims"
+	"github.com/throcken-sh/throcken/internal/claims"
 )
 
 func task(fields ...string) string {
@@ -90,7 +90,7 @@ func TestResolveBacklog(t *testing.T) { // B1
 		{"named", MapTree{"backlog.config.yml": "backlog_directory: docs/work", "docs/work/tasks/x.md": x}, "docs/work", true, 0},
 		{"none", MapTree{"README.md": "x"}, "", false, 0},
 	}
-	for _, bad := range []string{"../x", "/abs", `a\b`, ".git", ".waggle/x", "a/b/c/d", "é"} {
+	for _, bad := range []string{"../x", "/abs", `a\b`, ".git", ".throcken/x", "a/b/c/d", "é"} {
 		cases = append(cases, struct {
 			name   string
 			tree   MapTree

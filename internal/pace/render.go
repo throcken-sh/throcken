@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-// Tools are the agent tools waggle pace can render for.
+// Tools are the agent tools throcken pace can render for.
 var Tools = []string{"claude-code", "copilot", "gas-town"}
 
 // Render returns the text that applies s in one agent tool. It is pure: it
@@ -25,7 +25,7 @@ func Render(tool string, s Settings, goos string) (string, error) {
 	case "gas-town":
 		return "Gas Town:\n" +
 			fmt.Sprintf("  gt config set scheduler.max_polecats %d\n", s.ParallelRuns) +
-			"Waggle prints this command and never runs it.\n" +
+			"Throcken prints this command and never runs it.\n" +
 			"The CPU target and the memory floor are advice only: Gas Town's scheduler counts polecats and uses no CPU or memory reading.\n", nil
 	}
 	return "", fmt.Errorf("unknown tool %q; use %s", Printable(tool), strings.Join(Tools, ", "))

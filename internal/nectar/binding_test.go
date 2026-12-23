@@ -9,7 +9,7 @@ import (
 )
 
 // TestBindTable runs Bind over testdata/binding.tsv, the table the gate's parity
-// test in cmd/waggle reads as well. Columns: name, subject, trailer, branch, want.
+// test in cmd/throcken reads as well. Columns: name, subject, trailer, branch, want.
 func TestBindTable(t *testing.T) {
 	data, err := os.ReadFile("testdata/binding.tsv")
 	if err != nil {

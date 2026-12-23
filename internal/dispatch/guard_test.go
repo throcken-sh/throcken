@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 // A planted plain repo at the worktree path must not be reused and its
@@ -20,7 +20,7 @@ func TestPlantedRepoNotReused(t *testing.T) {
 	dir, g := newRepo(t)
 	base, _ := ResolveBase(context.Background(), g, "", "")
 	sh(t, dir, "branch", "t-023", base)
-	planted := filepath.Join(dir, ".waggle/worktrees/T-023-builder")
+	planted := filepath.Join(dir, ".throcken/worktrees/T-023-builder")
 	if err := os.MkdirAll(planted, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -36,7 +36,7 @@ func TestPlantedRepoNotReused(t *testing.T) {
 	}
 }
 
-// Symlinks at the target or at .waggle/worktrees are refused.
+// Symlinks at the target or at .throcken/worktrees are refused.
 func TestSymlinkedWorktreeRefused(t *testing.T) {
 	dir, g := newRepo(t)
 	base, _ := ResolveBase(context.Background(), g, "", "")
@@ -46,7 +46,7 @@ func TestSymlinkedWorktreeRefused(t *testing.T) {
 
 	real := filepath.Join(t.TempDir(), "real")
 	sh(t, dir, "worktree", "add", real, "t-023")
-	wdir := filepath.Join(dir, ".waggle/worktrees")
+	wdir := filepath.Join(dir, ".throcken/worktrees")
 	if err := os.MkdirAll(wdir, 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -79,7 +79,7 @@ func TestForeignSameBranchRefused(t *testing.T) {
 	other := t.TempDir()
 	sh(t, other, "clone", "-q", dir, "c")
 	quietGit(t, filepath.Join(other, "c"))
-	target := filepath.Join(dir, ".waggle/worktrees/T-023-builder")
+	target := filepath.Join(dir, ".throcken/worktrees/T-023-builder")
 	if err := os.MkdirAll(filepath.Dir(target), 0o700); err != nil {
 		t.Fatal(err)
 	}

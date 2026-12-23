@@ -14,22 +14,22 @@ import (
 	"strings"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
-	"github.com/waggle-sh/waggle/internal/config"
-	"github.com/waggle-sh/waggle/internal/layout"
+	"github.com/throcken-sh/throcken/internal/comb"
+	"github.com/throcken-sh/throcken/internal/config"
+	"github.com/throcken-sh/throcken/internal/layout"
 )
 
 // ForceReleaseRequest asks to inspect or clear one claim ref regardless of its
-// owner or shape (waggle force-release, T-072). Exactly one of Ticket and Ref
+// owner or shape (throcken force-release, T-072). Exactly one of Ticket and Ref
 // names the target. Without OID it only inspects; with OID it deletes the ref
 // by compare-and-swap against that OID and records Reason in the audit chain.
 type ForceReleaseRequest struct {
 	RepoDir, GitBin string
 	Ticket          string // comb.ParseTicketID forms
-	Ref             string // full ref under refs/waggle/claims/, possibly non-canonical
+	Ref             string // full ref under refs/throcken/claims/, possibly non-canonical
 	OID             string // the inspected object id; empty means inspect
 	Reason          string // required with OID, never echoed
-	Owner           string // caller id; default keeper_id from .waggle/local.yaml
+	Owner           string // caller id; default keeper_id from .throcken/local.yaml
 	Now             func() time.Time
 }
 
@@ -195,7 +195,7 @@ func ForceReleaseTask(ctx context.Context, r ForceReleaseRequest) (res ForceRele
 		return res, failf(ExitClaim, "%w", authErr)
 	}
 	if r.OID != "" {
-		// Like waggle release: no delete while a dispatch run holds this repo.
+		// Like throcken release: no delete while a dispatch run holds this repo.
 		if _, serr := os.Lstat(filepath.Join(repo, filepath.FromSlash(layout.Worktrees))); !errors.Is(serr, fs.ErrNotExist) {
 			var warns bytes.Buffer
 			_, _, _, _, unlock, lerr := lockRepo(ctx, repo, r.GitBin, &warns)
@@ -250,7 +250,7 @@ func ForceReleaseTask(ctx context.Context, r ForceReleaseRequest) (res ForceRele
 }
 
 // FirstApprover returns gate.approvers[0] and the base commit it was read
-// from, for waggle doctor. It never fetches and writes nothing: the base is
+// from, for throcken doctor. It never fetches and writes nothing: the base is
 // refs/remotes/<remote>/main as last fetched, or refs/heads/main with no remote.
 func FirstApprover(ctx context.Context, repo, remote, gitBin string) (first, base string, err error) {
 	g := &Git{Bin: gitBin, Dir: repo, Remote: remote}

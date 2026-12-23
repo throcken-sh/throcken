@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/waggle-sh/waggle/internal/claims"
+	"github.com/throcken-sh/throcken/internal/claims"
 )
 
-const hd = ".waggle/hive/tasks/"
+const hd = ".throcken/hive/tasks/"
 
 func readHive(t *testing.T, tr Tree) Result {
 	t.Helper()
@@ -90,7 +90,7 @@ func TestHiveLeaseLine(t *testing.T) { // H3
 		{"phased", []string{"- **Lease (rw), phase `a`:** `internal/a/`"}, nil},
 		{"glob", []string{"- **Lease (rw):** `internal/*/x`"}, nil},
 		{"six", []string{"- **Lease (rw):** `a` `b` `c` `d` `e` `f`"}, nil},
-		{"waggle", []string{"- **Lease (rw):** `.waggle/hive/x`"}, nil},
+		{"throcken", []string{"- **Lease (rw):** `.throcken/hive/x`"}, nil},
 		{"two plain", []string{"- **Lease (rw):** `a/`", "- **Lease (rw):** `b/`"}, nil},
 		{"none", nil, nil},
 		{"no spans", []string{"- **Lease (rw):** internal"}, nil},

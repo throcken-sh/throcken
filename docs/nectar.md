@@ -1,12 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Reputation score
 
-`waggle nectar` prints a reputation score for each contributor, computed from the merge history of `main` and the release records. Anyone with a clone can run it. It calls no hosted service and no forge API, and it changes no tracked file. A fetch updates the release record ref and `refs/remotes/<remote>/main`, and each run writes a cache file at `<git common dir>/waggle/nectar/1.json`. The design is in [RFC-0005](RFC-0005-nectar.md).
+`throcken nectar` prints a reputation score for each contributor, computed from the merge history of `main` and the release records. Anyone with a clone can run it. It calls no hosted service and no forge API, and it changes no tracked file. A fetch updates the release record ref and `refs/remotes/<remote>/main`, and each run writes a cache file at `<git common dir>/throcken/nectar/1.json`. The design is in [RFC-0005](RFC-0005-nectar.md).
 
 Two commands read the score:
 
-- `waggle nectar` prints the table for every contributor, every count of a rule that gave less than full credit, and the exact inputs it was scored at.
-- `waggle nectar explain <task>` shows why one task earned what it did.
+- `throcken nectar` prints the table for every contributor, every count of a rule that gave less than full credit, and the exact inputs it was scored at.
+- `throcken nectar explain <task>` shows why one task earned what it did.
 
 ## The number
 
@@ -28,8 +28,8 @@ A revert before the end of the window drops the unit. A revert after it claws ba
 
 A unit is credited to the contributor in its release record. Records come from three sources:
 
-- `waggle release`, run by the contributor after the merge.
-- `waggle nectar backfill`, for tasks that merged before records existed.
+- `throcken release`, run by the contributor after the merge.
+- `throcken nectar backfill`, for tasks that merged before records existed.
 - The gate's post-merge job, which writes a `gate_run` record for a merged task that still has a live claim.
 
 A merged unit with no valid record is `unattributed`. A record naming a merge that left `main` marks the unit `orphaned`, with `rewritten` when its base is still on `main` and `missing` when it is not.
@@ -56,12 +56,12 @@ The `excluded:` line lists contributors dropped by `nectar.exclude_keepers` with
 
 The `scored:` line names the inputs: `main` and `receipts` object ids in full (`receipts none` when there are no records), `rules_version`, the time it was scored at, the repo, and `local only` when this clone was scored without a fetch or a fetch failed, or `receipts rewound` when the remote record chain was rewound. The same inputs always give the same score.
 
-<a id="waggle-nectar"></a>
+<a id="throcken-nectar"></a>
 
 ## Score contributions
 
 ```
-waggle nectar [--repo <dir>] [--keeper <id>] [--now <rfc3339>] [--main <oid>] [--receipts <oid>] [--no-fetch] [--recompute] [--json]
+throcken nectar [--repo <dir>] [--keeper <id>] [--now <rfc3339>] [--main <oid>] [--receipts <oid>] [--no-fetch] [--recompute] [--json]
 ```
 
 | Flag | Meaning |
@@ -72,10 +72,10 @@ waggle nectar [--repo <dir>] [--keeper <id>] [--now <rfc3339>] [--main <oid>] [-
 | `--main <oid>` | score at this `main` commit, a full hex id |
 | `--receipts <oid>` | score with the release records up to this commit, or all zeros for none |
 | `--no-fetch` | do not fetch; score what this clone holds |
-| `--recompute` | ignore the cache file at `<git common dir>/waggle/nectar/1.json` and score from scratch |
+| `--recompute` | ignore the cache file at `<git common dir>/throcken/nectar/1.json` and score from scratch |
 | `--json` | print the summary object and nothing else |
 
-By default it fetches release records first and `main` second, so a record is never read without the merge it names. A failed fetch warns once on stderr and scores local state. Git does not fetch `refs/waggle/*` on its own, so a fresh clone that never ran this command has no records and shows tasks as `unattributed`.
+By default it fetches release records first and `main` second, so a record is never read without the merge it names. A failed fetch warns once on stderr and scores local state. Git does not fetch `refs/throcken/*` on its own, so a fresh clone that never ran this command has no records and shows tasks as `unattributed`.
 
 Exit codes:
 
@@ -84,15 +84,15 @@ Exit codes:
 - `2`: usage: an unknown flag, an extra argument, a bad `--now`, an invalid `--keeper`, a malformed `--main` or `--receipts`, or `--keeper` with `--json`.
 - `3`: not a Throcken repo, invalid config, relay mode, a pin that does not resolve, or any error after the fetches.
 
-<a id="waggle-nectar-explain"></a>
+<a id="throcken-nectar-explain"></a>
 
 ## Explain a task score
 
 ```
-waggle nectar explain <task> [--repo <dir>] [--now <rfc3339>] [--main <oid>] [--receipts <oid>] [--no-fetch] [--json]
+throcken nectar explain <task> [--repo <dir>] [--now <rfc3339>] [--main <oid>] [--receipts <oid>] [--no-fetch] [--json]
 ```
 
-It reads the same inputs as `waggle nectar` with the same flags (there is no `--keeper` and no `--recompute`). `<task>` is `T-052`, `052` or `52`. It prints one labeled line each for:
+It reads the same inputs as `throcken nectar` with the same flags (there is no `--keeper` and no `--recompute`). `<task>` is `T-052`, `052` or `52`. It prints one labeled line each for:
 
 - `task`, `kind` and `state`: `pending`, `matured`, `clawed_back`, `dropped`, `orphaned` (with `rewritten` or `missing`) or `unattributed`.
 - `commits`, `merged_sha`, `base_sha`, `merged_at`, `first_seen` and `matures_at`.
@@ -116,17 +116,17 @@ Exit codes:
 - `0`: explained, or no unit for the task.
 - `1`: this task is `orphaned` or `unattributed`, or `receipts rewound`. Another task's finding does not change it.
 - `2`: usage: an unknown flag, a missing or extra argument, a malformed task id, a bad `--now`, or a malformed pin.
-- `3`: the same environment failures as `waggle nectar`.
+- `3`: the same environment failures as `throcken nectar`.
 
 ## JSON
 
-`waggle nectar --json` prints the summary object of RFC-0005 section 9.2 and one newline, and nothing else on stdout. Warnings go to stderr. Pin `--now`, `--main` and `--receipts` to replay a score: the same three values give the same bytes in any clone that holds those commits. The `repo` field is `owner/repo` for a GitHub remote and empty otherwise, so two clones may differ there only.
+`throcken nectar --json` prints the summary object of RFC-0005 section 9.2 and one newline, and nothing else on stdout. Warnings go to stderr. Pin `--now`, `--main` and `--receipts` to replay a score: the same three values give the same bytes in any clone that holds those commits. The `repo` field is `owner/repo` for a GitHub remote and empty otherwise, so two clones may differ there only.
 
-`waggle nectar --json` and `explain --json` differ from `waggle claim` and `waggle nectar backfill`, whose failures with `--json` print an object with `ok` set to false. With these two commands a failure with `--json` prints nothing on stdout, so `waggle nectar --json > score.json` never holds anything but the summary. Read the exit code to tell a finding (`1`) from a refusal (`2` or `3`).
+`throcken nectar --json` and `explain --json` differ from `throcken claim` and `throcken nectar backfill`, whose failures with `--json` print an object with `ok` set to false. With these two commands a failure with `--json` prints nothing on stdout, so `throcken nectar --json > score.json` never holds anything but the summary. Read the exit code to tell a finding (`1`) from a refusal (`2` or `3`).
 
 ## Limits
 
-- Anyone who can push `refs/waggle/*` can write a release record. The score trusts the records the way it trusts the history of `main`.
+- Anyone who can push `refs/throcken/*` can write a release record. The score trusts the records the way it trusts the history of `main`.
 - `third_party`, `relay`, `pr_author` and `approvers` are asserted by whoever wrote the record. The output shows them as written.
 - Forge facts in a record are as of the time it was written.
 - A record written offline is `incomplete`: the score does not check its review.

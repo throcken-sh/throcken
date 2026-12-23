@@ -55,17 +55,17 @@ deleted claim stays readable. This is a fetch only:
 
 ```sh
 git init --bare mirror.git
-git -C mirror.git fetch https://github.com/OWNER/REPO.git '+refs/waggle/*:refs/waggle/*'
+git -C mirror.git fetch https://github.com/OWNER/REPO.git '+refs/throcken/*:refs/throcken/*'
 ```
 
 Then write each claim commit as `claims/<key>/<commit>.json` and the log chain
 as `claim-log.jsonl`:
 
 ```sh
-git -C mirror.git for-each-ref --format='%(refname)' refs/waggle/claims/
+git -C mirror.git for-each-ref --format='%(refname)' refs/throcken/claims/
 git -C mirror.git rev-list REF
 git -C mirror.git show COMMIT:claim.json
-git -C mirror.git show refs/waggle/claim-log:claim-log.jsonl
+git -C mirror.git show refs/throcken/claim-log:claim-log.jsonl
 ```
 
 Issues, timelines, comment edit histories and pull requests are read-only
@@ -103,7 +103,7 @@ a missing sticky comment.
 A sticky comment with more than 100 edits comes back with `more` true, and line 4
 fails on it: page that comment's edits by hand if you need it to pass.
 
-Pull requests carry the body and commit messages, where the `Waggle-Task: KEY`
+Pull requests carry the body and commit messages, where the `Throcken-Task: KEY`
 and `Closes #N` trailers live. List them, fetch each pull request's commit
 messages (capped at 16 KiB per message), and join the two:
 
@@ -139,7 +139,7 @@ JSON lines: `call` and `result` lines share an `id`, and `tool` is `claim`,
    naming one task. Each overlap is clipped to the start of day 3, so one that
    starts on day 2 and runs on counts for what remains. Two holds count when
    that remainder is over 30 minutes; two pull requests count at any length.
-   A pull request names its task by title, branch, or a `Waggle-Task: KEY` or
+   A pull request names its task by title, branch, or a `Throcken-Task: KEY` or
    `Closes #N` line in the last paragraph of its body or of a commit message,
    read as git reads trailers (each message apart; a line elsewhere never
    counts, whatever Markdown surrounds it). It passes on zero claims;
@@ -157,11 +157,11 @@ JSON lines: `call` and `result` lines share an `id`, and `tool` is `claim`,
    the label `claimed` on its issue, under 30. Only changes are held to 16
    minutes, not the first lag of each claim (the median judges that). A Backlog.md
    claim is mirrored on its window issue, found by the first line of the issue
-   body (`<!-- waggle:task key=KEY -->`, the first line only, cut at 200 bytes,
+   body (`<!-- throcken:task key=KEY -->`, the first line only, cut at 200 bytes,
    written by a queen login); a GitHub issue claim on its own issue. A claim
    whose issue cannot be found, or found twice, fails the line. A release must
    show as a label event within 16 minutes. Each scope change must show as an
-   edit of the sticky comment (first line `<!-- waggle:claim v1 key=KEY -->`,
+   edit of the sticky comment (first line `<!-- throcken:claim v1 key=KEY -->`,
    written by a queen login) at or after `scoped_at` and within 16 minutes: the
    first edit at or after it is the one judged, so a later renewal or release
    edit never stands in for an earlier scope. A renewal edit within 16 minutes

@@ -16,14 +16,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
-	"github.com/waggle-sh/waggle/internal/layout"
+	"github.com/throcken-sh/throcken/internal/comb"
+	"github.com/throcken-sh/throcken/internal/layout"
 )
 
 // fakeEnv switches the test binary into a stand-in for ssh-keygen so the
 // store logic runs where OpenSSH is absent. The TestRealSSH tests use the
 // real binary and fail when it is missing.
-const fakeEnv = "WAGGLE_QUORUM_FAKE_KEYGEN"
+const fakeEnv = "THROCKEN_QUORUM_FAKE_KEYGEN"
 
 func TestMain(m *testing.M) {
 	if os.Getenv(fakeEnv) == "1" {
@@ -486,18 +486,18 @@ func TestRegistryRules(t *testing.T) {
 	bad := []string{
 		"alice ssh-ed25519 k2\n",
 		`alice namespaces="git" ssh-ed25519 k3` + "\n",
-		`alice namespaces="waggle-quorum-ballot,file" ssh-ed25519 k4` + "\n",
-		`* namespaces="waggle-quorum-ballot" ssh-ed25519 k5` + "\n",
-		`alice,bob namespaces="waggle-quorum-ballot" ssh-ed25519 k6` + "\n",
-		`alice cert-authority,namespaces="waggle-quorum-ballot" ssh-ed25519 k7` + "\n",
+		`alice namespaces="throcken-quorum-ballot,file" ssh-ed25519 k4` + "\n",
+		`* namespaces="throcken-quorum-ballot" ssh-ed25519 k5` + "\n",
+		`alice,bob namespaces="throcken-quorum-ballot" ssh-ed25519 k6` + "\n",
+		`alice cert-authority,namespaces="throcken-quorum-ballot" ssh-ed25519 k7` + "\n",
 		`alice namespaces="" ssh-ed25519 k8` + "\n",
-		`alice namespaces="waggle-quorum-ballot"` + "\n",
-		`alice namespaces="waggle-quorum-ballot" nonsense k9` + "\n",
-		`!alice namespaces="waggle-quorum-ballot" ssh-ed25519 k10` + "\n",
-		`alice namespaces="waggle-quorum-ballot" ssh-ed25519-cert-v01@openssh.com k11` + "\n",
-		`alice namespaces="waggle-quorum-ballot" ssh-dss k12` + "\n",
-		`alice namespaces="waggle-quorum-ballot" ecdsa-sha2-nistp999 k13` + "\n",
-		`alice namespaces="waggle-quorum-ballot" sk-ssh-foo k14` + "\n",
+		`alice namespaces="throcken-quorum-ballot"` + "\n",
+		`alice namespaces="throcken-quorum-ballot" nonsense k9` + "\n",
+		`!alice namespaces="throcken-quorum-ballot" ssh-ed25519 k10` + "\n",
+		`alice namespaces="throcken-quorum-ballot" ssh-ed25519-cert-v01@openssh.com k11` + "\n",
+		`alice namespaces="throcken-quorum-ballot" ssh-dss k12` + "\n",
+		`alice namespaces="throcken-quorum-ballot" ecdsa-sha2-nistp999 k13` + "\n",
+		`alice namespaces="throcken-quorum-ballot" sk-ssh-foo k14` + "\n",
 	}
 	v, err := NewVerifier([]byte("# comment\n\n"+good+strings.Join(bad, "")), "")
 	if err != nil {
@@ -517,7 +517,7 @@ func TestRegistryRules(t *testing.T) {
 	}
 	for _, kt := range []string{"ssh-ed25519", "ssh-rsa", "ecdsa-sha2-nistp256", "ecdsa-sha2-nistp384",
 		"ecdsa-sha2-nistp521", "sk-ssh-ed25519@openssh.com", "sk-ecdsa-sha2-nistp256@openssh.com"} {
-		v, err := NewVerifier([]byte(`alice namespaces="waggle-quorum-ballot" `+kt+" k\n"), "")
+		v, err := NewVerifier([]byte(`alice namespaces="throcken-quorum-ballot" `+kt+" k\n"), "")
 		if err != nil || len(v.Rejected) != 0 {
 			t.Errorf("key type %s refused: %v %v", kt, err, v)
 		}
@@ -576,13 +576,13 @@ func TestRefNames(t *testing.T) {
 	for _, ref := range []string{
 		RefPrefix + "round-0/record", RefPrefix + "round-007/record", RefPrefix + "round-1/record/x",
 		RefPrefix + "round-1/k-" + strings.Repeat("A", 64), RefPrefix + "round-1/k-abc", RefPrefix + "round-1",
-		RefPrefix + "round-1234567890/record", RefPrefix + "round-1/record\n", "refs/waggle/claims/ticket-1",
+		RefPrefix + "round-1234567890/record", RefPrefix + "round-1/record\n", "refs/throcken/claims/ticket-1",
 	} {
 		if kind, _, _ := ParseRef(ref); kind != RefOther {
 			t.Errorf("%q parsed as %v", ref, kind)
 		}
 	}
-	if got := safeRefName("refs/waggle/quorum/x y\n"); strings.Contains(got, "x y") || strings.Contains(got, "\n") {
+	if got := safeRefName("refs/throcken/quorum/x y\n"); strings.Contains(got, "x y") || strings.Contains(got, "\n") {
 		t.Errorf("hostile name echoed: %q", got)
 	}
 }
@@ -631,11 +631,11 @@ func TestCastValidatesBeforeGit(t *testing.T) {
 
 func TestMissingKeygenIsClear(t *testing.T) {
 	t.Parallel()
-	_, err := Signer{KeyPath: "k", SSHKeygen: "waggle-no-such-ssh-keygen"}.Sign(context.Background(), NamespaceBallot, []byte("x"))
+	_, err := Signer{KeyPath: "k", SSHKeygen: "throcken-no-such-ssh-keygen"}.Sign(context.Background(), NamespaceBallot, []byte("x"))
 	if !errors.Is(err, ErrNoSSHKeygen) {
 		t.Fatalf("sign: %v", err)
 	}
-	v, err := NewVerifier([]byte(regLine("alice", "k", NamespaceBallot)), "waggle-no-such-ssh-keygen")
+	v, err := NewVerifier([]byte(regLine("alice", "k", NamespaceBallot)), "throcken-no-such-ssh-keygen")
 	if err != nil {
 		t.Fatal(err)
 	}

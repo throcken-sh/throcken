@@ -7,7 +7,7 @@ See [project roles](/docs/hive/) for the path from a task brief to a merged pull
 
 **Contributor.** A human working on the repo. Each contributor owns a plan and the agents that carry it out.
 
-**Project owner.** The first login in `gate.approvers`. This person sets the project's direction. Only their approval passes a change to the project's steering files. Their SSH signature on a PR's head commit also passes Tier 3 paths, and only they can run `waggle force-release` and `waggle quorum veto`.
+**Project owner.** The first login in `gate.approvers`. This person sets the project's direction. Only their approval passes a change to the project's steering files. Their SSH signature on a PR's head commit also passes Tier 3 paths, and only they can run `throcken force-release` and `throcken quorum veto`.
 
 **Coordinator.** An agent that agrees on a task with a contributor, records its scope and starts the workers.
 
@@ -21,7 +21,7 @@ See [project roles](/docs/hive/) for the path from a task brief to a merged pull
 
 ## Places and records
 
-**Project.** The shared repository and the rules every agent works under. The `.waggle/hive/` folder holds its steering files, such as the roadmap and the decisions log.
+**Project.** The shared repository and the rules every agent works under. The `.throcken/hive/` folder holds its steering files, such as the roadmap and the decisions log.
 
 **Claim.** A record, kept in git refs, that a task is being worked on. It names which directories the task may change and which branches its pull request may come from.
 
@@ -31,14 +31,14 @@ See [project roles](/docs/hive/) for the path from a task brief to a merged pull
 
 **Tier.** How much review a path needs. Tiers 0 and 1 are small work, Tier 2 is steering files and logic, and Tier 3 is control paths no claim can lease.
 
-**Decisions log.** An append-only file, `.waggle/hive/DECISIONS.md`, that records project decisions with their reasons.
+**Decisions log.** An append-only file, `.throcken/hive/DECISIONS.md`, that records project decisions with their reasons.
 
-**Dispatch.** `waggle dispatch`: claims a task, runs a worker in its own worktree and checks its changes against the claim.
+**Dispatch.** `throcken dispatch`: claims a task, runs a worker in its own worktree and checks its changes against the claim.
 
 ## Contributor standing
 
-**Reputation.** Credit for merged work that survives 30 days on `main` without a revert. The release record identifies the contributor. `waggle nectar` scores it and `waggle nectar explain` shows one task. See [Reputation](/docs/nectar/).
+**Reputation.** Credit for merged work that survives 30 days on `main` without a revert. The release record identifies the contributor. `throcken nectar` scores it and `throcken nectar explain` shows one task. See [Reputation](/docs/nectar/).
 
-**Quorum.** Quadratic voting on roadmap and issue priority, where each person's weight is the square root of their reputation. The project owner can veto an item or a whole round. The commands are `waggle vote` and `waggle quorum`. See [Quorum](/docs/quorum/).
+**Quorum.** Quadratic voting on roadmap and issue priority, where each person's weight is the square root of their reputation. The project owner can veto an item or a whole round. The commands are `throcken vote` and `throcken quorum`. See [Quorum](/docs/quorum/).
 
 See the [roadmap](/docs/roadmap/) for what works today and what is planned.

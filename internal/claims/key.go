@@ -13,7 +13,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 // Source names. Only backlog and github are valid Record.Source values.
@@ -102,7 +102,7 @@ func KeyFor(source, id string) (string, error) {
 // never writes those.
 func IsHiveKey(key string) bool { return hiveKeyPat.MatchString(key) }
 
-// RefName returns refs/waggle/claims/<key> for a valid, non-hive key.
+// RefName returns refs/throcken/claims/<key> for a valid, non-hive key.
 func RefName(key string) (string, error) {
 	if !ValidKey(key) {
 		return "", invalidKey("not a valid key")

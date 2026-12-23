@@ -213,7 +213,7 @@ func lab(event, at string) string {
 func TestB4Events(t *testing.T) {
 	noise := []string{
 		`{"event":"cross-referenced","created_at":"2026-12-11T09:00:05Z","updated_at":"2026-12-11T11:02:05Z"}`,
-		`{"event":"commented","user":{"login":"queen-b"},"body":"<!-- waggle:claim v1 key=gh-12 -->","created_at":"2026-12-11T09:00:06Z","updated_at":"2026-12-11T11:02:06Z"}`,
+		`{"event":"commented","user":{"login":"queen-b"},"body":"<!-- throcken:claim v1 key=gh-12 -->","created_at":"2026-12-11T09:00:06Z","updated_at":"2026-12-11T11:02:06Z"}`,
 		`{"event":"labeled","label":{"name":"bug"},"created_at":"2026-12-11T09:00:09Z"}`,
 		`{"event":"unlabeled","label":{"name":"bug"},"created_at":"2026-12-11T11:02:09Z"}`,
 	}

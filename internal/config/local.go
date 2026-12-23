@@ -9,7 +9,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/waggle-sh/waggle/internal/layout"
+	"github.com/throcken-sh/throcken/internal/layout"
 )
 
 // keeperIDPattern is the Comb keeper id pattern, so a bad id fails at config time

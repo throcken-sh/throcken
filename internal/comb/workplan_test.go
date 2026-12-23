@@ -22,7 +22,7 @@ func goldenLeases() []Lease {
 	est := time.FixedZone("EST", -5*3600)
 	return []Lease{
 		{Version: 1, TicketID: "T-010", KeeperID: "keeper-b", Role: "guard", Gate: "full",
-			Directories: []string{"cmd/waggle", "internal/runtime"}, ClaimedAt: at(13, 0), ExpiresAt: at(17, 0)},
+			Directories: []string{"cmd/throcken", "internal/runtime"}, ClaimedAt: at(13, 0), ExpiresAt: at(17, 0)},
 		{Version: 1, TicketID: "T-002", KeeperID: "paulternate", Role: "builder", Gate: "full",
 			Directories: []string{"internal/comb"}, ClaimedAt: at(14, 0), ExpiresAt: at(16, 0)},
 		{Version: 1, TicketID: "T-003", KeeperID: "expired", Role: "forager", Gate: "light",
@@ -127,7 +127,7 @@ func TestRenderWorkplanInjection(t *testing.T) {
 }
 
 func TestRenderWorkplanEmpty(t *testing.T) {
-	want := "<!-- GENERATED FILE: derived from refs/waggle/claims/* by waggled. Do not edit by hand. -->\n" +
+	want := "<!-- GENERATED FILE: derived from refs/throcken/claims/* by throckend. Do not edit by hand. -->\n" +
 		"# WORKPLAN\n" +
 		"\n" +
 		"> Derived view of active Comb claims. Edits here are overwritten and never change a claim.\n" +

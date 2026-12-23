@@ -47,11 +47,11 @@ const legacySections = {
     'The merge gate': 'layer-one-the-gate',
     'Reputation and voting': 'honey-nectar-and-quorum',
   },
-  'why-waggle': {
+  'why-throcken': {
     'Project roles': 'meet-the-hive',
     'What does a contributor approve?': 'what-does-a-keeper-approve',
     'What are Reputation and Quorum?': 'what-are-nectar-and-quorum',
-    'What Throcken does not do': 'what-waggle-does-not-do',
+    'What Throcken does not do': 'what-throcken-does-not-do',
   },
 };
 
@@ -59,7 +59,7 @@ const errors = [];
 
 // Internal notes are never published. docs/rfc-notes and the hive records are not routes, and a
 // route that points into them fails the build instead of shipping.
-const private_prefixes = ['docs/rfc-notes/', '.waggle/'];
+const private_prefixes = ['docs/rfc-notes/', '.throcken/'];
 for (const src of [...routes.keys(), ...repoLinks]) {
   if (private_prefixes.some((p) => src.startsWith(p))) {
     errors.push(`${src}: internal notes must not be published`);

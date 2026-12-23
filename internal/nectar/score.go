@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 // Input fixes every byte of the output: Score reads only the commits Main and
@@ -75,7 +75,7 @@ type scorer struct {
 
 	byOID    map[string]*commit // main's line and the sides of its merges
 	credited map[string]bool    // first-parent commits bound to a unit
-	supers   map[string]int     // task -> newest history index of a commit that names it in Waggle-Supersedes
+	supers   map[string]int     // task -> newest history index of a commit that names it in Throcken-Supersedes
 	rpid     map[string]string  // commit -> patch-id of its reversed diff
 	pidIdx   map[string][]string
 	cache    *nectarCache

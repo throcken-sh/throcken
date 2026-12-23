@@ -19,9 +19,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/claims"
-	"github.com/waggle-sh/waggle/internal/claims/mirror"
-	"github.com/waggle-sh/waggle/internal/claims/source"
+	"github.com/throcken-sh/throcken/internal/claims"
+	"github.com/throcken-sh/throcken/internal/claims/mirror"
+	"github.com/throcken-sh/throcken/internal/claims/source"
 )
 
 const (
@@ -55,7 +55,7 @@ var whoPhrases = []string{"who has", "who is on", "anyone on", "is anyone workin
 
 var (
 	heldBy    = regexp.MustCompile(`held by [A-Za-z0-9][A-Za-z0-9-]*`)
-	trailer   = regexp.MustCompile(`(?im)^[ \t]*waggle-task:[ \t]*((?:bl|gh)-[a-z0-9._-]{1,80})[ \t]*\r?$`)
+	trailer   = regexp.MustCompile(`(?im)^[ \t]*throcken-task:[ \t]*((?:bl|gh)-[a-z0-9._-]{1,80})[ \t]*\r?$`)
 	closesRef = regexp.MustCompile(`(?im)^[ \t]*closes[ \t]+#([0-9]{1,9})\b`)
 	toolNames = map[string]bool{"claim": true, "release": true, "next": true, "renew": true}
 )
@@ -359,7 +359,7 @@ func firstLine(s string) string {
 // wrote it and its first body line is that key's window marker, exactly as the
 // mirror writes it. A second issue of the same key makes the key unresolvable.
 func (d *data) mapWindow(num int, user, line string) {
-	const head, tail = "<!-- waggle:task key=", " -->"
+	const head, tail = "<!-- throcken:task key=", " -->"
 	if !d.queens[strings.ToLower(user)] || !strings.HasPrefix(line, head) || !strings.HasSuffix(line, tail) {
 		return
 	}
@@ -408,7 +408,7 @@ func (d *data) loadEdits() {
 		d.edits[num] = map[string][]time.Time{}
 		for _, c := range cs {
 			line := firstLine(c.Body)
-			const head, tail = "<!-- waggle:claim v1 key=", " -->"
+			const head, tail = "<!-- throcken:claim v1 key=", " -->"
 			if !d.queens[strings.ToLower(c.Login)] || !strings.HasPrefix(line, head) || !strings.HasSuffix(line, tail) {
 				continue
 			}

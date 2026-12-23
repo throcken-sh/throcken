@@ -11,18 +11,18 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/waggle-sh/waggle/internal/runtime"
+	"github.com/throcken-sh/throcken/internal/runtime"
 )
 
 // nothingWritten fails when a refused run left a claim, a branch, a worktree or a run record.
 func nothingWritten(t *testing.T, f *fixture) {
 	t.Helper()
-	if got := sh(t, f.real, "for-each-ref", "refs/waggle/claims/", "refs/heads/t-023"); got != "" {
+	if got := sh(t, f.real, "for-each-ref", "refs/throcken/claims/", "refs/heads/t-023"); got != "" {
 		t.Fatalf("a refused run wrote refs: %s", got)
 	}
 	for _, p := range []string{"T-023-builder", "runs"} {
-		if _, err := os.Stat(filepath.Join(f.real, ".waggle/worktrees", p)); err == nil {
-			t.Fatalf("a refused run created .waggle/worktrees/%s", p)
+		if _, err := os.Stat(filepath.Join(f.real, ".throcken/worktrees", p)); err == nil {
+			t.Fatalf("a refused run created .throcken/worktrees/%s", p)
 		}
 	}
 }
@@ -34,7 +34,7 @@ func TestHostRecordAcrossRuns(t *testing.T) {
 	if res, err := f.run(okScenario); err != nil || res.ExitCode != 0 {
 		t.Fatalf("first run: exit %d err %v", res.ExitCode, err)
 	}
-	if _, err := os.Stat(filepath.Join(f.real, ".waggle/worktrees/host-files.json")); err != nil {
+	if _, err := os.Stat(filepath.Join(f.real, ".throcken/worktrees/host-files.json")); err != nil {
 		t.Fatal(err)
 	}
 	bin, log := gitWrapper(t)
@@ -72,13 +72,13 @@ func TestHostKeysPathFree(t *testing.T) {
 // Item 3: the agent rewrites its own claim ref after the last renewal.
 func TestOwnClaimRefRewritten(t *testing.T) {
 	f := newFixture(t, false, false)
-	res, err := f.run(okScenario + "git update-ref refs/waggle/claims/ticket-23 HEAD\n")
-	if err != nil || res.ExitCode != 1 || !hasViolation(res.Violations, ruleHost, "refs/waggle/claims/ticket-23") {
+	res, err := f.run(okScenario + "git update-ref refs/throcken/claims/ticket-23 HEAD\n")
+	if err != nil || res.ExitCode != 1 || !hasViolation(res.Violations, ruleHost, "refs/throcken/claims/ticket-23") {
 		t.Fatalf("exit %d err %v violations %v", res.ExitCode, err, res.Violations)
 	}
 }
 
-// Item 4: a refused default argument and a refused WAGGLE.md command each exit
+// Item 4: a refused default argument and a refused THROCKEN.md command each exit
 // 3 with no claim ref, worktree or run directory.
 func TestRefusalsWriteNothing(t *testing.T) {
 	f := newFixture(t, false, false)
@@ -88,8 +88,8 @@ func TestRefusalsWriteNothing(t *testing.T) {
 		t.Fatalf("refused arg: exit %d %v", code(err), err)
 	}
 	nothingWritten(t, f)
-	md, _ := os.ReadFile(filepath.Join(f.real, ".waggle/control/WAGGLE.md"))
-	write(t, f.real, ".waggle/control/WAGGLE.md", strings.Replace(string(md), "## 3. Build and Verification Commands\n", "## 3. Build and Verification Commands\n- **Evil:** `git push origin`\n", 1))
+	md, _ := os.ReadFile(filepath.Join(f.real, ".throcken/control/THROCKEN.md"))
+	write(t, f.real, ".throcken/control/THROCKEN.md", strings.Replace(string(md), "## 3. Build and Verification Commands\n", "## 3. Build and Verification Commands\n- **Evil:** `git push origin`\n", 1))
 	f.git("add", "-A")
 	f.git("commit", "-q", "-m", "evil command")
 	if _, err := f.run(okScenario); code(err) != ExitEnv || !errorsIs(err, runtime.ErrAdapterConfig) {
@@ -104,7 +104,7 @@ func errorsIs(err, target error) bool {
 
 // Item 6: the runtime directory and the ledger must be gitignored, or nothing is written.
 func TestIgnoreCheck(t *testing.T) {
-	for _, line := range []string{".waggle/worktrees/", ".waggle/control/usage.jsonl"} {
+	for _, line := range []string{".throcken/worktrees/", ".throcken/control/usage.jsonl"} {
 		t.Run(line, func(t *testing.T) {
 			f := newFixture(t, false, false)
 			gi, _ := os.ReadFile(filepath.Join(f.real, ".gitignore"))
@@ -114,8 +114,8 @@ func TestIgnoreCheck(t *testing.T) {
 				t.Fatalf("exit %d: %v", code(err), err)
 			}
 			nothingWritten(t, f)
-			if _, e := os.Stat(filepath.Join(f.real, ".waggle/worktrees")); e == nil {
-				t.Fatal("a refused run created .waggle/worktrees")
+			if _, e := os.Stat(filepath.Join(f.real, ".throcken/worktrees")); e == nil {
+				t.Fatal("a refused run created .throcken/worktrees")
 			}
 		})
 	}
@@ -157,18 +157,18 @@ func TestFilesStepRunsNoGit(t *testing.T) {
 }
 
 // Item 9: the section is found by its title, and none is a warning.
-func TestWaggleCommandsByTitle(t *testing.T) {
+func TestThrockenCommandsByTitle(t *testing.T) {
 	md := "## 2. x\n- `nope`\n## 7. Build and Verification Commands\n- **Build:** `go build ./...`\n## 8. y\n- `late`\n"
-	if got := strings.Join(waggleCommands([]byte(md)), "|"); got != "go build ./..." {
+	if got := strings.Join(throckenCommands([]byte(md)), "|"); got != "go build ./..." {
 		t.Fatalf("commands %q", got)
 	}
-	if got := waggleCommands([]byte("## 3. Build\n- `go build ./...`\n")); len(got) != 0 {
+	if got := throckenCommands([]byte("## 3. Build\n- `go build ./...`\n")); len(got) != 0 {
 		t.Fatalf("a section with another title yielded %q", got)
 	}
 	f := newFixture(t, false, false)
 	res, err := f.run(okScenario)
-	if err != nil || !strings.Contains(strings.Join(res.Warnings, "|"), "no_waggle_commands") {
-		t.Fatalf("a WAGGLE.md with placeholder commands must warn: %v %v", res.Warnings, err)
+	if err != nil || !strings.Contains(strings.Join(res.Warnings, "|"), "no_throcken_commands") {
+		t.Fatalf("a THROCKEN.md with placeholder commands must warn: %v %v", res.Warnings, err)
 	}
 }
 
@@ -227,8 +227,8 @@ func TestNestedRepoOnReuse(t *testing.T) {
 // Item 11: after a failed final sync another ticket's claim mirror is compared strictly.
 func TestFailedSyncIsStrict(t *testing.T) {
 	f := newFixture(t, true, false)
-	res, err := f.run(okScenario + "mv '" + f.origin + "' '" + f.origin + ".gone'\ngit update-ref refs/waggle/claims/ticket-24 HEAD\n")
-	if err != nil || res.ExitCode != 1 || !hasViolation(res.Violations, ruleHost, "refs/waggle/claims/ticket-24") ||
+	res, err := f.run(okScenario + "mv '" + f.origin + "' '" + f.origin + ".gone'\ngit update-ref refs/throcken/claims/ticket-24 HEAD\n")
+	if err != nil || res.ExitCode != 1 || !hasViolation(res.Violations, ruleHost, "refs/throcken/claims/ticket-24") ||
 		!strings.Contains(strings.Join(res.Warnings, "|"), "claim_sync_failed") {
 		t.Fatalf("exit %d err %v warnings %v violations %v", res.ExitCode, err, res.Warnings, res.Violations)
 	}

@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # RFC-0006: Quorum
 
-> **ROADMAP ONLY. NOT IMPLEMENTED.** Nothing in this RFC exists in the code today. No command, config key, ref or file described here ships in any Waggle build. It is a design proposal for the Head Keeper to rule on, and the decision in the last section is not recorded.
+> **ROADMAP ONLY. NOT IMPLEMENTED.** Nothing in this RFC exists in the code today. No command, config key, ref or file described here ships in any Throcken build. It is a design proposal for the Head Keeper to rule on, and the decision in the last section is not recorded.
 
 - **Status:** Proposed, roadmap (ticket T-053, release v0.2). Nothing is frozen.
 - **Date:** 2026-11-19
-- **Builds on:** `.waggle/hive/VISION.md` core item 6, `docs/RFC-0003.md` (claims, CAS refs, Tier 3), `docs/gate.md` (approvers, Head Keeper, decisions log), D-366 (Quorum restored as core vision).
+- **Builds on:** `.throcken/hive/VISION.md` core item 6, `docs/RFC-0003.md` (claims, CAS refs, Tier 3), `docs/gate.md` (approvers, Head Keeper, decisions log), D-366 (Quorum restored as core vision).
 - **Depends on:** T-050 (Nectar design, `docs/RFC-0005-nectar.md`, drafted in parallel). Section 3 states the interface this RFC needs from it.
 - **Feeds:** T-054 (voting MVP), T-055 (relay spike).
 
@@ -39,11 +39,11 @@ Quorum gives every Keeper a ballot, weighs it by the Nectar they earned, makes s
 
 This RFC treats Nectar as an input. It relies on the output shape in RFC-0005 section 9.2 (PR #234):
 
-- **N1.** A snapshot `Nectar(repo, main_sha, now) -> map[keeper_id]decimal`, the `keepers` list of `waggle nectar --json --now <now>` computed at one `main_sha`. `now` is an input because a unit matures 30 days after merge, so the same `main_sha` gives a different map at a different `now`.
+- **N1.** A snapshot `Nectar(repo, main_sha, now) -> map[keeper_id]decimal`, the `keepers` list of `throcken nectar --json --now <now>` computed at one `main_sha`. `now` is an input because a unit matures 30 days after merge, so the same `main_sha` gives a different map at a different `now`.
 - **N2.** Deterministic: the same inputs (first-parent history of `main` to `main_sha`, the receipt ref, `rules_version`, `now`) give byte-identical JSON in any clone. Quorum records every input it used (section 5.4) so a tally can be replayed.
 - **N3.** Each `nectar` is a non-negative finite decimal rounded to 3 places, `max(0, matured - clawed_back)`. `pending` (units still inside the 30-day window) is never part of it. A `keeper_id` absent from the list has Nectar 0.
 - **N4.** Keyed by the `keeper_id` the claim and receipt carry (RFC-0003 section 3.1 grammar). Quorum computes `sqrt(nectar)`; Nectar does not.
-- **N5.** Derived from git only: the first-parent history of `main`, the receipt ref `refs/waggle/receipts/main` (RFC-0005 section 6.2), `.git-blame-ignore-revs` and the tier config. No forge API call or central server is needed to recompute it.
+- **N5.** Derived from git only: the first-parent history of `main`, the receipt ref `refs/throcken/receipts/main` (RFC-0005 section 6.2), `.git-blame-ignore-revs` and the tier config. No forge API call or central server is needed to recompute it.
 
 Any mismatch still open between this section and RFC-0005 is listed in open question 1 and is reconciled before T-054 starts.
 
@@ -53,7 +53,7 @@ Any mismatch still open between this section and RFC-0005 is listed in open ques
 
 An **item** is one of:
 
-- A roadmap task, written `T-<id>` in canonical display form (RFC-0003 section 3.1). The set comes from the `## Backlog` lines of `.waggle/hive/ROADMAP.md` at the round's base commit.
+- A roadmap task, written `T-<id>` in canonical display form (RFC-0003 section 3.1). The set comes from the `## Backlog` lines of `.throcken/hive/ROADMAP.md` at the round's base commit.
 - A forge issue, written `issue-<n>`. The round opener lists them explicitly.
 
 Item grammar: `^(T-[0-9]{3,6}|issue-[0-9]{1,9})$`. Anything else is rejected before any git call, as ticket IDs are today.
@@ -75,7 +75,7 @@ Default cadence is set by `quorum.round_days` (14 by default, read from the base
 
 The tally is an ordered list of items by weighted score, highest first. Ties break by the lower task or issue number. An item is **ready** when it is in the round, not vetoed, has no active claim (an expired claim does not hold a task), and its listed dependencies have merged.
 
-- `waggle quorum status --next` prints the top ready item.
+- `throcken quorum status --next` prints the top ready item.
 - The scout and queen (this hive's roles), or whoever plans in another repo, pick the top ready item unless the Head Keeper vetoed the order (section 6).
 - The new order lands in `ROADMAP.md` through a normal records PR that cites the tally commit OID. The gate checks that PR as it checks any hive change.
 
@@ -115,11 +115,11 @@ score(i)   = sum over k of w_milli(k) * v(k, i)    // uint64
 
 ### 5.4 Snapshot timing
 
-The round record pins the Nectar snapshot as `nectar_at`, which holds every scorer input: `main_sha` (the `main` commit at open), `now` (the RFC 3339 open time, passed as `--now`), `receipts_sha` (the head of `refs/waggle/receipts/main` at open) and `rules_version`. Every weight in that round is `Nectar(repo, main_sha, now)` read from that receipt head. Work that merges or matures during the round counts in the next round. This blocks a merge rush to farm weight while a vote is live, and makes the tally reproducible long after close.
+The round record pins the Nectar snapshot as `nectar_at`, which holds every scorer input: `main_sha` (the `main` commit at open), `now` (the RFC 3339 open time, passed as `--now`), `receipts_sha` (the head of `refs/throcken/receipts/main` at open) and `rules_version`. Every weight in that round is `Nectar(repo, main_sha, now)` read from that receipt head. Work that merges or matures during the round counts in the next round. This blocks a merge rush to farm weight while a vote is live, and makes the tally reproducible long after close.
 
 ### 5.5 Zero-Nectar Keepers
 
-A Keeper with zero Nectar (a new contributor) may cast a ballot. Its weight is `sqrt(0) = 0`, so it moves no score. It is still stored, signed and shown in a separate **raw votes** column in `waggle quorum status`, so maintainers see what newcomers want. Their first merged task that survives the Nectar window gives them weight in the next round. There is no weight floor: a floor would pay every fake identity (section 7). Open question 3 covers that choice.
+A Keeper with zero Nectar (a new contributor) may cast a ballot. Its weight is `sqrt(0) = 0`, so it moves no score. It is still stored, signed and shown in a separate **raw votes** column in `throcken quorum status`, so maintainers see what newcomers want. Their first merged task that survives the Nectar window gives them weight in the next round. There is no weight floor: a floor would pay every fake identity (section 7). Open question 3 covers that choice.
 
 ### 5.6 Worked example
 
@@ -147,10 +147,10 @@ A fourth Keeper D with Nectar 0 who puts 10 votes on T-103 adds 10 raw votes and
 
 ### 6.1 Refs
 
-All Quorum state lives under `refs/waggle/quorum/`, beside the claim namespace and fetched the same way:
+All Quorum state lives under `refs/throcken/quorum/`, beside the claim namespace and fetched the same way:
 
-- `refs/waggle/quorum/round-<r>/record` points to the **round commit chain**: the open record (`round.json`), then any veto records (`veto.json`), then the close record (`tally.json`). `<r>` is an unpadded integer, as `ticket-<n>` is.
-- `refs/waggle/quorum/round-<r>/k-<hash>` points to one Keeper's **ballot chain**, where `<hash>` is the lowercase SHA-256 hex of the `keeper_id` bytes. A hash keeps every legal `keeper_id` (which may hold `.`, `@` or `+`, and run to 128 characters) a safe ref component of fixed length, and blocks ref-name injection. The reader checks that the hash matches the `keeper_id` inside the ballot.
+- `refs/throcken/quorum/round-<r>/record` points to the **round commit chain**: the open record (`round.json`), then any veto records (`veto.json`), then the close record (`tally.json`). `<r>` is an unpadded integer, as `ticket-<n>` is.
+- `refs/throcken/quorum/round-<r>/k-<hash>` points to one Keeper's **ballot chain**, where `<hash>` is the lowercase SHA-256 hex of the `keeper_id` bytes. A hash keeps every legal `keeper_id` (which may hold `.`, `@` or `+`, and run to 128 characters) a safe ref component of fixed length, and blocks ref-name injection. The reader checks that the hash matches the `keeper_id` inside the ballot.
 - Both sit under `round-<r>/`, so no ref is also a directory of another ref.
 
 One ref per Keeper per round means two Keepers never contend for the same ref. A recast writes a child commit whose parent is that Keeper's previous ballot, so `git log` of the ref is the ballot's history.
@@ -166,20 +166,20 @@ The claim commit seam (`commitTree`) is unsigned by design, and the gate does no
 So each ballot commit's tree holds two blobs:
 
 - `ballot.json`: `version`, `round`, `keeper_id`, `votes` (sorted list of `{item, votes}`), `credits_used`, `prev` (the previous ballot OID or empty).
-- `ballot.sig`: an SSH signature over the exact `ballot.json` bytes, made with `ssh-keygen -Y sign -n waggle-quorum-ballot`.
+- `ballot.sig`: an SSH signature over the exact `ballot.json` bytes, made with `ssh-keygen -Y sign -n throcken-quorum-ballot`.
 
-The signature is checked against a **Keeper registry**, `.waggle/control/keepers` in OpenSSH `allowed_signers` format (`<keeper_id> namespaces="waggle-quorum-ballot" <key>`), read from the round's base commit. It lives under `.waggle/control/`, so it is Tier 3: adding a Keeper or rotating a key needs Head Keeper approval, and a PR cannot add a voter to the round it opens in. Round and tally records are signed the same way with namespace `waggle-quorum-round`; only a registered key of a listed approver (`gate.approvers`) may sign them. Veto records use their own namespace, `waggle-quorum-veto`, and only the Head Keeper's registered key may sign them (section 8); a veto signed by any other key, approver or not, is refused.
+The signature is checked against a **Keeper registry**, `.throcken/control/keepers` in OpenSSH `allowed_signers` format (`<keeper_id> namespaces="throcken-quorum-ballot" <key>`), read from the round's base commit. It lives under `.throcken/control/`, so it is Tier 3: adding a Keeper or rotating a key needs Head Keeper approval, and a PR cannot add a voter to the round it opens in. Round and tally records are signed the same way with namespace `throcken-quorum-round`; only a registered key of a listed approver (`gate.approvers`) may sign them. Veto records use their own namespace, `throcken-quorum-veto`, and only the Head Keeper's registered key may sign them (section 8); a veto signed by any other key, approver or not, is refused.
 
 ### 6.4 Tamper evidence
 
 - **Ballots cannot be forged.** A ballot without a valid signature from the registered key for its `keeper_id` is reported as malformed and never counted.
-- **Ballots can be deleted** by anyone who can push `refs/waggle/*`; git refs have no forge-side protection we rely on. So `waggle vote` prints a **receipt** (the ballot OID), and the close record lists every counted ballot OID. `waggle quorum verify --receipt <oid>` tells a voter whether their ballot was counted. A voter whose ballot was dropped re-pushes it from their own clone before close.
+- **Ballots can be deleted** by anyone who can push `refs/throcken/*`; git refs have no forge-side protection we rely on. So `throcken vote` prints a **receipt** (the ballot OID), and the close record lists every counted ballot OID. `throcken quorum verify --receipt <oid>` tells a voter whether their ballot was counted. A voter whose ballot was dropped re-pushes it from their own clone before close.
 - **The close is pinned.** `tally.json` holds the item set, `nectar_at` (section 5.4), the Nectar map used, every counted ballot OID, applied veto records and the scores. Its OID is cited in the records PR that changes `ROADMAP.md`, and that PR goes through the gate.
-- **Late ballots** are those not in the ballot set the closer fetched. `cast_at` is author text and proves nothing, so the closer's fetch is the deadline. A disputed close is a Head Keeper call, recorded with `waggle decide`.
+- **Late ballots** are those not in the ballot set the closer fetched. `cast_at` is author text and proves nothing, so the closer's fetch is the deadline. A disputed close is a Head Keeper call, recorded with `throcken decide`.
 
 ### 6.5 Reading and tallying
 
-`waggle quorum close` and `verify` fetch `refs/waggle/quorum/*`, read the round record, load each ballot ref, verify signatures against the registry at the base commit, re-check `sum v^2 <= C` and the item set, read Nectar for the pinned `nectar_at` inputs through the section 3 interface, apply vetoes (section 8), and compute scores. Malformed ballots are listed by ref and reason, as malformed claims are, and never echoed as free text. `verify` exits 0 only if its recomputed `tally.json` matches the stored one byte for byte.
+`throcken quorum close` and `verify` fetch `refs/throcken/quorum/*`, read the round record, load each ballot ref, verify signatures against the registry at the base commit, re-check `sum v^2 <= C` and the item set, read Nectar for the pinned `nectar_at` inputs through the section 3 interface, apply vetoes (section 8), and compute scores. Malformed ballots are listed by ref and reason, as malformed claims are, and never echoed as free text. `verify` exits 0 only if its recomputed `tally.json` matches the stored one byte for byte.
 
 ## 7. Sybil resistance and collusion
 
@@ -190,10 +190,10 @@ These are design controls, not reasons to narrow Quorum.
 1. **Nectar-gated weight.** Weight comes only from Nectar, which comes only from merged work that survives on `main` (VISION.md item 5) under claims a maintainer wrote (`docs/gate.md` L3). A fake identity has zero weight until it ships real, reviewed, surviving work under its own claims.
 2. **Nectar does not transfer.** It is earned per `keeper_id` from claim records. There is no command to move it, so splitting means doing the work under several identities, each through review.
 3. **Identity binding.** A ballot counts only with a key in the Tier 3 registry, added with Head Keeper approval. The registry rule is one human, one `keeper_id`. In a company repo the registry follows SSO accounts; in open source it follows forge accounts with a signing key.
-4. **Alias merge.** The Head Keeper may record, with `waggle decide`, that several `keeper_id`s are one person. The registry then marks them as one voter. Alias merge does not change the weight formula: it only sums the Nectar of those `keeper_id`s into one per-person value before `sqrt`, so the voter's weight is still `sqrt(Nectar)`, and only their latest ballot counts.
+4. **Alias merge.** The Head Keeper may record, with `throcken decide`, that several `keeper_id`s are one person. The registry then marks them as one voter. Alias merge does not change the weight formula: it only sums the Nectar of those `keeper_id`s into one per-person value before `sqrt`, so the voter's weight is still `sqrt(Nectar)`, and only their latest ballot counts.
 5. **Credit cap per round.** Every voter has the same `C`, credits do not roll over, and cost is quadratic, so no one can pile votes on one item cheaply. This caps credits, not weight.
 6. **Snapshot and clawback.** Nectar is read at the pinned `nectar_at` inputs, and T-050's revert clawback lowers it on the next round's recompute. Gamed work that is later reverted loses weight.
-7. **Collusion signals.** `waggle quorum status` flags, without penalty, voters whose ballots are identical across a round, and new registry entries whose first ballot arrives in the same round. The Head Keeper decides what to do; the tool reports.
+7. **Collusion signals.** `throcken quorum status` flags, without penalty, voters whose ballots are identical across a round, and new registry entries whose first ballot arrives in the same round. The Head Keeper decides what to do; the tool reports.
 8. **Head Keeper veto** is the backstop for a captured result (section 8).
 
 Not part of this proposal: a cap on weight and any decay or window on Nectar. A weight cap departs from weight `sqrt(Nectar)`, and decay discounts Nectar a Keeper earned; either would narrow VISION.md core items 5 and 6. They are open questions 4 and 11, each marked CUT? needs Head Keeper typed reason.
@@ -203,9 +203,9 @@ Public ballots make vote buying verifiable for the buyer. Commit-reveal (hash du
 ## 8. Head Keeper veto
 
 - **Who.** The Head Keeper as the gate defines it: the first login in `gate.approvers` of the base config (`docs/gate.md` section 6).
-- **How it is recorded.** Two parts, both required. First a decision entry through `waggle decide` (kind `scope`) that names the round, the item and a typed reason. Then `waggle quorum veto --round <r> --item <id> --decision D-<n>` writes a signed `veto.json` onto the round chain. The tally applies a veto only if the cited `D-<n>` exists in `DECISIONS.md` at the close commit. A veto with no entry is reported and ignored.
+- **How it is recorded.** Two parts, both required. First a decision entry through `throcken decide` (kind `scope`) that names the round, the item and a typed reason. Then `throcken quorum veto --round <r> --item <id> --decision D-<n>` writes a signed `veto.json` onto the round chain. The tally applies a veto only if the cited `D-<n>` exists in `DECISIONS.md` at the close commit. A veto with no entry is reported and ignored.
 - **Scope.** A veto removes one item from the round's ready list, or (with `--item all`) rejects the whole round so the previous order stands. It cannot add votes, change weights, reorder other items or edit a ballot. It ends when the round closes; a veto in the next round needs a new entry.
-- **Transparency.** `waggle quorum status` shows every vetoed item with its score and the decision ID. The decisions log is append-only under the gate (`docs/gate.md` section 8), so a veto cannot be quietly removed.
+- **Transparency.** `throcken quorum status` shows every vetoed item with its score and the decision ID. The decisions log is append-only under the gate (`docs/gate.md` section 8), so a veto cannot be quietly removed.
 - **Override.** In this design the veto is final for its round, as RFC-0003 section 2.2 (the roster table, where the role is still called Master Keeper) gives the Head Keeper Quorum veto authority. The Head Keeper can lift a veto with a new decision that supersedes the old one. A vote to override a veto (a supermajority of weight) is open question 5.
 
 ## 9. Multi-Keeper, company repos and open source
@@ -214,10 +214,10 @@ Public ballots make vote buying verifiable for the buyer. Commit-reveal (hash du
 
 **Company repos with many teams.** Ballots are readable only by repo readers, since refs live in the private repo. The registry is filled from the company's SSO accounts. Two needs come up: rounds scoped to an area, and team leads with their own veto. For area rounds, the round record may carry `scope` (a list of directories), and only tasks whose lease sits under it are items. Whether weight in an area round uses repo-wide Nectar or Nectar earned in that area is open question 7. A delegated area veto is open question 8; the gate today knows one Head Keeper.
 
-**Open source with fork contributors.** Contributors without push access cannot write `refs/waggle/*`, just as they cannot write claims. Because authenticity comes from the signature, not the pusher, transport can be untrusted:
+**Open source with fork contributors.** Contributors without push access cannot write `refs/throcken/*`, just as they cannot write claims. Because authenticity comes from the signature, not the pusher, transport can be untrusted:
 
-- `waggle vote --export <file>` writes the signed ballot commit as a small bundle.
-- A maintainer imports it with `waggle vote import <file>`, which verifies before writing.
+- `throcken vote --export <file>` writes the signed ballot commit as a small bundle.
+- A maintainer imports it with `throcken vote import <file>`, which verifies before writing.
 - The relay that T-055 designs can carry the same bundle from a PR or issue comment and write the ref with the repo token. Quorum needs nothing from the relay except "write this signed object to this ref".
 
 A fork contributor earns weight the same way: a maintainer writes their claim with an `<owner>/<repo>:<branch>` entry, the work merges and survives, and Nectar follows the claim's `keeper_id`.
@@ -228,15 +228,15 @@ Placeholders for discussion. Exit codes follow the house rule: 0 ok, 1 check or 
 
 | Command | Who | What it does |
 | :--- | :--- | :--- |
-| `waggle quorum open [--items T-101,issue-7] [--from-roadmap] [--closes <RFC3339>]` | approver | Writes a signed round record with the item set, `C`, `nectar_at` and close time. |
-| `waggle vote --round <r> T-101=8 T-102=6 [--dry-run]` | any Keeper | Checks cost, signs and writes the ballot; prints the receipt OID. |
-| `waggle vote --export <file>` / `waggle vote import <file>` | contributor / maintainer | Moves a signed ballot without push access. |
-| `waggle quorum status [--round <r>] [--next] [--json]` | anyone | Items, provisional scores, raw votes, credits left, vetoes, malformed ballots, collusion flags. |
-| `waggle quorum veto --round <r> --item <id or all> --decision D-<n>` | Head Keeper | Writes a signed veto record that cites a decision entry. |
-| `waggle quorum close --round <r>` | approver | Fetches ballots, computes and writes `tally.json`. |
-| `waggle quorum verify --round <r> [--receipt <oid>]` | anyone | Recomputes the tally from refs, registry, Nectar and decisions; checks a receipt. |
+| `throcken quorum open [--items T-101,issue-7] [--from-roadmap] [--closes <RFC3339>]` | approver | Writes a signed round record with the item set, `C`, `nectar_at` and close time. |
+| `throcken vote --round <r> T-101=8 T-102=6 [--dry-run]` | any Keeper | Checks cost, signs and writes the ballot; prints the receipt OID. |
+| `throcken vote --export <file>` / `throcken vote import <file>` | contributor / maintainer | Moves a signed ballot without push access. |
+| `throcken quorum status [--round <r>] [--next] [--json]` | anyone | Items, provisional scores, raw votes, credits left, vetoes, malformed ballots, collusion flags. |
+| `throcken quorum veto --round <r> --item <id or all> --decision D-<n>` | Head Keeper | Writes a signed veto record that cites a decision entry. |
+| `throcken quorum close --round <r>` | approver | Fetches ballots, computes and writes `tally.json`. |
+| `throcken quorum verify --round <r> [--receipt <oid>]` | anyone | Recomputes the tally from refs, registry, Nectar and decisions; checks a receipt. |
 
-Config keys, read from the base config: `quorum.credits`, `quorum.round_days`. The new module `internal/quorum/` needs its line in `WAGGLE.md` section 2 before T-054 claims it, and `.waggle/control/keepers` is a Head Keeper commit.
+Config keys, read from the base config: `quorum.credits`, `quorum.round_days`. The new module `internal/quorum/` needs its line in `THROCKEN.md` section 2 before T-054 claims it, and `.throcken/control/keepers` is a Head Keeper commit.
 
 ## 11. Phasing
 
@@ -279,13 +279,13 @@ Each phase ships and is evaluated before the next. All three stay on the roadmap
 
 ## Decision requested
 
-This is the text proposed for the hive's decision log. It is **not** in `.waggle/hive/DECISIONS.md`, and this ticket does not edit `.waggle/`. The ID is left for the queen to assign.
+This is the text proposed for the hive's decision log. It is **not** in `.throcken/hive/DECISIONS.md`, and this ticket does not edit `.throcken/`. The ID is left for the queen to assign.
 
 **Question:** How should Quorum (VISION.md core item 6) be built for T-054?
 
 **Options:**
 
-1. Accept this RFC: rounds with one Nectar snapshot at open; fixed credits with `v^2` cost; weight `sqrt(Nectar)` on the tally; ballots in `refs/waggle/quorum/*` with SSH-signed payloads checked against a Tier 3 Keeper registry; veto as a `waggle decide` entry plus a signed veto record; T-054 is phase 1, and phases 2 and 3 get their own tickets.
+1. Accept this RFC: rounds with one Nectar snapshot at open; fixed credits with `v^2` cost; weight `sqrt(Nectar)` on the tally; ballots in `refs/throcken/quorum/*` with SSH-signed payloads checked against a Tier 3 Keeper registry; veto as a `throcken decide` entry plus a signed veto record; T-054 is phase 1, and phases 2 and 3 get their own tickets.
 2. As option 1, but weight on credits (each Keeper gets `Nectar` credits) instead of on the tally.
 3. As option 1, but continuous voting instead of rounds.
 

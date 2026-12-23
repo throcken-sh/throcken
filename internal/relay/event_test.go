@@ -26,7 +26,7 @@ func TestDecodeEvent(t *testing.T) {
 	}
 	want := Event{
 		CommentID: 1001, CommentURL: "https://github.com/acme/shop/issues/40#issuecomment-1001",
-		Body:  "/waggle claim T-123 --dirs internal/pricing --branch alice/shop:t-123",
+		Body:  "/throcken claim T-123 --dirs internal/pricing --branch alice/shop:t-123",
 		Login: "alice", UserType: "User", Association: "NONE", IssueNumber: 40, IsPR: false, Repo: "acme/shop",
 	}
 	if ev != want {

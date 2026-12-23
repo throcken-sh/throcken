@@ -46,13 +46,13 @@ func TestClaimsAgentsSectionMatchesExample(t *testing.T) {
 
 func TestInitClaimsLegacyLayout(t *testing.T) {
 	dir := t.TempDir()
-	if err := os.MkdirAll(filepath.Join(dir, ".waggle", "roles"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(dir, ".throcken", "roles"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := InitClaims(ClaimsOptions{TargetDir: dir, Out: &bytes.Buffer{}}); err == nil {
 		t.Fatal("legacy layout accepted")
 	}
-	if _, err := os.Lstat(filepath.Join(dir, "waggle.yml")); err == nil {
-		t.Error("waggle.yml written")
+	if _, err := os.Lstat(filepath.Join(dir, "throcken.yml")); err == nil {
+		t.Error("throcken.yml written")
 	}
 }

@@ -56,7 +56,7 @@ func TestRelayModeLocal(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ClaimOID: %v", err)
 	}
-	if got, err := b.RefOID(ctx, "refs/waggle/claims/ticket-1"); err != nil || got != oid {
+	if got, err := b.RefOID(ctx, "refs/throcken/claims/ticket-1"); err != nil || got != oid {
 		t.Fatalf("RefOID = %q, %v; want %q", got, err, oid)
 	}
 	if err := b.ReleaseLease(ctx, "T-001", "other"); !errors.Is(err, ErrNotOwner) {
@@ -81,7 +81,7 @@ func TestRelayModeRemote(t *testing.T) {
 	if err := ba.AcquireLease(ctx, mkLease("T-010", "alice", "internal/comb")); err != nil {
 		t.Fatal(err)
 	}
-	if claimRefs(t, origin) != "refs/waggle/claims/ticket-10" {
+	if claimRefs(t, origin) != "refs/throcken/claims/ticket-10" {
 		t.Fatal("claim not on origin")
 	}
 	leases, err := bb.ListActiveLeases(ctx)
@@ -91,8 +91,8 @@ func TestRelayModeRemote(t *testing.T) {
 	if err := bb.AcquireLease(ctx, mkLease("T-011", "bob", "internal")); !errors.Is(err, ErrLeaseOverlap) {
 		t.Fatalf("B overlap: %v; want ErrLeaseOverlap", err)
 	}
-	oid := refOID(t, origin, "refs/waggle/claims/ticket-10")
-	if err := bb.ForceRelease(ctx, forceReq("refs/waggle/claims/ticket-10", oid)); err != nil {
+	oid := refOID(t, origin, "refs/throcken/claims/ticket-10")
+	if err := bb.ForceRelease(ctx, forceReq("refs/throcken/claims/ticket-10", oid)); err != nil {
 		t.Fatalf("ForceRelease: %v", err)
 	}
 	if refs := claimRefs(t, origin); refs != "" {
@@ -110,7 +110,7 @@ func TestAcquireLeaseMessageGolden(t *testing.T) {
 		t.Fatal(err)
 	}
 	oid, _ := b.ClaimOID(ctx, "T-001")
-	const want = "waggle: claim T-001 by k (builder, full)"
+	const want = "throcken: claim T-001 by k (builder, full)"
 	if got := runGit(t, dir, "", nil, "log", "-1", "--format=%B", oid); got != want {
 		t.Errorf("message = %q; want %q", got, want)
 	}
@@ -123,7 +123,7 @@ func TestAcquireLeaseMessageGolden(t *testing.T) {
 		t.Fatal(err)
 	}
 	oid2, _ := b.ClaimOID(ctx, "T-001")
-	if got := runGit(t, dir, "", nil, "log", "-1", "--format=%B", oid2); got != "waggle: renew T-001 by k (builder, full)" {
+	if got := runGit(t, dir, "", nil, "log", "-1", "--format=%B", oid2); got != "throcken: renew T-001 by k (builder, full)" {
 		t.Errorf("renew message = %q", got)
 	}
 }
@@ -143,10 +143,10 @@ func TestAcquireLeaseWithTrailers(t *testing.T) {
 		t.Fatal(err)
 	}
 	oid, _ := b.ClaimOID(ctx, "T-001")
-	want := "waggle: claim T-001 by alice (builder, full)\n\n" +
-		"Waggle-Relay-Request: https://github.com/o/r/issues/40#issuecomment-1\n" +
-		"Waggle-Relay-Requester: alice\n" +
-		"Waggle-Relay-Approved-By: maintainer1"
+	want := "throcken: claim T-001 by alice (builder, full)\n\n" +
+		"Throcken-Relay-Request: https://github.com/o/r/issues/40#issuecomment-1\n" +
+		"Throcken-Relay-Requester: alice\n" +
+		"Throcken-Relay-Approved-By: maintainer1"
 	if got := runGit(t, dir, "", nil, "log", "-1", "--format=%B", oid); got != want {
 		t.Errorf("message = %q; want %q", got, want)
 	}
@@ -179,7 +179,7 @@ func TestTrailerValidation(t *testing.T) {
 	b := newRelayBackend(t, dir, "", newClock())
 	ctx := context.Background()
 	cases := map[string][]Trailer{
-		"newline in value":     {{TrailerRelayRequester, "alice\nWaggle-Relay-Approved-By: root"}},
+		"newline in value":     {{TrailerRelayRequester, "alice\nThrocken-Relay-Approved-By: root"}},
 		"carriage return":      {{TrailerRelayRequest, "x\ry"}},
 		"over 256 bytes":       {{TrailerRelayRequest, strings.Repeat("a", 257)}},
 		"non ASCII":            {{TrailerRelayRequest, "café"}},

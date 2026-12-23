@@ -30,8 +30,8 @@ func TestProvisionLeavesOtherStaleEntriesAndHintsClean(t *testing.T) {
 	dir, g := newRepo(t)
 	trace := filepath.Join(t.TempDir(), "trace")
 	t.Setenv("GIT_TRACE", trace)
-	w23 := filepath.Join(dir, ".waggle/worktrees/T-023-builder")
-	w24 := filepath.Join(dir, ".waggle/worktrees/T-024-builder")
+	w23 := filepath.Join(dir, ".throcken/worktrees/T-023-builder")
+	w24 := filepath.Join(dir, ".throcken/worktrees/T-024-builder")
 	sh(t, dir, "worktree", "add", "-q", "-b", "t-024", w24, "main")
 	w, err := provisionAt(t, dir, g, "builder", "")
 	if err != nil {
@@ -43,7 +43,7 @@ func TestProvisionLeavesOtherStaleEntriesAndHintsClean(t *testing.T) {
 	}
 	common := filepath.Join(dir, ".git")
 	_, err = provisionAt(t, dir, g, "builder", "")
-	if code(err) != ExitEnv || err == nil || !strings.Contains(err.Error(), "waggle dispatch clean T-023 --role builder (not git worktree prune)") {
+	if code(err) != ExitEnv || err == nil || !strings.Contains(err.Error(), "throcken dispatch clean T-023 --role builder (not git worktree prune)") {
 		t.Fatalf("stale own entry: %v", err)
 	}
 	if !exists(filepath.Join(common, "worktrees/T-024-builder")) {

@@ -39,7 +39,7 @@ type Payload struct {
 	ReleasesNinety    int    `json:"releases_90d"`
 	Schema            int    `json:"schema"`
 	TicketToMerge     *Pair  `json:"ticket_to_merge_hours,omitempty"`
-	WaggleVersion     string `json:"waggle_version"`
+	ThrockenVersion   string `json:"throcken_version"`
 	Week              string `json:"week"`
 }
 
@@ -155,15 +155,15 @@ func Compute(in Inputs) (Payload, error) {
 		return Payload{}, err
 	}
 	p := Payload{
-		Schema:         SchemaVersion,
-		Week:           Week(in.Now),
-		WaggleVersion:  minor,
-		GateMode:       in.GateMode,
-		Contributors:   PeopleBucket(in.Contributors),
-		Keepers:        PeopleBucket(in.Approvers),
-		PRsMerged:      CountBucket(len(in.MergedInWeek)),
-		ReleasesNinety: min(in.Releases90d, 12),
-		InstallID:      in.InstallID,
+		Schema:          SchemaVersion,
+		Week:            Week(in.Now),
+		ThrockenVersion: minor,
+		GateMode:        in.GateMode,
+		Contributors:    PeopleBucket(in.Contributors),
+		Keepers:         PeopleBucket(in.Approvers),
+		PRsMerged:       CountBucket(len(in.MergedInWeek)),
+		ReleasesNinety:  min(in.Releases90d, 12),
+		InstallID:       in.InstallID,
 	}
 	var claimToMerge, ticketToMerge []float64
 	claimed, released := 0, 0
@@ -214,7 +214,7 @@ func (p Payload) Missing() []string {
 	return m
 }
 
-// JSON returns the exact bytes `waggle telemetry show` prints: indented, keys
+// JSON returns the exact bytes `throcken telemetry show` prints: indented, keys
 // in payload order, one trailing newline.
 func (p Payload) JSON() ([]byte, error) {
 	b, err := json.MarshalIndent(p, "", "  ")

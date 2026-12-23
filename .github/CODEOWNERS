@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Head Keeper review required (T-015). Scaffold templates become control-plane
-# code in every downstream hive, and README.md defines every Waggle term, so a
+# code in every downstream hive, and README.md defines every Throcken term, so a
 # PR touching them needs the Head Keeper as a code owner reviewer. Enforced only
 # by the main-branch ruleset with "Require review from Code Owners" on.
 # This file is a Head Keeper commit, not a Builder task. Last matching pattern wins.

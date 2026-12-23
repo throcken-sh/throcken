@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/waggle-sh/waggle/internal/config"
-	"github.com/waggle-sh/waggle/internal/layout"
+	"github.com/throcken-sh/throcken/internal/config"
+	"github.com/throcken-sh/throcken/internal/layout"
 )
 
 // T-080: GateMode is seeded into the full and the gate-only config; empty
@@ -53,7 +53,7 @@ func TestSeededMode(t *testing.T) {
 	}
 }
 
-// waggle upgrade never rewrites a seeded gate.mode, and a full hive whose
+// throcken upgrade never rewrites a seeded gate.mode, and a full hive whose
 // config has no gate: block gets the existing missing-key note.
 func TestUpgradeKeepsGateMode(t *testing.T) {
 	dir := hive(t, "none", fixedBuild, nil)

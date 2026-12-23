@@ -7,7 +7,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/claims"
+	"github.com/throcken-sh/throcken/internal/claims"
 )
 
 // preflightUpdate checks an Update before any git runs: prev names a writable

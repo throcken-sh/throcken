@@ -43,7 +43,7 @@ export default defineConfig({
           items: [
             { label: 'Overview', slug: 'docs' },
             { label: 'Quick start', slug: 'docs/quick-start' },
-            { label: 'Why Throcken', slug: 'docs/why-waggle' },
+            { label: 'Why Throcken', slug: 'docs/why-throcken' },
           ],
         },
         {

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 // DefaultMaxPerHolder is the default for claims.max_per_holder.

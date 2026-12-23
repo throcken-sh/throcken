@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Package store is the one place that creates and releases
-// refs/waggle/claims/<key> refs and appends to refs/waggle/claim-log. It runs
+// refs/throcken/claims/<key> refs and appends to refs/throcken/claim-log. It runs
 // git and decides nothing about who may claim: the rules live in
 // internal/claims.
 //
@@ -10,12 +10,12 @@
 // create commit has no parent; a later takeover or renew commit has the old
 // claim as its parent. The log ref points at a chain of commits, each with one entry.json
 // (the bytes of LogEntry.Render), message "log <key> <reason>", whose parent is
-// the previous tip. Author and committer are "waggle <waggle@localhost>", both
+// the previous tip. Author and committer are "throcken <throcken@localhost>", both
 // dates are the store's clock, nothing is signed. Every write is one atomic
 // push and every ref in it has a lease on the oid the caller read.
 //
-// The listing mirrors commits it has to fetch into refs/waggle/claims-seen/,
-// never into refs/waggle/claims/, so the local object database is the cache.
+// The listing mirrors commits it has to fetch into refs/throcken/claims-seen/,
+// never into refs/throcken/claims/, so the local object database is the cache.
 package store
 
 import (
@@ -26,7 +26,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/claims"
+	"github.com/throcken-sh/throcken/internal/claims"
 )
 
 // Errors. Each is wrapped with the key, never a login or a path.

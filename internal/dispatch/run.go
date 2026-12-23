@@ -16,10 +16,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
-	"github.com/waggle-sh/waggle/internal/config"
-	"github.com/waggle-sh/waggle/internal/layout"
-	"github.com/waggle-sh/waggle/internal/runtime"
+	"github.com/throcken-sh/throcken/internal/comb"
+	"github.com/throcken-sh/throcken/internal/config"
+	"github.com/throcken-sh/throcken/internal/layout"
+	"github.com/throcken-sh/throcken/internal/runtime"
 )
 
 // Event is one progress line: claimed, worktree, launched, ended, checked,
@@ -83,12 +83,12 @@ func load(repo string) (l loaded, err error) {
 }
 
 // refuseDirs refuses, before any fetch, a directory that equals, contains or
-// sits inside a Tier 3 path or .waggle/, which the Comb would refuse at the claim.
+// sits inside a Tier 3 path or .throcken/, which the Comb would refuse at the claim.
 func refuseDirs(dirs []string) error {
 	for _, d := range dirs {
 		for _, p := range comb.HardcodedTier3Prefixes {
 			if comb.DirsOverlap(strings.ToLower(d), strings.ToLower(strings.TrimSuffix(p, "/"))) {
-				return failf(ExitClaim, "directory %q: Tier 3 paths and .waggle/ are never leased", d)
+				return failf(ExitClaim, "directory %q: Tier 3 paths and .throcken/ are never leased", d)
 			}
 		}
 	}
@@ -157,11 +157,11 @@ func shortOID(oid string) string {
 	return oid[:min(len(oid), 7)]
 }
 
-// waggleCommands returns the commands of the WAGGLE.md section titled "Build
+// throckenCommands returns the commands of the THROCKEN.md section titled "Build
 // and Verification Commands" (the first backtick span of each bullet) that the
 // worker may run through Bash. An unfilled placeholder such as <build command>
 // is skipped. The section is found by its title, so renumbering is harmless.
-func waggleCommands(md []byte) (cmds []string) {
+func throckenCommands(md []byte) (cmds []string) {
 	in := false
 	for _, line := range strings.Split(string(md), "\n") {
 		if strings.HasPrefix(line, "## ") {
@@ -350,7 +350,7 @@ func Run(ctx context.Context, req Request, d Deps) (res Result, err error) {
 	}, after, []func() error{
 		func() (e error) { scratch, e = newScratch(os.TempDir(), req.Ticket, req.Role); return },
 		func() (e error) {
-			cmds = waggleCommands(in.WaggleMD)
+			cmds = throckenCommands(in.ThrockenMD)
 			bash, e := runtime.BashCommands(req.Role, cmds)
 			if e != nil {
 				return e
@@ -405,7 +405,7 @@ func Run(ctx context.Context, req Request, d Deps) (res Result, err error) {
 		res.Warnings = append(res.Warnings, "branch_behind_base: branch forks at "+shortOID(w.CheckBase)+", base is "+shortOID(baseOID)+"; rebase before merge")
 	}
 	if len(cmds) == 0 {
-		res.Warnings = append(res.Warnings, "no_waggle_commands: WAGGLE.md has no \"Build and Verification Commands\" bullets; the worker may run no build or test command")
+		res.Warnings = append(res.Warnings, "no_throcken_commands: THROCKEN.md has no \"Build and Verification Commands\" bullets; the worker may run no build or test command")
 	}
 	d.emit("claimed", "%s %s by %s", claim.Verb, req.Ticket, l.keeper)
 	d.emit("worktree", "%s on %s", filepath.Base(w.Path), w.Branch)
@@ -510,7 +510,7 @@ func Run(ctx context.Context, req Request, d Deps) (res Result, err error) {
 // It becomes the worker's TMPDIR and the one directory the push tripwire lets
 // through (T-028); nothing about it comes from the worker or the repo.
 func newScratch(parent, ticket, role string) (string, error) {
-	dir, err := os.MkdirTemp(parent, "waggle-"+ticket+"-"+role+"-")
+	dir, err := os.MkdirTemp(parent, "throcken-"+ticket+"-"+role+"-")
 	if err != nil {
 		return "", failf(ExitEnv, "scratch directory: %w", err)
 	}

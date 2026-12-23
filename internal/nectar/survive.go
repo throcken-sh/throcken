@@ -14,13 +14,13 @@ import (
 )
 
 var (
-	supersedesLine = regexp.MustCompile(`(?mi)^Waggle-Supersedes:[^\n]*`)
+	supersedesLine = regexp.MustCompile(`(?mi)^Throcken-Supersedes:[^\n]*`)
 	taskID         = regexp.MustCompile(`T-[0-9]+`)
 	blameHeader    = regexp.MustCompile(`^([0-9a-f]{40}(?:[0-9a-f]{24})?) [0-9]+ [0-9]+(?: [0-9]+)?$`)
 )
 
 // noteSupersedes records the tasks a bound commit, or a commit of its merge,
-// names in Waggle-Supersedes (RFC-0005 4.2). Only a later commit exempts a unit.
+// names in Throcken-Supersedes (RFC-0005 4.2). Only a later commit exempts a unit.
 func (s *scorer) noteSupersedes(i int, c *commit, sides []commit) {
 	for _, body := range append([]string{c.body}, sideBodies(sides)...) {
 		for _, line := range supersedesLine.FindAllString(body, -1) {
@@ -251,7 +251,7 @@ func (s *scorer) ignoreFile(ctx context.Context, e *commit) (string, error) {
 	if len(keep) == 0 {
 		return "", nil
 	}
-	f, err := os.CreateTemp("", "waggle-nectar-ignore-*")
+	f, err := os.CreateTemp("", "throcken-nectar-ignore-*")
 	if err != nil {
 		return "", fmt.Errorf("nectar: %w", err)
 	}

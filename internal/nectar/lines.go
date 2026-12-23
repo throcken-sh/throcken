@@ -11,8 +11,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/waggle-sh/waggle/internal/comb"
-	"github.com/waggle-sh/waggle/internal/config"
+	"github.com/throcken-sh/throcken/internal/comb"
+	"github.com/throcken-sh/throcken/internal/config"
 )
 
 // lineCount is what one unit changed, from git diff --numstat over its commits
@@ -129,7 +129,7 @@ func (r *rules) countedRows(ctx context.Context, g repo, c *commit) (map[string]
 
 // configAt parses the hive config as committed at oid; nil means no file.
 func (g repo) configAt(ctx context.Context, oid string) (*config.Config, error) {
-	blobs, err := g.batch(ctx, []string{oid + ":.waggle/control/config.yaml"})
+	blobs, err := g.batch(ctx, []string{oid + ":.throcken/control/config.yaml"})
 	if err != nil || blobs[0] == nil {
 		return nil, err
 	}

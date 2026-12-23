@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
-	"github.com/waggle-sh/waggle/internal/runtime"
+	"github.com/throcken-sh/throcken/internal/comb"
+	"github.com/throcken-sh/throcken/internal/runtime"
 )
 
 var t0 = time.Date(2026, 10, 18, 12, 0, 0, 0, time.UTC)
@@ -59,7 +59,7 @@ func write(t *testing.T, dir, rel, content string) {
 	}
 }
 
-// newRepo returns a repo on main holding a brief, role prompt and WAGGLE.md.
+// newRepo returns a repo on main holding a brief, role prompt and THROCKEN.md.
 func newRepo(t *testing.T) (dir string, g *Git) {
 	t.Helper()
 	t.Setenv("GIT_CONFIG_GLOBAL", "/dev/null")
@@ -67,11 +67,11 @@ func newRepo(t *testing.T) (dir string, g *Git) {
 	dir = t.TempDir()
 	sh(t, dir, "init", "-q", "-b", "main")
 	quietGit(t, dir)
-	write(t, dir, ".waggle/hive/tasks/T-023.md", "# brief at base\n")
-	write(t, dir, ".waggle/control/roles/builder.md", "builder role\n")
-	write(t, dir, ".waggle/control/WAGGLE.md", "waggle md\n")
+	write(t, dir, ".throcken/hive/tasks/T-023.md", "# brief at base\n")
+	write(t, dir, ".throcken/control/roles/builder.md", "builder role\n")
+	write(t, dir, ".throcken/control/THROCKEN.md", "throcken md\n")
 	write(t, dir, "internal/x/a.go", "package x\n")
-	write(t, dir, ".gitignore", ".waggle/worktrees/\n")
+	write(t, dir, ".gitignore", ".throcken/worktrees/\n")
 	sh(t, dir, "add", "-A")
 	sh(t, dir, "commit", "-q", "-m", "init")
 	return dir, &Git{Dir: dir}
@@ -96,10 +96,10 @@ func TestValidate(t *testing.T) {
 		{"ticket zero", func(r *Request) { r.Ticket = "0" }, ExitUsage},
 		{"role queen", func(r *Request) { r.Role = "queen" }, ExitUsage},
 		{"role scout", func(r *Request) { r.Role = "scout" }, ExitUsage},
-		{"role waggled", func(r *Request) { r.Role = "waggled" }, ExitUsage},
+		{"role throckend", func(r *Request) { r.Role = "throckend" }, ExitUsage},
 		{"role weaver", func(r *Request) { r.Role = "weaver" }, ExitUsage},
 		{"guard ok", func(r *Request) { r.Role, r.Branch, r.Dirs, r.Gate = "guard", "t-023", nil, "" }, 0},
-		{"dir hive", func(r *Request) { r.Dirs = []string{".waggle/hive"} }, 0}, // refused by the Comb at claim time
+		{"dir hive", func(r *Request) { r.Dirs = []string{".throcken/hive"} }, 0}, // refused by the Comb at claim time
 		{"dir root", func(r *Request) { r.Dirs = []string{"."} }, ExitClaim},
 		{"dir escapes", func(r *Request) { r.Dirs = []string{"../x"} }, ExitUsage},
 		{"no dirs", func(r *Request) { r.Dirs = nil }, ExitUsage},
@@ -192,7 +192,7 @@ func TestAcquireClaim(t *testing.T) {
 	if code(err) != ExitClaim || !errors.Is(err, comb.ErrAlreadyClaimed) || !strings.Contains(err.Error(), "alice") {
 		t.Fatalf("held: %v", err)
 	}
-	if _, serr := os.Stat(filepath.Join(dir, ".waggle/worktrees")); serr == nil {
+	if _, serr := os.Stat(filepath.Join(dir, ".throcken/worktrees")); serr == nil {
 		t.Fatal("a refused claim created worktree state")
 	}
 
@@ -210,12 +210,12 @@ func TestAcquireClaim(t *testing.T) {
 	}
 
 	// Tier 3 directory and guard are refused.
-	for _, d := range []string{".github", ".waggle/hive"} {
+	for _, d := range []string{".github", ".throcken/hive"} {
 		bad := mustValid(t, Request{RepoDir: dir, Ticket: "25", Role: "builder", Dirs: []string{d}, Gate: "full"})
 		if _, err = AcquireClaim(ctx, b, &Git{Dir: dir}, bad, "bob", *now); code(err) != ExitClaim {
 			t.Fatalf("%s: %v", d, err)
 		}
-		if refs := sh(t, dir, "for-each-ref", "refs/waggle/claims/ticket-25"); refs != "" {
+		if refs := sh(t, dir, "for-each-ref", "refs/throcken/claims/ticket-25"); refs != "" {
 			t.Fatalf("%s: a refused claim wrote %s", d, refs)
 		}
 	}
@@ -232,12 +232,12 @@ func TestAcquireClaimMalformed(t *testing.T) {
 	blob := shIn(t, dir, "not json", "hash-object", "-w", "--stdin")
 	tree := shIn(t, dir, "100644 blob "+blob+"\tlease.json\n", "mktree")
 	commit := sh(t, dir, "commit-tree", tree, "-m", "junk")
-	sh(t, dir, "update-ref", "refs/waggle/claims/ticket-23", commit)
+	sh(t, dir, "update-ref", "refs/throcken/claims/ticket-23", commit)
 	_, err := AcquireClaim(context.Background(), b, &Git{Dir: dir}, mustValid(t, okReq(dir)), "alice", *now)
-	if code(err) != ExitClaim || !errors.Is(err, comb.ErrMalformedClaim) || !strings.Contains(err.Error(), "waggle force-release --ref refs/waggle/claims/ticket-23, or delete the ref by hand") {
+	if code(err) != ExitClaim || !errors.Is(err, comb.ErrMalformedClaim) || !strings.Contains(err.Error(), "throcken force-release --ref refs/throcken/claims/ticket-23, or delete the ref by hand") {
 		t.Fatalf("malformed: %v", err)
 	}
-	if got := sh(t, dir, "rev-parse", "refs/waggle/claims/ticket-23"); got != commit {
+	if got := sh(t, dir, "rev-parse", "refs/throcken/claims/ticket-23"); got != commit {
 		t.Fatal("malformed claim was overwritten")
 	}
 }
@@ -334,11 +334,11 @@ func TestStaleLock(t *testing.T) {
 	dir, g := newRepo(t)
 	base, _ := ResolveBase(context.Background(), g, "", "")
 	req := mustValid(t, okReq(dir))
-	lock := filepath.Join(dir, ".waggle/worktrees/T-023-builder.lock")
+	lock := filepath.Join(dir, ".throcken/worktrees/T-023-builder.lock")
 	host, _ := os.Hostname()
 	put := func(body string) {
 		t.Helper()
-		write(t, dir, ".waggle/worktrees/T-023-builder.lock", body)
+		write(t, dir, ".throcken/worktrees/T-023-builder.lock", body)
 	}
 	old := pidAlive
 	t.Cleanup(func() { pidAlive = old })
@@ -386,7 +386,7 @@ func TestProcessAlive(t *testing.T) {
 func TestUntrackedPathIsNotAWorktree(t *testing.T) {
 	dir, g := newRepo(t)
 	base, _ := ResolveBase(context.Background(), g, "", "")
-	write(t, dir, ".waggle/worktrees/T-023-builder/file", "x")
+	write(t, dir, ".throcken/worktrees/T-023-builder/file", "x")
 	if _, err := Provision(context.Background(), g, mustValid(t, okReq(dir)), base, t0); code(err) != ExitEnv {
 		t.Fatalf("%v", err)
 	}
@@ -396,8 +396,8 @@ func TestInputsComeFromBase(t *testing.T) {
 	dir, g := newRepo(t)
 	ctx := context.Background()
 	base, _ := ResolveBase(ctx, g, "", "")
-	write(t, dir, ".waggle/hive/tasks/T-023.md", "# INJECTED uncommitted edit\n")
-	write(t, dir, ".waggle/control/roles/builder.md", "INJECTED role\n")
+	write(t, dir, ".throcken/hive/tasks/T-023.md", "# INJECTED uncommitted edit\n")
+	write(t, dir, ".throcken/control/roles/builder.md", "INJECTED role\n")
 	req := mustValid(t, okReq(dir))
 	req.ReadPaths = []string{"internal/x/a.go"}
 	in, err := ReadInputs(ctx, g, base, req)
@@ -433,7 +433,7 @@ func TestInputsMissing(t *testing.T) {
 	ctx := context.Background()
 	base, _ := ResolveBase(ctx, g, "", "")
 	// Brief only in the working tree, not on base.
-	write(t, dir, ".waggle/hive/tasks/T-030.md", "# uncommitted\n")
+	write(t, dir, ".throcken/hive/tasks/T-030.md", "# uncommitted\n")
 	r := okReq(dir)
 	r.Ticket, r.Branch = "30", "t-030"
 	_, err := ReadInputs(ctx, g, base, mustValid(t, r))
@@ -455,7 +455,7 @@ func TestInputsMissing(t *testing.T) {
 		t.Fatalf("role prompt: %v", err)
 	}
 	big := strings.Repeat("x", maxBrief+1)
-	write(t, dir, ".waggle/hive/tasks/T-023.md", big)
+	write(t, dir, ".throcken/hive/tasks/T-023.md", big)
 	sh(t, dir, "add", "-A")
 	sh(t, dir, "commit", "-q", "-m", "big")
 	base2, _ := ResolveBase(ctx, g, "", "")
@@ -467,7 +467,7 @@ func TestInputsMissing(t *testing.T) {
 func TestInputsReview(t *testing.T) {
 	dir, g := newRepo(t)
 	ctx := context.Background()
-	write(t, dir, ".waggle/hive/reviews/T-023.md", "x\nVerdict: must-fix\nmore\nVerdict: must-fix\n")
+	write(t, dir, ".throcken/hive/reviews/T-023.md", "x\nVerdict: must-fix\nmore\nVerdict: must-fix\n")
 	sh(t, dir, "add", "-A")
 	sh(t, dir, "commit", "-q", "-m", "review")
 	base, _ := ResolveBase(ctx, g, "", "")

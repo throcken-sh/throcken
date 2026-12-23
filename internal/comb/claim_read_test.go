@@ -68,7 +68,7 @@ func TestReadClaimMalformed(t *testing.T) {
 	b := newBackend(t, dir, "", newClock())
 	ctx := context.Background()
 	data, err := json.Marshal(Lease{Version: LeaseVersion, TicketID: "T-004", KeeperID: "mallory", Role: "builder",
-		Gate: "full", Directories: []string{".waggle"}, ClaimedAt: t0, ExpiresAt: t0.Add(time.Hour)})
+		Gate: "full", Directories: []string{".throcken"}, ClaimedAt: t0, ExpiresAt: t0.Add(time.Hour)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -78,7 +78,7 @@ func TestReadClaimMalformed(t *testing.T) {
 	blob := runGit(t, dir, "x", nil, "hash-object", "-w", "--stdin")
 	runGit(t, dir, "", nil, "update-ref", ticketRef(6), blob)
 
-	want := map[string]string{"T-004": ".waggle", "T-005": "does not match ref", "T-006": "not a commit"}
+	want := map[string]string{"T-004": ".throcken", "T-005": "does not match ref", "T-006": "not a commit"}
 	for id, reason := range want {
 		l, err := b.ReadClaim(ctx, id)
 		if !errors.Is(err, ErrMalformedClaim) || !strings.Contains(err.Error(), reason) {

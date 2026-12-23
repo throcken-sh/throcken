@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 func testPolicy() Policy {
@@ -94,7 +94,7 @@ func TestValidate(t *testing.T) {
 		{"alternate equals primary", func(p *Policy) { p.Models.Alternate = map[Level]string{LevelFrontier: "opus"} }, ErrInvalidLevel},
 		{"no guard", func(p *Policy) { delete(p.Minimums, "guard") }, ErrUnknownRole},
 		{"no builder", func(p *Policy) { delete(p.Minimums, "builder") }, ErrUnknownRole},
-		{"waggled in roster", func(p *Policy) { p.Minimums["waggled"] = LevelFast }, ErrNoModelRole},
+		{"throckend in roster", func(p *Policy) { p.Minimums["throckend"] = LevelFast }, ErrNoModelRole},
 	}
 	for _, tc := range cases {
 		p := testPolicy()
@@ -197,8 +197,8 @@ func TestGuardFloor(t *testing.T) {
 
 func TestResolveErrors(t *testing.T) {
 	p := testPolicy()
-	_, err := p.Resolve("waggled", &TaskContext{TaskID: "T-4"}, nil)
-	wantErr(t, err, ErrNoModelRole, "waggled", "T-4")
+	_, err := p.Resolve("throckend", &TaskContext{TaskID: "T-4"}, nil)
+	wantErr(t, err, ErrNoModelRole, "throckend", "T-4")
 	_, err = p.Resolve("weaver", nil, nil)
 	wantErr(t, err, ErrUnknownRole, "weaver")
 

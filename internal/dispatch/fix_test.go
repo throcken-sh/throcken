@@ -148,7 +148,7 @@ func TestFixResultSymlink(t *testing.T) {
 	if err := os.WriteFile(target, []byte("keep"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	runDir := filepath.Join(f.real, ".waggle/worktrees/runs/T-023-builder-1")
+	runDir := filepath.Join(f.real, ".throcken/worktrees/runs/T-023-builder-1")
 	res, err := f.run("ln -s '" + target + "' '" + runDir + "/result.json'\nln -s '" + target + "' '" + runDir + "/final.md'\n" + okScenario)
 	if err != nil || res.ExitCode != 0 {
 		t.Fatalf("exit %d err %v", res.ExitCode, err)
@@ -179,7 +179,7 @@ func TestFixTaintedMarkerFIFO(t *testing.T) {
 	}
 	done := make(chan out, 1)
 	go func() {
-		res, err := f.run(okScenario + "mkfifo '" + f.real + "/.waggle/worktrees/T-023-builder.tainted'\ngit update-ref refs/heads/evil HEAD\n")
+		res, err := f.run(okScenario + "mkfifo '" + f.real + "/.throcken/worktrees/T-023-builder.tainted'\ngit update-ref refs/heads/evil HEAD\n")
 		done <- out{res, err}
 	}()
 	select {
@@ -195,8 +195,8 @@ func TestFixTaintedMarkerFIFO(t *testing.T) {
 // With the final sync skipped, another ticket's claim ref is compared strictly.
 func TestFixSkippedSyncIsStrict(t *testing.T) {
 	f := newFixture(t, true, false)
-	res, err := f.run(okScenario + "git config some.key value\ngit update-ref refs/waggle/claims/ticket-24 HEAD\n")
-	if err != nil || res.ExitCode != 1 || !hasViolation(res.Violations, ruleHost, "refs/waggle/claims/ticket-24") {
+	res, err := f.run(okScenario + "git config some.key value\ngit update-ref refs/throcken/claims/ticket-24 HEAD\n")
+	if err != nil || res.ExitCode != 1 || !hasViolation(res.Violations, ruleHost, "refs/throcken/claims/ticket-24") {
 		t.Fatalf("exit %d err %v violations %v", res.ExitCode, err, res.Violations)
 	}
 }

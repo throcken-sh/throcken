@@ -7,7 +7,7 @@ import (
 	"fmt"
 )
 
-// ReadClaim returns the lease stored at refs/waggle/claims/ticket-<n> in the
+// ReadClaim returns the lease stored at refs/throcken/claims/ticket-<n> in the
 // local repo, including expired claims. It re-validates the claim exactly as
 // ListActiveLeases does (T-009 section 3.2) and returns normalized directories.
 //

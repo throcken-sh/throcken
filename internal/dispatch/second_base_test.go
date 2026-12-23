@@ -22,7 +22,7 @@ func TestSecondDefaultBase(t *testing.T) {
 	} {
 		t.Run(want, func(t *testing.T) {
 			f, _ := secondFixture(t, true)
-			p := filepath.Join(f.real, ".waggle/worktrees/runs/T-023-guard-1/result.json")
+			p := filepath.Join(f.real, ".throcken/worktrees/runs/T-023-guard-1/result.json")
 			var m map[string]any
 			b, _ := os.ReadFile(p)
 			if json.Unmarshal(b, &m) != nil {

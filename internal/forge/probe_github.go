@@ -65,9 +65,9 @@ func (g *github) Probe(ctx context.Context, opt ProbeOptions) (Report, error) {
 		read = g.readClassic(ctx, branch, gate)
 		read.nonFF = nonFF // a ruleset still blocks force-pushes when classic protection holds the check
 	}
-	claims := "refs/waggle/claims/* in this repository only"
+	claims := "refs/throcken/claims/* in this repository only"
 	if g.remote != "" {
-		claims = "refs/waggle/claims/* on " + g.remote
+		claims = "refs/throcken/claims/* on " + g.remote
 	}
 	force := g.forcePushFinding(ctx, read, branch)
 	r := Report{Provider: "github", Repo: g.owner + "/" + g.repo, Remote: g.remote, Auth: g.auth,
@@ -172,7 +172,7 @@ func gateFinding(r gateRead, branch, gate string) Finding {
 		f.Status = StatusUnknown
 		f.Summary = "Could not read the required checks on " + branch + " (" + r.why + ")."
 		f.NotEnforced = "this run could not confirm that " + gate + " is a required check, so a merge may skip the gate."
-		f.Fix = "run waggle doctor with a token that can read branch rules and protection, or check " + branch + " by hand."
+		f.Fix = "run throcken doctor with a token that can read branch rules and protection, or check " + branch + " by hand."
 	case r.matched:
 		f.Status, f.Summary = StatusOK, "A rule on "+branch+" requires the "+gate+" check."
 	default:
@@ -191,7 +191,7 @@ func upToDateFinding(r gateRead, branch, gate string) Finding {
 		f.Status = StatusUnknown
 		f.Summary = "Could not read whether " + branch + " must be up to date (" + r.why + ")."
 		f.NotEnforced = "this run could not confirm that a pull request must be up to date before it merges."
-		f.Fix = "run waggle doctor with a token that can read branch rules and protection, or check " + branch + " by hand."
+		f.Fix = "run throcken doctor with a token that can read branch rules and protection, or check " + branch + " by hand."
 	case r.matched && r.strict:
 		f.Status, f.Summary = StatusOK, "Pull requests into "+branch+" must be up to date before they merge."
 	default:

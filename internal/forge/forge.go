@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Package forge puts the code host behind a hive (GitHub, or none) behind one
-// small interface so that Waggle's core stays plain git. Core packages (comb,
+// small interface so that Throcken's core stays plain git. Core packages (comb,
 // decisions, dispatch's claim and lease code) never import this package. The
-// gate command in cmd/waggle reads pull request reviews through ReviewReader
+// gate command in cmd/throcken reads pull request reviews through ReviewReader
 // for the approver check; the lease and tier decisions stay plain git.
 //
 // Forge calls never run inside a Cell. Cells hold zero credentials, so only
-// the host CLI and waggled construct a Forge.
+// the host CLI and throckend construct a Forge.
 package forge
 
 import (
@@ -123,7 +123,7 @@ func checkBranch(ctx context.Context, dir, name string) error {
 // scrubbedGitEnv lists the parent environment variables dropped from every
 // git child, compared case-insensitively. Each one redirects which repository
 // git operates on, overriding "-C dir", so an inherited GIT_DIR (a git hook,
-// or a "git -C other" wrapper starting waggled) would merge into another
+// or a "git -C other" wrapper starting throckend) would merge into another
 // repository. This is a copy of scrubbedGitEnv in internal/comb/git.go
 // (T-009, F3); core packages never import forge, so forge does not import
 // comb. Keep the two lists identical. Credential, GIT_CONFIG*, trace and PATH

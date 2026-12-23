@@ -16,7 +16,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/waggle-sh/waggle/internal/claims"
+	"github.com/throcken-sh/throcken/internal/claims"
 )
 
 // Claim is one readable claim and the commit that holds it.
@@ -133,8 +133,8 @@ var ErrFetchByOID = errors.New("claims store: server refused fetch by object id"
 var strictOID = regexp.MustCompile(`^[0-9a-f]{40}$`)
 
 // FetchCommit fetches the one commit oid into the private mirror, under
-// refs/waggle/claims-seen-commit/, outside every claim key's mirror and never
-// under refs/waggle/claims/. oid must be
+// refs/throcken/claims-seen-commit/, outside every claim key's mirror and never
+// under refs/throcken/claims/. oid must be
 // 40 lower-case hex; anything else fails before git runs.
 func (s *Store) FetchCommit(ctx context.Context, oid string) error {
 	if !strictOID.MatchString(oid) {

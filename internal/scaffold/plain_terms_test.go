@@ -8,11 +8,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/decisions"
-	"github.com/waggle-sh/waggle/internal/layout"
+	"github.com/throcken-sh/throcken/internal/decisions"
+	"github.com/throcken-sh/throcken/internal/layout"
 )
 
-const decisionStart = "--- waggle decide input (save as upgrade-decision.json) ---\n"
+const decisionStart = "--- throcken decide input (save as upgrade-decision.json) ---\n"
 
 // decisionBlock returns the JSON body between the markers and the line after the end marker.
 func decisionBlock(t *testing.T, out string) (body, after string) {
@@ -36,7 +36,7 @@ func TestUpgradeDecisionInputGateOnly(t *testing.T) {
 	if err != nil {
 		t.Fatalf("decode: %v\n%s", err, body)
 	}
-	if in.Title != "Upgrade the Waggle pin to "+pinB || in.Question != "Which Waggle build does this repo's gate run?" ||
+	if in.Title != "Upgrade the Throcken pin to "+pinB || in.Question != "Which Throcken build does this repo's gate run?" ||
 		in.Rationale != pinB+" is the build the maintainers chose for this repo." || len(in.Tickets) != 0 {
 		t.Errorf("input = %+v", in)
 	}
@@ -48,7 +48,7 @@ func TestUpgradeDecisionInputGateOnly(t *testing.T) {
 	if _, err := decisions.Next(filepath.Join(dir, layout.Decisions), in, time.Now()); err != nil {
 		t.Errorf("decisions.Next refused the gate-only input: %v", err)
 	}
-	if want := "Run: waggle decide --file upgrade-decision.json and commit the entry in the same PR."; after != want {
+	if want := "Run: throcken decide --file upgrade-decision.json and commit the entry in the same PR."; after != want {
 		t.Errorf("run line = %q, want %q", after, want)
 	}
 }
@@ -60,13 +60,13 @@ func TestUpgradeDecisionBlockFullHiveGolden(t *testing.T) {
 	want := `{
   "kind": "technical",
   "title": "Upgrade hive pin to ` + pinB + `",
-  "question": "Which Waggle build does this hive run?",
+  "question": "Which Throcken build does this hive run?",
   "options": [
     "Stay on ` + pinA + `",
     "Move to ` + pinB + `"
   ],
   "recommendation": "Move to ` + pinB + `",
-  "choice": "Move the pin from ` + pinA + ` to ` + pinB + `; managed files re-rendered by waggle upgrade from the target build",
+  "choice": "Move the pin from ` + pinA + ` to ` + pinB + `; managed files re-rendered by throcken upgrade from the target build",
   "rationale": "` + pinB + ` is the known-good build chosen by the Head Keeper (D-041).",
   "tickets": [
     "T-016"
@@ -77,7 +77,7 @@ func TestUpgradeDecisionBlockFullHiveGolden(t *testing.T) {
 	if body != want {
 		t.Errorf("full-hive block changed:\n%s\nwant:\n%s", body, want)
 	}
-	if wantRun := "Run: waggle decide --file upgrade-decision.json (same hive PR, Head Keeper or queen after an explicit Keeper answer, T-006 section 8)."; after != wantRun {
+	if wantRun := "Run: throcken decide --file upgrade-decision.json (same hive PR, Head Keeper or queen after an explicit Keeper answer, T-006 section 8)."; after != wantRun {
 		t.Errorf("run line = %q", after)
 	}
 }
@@ -85,10 +85,10 @@ func TestUpgradeDecisionBlockFullHiveGolden(t *testing.T) {
 func TestLastLinesPlainTerms(t *testing.T) {
 	for name, dir := range map[string]string{"hive": hive(t, "none", commitBuild(pinA), nil), "gate-only": gateOnlyRepo(t, pinA)} {
 		o, _ := upgradeOpts(dir, "none", commitBuild(pinB), false)
-		if out := upgrade(t, o); !strings.HasSuffix(out, "Review with git status, then open a PR. This changes .waggle/control/ (Tier 3), so only an admin bypass merges it.\n") {
+		if out := upgrade(t, o); !strings.HasSuffix(out, "Review with git status, then open a PR. This changes .throcken/control/ (Tier 3), so only an admin bypass merges it.\n") {
 			t.Errorf("%s: upgrade last line:\n%s", name, out)
 		}
-		if uninstallLastLine != "Review with git status, then commit. Removing .waggle/control/ is Tier 3, so only an admin bypass merges it." {
+		if uninstallLastLine != "Review with git status, then commit. Removing .throcken/control/ is Tier 3, so only an admin bypass merges it." {
 			t.Errorf("uninstallLastLine = %q", uninstallLastLine)
 		}
 	}
@@ -98,7 +98,7 @@ func TestGateTemplatesPlainTerms(t *testing.T) {
 	dir := newRepo(t)
 	mustInit(t, gateOpts(dir, commitBuild(pinA)))
 	wf := get(t, dir, gateWorkflowRel)
-	if !strings.Contains(wf, "      - name: Fetch claim refs\n        run: git fetch origin 'refs/waggle/claims/*:refs/waggle/claims/*'\n") || strings.Contains(wf, "Comb") {
+	if !strings.Contains(wf, "      - name: Fetch claim refs\n        run: git fetch origin 'refs/throcken/claims/*:refs/throcken/claims/*'\n") || strings.Contains(wf, "Comb") {
 		t.Errorf("workflow step name:\n%s", wf)
 	}
 	cfg := get(t, dir, layout.Config)

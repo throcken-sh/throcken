@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/waggle-sh/waggle/internal/claims"
+	"github.com/throcken-sh/throcken/internal/claims"
 )
 
 // G16
@@ -151,7 +151,7 @@ func TestListCache(t *testing.T) {
 	if r.fetches.Load() != 3 || r.blobReads.Load() != 3 {
 		t.Fatalf("one new ref cost %d fetches and %d reads in total", r.fetches.Load(), r.blobReads.Load())
 	}
-	if out := g(t, r.repoDir, "", "for-each-ref", "--format=%(refname)", "refs/waggle/claims-seen/"); strings.Count(out, "\n") != 2 {
+	if out := g(t, r.repoDir, "", "for-each-ref", "--format=%(refname)", "refs/throcken/claims-seen/"); strings.Count(out, "\n") != 2 {
 		t.Fatalf("mirror refs:\n%s", out)
 	}
 }
@@ -160,9 +160,9 @@ func TestListHostileRemote(t *testing.T) {
 	isolate(t)
 	remote := newRemote(t)
 	const marker = "PLANTED-MARKER"
-	p := func(key, name string, data []byte) { plant(t, remote, "refs/waggle/claims/"+key, name, data, "") }
+	p := func(key, name string, data []byte) { plant(t, remote, "refs/throcken/claims/"+key, name, data, "") }
 	blob := g(t, remote, marker, "hash-object", "-w", "--stdin")
-	g(t, remote, "", "update-ref", "refs/waggle/claims/bl-blob", blob)
+	g(t, remote, "", "update-ref", "refs/throcken/claims/bl-blob", blob)
 	p("bl-nofile", "other.txt", []byte(marker))
 	p("bl-huge", claimFile, []byte(strings.Repeat("A", 70000)))
 	p("bl-json", claimFile, []byte(marker+" not json"))
@@ -202,7 +202,7 @@ func TestListHostileRemote(t *testing.T) {
 func TestListOversizeNotRead(t *testing.T) {
 	isolate(t)
 	remote := newRemote(t)
-	plant(t, remote, "refs/waggle/claims/bl-huge", claimFile, []byte(strings.Repeat("A", 70000)), "")
+	plant(t, remote, "refs/throcken/claims/bl-huge", claimFile, []byte(strings.Repeat("A", 70000)), "")
 	s := newStore(t, remote, t0)
 	snap, err := s.List(context.Background())
 	if err != nil || len(snap.Bad) != 1 || snap.Bad[0].Rule != "over size cap" {

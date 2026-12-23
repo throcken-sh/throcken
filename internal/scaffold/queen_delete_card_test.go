@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/waggle-sh/waggle/internal/layout"
+	"github.com/throcken-sh/throcken/internal/layout"
 )
 
-// B4: a hive whose queen.md predates the delete-card rule gets it from waggle
+// B4: a hive whose queen.md predates the delete-card rule gets it from throcken
 // upgrade, listed as a managed rewrite of the role file.
 func TestUpgradePlansQueenDeleteCardRule(t *testing.T) {
 	dir := hive(t, "claude-code", commitBuild(pinA), templatesA(t))
@@ -45,7 +45,7 @@ func TestQueenTemplateForceReleaseCardRule(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"`waggle force-release`", "`delete` card", "Never run its execute step", "from their own shell"} {
+	for _, want := range []string{"`throcken force-release`", "`delete` card", "Never run its execute step", "from their own shell"} {
 		if !strings.Contains(string(data), want) {
 			t.Errorf("queen template lacks %q", want)
 		}

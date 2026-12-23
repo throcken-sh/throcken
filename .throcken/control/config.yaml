@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: MIT-0
+# Throcken Hive Configuration (RFC-0003 v0.1)
+# Protected Tier 3 paths (.throcken/** except .throcken/hive/**, .github/workflows/**,
+# .gitlab-ci.yml, .devcontainer/**) and Tier 2 minimum steering paths
+# (.throcken/hive/**, CLAUDE.md, AGENTS.md) are hardcoded.
+version: 1
+
+throcken:
+  pin: 9bc2434f21c8fb274617a1c03c69810bbed0464c # the Throcken build this hive runs: a release tag or a 40-hex commit. Change only through a logged upgrade.
+
+hive:
+  profile: cli
+  delivery: installed # "installed" (merge to local main) | "hosted" (merge deploys)
+
+forge:
+  provider: github
+  remote: origin # claims reach the remote so the CI gate can see them (D-051, D-119)
+  comb_mode: direct # "direct" (git push refs) | "relay" (GitHub Action comment relay)
+  merge_strategy: up_to_date # "up_to_date" (branch must be current with main before merge) | "native_queue" (opt in where the plan supports a merge queue)
+
+daemon:
+  socket_path: .throcken/control/run.sock
+  derived_workplan: .throcken/hive/WORKPLAN.md
+
+runtimes:
+  default: claude-code
+  adapters:
+    claude-code:
+      binary: claude
+      nudge_tokens: 200000
+      max_tokens: 300000
+      levels: # Keeper-assigned in v0.1 (T-012)
+        frontier: opus
+        standard: sonnet
+        fast: haiku
+      alternates: # tried after the primary at the same level; frontier fable gives the Tier 3 second guard a third model (D-224)
+        frontier: fable
+
+# Token use per role. Never changes models; never weakens the guard on Tier 2+ (D-075).
+context:
+  profile: balanced # lean | balanced | thorough
+
+cell:
+  enforce_ro_root: true
+  use_sparse_checkout: false
+  egress_policy: strict
+
+leases:
+  default_ttl_minutes: 120
+  max_directories_per_claim: 5
+# gate/ holds the T-036 composite Action (D-270, D-272), listed after phase A merged (T-036 2.11 item 2).
+# relay/ is listed before T-065 phase B (HK-6, D-381), so changes to the write-token Action need a listed approver at the head.
+# docs/telemetry.md and docs/telemetry.schema.json are listed by D-402 (T-104 Q-T104-2), so RFC 3.8 holds: a change needs a listed approver at the head.
+# D-314 reserves the site dependency and deployment files for Head Keeper review.
+gate:
+  protected_paths: gate/, relay/, docs/telemetry.md, docs/telemetry.schema.json, site/package.json, site/package-lock.json, site/vercel.json
+  approvers: paulternate

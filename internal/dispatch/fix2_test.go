@@ -150,8 +150,8 @@ func TestStdoutHolder(t *testing.T) {
 // alternate model so the second guard has somewhere to go.
 func secondFixture(t *testing.T, firstGuard bool) (*fixture, Result) {
 	f := guardFixture(t, false)
-	cfg, _ := os.ReadFile(filepath.Join(f.real, ".waggle/control/config.yaml"))
-	write(t, f.real, ".waggle/control/config.yaml", strings.Replace(string(cfg), "        fast: haiku\n", "        fast: haiku\n      alternates:\n        standard: haiku\n", 1))
+	cfg, _ := os.ReadFile(filepath.Join(f.real, ".throcken/control/config.yaml"))
+	write(t, f.real, ".throcken/control/config.yaml", strings.Replace(string(cfg), "        fast: haiku\n", "        fast: haiku\n      alternates:\n        standard: haiku\n", 1))
 	if !firstGuard {
 		return f, Result{}
 	}
@@ -184,7 +184,7 @@ func TestSecondGuardRefusals(t *testing.T) {
 	})
 	t.Run("no builder", func(t *testing.T) {
 		f, _ := secondFixture(t, true)
-		if err := os.RemoveAll(filepath.Join(f.real, ".waggle/worktrees/runs/T-023-builder-1")); err != nil {
+		if err := os.RemoveAll(filepath.Join(f.real, ".throcken/worktrees/runs/T-023-builder-1")); err != nil {
 			t.Fatal(err)
 		}
 		refused(t, f, "builder run")
@@ -205,7 +205,7 @@ func TestSecondGuardRefusals(t *testing.T) {
 		if err != nil || res.ExitCode != 0 || !res.Second {
 			t.Fatalf("second guard: exit %d err %v", res.ExitCode, err)
 		}
-		p := filepath.Join(f.real, ".waggle/worktrees/runs/T-023-builder-1/result.json")
+		p := filepath.Join(f.real, ".throcken/worktrees/runs/T-023-builder-1/result.json")
 		var m map[string]any
 		b, _ := os.ReadFile(p)
 		if json.Unmarshal(b, &m) != nil {
@@ -224,7 +224,7 @@ func TestSecondGuardRefusals(t *testing.T) {
 	// (D-254), so it runs there with the first guard's count, as the pinned base does.
 	t.Run("review committed between the guards", func(t *testing.T) {
 		f, first := secondFixture(t, true)
-		write(t, f.real, ".waggle/hive/reviews/T-023-opus.md", "Verdict: must-fix\n")
+		write(t, f.real, ".throcken/hive/reviews/T-023-opus.md", "Verdict: must-fix\n")
 		f.git("add", "-A")
 		f.git("commit", "-q", "-m", "review")
 		res, err := f.second()
@@ -241,7 +241,7 @@ func TestSecondGuardRefusals(t *testing.T) {
 // D-188: result.json records the must-fix count the step-up used.
 func TestResultMustFix(t *testing.T) {
 	f := newFixture(t, false, false)
-	write(t, f.real, ".waggle/hive/reviews/T-023.md", "Verdict: must-fix\n")
+	write(t, f.real, ".throcken/hive/reviews/T-023.md", "Verdict: must-fix\n")
 	f.git("add", "-A")
 	f.git("commit", "-q", "-m", "review")
 	res, err := f.run(okScenario)

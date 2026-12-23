@@ -1,12 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # The Harness commands: rules, hook, launch lint and new-repo checks
 
-These four commands keep a coding agent inside your project's rules. Install `waggle` with the [quick start](/docs/quick-start/). They run locally, read files in your repository and send nothing over the network.
+These four commands keep a coding agent inside your project's rules. Install `throcken` with the [quick start](/docs/quick-start/). They run locally, read files in your repository and send nothing over the network.
 
-- `waggle rules` keeps a registry of your project's standing rules and validates it.
-- `waggle launch lint` checks a task brief against the clauses your rules require.
-- `waggle hook` stops an agent's shell command that breaks a rule, and logs each block.
-- `waggle newrepo check` looks at a new project's files and test evidence.
+- `throcken rules` keeps a registry of your project's standing rules and validates it.
+- `throcken launch lint` checks a task brief against the clauses your rules require.
+- `throcken hook` stops an agent's shell command that breaks a rule, and logs each block.
+- `throcken newrepo check` looks at a new project's files and test evidence.
 
 Model routing, usage pacing and failover are not in these commands. See the [roadmap](/docs/roadmap/).
 
@@ -14,11 +14,11 @@ Follow the examples in a new repository, in the order shown.
 
 ## Start from an empty repository
 
-`waggle init --gate-only` writes a gate workflow, `.waggle/control/config.yaml` and `.waggle/hive/DECISIONS.md`. It does not write a rules registry or a launch template, so you create those below. Every block in this guide is meant to be pasted in order, in one shell.
+`throcken init --gate-only` writes a gate workflow, `.throcken/control/config.yaml` and `.throcken/hive/DECISIONS.md`. It does not write a rules registry or a launch template, so you create those below. Every block in this guide is meant to be pasted in order, in one shell.
 
 ```sh
 mkdir demo && cd demo && git init -q
-waggle init --gate-only
+throcken init --gate-only
 export XDG_STATE_HOME="$PWD/.state"   # keeps the hook log inside the demo
 ```
 
@@ -33,10 +33,10 @@ A rule is one standing instruction with a class that says how it is held:
 | c | Judgment, kept in prose. The registry caps these at 15 unless a layer sets `limits.max_prose`. |
 | d | Stale or duplicate. Kept with a reason until it is retired. |
 
-The registry lives at `.waggle/control/rules.json`. A new repo has none, and `waggle rules check` exits 2 until you write one. This is the smallest useful file: one class b rule that the launch template below points back at.
+The registry lives at `.throcken/control/rules.json`. A new repo has none, and `throcken rules check` exits 2 until you write one. This is the smallest useful file: one class b rule that the launch template below points back at.
 
 ```sh
-cat > .waggle/control/rules.json <<'EOF'
+cat > .throcken/control/rules.json <<'EOF'
 {
   "version": 1,
   "rules": [
@@ -55,7 +55,7 @@ EOF
 The launch template is the other half of that rule. Write it now so the registry checks out:
 
 ```sh
-cat > .waggle/control/launch-template.json <<'EOF'
+cat > .throcken/control/launch-template.json <<'EOF'
 {
   "version": 1,
   "hosts": ["laptop"],
@@ -74,17 +74,17 @@ EOF
 Now read the registry. `check` prints one `<code> <id>: <message>` line per problem, so a script can match the stable codes, and exits 0 clean, 1 on problems and 2 when it cannot load.
 
 ```sh
-waggle rules check
-waggle rules list
-waggle rules summary
-waggle rules explain sign-off
+throcken rules check
+throcken rules list
+throcken rules summary
+throcken rules explain sign-off
 ```
 
 The full file format and every problem code are in `internal/rules/SPEC.md`.
 
 ### A registry that already lives elsewhere
 
-If your project already keeps these files outside `.waggle/control/`, name them in `config.yaml` instead of copying them:
+If your project already keeps these files outside `.throcken/control/`, name them in `config.yaml` instead of copying them:
 
 ```text
 rules:
@@ -96,7 +96,7 @@ rules:
 
 ### Adding a rule
 
-`waggle rules add` validates a rule and shows the diff before it writes. `--dry-run` shows the diff only. `--file` takes one rule as JSON, and `--layer project` (the default) or an extra file's path picks where it is written. Field flags (`--id`, `--class`, `--check`, `--clause` and the rest) build the same rule from the command line; `waggle rules add -h` lists them.
+`throcken rules add` validates a rule and shows the diff before it writes. `--dry-run` shows the diff only. `--file` takes one rule as JSON, and `--layer project` (the default) or an extra file's path picks where it is written. Field flags (`--id`, `--class`, `--check`, `--clause` and the rest) build the same rule from the command line; `throcken rules add -h` lists them.
 
 ```sh
 cat > rule.json <<'EOF'
@@ -107,17 +107,17 @@ cat > rule.json <<'EOF'
   "summary": "Keep pull requests small."
 }
 EOF
-waggle rules add --dry-run --file rule.json
-waggle rules add --file rule.json
-waggle rules check
+throcken rules add --dry-run --file rule.json
+throcken rules add --file rule.json
+throcken rules check
 ```
 
 ### Layers and a private overlay
 
 A project often has rules it cannot commit: host names, account names, personal habits. Layers keep those out of the repository.
 
-1. The **project file**, `.waggle/control/rules.json`, is committed and shared.
-2. **Extra files** are never committed. List them under `rules.extra` in `.waggle/control/config.yaml`, or in the `WAGGLE_RULES_EXTRA` environment variable. The config file takes plain values only, so several paths are one comma-separated string, not a YAML sequence. The variable follows the operating system's path-list separator. A relative path starts at the repository root.
+1. The **project file**, `.throcken/control/rules.json`, is committed and shared.
+2. **Extra files** are never committed. List them under `rules.extra` in `.throcken/control/config.yaml`, or in the `THROCKEN_RULES_EXTRA` environment variable. The config file takes plain values only, so several paths are one comma-separated string, not a YAML sequence. The variable follows the operating system's path-list separator. A relative path starts at the repository root.
 
 ```sh
 mkdir .private && echo ".private/" >> .gitignore
@@ -143,12 +143,12 @@ cat > .private/rules.json <<'EOF'
   ]
 }
 EOF
-cat >> .waggle/control/config.yaml <<'EOF'
+cat >> .throcken/control/config.yaml <<'EOF'
 
 rules:
   extra: .private/rules.json
 EOF
-waggle rules list
+throcken rules list
 ```
 
 The list now shows `no-force-push` from the `extra` layer. Extra files merge on top of the project file, in the order listed. A later layer can add a rule or a check and can raise a rule's status from `proposed` to `drafted` to `enforced`. It cannot lower a status, change a class, replace a check that already has an implementation, or delete anything. Each limit takes the strictest value any layer declares. The merged result is validated as one registry, so a private rule can point at a clause or check from the project file.
@@ -159,11 +159,11 @@ Keep generic mechanism in the project file and anything about your own hosts, ac
 
 ### Preset files
 
-A preset is a rules file you share. To start from one, copy it to `.waggle/control/rules.json` for a shared baseline, or list it under `rules.extra` to layer it without committing it. Run `waggle rules check` afterward: it reports any problem in the merged registry.
+A preset is a rules file you share. To start from one, copy it to `.throcken/control/rules.json` for a shared baseline, or list it under `rules.extra` to layer it without committing it. Run `throcken rules check` afterward: it reports any problem in the merged registry.
 
 ### In the scaffolded gate
 
-The gate workflow that `waggle init --gate-only` writes runs `waggle rules check --if-configured` on a pull request. A project with no registry (no `.waggle/control/rules.json` and no `rules.path` or `rules.template` in the config) is skipped and the step says so. A project that names a registry is checked, and when the file it names is missing the gate fails and prints which file. The step passes `--base` with the pull request's base commit, so `rules.path` and `rules.template` come from the base branch, not from the change: if the base names a registry or has `.waggle/control/rules.json`, that file is checked whatever the change does to the config, and a change that moves or removes the setting is judged by the base's (the output says `Judged by the base`). A change to `rules.path`, `rules.template` or `rules.extra` also fails the step with a `G01` finding, because once merged the new value would become the base and weaken the next change. It passes only when the first approver listed in `gate.approvers` signed the head commit, the same approval a Tier 3 path needs, and then the new files are checked as well. The step passes `--head` for that. `.waggle/control/config.yaml` is already a Tier 3 path, so the tier check stops the same change without the signature; the rules step makes the registry itself fail with it. A change that adds the first registry to a project whose base has none is checked by its own settings. A `waggle` build without `--base` uses the checkout's settings, one without `--if-configured` falls back to checking `.waggle/control/rules.json` when it exists, and one with no `rules` command skips the check entirely. `waggle dispatch` reads the launch template that `rules.template` names, from the base revision, and stops when a template named there is missing. The claim, lease and merge checks themselves do not change. The scaffolded gate has no new-repo step. Run `waggle newrepo check` yourself, or from your own workflow.
+The gate workflow that `throcken init --gate-only` writes runs `throcken rules check --if-configured` on a pull request. A project with no registry (no `.throcken/control/rules.json` and no `rules.path` or `rules.template` in the config) is skipped and the step says so. A project that names a registry is checked, and when the file it names is missing the gate fails and prints which file. The step passes `--base` with the pull request's base commit, so `rules.path` and `rules.template` come from the base branch, not from the change: if the base names a registry or has `.throcken/control/rules.json`, that file is checked whatever the change does to the config, and a change that moves or removes the setting is judged by the base's (the output says `Judged by the base`). A change to `rules.path`, `rules.template` or `rules.extra` also fails the step with a `G01` finding, because once merged the new value would become the base and weaken the next change. It passes only when the first approver listed in `gate.approvers` signed the head commit, the same approval a Tier 3 path needs, and then the new files are checked as well. The step passes `--head` for that. `.throcken/control/config.yaml` is already a Tier 3 path, so the tier check stops the same change without the signature; the rules step makes the registry itself fail with it. A change that adds the first registry to a project whose base has none is checked by its own settings. A `throcken` build without `--base` uses the checkout's settings, one without `--if-configured` falls back to checking `.throcken/control/rules.json` when it exists, and one with no `rules` command skips the check entirely. `throcken dispatch` reads the launch template that `rules.template` names, from the base revision, and stops when a template named there is missing. The claim, lease and merge checks themselves do not change. The scaffolded gate has no new-repo step. Run `throcken newrepo check` yourself, or from your own workflow.
 
 ## The hook
 
@@ -174,8 +174,8 @@ The parser reads a command the way a shell does. Quoted text, such as a commit m
 Two denies always run, with no registry at all: starting a worker with `orca orchestration worker-start` or `start-worker` directly, and `gh pr update-branch` (or `gh api` on an `update-branch` route), which makes an unsigned merge commit on a DCO branch. Every other deny comes from your registry. A rule becomes a deny when it is class a, its status is `enforced`, and its check has an `impl` of `hook:<name>`. `apply-wrong-role` and `wrong-account-merge` need a parameter on the check (`apply_assign` and `merge_wrapper`). Any other name is a pattern you write as data, as the `deny-force-push` check above does. The force-push command is allowed until that rule is in a registry, and now it is:
 
 ```sh
-echo '{"tool_name":"Bash","tool_input":{"command":"git push --force origin main"}}' | waggle hook pretooluse
-echo '{"tool_name":"Bash","tool_input":{"command":"git commit -m \"never git push --force\""}}' | waggle hook pretooluse
+echo '{"tool_name":"Bash","tool_input":{"command":"git push --force origin main"}}' | throcken hook pretooluse
+echo '{"tool_name":"Bash","tool_input":{"command":"git commit -m \"never git push --force\""}}' | throcken hook pretooluse
 echo "exit $?"
 ```
 
@@ -184,17 +184,17 @@ The first call prints a deny that names `[no-force-push]`. The second, a quoted 
 ### Register and audit it
 
 ```sh
-waggle hook install
-waggle hook audit
+throcken hook install
+throcken hook audit
 ```
 
 `hook install` prints the settings snippet and the file it goes in, `<repo>/.claude/settings.json` unless you pass `--settings <file>`. Pass `--write` to merge it. The merge keeps every other setting in the file.
 
-Each block, and each run in `bypassPermissions` mode, appends one line to a local log: `bypass.jsonl` under `$XDG_STATE_HOME/waggle`, or `~/.local/state/waggle` when that variable is unset. Set `hook.log` in `config.yaml` to move it. A bypass mode is recorded for audit and never skips a deny rule. `hook audit` filters by `--action`, `--rule`, `--since`, `--until` and `--limit`, and prints JSON with `--json`. The log stays on your machine and telemetry never reads it.
+Each block, and each run in `bypassPermissions` mode, appends one line to a local log: `bypass.jsonl` under `$XDG_STATE_HOME/throcken`, or `~/.local/state/throcken` when that variable is unset. Set `hook.log` in `config.yaml` to move it. A bypass mode is recorded for audit and never skips a deny rule. `hook audit` filters by `--action`, `--rule`, `--since`, `--until` and `--limit`, and prints JSON with `--json`. The log stays on your machine and telemetry never reads it.
 
 ## Launch lint
 
-A launch brief is the text you hand a worker. The lint checks it against `.waggle/control/launch-template.json`. A brief starts with a header line, then the task, then the standing rules the template requires:
+A launch brief is the text you hand a worker. The lint checks it against `.throcken/control/launch-template.json`. A brief starts with a header line, then the task, then the standing rules the template requires:
 
 ```sh
 cat > brief.md <<'EOF'
@@ -205,7 +205,7 @@ Add a contact page to the site. Check that the page tests pass.
 Standing rules:
 - Sign off every commit with git commit -s.
 EOF
-waggle launch lint --kind build --brief brief.md
+throcken launch lint --kind build --brief brief.md
 echo "exit $?"
 ```
 
@@ -213,7 +213,7 @@ A clean brief prints nothing and exits 0. Drop the clause and the lint refuses i
 
 ```sh
 printf 'Item 1. Repo acme/site. Worktree current. Host laptop. Kind build.\n\nAdd a contact page to the site. Check that the page tests pass.\n\nStanding rules:\n' > bad.md
-waggle launch lint --kind build --brief bad.md || echo "exit $?"
+throcken launch lint --kind build --brief bad.md || echo "exit $?"
 ```
 
 The second command prints `clause-missing: sign-off (rule sign-off)`. The worktree is a selector (`new-child`, `new-top-level`, `current` or `active`) or an absolute path. The lint also reports a task that is too short, AI attribution wording, an em or en dash, an unknown host, a blocked repository, a missing item number and a named path that does not exist. A brief with no acceptance check gets a warning, and warnings do not fail the command. The format and every finding are in `internal/launch/SPEC.md`.
@@ -222,11 +222,11 @@ The lint skips blank lines and one tag line such as `NAME id=0123abcd` above the
 
 The lint reads the last `Standing rules:` marker, so a task cannot forge the clause section.
 
-`waggle dispatch` runs the same lint before it claims a ticket. It reads the template that `rules.template` names, or else `.waggle/control/launch-template.json`, from the base revision. A repository with neither still dispatches ordinary Markdown briefs, but a template that `rules.template` names must exist or dispatch stops.
+`throcken dispatch` runs the same lint before it claims a ticket. It reads the template that `rules.template` names, or else `.throcken/control/launch-template.json`, from the base revision. A repository with neither still dispatches ordinary Markdown briefs, but a template that `rules.template` names must exist or dispatch stops.
 
 ## New-repo checks
 
-`waggle newrepo check [--release] [--json] [PATH]` runs a set of checks over a repository and exits 1 on a finding.
+`throcken newrepo check [--release] [--json] [PATH]` runs a set of checks over a repository and exits 1 on a finding.
 
 | Check | What a pass means |
 | --- | --- |
@@ -238,7 +238,7 @@ The lint reads the last `Standing rules:` marker, so a task cannot forge the cla
 A check that does not apply reports `NA`. A platform the repo does not have is skipped, not failed. The checks are on by default. A `newrepo:` section in `config.yaml` maps a repo that does not follow the scaffold layout. Add one to the demo and run the checks:
 
 ```sh
-cat >> .waggle/control/config.yaml <<'EOF'
+cat >> .throcken/control/config.yaml <<'EOF'
 
 newrepo:
   enforce: true
@@ -257,7 +257,7 @@ newrepo:
     enabled: true
     platforms: web, ios
 EOF
-waggle newrepo check || echo "exit $?"
+throcken newrepo check || echo "exit $?"
 ```
 
 The demo has no gate entry (a `scripts/gate/run.*` file or an npm `gate` script) for the check to find, so `gate` prints `FAIL` and the command exits 1. The other three print `NA` because the demo has no auth dependency, no web UI and no text input. With `enforce: false` the command prints findings as advice and exits 0.
@@ -266,7 +266,7 @@ Add a gate entry and run it again:
 
 ```sh
 mkdir -p scripts/gate && printf '#!/bin/sh\nexit 0\n' > scripts/gate/run.sh
-waggle newrepo check || echo "exit $?"
+throcken newrepo check || echo "exit $?"
 ```
 
 `gate` now prints `UNKNOWN`: it found the entry, and the demo has no deploy job for the gate to protect, so there is nothing to confirm. The command exits 0. Run it with `--release` and an `UNKNOWN` fails too.

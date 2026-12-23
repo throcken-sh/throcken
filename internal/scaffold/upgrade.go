@@ -18,12 +18,12 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/waggle-sh/waggle/internal/config"
-	"github.com/waggle-sh/waggle/internal/layout"
-	"github.com/waggle-sh/waggle/internal/runtime"
+	"github.com/throcken-sh/throcken/internal/config"
+	"github.com/throcken-sh/throcken/internal/layout"
+	"github.com/throcken-sh/throcken/internal/runtime"
 )
 
-// UpgradeOptions holds flags passed to `waggle upgrade`.
+// UpgradeOptions holds flags passed to `throcken upgrade`.
 type UpgradeOptions struct {
 	Dir            string   // the directory the command runs in; must be the work tree root
 	Apply          bool     // execute the plan; false prints it and changes nothing
@@ -129,21 +129,21 @@ func scalar(lines []string, section, key string) string {
 }
 
 // pinLine splits content into lines (newlines kept) and returns the index of
-// the single pin: line under the top-level waggle: key.
+// the single pin: line under the top-level throcken: key.
 func pinLine(content string) ([]string, int, error) {
 	lines := strings.SplitAfter(content, "\n")
-	hits := scalarLines(lines, "waggle", "pin")
+	hits := scalarLines(lines, "throcken", "pin")
 	switch len(hits) {
 	case 1:
 		return lines, hits[0], nil
 	case 0:
-		return nil, 0, errors.New("no pin: line under waggle:")
+		return nil, 0, errors.New("no pin: line under throcken:")
 	}
-	return nil, 0, fmt.Errorf("%d pin: lines under waggle: (lines %d and %d)", len(hits), hits[0]+1, hits[1]+1)
+	return nil, 0, fmt.Errorf("%d pin: lines under throcken: (lines %d and %d)", len(hits), hits[0]+1, hits[1]+1)
 }
 
-// ReadPin reads waggle.pin from the config file at p by a line scan of the
-// waggle: block, never through a parser. It returns the validated value
+// ReadPin reads throcken.pin from the config file at p by a line scan of the
+// throcken: block, never through a parser. It returns the validated value
 // (ValidPin) or an error naming the line.
 func ReadPin(p string) (string, error) {
 	data, err := os.ReadFile(p)
@@ -157,12 +157,12 @@ func ReadPin(p string) (string, error) {
 	s, e := valueToken(lines[i], "pin")
 	pin := strings.Trim(lines[i][s:e], `"'`)
 	if !ValidPin(pin) {
-		return "", fmt.Errorf("%s line %d: pin %q is not a full 40-hex commit or a release tag; set waggle.pin to the full 40-hex commit (git rev-parse <short>) or a release tag, then rerun", p, i+1, pin)
+		return "", fmt.Errorf("%s line %d: pin %q is not a full 40-hex commit or a release tag; set throcken.pin to the full 40-hex commit (git rev-parse <short>) or a release tag, then rerun", p, i+1, pin)
 	}
 	return pin, nil
 }
 
-// WritePin returns content with the value on its one pin: line under waggle:
+// WritePin returns content with the value on its one pin: line under throcken:
 // replaced by newPin. The key, indentation and trailing comment stay byte for
 // byte; every other line is untouched. Zero or two pin: lines are an error.
 func WritePin(content, newPin string) (string, error) {
@@ -271,7 +271,7 @@ func checkSymlinks(root string, rels []string) error {
 				return fmt.Errorf("reading %s: %w", p, err)
 			}
 			if info.Mode()&fs.ModeSymlink != 0 {
-				return fmt.Errorf("%s is a symlink; waggle writes only regular files and directories inside the repository, replace it first: %w", p, ErrRefused)
+				return fmt.Errorf("%s is a symlink; throcken writes only regular files and directories inside the repository, replace it first: %w", p, ErrRefused)
 			}
 		}
 	}
@@ -305,10 +305,10 @@ func line(out io.Writer, verb, format string, a ...any) {
 }
 
 // Upgrade re-renders the hive's managed files from this build's templates,
-// removes managed files this build no longer ships, moves waggle.pin to this
+// removes managed files this build no longer ships, moves throcken.pin to this
 // build, refreshes the marked blocks and this Keeper's shims, and prints the
-// waggle decide input. Seeded files keep every byte but the pin line. It
-// never commits and never touches refs/waggle/* or .waggle/hive/**. All
+// throcken decide input. Seeded files keep every byte but the pin line. It
+// never commits and never touches refs/throcken/* or .throcken/hive/**. All
 // preconditions are checked before any write; a failed one returns an error
 // wrapping ErrRefused. The plan is printed in every mode and executed only
 // with opts.Apply.
@@ -339,10 +339,10 @@ func Upgrade(opts UpgradeOptions) error {
 				return fmt.Errorf("found %s: %w: %w", legacy, ErrRefused, ErrLegacyLayout)
 			}
 		}
-		return fmt.Errorf("%s not found; run waggle init first: %w", layout.Config, ErrRefused)
+		return fmt.Errorf("%s not found; run throcken init first: %w", layout.Config, ErrRefused)
 	}
 	if _, err := os.Lstat(filepath.Join(root, filepath.FromSlash(layout.Socket))); err == nil {
-		return fmt.Errorf("%s exists; stop waggled first: %w", layout.Socket, ErrRefused)
+		return fmt.Errorf("%s exists; stop throckend first: %w", layout.Socket, ErrRefused)
 	}
 	for _, b := range []struct{ rel, start, end string }{
 		{".gitignore", GitignoreStart, GitignoreEnd},
@@ -378,7 +378,7 @@ func Upgrade(opts UpgradeOptions) error {
 	}
 	newPin, pinned := resolvePin(read)
 	if !pinned {
-		return fmt.Errorf("this build is %s (modified or unstamped tree); build waggle from a clean, stamped checkout of the target commit: %w", Unpinned, ErrRefused)
+		return fmt.Errorf("this build is %s (modified or unstamped tree); build throcken from a clean, stamped checkout of the target commit: %w", Unpinned, ErrRefused)
 	}
 	if opts.To != "" {
 		if opts.To == Unpinned || !ValidPin(opts.To) {
@@ -458,7 +458,7 @@ func planUpgrade(opts UpgradeOptions, g gitRunner, root, oldPin, newPin, ref str
 	}
 
 	if gateOnly {
-		line(out, "note", "gate-only repo: only waggle.pin and the gate workflow are upgraded")
+		line(out, "note", "gate-only repo: only throcken.pin and the gate workflow are upgraded")
 	}
 
 	// 2. Managed files this build ships, rendered with the hive's seeded values.
@@ -535,7 +535,7 @@ func planUpgrade(opts UpgradeOptions, g gitRunner, root, oldPin, newPin, ref str
 				line(out, "note", "%s lacks top-level key %q from this build's template; add it by hand (seeded file)", layout.Config, k)
 			}
 		}
-		line(out, "keep", "refs/waggle/* and %s/**", layout.HiveDir)
+		line(out, "keep", "refs/throcken/* and %s/**", layout.HiveDir)
 		return plan, nil
 	}
 
@@ -601,12 +601,12 @@ func planUpgrade(opts UpgradeOptions, g gitRunner, root, oldPin, newPin, ref str
 		}
 		switch {
 		case e.existed && e.new == e.old:
-			line(out, "same", "%s (waggle block)", e.rel)
+			line(out, "same", "%s (throcken block)", e.rel)
 			continue
 		case e.existed:
-			line(out, "edit", "%s (waggle block)", e.rel)
+			line(out, "edit", "%s (throcken block)", e.rel)
 		default:
-			line(out, "create", "%s (waggle block)", e.rel)
+			line(out, "create", "%s (throcken block)", e.rel)
 		}
 		plan.blocks = append(plan.blocks, e)
 	}
@@ -624,7 +624,7 @@ func planUpgrade(opts UpgradeOptions, g gitRunner, root, oldPin, newPin, ref str
 	}
 
 	// 7. Never touched.
-	line(out, "keep", "refs/waggle/* and %s/**", layout.HiveDir)
+	line(out, "keep", "refs/throcken/* and %s/**", layout.HiveDir)
 	return plan, nil
 }
 
@@ -682,7 +682,7 @@ func planShimPrune(plan *upgradePlan, out io.Writer, ships map[string]bool) erro
 		}
 		switch {
 		case !runtime.IsGeneratedShim(content):
-			line(out, "skip", "%s (not generated by waggle)", rel)
+			line(out, "skip", "%s (not generated by throcken)", rel)
 		case !ships[path.Join(layout.RolesDir, strings.TrimPrefix(e.Name(), prefix))]:
 			line(out, "remove", "%s", rel)
 			plan.shimRemoves = append(plan.shimRemoves, rel)
@@ -708,7 +708,7 @@ func topKeys(content string) []string {
 // Both headers read repo-relative: the a side because the hive file is passed
 // that way, the b side because the temp path is replaced after the fact.
 func printDiff(g gitRunner, out io.Writer, root, rel, want string) error {
-	tmp, err := os.MkdirTemp("", "waggle-upgrade-")
+	tmp, err := os.MkdirTemp("", "throcken-upgrade-")
 	if err != nil {
 		return err
 	}
@@ -726,7 +726,7 @@ func printDiff(g gitRunner, out io.Writer, root, rel, want string) error {
 	return nil
 }
 
-// decisionInput mirrors the waggle decide input schema (T-006 section 4.1).
+// decisionInput mirrors the throcken decide input schema (T-006 section 4.1).
 type decisionInput struct {
 	Kind           string   `json:"kind"`
 	Title          string   `json:"title"`
@@ -739,7 +739,7 @@ type decisionInput struct {
 	Supersedes     []string `json:"supersedes"`
 }
 
-// printDecision prints the ready waggle decide input for the pin move.
+// printDecision prints the ready throcken decide input for the pin move.
 // upgrade never writes DECISIONS.md itself (D-092).
 // A gate-only repo gets text with no reference to this project's own tickets
 // or decisions; a full hive keeps its text.
@@ -759,30 +759,30 @@ func decisionText(oldPin, newPin string, gateOnly, forPR bool) (string, error) {
 	in := decisionInput{
 		Kind:           "technical",
 		Title:          "Upgrade hive pin to " + newPin,
-		Question:       "Which Waggle build does this hive run?",
+		Question:       "Which Throcken build does this hive run?",
 		Options:        []string{"Stay on " + oldPin, "Move to " + newPin},
 		Recommendation: "Move to " + newPin,
-		Choice:         "Move the pin from " + oldPin + " to " + newPin + "; managed files re-rendered by waggle upgrade from the target build",
+		Choice:         "Move the pin from " + oldPin + " to " + newPin + "; managed files re-rendered by throcken upgrade from the target build",
 		Rationale:      newPin + " is the known-good build chosen by the Head Keeper (D-041).",
 		Tickets:        []string{"T-016"},
 		Supersedes:     []string{},
 	}
-	runLine := "Run: waggle decide --file upgrade-decision.json (same hive PR, Head Keeper or queen after an explicit Keeper answer, T-006 section 8)."
+	runLine := "Run: throcken decide --file upgrade-decision.json (same hive PR, Head Keeper or queen after an explicit Keeper answer, T-006 section 8)."
 	if gateOnly {
-		in.Title = "Upgrade the Waggle pin to " + newPin
-		in.Question = "Which Waggle build does this repo's gate run?"
+		in.Title = "Upgrade the Throcken pin to " + newPin
+		in.Question = "Which Throcken build does this repo's gate run?"
 		in.Rationale = newPin + " is the build the maintainers chose for this repo."
 		in.Tickets = []string{}
-		runLine = "Run: waggle decide --file upgrade-decision.json and commit the entry in the same PR."
+		runLine = "Run: throcken decide --file upgrade-decision.json and commit the entry in the same PR."
 		if forPR {
-			runLine = "The decide entry is not in this PR. After the merge, run: waggle decide --file upgrade-decision.json"
+			runLine = "The decide entry is not in this PR. After the merge, run: throcken decide --file upgrade-decision.json"
 		}
 	}
 	b, err := json.MarshalIndent(in, "", "  ")
 	if err != nil {
 		return "", err
 	}
-	return "--- waggle decide input (save as upgrade-decision.json) ---\n" + string(b) + "\n--- end ---\n" + runLine + "\n", nil
+	return "--- throcken decide input (save as upgrade-decision.json) ---\n" + string(b) + "\n--- end ---\n" + runLine + "\n", nil
 }
 
 // seededMode is the hive's gate.mode for rendering a template, guard when the

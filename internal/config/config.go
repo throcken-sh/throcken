@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Package config reads .waggle/control/config.yaml into typed options.
+// Package config reads .throcken/control/config.yaml into typed options.
 //
 // Load reads the file, Parse parses bytes, and Config.CombOptions maps the
 // result into comb.Options so that CLI and daemon wiring never hand-parse the
 // hive config. The YAML parser is the stdlib-only subset in yaml_subset.go
-// (D-006). Sections that Waggle does not consume yet (waggle, hive, daemon,
+// (D-006). Sections that Throcken does not consume yet (throcken, hive, daemon,
 // runtimes, cell) are parsed for well-formedness and otherwise ignored.
 package config
 
@@ -21,12 +21,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 // ErrInvalidConfig is wrapped by every validation error. The file name
 // mirrors layout.Config; this package stays free of non-comb imports.
-var ErrInvalidConfig = errors.New("config: invalid .waggle/control/config.yaml")
+var ErrInvalidConfig = errors.New("config: invalid .throcken/control/config.yaml")
 
 // Defaults applied when a key is absent (RFC-0003 section 3.4).
 const (
@@ -67,7 +67,7 @@ var (
 	intPattern = regexp.MustCompile(`^-?(0|[1-9][0-9]*)$`)
 )
 
-// Config is the typed subset of .waggle/control/config.yaml that Waggle
+// Config is the typed subset of .throcken/control/config.yaml that Throcken
 // consumes in v0.1.
 type Config struct {
 	Version int
@@ -88,7 +88,7 @@ type Config struct {
 // TelemetryConfig is the telemetry: section (docs/telemetry.md).
 type TelemetryConfig struct {
 	// Enabled opts the hive in to the weekly report. Default false. It never
-	// affects `waggle telemetry show`, which sends nothing.
+	// affects `throcken telemetry show`, which sends nothing.
 	Enabled bool
 }
 
@@ -167,7 +167,7 @@ type LeasesConfig struct {
 	MaxDirectoriesPerClaim int
 }
 
-// Load reads and parses path (normally <repo>/.waggle/control/config.yaml).
+// Load reads and parses path (normally <repo>/.throcken/control/config.yaml).
 // It adds only the file read and the size cap to Parse.
 func Load(path string) (*Config, error) {
 	f, err := os.Open(path)

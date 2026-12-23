@@ -37,7 +37,7 @@ func TrimOutput(out []byte, maxLines int, fullPath string) (kept []byte, trimmed
 		}
 	}
 	trimmed = len(middle) - rescued
-	fmt.Fprintf(&b, "[waggle: %d lines trimmed, full output in %s]\n", trimmed, fullPath)
+	fmt.Fprintf(&b, "[throcken: %d lines trimmed, full output in %s]\n", trimmed, fullPath)
 	writeLines(&b, lines[len(lines)-tail:])
 	return b.Bytes(), trimmed
 }

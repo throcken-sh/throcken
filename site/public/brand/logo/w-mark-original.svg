@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
-<!-- Waggle favicon: the 16 grid cut, ink on light browser chrome and #ECEFF1 when the OS is in dark mode. -->
+<!-- Throcken favicon: the 16 grid cut, ink on light browser chrome and #ECEFF1 when the OS is in dark mode. -->
 <style>g{stroke:#181B1E}@media (prefers-color-scheme:dark){g{stroke:#ECEFF1}}</style>
 <g fill="none" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4.75 2.75H2.75V13.25H4.75M11.25 2.75H13.25V13.25H11.25"/><path d="M5 5.5L6.5 10.5L8 7.25L9.5 10.5L11 5.5"/></g>
 </svg>

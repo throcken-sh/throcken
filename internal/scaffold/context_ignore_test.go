@@ -13,16 +13,16 @@ func TestInitForceIgnoresHandoffsAndUsage(t *testing.T) {
 	dir := t.TempDir()
 	o, _ := opts(dir, "none")
 	mustInit(t, o)
-	put(t, dir, ".gitignore", "node_modules/\n# --- waggle:start ---\n"+
-		".waggle/control/local.yaml\n.waggle/control/run.sock\n.waggle/worktrees/\n.claude/agents/waggle-*.md\n"+
-		"# --- waggle:end ---\n")
+	put(t, dir, ".gitignore", "node_modules/\n# --- throcken:start ---\n"+
+		".throcken/control/local.yaml\n.throcken/control/run.sock\n.throcken/worktrees/\n.claude/agents/throcken-*.md\n"+
+		"# --- throcken:end ---\n")
 	o.Force = true
 	mustInit(t, o)
 	got := get(t, dir, ".gitignore")
 	if got != "node_modules/\n"+wantGitignore {
 		t.Fatalf(".gitignore = %q; want %q", got, "node_modules/\n"+wantGitignore)
 	}
-	for _, line := range []string{".waggle/control/handoffs/\n", ".waggle/control/usage.jsonl\n"} {
+	for _, line := range []string{".throcken/control/handoffs/\n", ".throcken/control/usage.jsonl\n"} {
 		if !strings.Contains(got, line) {
 			t.Errorf(".gitignore lacks %q", line)
 		}

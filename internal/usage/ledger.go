@@ -10,7 +10,7 @@ import (
 	"io/fs"
 	"os"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 // maxLine is the per-line buffer of Read.

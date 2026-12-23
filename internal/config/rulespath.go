@@ -12,7 +12,7 @@ import (
 // RulesFiles are the optional rules.path and rules.template values: where a
 // project already keeps its registry and launch template. Both are
 // repo-relative and use slashes. An empty value means the default under
-// .waggle/control/.
+// .throcken/control/.
 type RulesFiles struct {
 	Path     string
 	Template string

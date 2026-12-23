@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/claims"
+	"github.com/throcken-sh/throcken/internal/claims"
 )
 
 var pullSince = time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)
@@ -95,7 +95,7 @@ func TestMergedSincePages(t *testing.T) {
 	fresh, old := pullSince.Add(time.Hour), pullSince.Add(-time.Hour)
 	srv, seen := pullServer(t, 200, pagesOf(
 		pullPage("c1", pullNode(1, fresh, fresh, ""), pullNode(2, old, fresh, "")),
-		pullPage("", pullNode(3, fresh, fresh, "Waggle-Task: bl-a-1")),
+		pullPage("", pullNode(3, fresh, fresh, "Throcken-Task: bl-a-1")),
 	))
 	got, err := listerFor(t, srv).MergedSince(context.Background(), pullSince)
 	if err != nil {
@@ -105,7 +105,7 @@ func TestMergedSincePages(t *testing.T) {
 		t.Fatalf("got %d pulls, truncated %v", len(got.Pulls), got.Truncated)
 	}
 	if got.Pulls[0].Number != 1 || got.Pulls[1].Number != 3 || got.Pulls[0].Author != "alice" ||
-		!got.Pulls[0].MergedAt.Equal(fresh) || got.Pulls[1].Body != "Waggle-Task: bl-a-1" ||
+		!got.Pulls[0].MergedAt.Equal(fresh) || got.Pulls[1].Body != "Throcken-Task: bl-a-1" ||
 		got.Pulls[0].Branch != "t-1" || got.Pulls[1].Branch != "t-3" {
 		t.Errorf("order or fields wrong: %+v", got.Pulls)
 	}

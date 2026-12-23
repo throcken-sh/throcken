@@ -62,7 +62,7 @@ func TestClaimsReadGolden(t *testing.T) {
 				b = newBackend(t, dir, "", clock)
 			}
 			for suffix, js := range s.claims {
-				forgeClaim(t, dir, "refs/waggle/claims/"+suffix, js)
+				forgeClaim(t, dir, "refs/throcken/claims/"+suffix, js)
 			}
 			if s.expire {
 				clock.Advance(3 * time.Hour)

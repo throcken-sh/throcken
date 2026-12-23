@@ -20,15 +20,15 @@ import (
 // is a commit, is the released claim commit, so the whole claim chain stays
 // reachable and is pushed with the audit. The first-parent walk therefore
 // holds only commits written here: review it with
-// git log --first-parent refs/waggle/audit/force-releases, and a team-mode
+// git log --first-parent refs/throcken/audit/force-releases, and a team-mode
 // verifier (D-068) checks signatures along it without entering claim
 // chains. It lives outside ClaimRefPrefix, so ListActiveLeases and the
 // claim sync never see or prune it, and the merge gate does not fetch it in
 // v0.1.
-const ForceReleaseAuditRef = "refs/waggle/audit/force-releases"
+const ForceReleaseAuditRef = "refs/throcken/audit/force-releases"
 
 // auditRefPrefix is the namespace ForceRelease mirrors from the remote.
-const auditRefPrefix = "refs/waggle/audit/"
+const auditRefPrefix = "refs/throcken/audit/"
 
 const (
 	// maxReasonBytes bounds ForceRelease.Reason.
@@ -51,7 +51,7 @@ var claimRefSuffixAllowed = regexp.MustCompile(`^[A-Za-z0-9._-]{1,64}$`)
 // The check is advisory against humans with push access (D-009): git refs
 // have no per-ref ACL, so in direct comb mode anyone who can push to the
 // remote can delete a claim ref with raw git. The check stops honest mistakes
-// and agents acting through the CLI or waggled. Real enforcement for
+// and agents acting through the CLI or throckend. Real enforcement for
 // untrusted contributors is relay mode, forge permissions where the host
 // offers them, and in team mode the gate's signature check (D-068).
 type HeadKeeperAuthorizer interface {
@@ -92,7 +92,7 @@ func (s StaticHeadKeepers) AuthorizeHeadKeeper(_ context.Context, headKeeperID s
 // decision card: the CLI and queen wiring must present it for an explicit
 // decision and must never auto-apply a default.
 type ForceRelease struct {
-	// Ref is the full ref under refs/waggle/claims/, as reported by
+	// Ref is the full ref under refs/throcken/claims/, as reported by
 	// ListActiveLeases (through RefName) or MalformedClaimsError.
 	Ref string
 	// ExpectedOID is the exact OID the Head Keeper inspected. Required.
@@ -275,7 +275,7 @@ func (b *GitBackend) RefOID(ctx context.Context, ref string) (string, error) {
 // mode (D-068) a raw ref deletion still succeeds where the forge allows it;
 // it leaves no commit to verify and the PR then fails the gate for having no
 // claim, which is a denial of service, not a forged claim. T-018 reports
-// whether the forge can block pushes to refs/waggle/**. Under RFC-0003
+// whether the forge can block pushes to refs/throcken/**. Under RFC-0003
 // section 3.5 every force-release is a delete decision card that the CLI and
 // queen must never auto-apply.
 func (b *GitBackend) ForceRelease(ctx context.Context, req ForceRelease) error {
@@ -453,7 +453,7 @@ func (b *GitBackend) buildAudit(ctx context.Context, req ForceRelease, target cl
 	if target.objType == "commit" {
 		parents = append(parents, target.oid)
 	}
-	msg := "waggle: force-release " + req.Ref + " by " + req.HeadKeeperID + "\n\n" + sanitizeReason(req.Reason)
+	msg := "throcken: force-release " + req.Ref + " by " + req.HeadKeeperID + "\n\n" + sanitizeReason(req.Reason)
 	return b.commitTree(ctx, tree, parents, msg, now)
 }
 
@@ -465,7 +465,7 @@ func (b *GitBackend) auditRoot(ctx context.Context, now time.Time) (string, erro
 	if err != nil {
 		return "", err
 	}
-	return b.commitTree(ctx, tree, nil, "waggle: audit root", now)
+	return b.commitTree(ctx, tree, nil, "throcken: audit root", now)
 }
 
 // refTransaction deletes ref from expected and moves ForceReleaseAuditRef from
@@ -478,7 +478,7 @@ func (b *GitBackend) refTransaction(ctx context.Context, ref, expected, oldAudit
 		"update " + ForceReleaseAuditRef + " " + newAudit + " " + oldAudit + "\n" +
 		"prepare\n" +
 		"commit\n"
-	_, err := b.git(ctx, []byte(script), nil, "update-ref", "-m", "waggle: force-release "+ref, "--stdin")
+	_, err := b.git(ctx, []byte(script), nil, "update-ref", "-m", "throcken: force-release "+ref, "--stdin")
 	return err
 }
 

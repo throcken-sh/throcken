@@ -125,7 +125,7 @@ func lock(path string) (func(), error) {
 	lp := path + ".lock"
 	f, err := os.OpenFile(lp, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
 	if errors.Is(err, fs.ErrExist) {
-		return nil, fmt.Errorf("%w: %s exists; it is safe to remove only if no waggle decide is running", ErrLocked, lp)
+		return nil, fmt.Errorf("%w: %s exists; it is safe to remove only if no throcken decide is running", ErrLocked, lp)
 	}
 	if err != nil {
 		return nil, err

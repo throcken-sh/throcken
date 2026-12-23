@@ -4,7 +4,7 @@
   "comment": {
     "id": 1003,
     "html_url": "https://github.com/acme/shop/issues/40#issuecomment-1003",
-    "body": "/waggle claim T-123 --dirs internal/pricing --branch alice/shop:t-123",
+    "body": "/throcken claim T-123 --dirs internal/pricing --branch alice/shop:t-123",
     "author_association": "NONE",
     "user": {"login": "github-actions[bot]", "type": "Bot"}
   },

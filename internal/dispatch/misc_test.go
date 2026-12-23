@@ -34,7 +34,7 @@ func TestCrossCompileWindows(t *testing.T) {
 		t.Fatal("no go.mod above the test directory")
 	}
 	for _, target := range []string{"windows", "solaris", "illumos"} {
-		cmd := exec.Command(filepath.Join(runtime.GOROOT(), "bin", "go"), "vet", "./internal/dispatch/", "./cmd/waggle/")
+		cmd := exec.Command(filepath.Join(runtime.GOROOT(), "bin", "go"), "vet", "./internal/dispatch/", "./cmd/throcken/")
 		cmd.Dir, cmd.Env = root, append(os.Environ(), "GOOS="+target, "GOARCH=amd64", "CGO_ENABLED=0")
 		if out, err := cmd.CombinedOutput(); err != nil {
 			t.Fatalf("GOOS=%s go vet: %v\n%s", target, err, out)

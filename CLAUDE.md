@@ -1,3 +1,3 @@
-<!-- waggle:start -->
-@.waggle/control/WAGGLE.md
-<!-- waggle:end -->
+<!-- throcken:start -->
+@.throcken/control/THROCKEN.md
+<!-- throcken:end -->

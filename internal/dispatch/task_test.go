@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
-	"github.com/waggle-sh/waggle/internal/config"
+	"github.com/throcken-sh/throcken/internal/comb"
+	"github.com/throcken-sh/throcken/internal/config"
 )
 
 func taskReq(f *fixture, mut ...func(*ClaimTaskRequest)) ClaimTaskRequest {
@@ -26,7 +26,7 @@ func taskReq(f *fixture, mut ...func(*ClaimTaskRequest)) ClaimTaskRequest {
 	return r
 }
 
-func noClaimRefs(f *fixture) bool { return f.git("for-each-ref", "refs/waggle/claims/") == "" }
+func noClaimRefs(f *fixture) bool { return f.git("for-each-ref", "refs/throcken/claims/") == "" }
 
 // fakeClaims is a ClaimBackend that holds no claims and counts the writes.
 type fakeClaims struct {
@@ -53,8 +53,8 @@ func inGate(t *testing.T, cfg, line string) string {
 // commitGate lists entries as gate.protected_paths in the working tree config
 // and commits it.
 func commitGate(f *fixture, entries string, commit bool) {
-	cfg, _ := os.ReadFile(filepath.Join(f.real, ".waggle/control/config.yaml"))
-	write(f.t, f.real, ".waggle/control/config.yaml", inGate(f.t, string(cfg), "  protected_paths: \""+entries+"\""))
+	cfg, _ := os.ReadFile(filepath.Join(f.real, ".throcken/control/config.yaml"))
+	write(f.t, f.real, ".throcken/control/config.yaml", inGate(f.t, string(cfg), "  protected_paths: \""+entries+"\""))
 	if commit {
 		f.git("commit", "-q", "-a", "-m", "gate")
 	}
@@ -64,7 +64,7 @@ func commitGate(f *fixture, entries string, commit bool) {
 func TestClaimTask(t *testing.T) {
 	f := newFixture(t, false, false)
 	ctx := context.Background()
-	cfg, err := config.Load(filepath.Join(f.real, ".waggle/control/config.yaml"))
+	cfg, err := config.Load(filepath.Join(f.real, ".throcken/control/config.yaml"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -74,7 +74,7 @@ func TestClaimTask(t *testing.T) {
 		return func(r *ClaimTaskRequest) { r.Now = func() time.Time { return now.Add(d) } }
 	}
 	res, err := ClaimTask(ctx, taskReq(f, at(0)))
-	if err != nil || res.Outcome != "claimed" || res.Task != "T-032" || res.Ref != "refs/waggle/claims/ticket-32" || len(res.OID) != 40 ||
+	if err != nil || res.Outcome != "claimed" || res.Task != "T-032" || res.Ref != "refs/throcken/claims/ticket-32" || len(res.OID) != 40 ||
 		!slices.Equal(res.Lease.Directories, []string{"internal/x", "internal/y"}) || res.Lease.ExpiresAt.Sub(res.Lease.ClaimedAt) != ttl || res.Lease.Role != "builder" {
 		t.Fatalf("claim: %+v %v", res, err)
 	}
@@ -103,7 +103,7 @@ func TestClaimTaskRefusals(t *testing.T) {
 	if _, err := ClaimTask(ctx, taskReq(f, func(r *ClaimTaskRequest) { r.Ticket, r.Dirs = "40", []string{"internal/x"} })); err != nil {
 		t.Fatal(err)
 	}
-	before := f.git("for-each-ref", "refs/waggle/claims/")
+	before := f.git("for-each-ref", "refs/throcken/claims/")
 	cases := []struct {
 		name string
 		mut  func(*ClaimTaskRequest)
@@ -132,10 +132,10 @@ func TestClaimTaskRefusals(t *testing.T) {
 	if _, err := ClaimTask(ctx, taskReq(f, func(r *ClaimTaskRequest) { r.Dirs = []string{"vendor"} })); !errors.Is(err, comb.ErrTier3Path) {
 		t.Errorf("hardcoded refusal does not wrap ErrTier3Path: %v", err)
 	}
-	if got := f.git("for-each-ref", "refs/waggle/claims/"); got != before {
+	if got := f.git("for-each-ref", "refs/throcken/claims/"); got != before {
 		t.Fatalf("a refusal wrote a ref:\n%s\nbefore:\n%s", got, before)
 	}
-	if err := os.Remove(filepath.Join(f.real, ".waggle/control/local.yaml")); err != nil {
+	if err := os.Remove(filepath.Join(f.real, ".throcken/control/local.yaml")); err != nil {
 		t.Fatal(err)
 	}
 	_, err := ClaimTask(ctx, taskReq(f, func(r *ClaimTaskRequest) { r.Owner = "" }))
@@ -176,9 +176,9 @@ func TestClaimTaskProtected(t *testing.T) {
 	}
 	// A base config that is a symlink is exit 3 through the verb.
 	s := newFixture(t, false, false)
-	cfgPath := filepath.Join(s.real, ".waggle/control/config.yaml")
+	cfgPath := filepath.Join(s.real, ".throcken/control/config.yaml")
 	data, _ := os.ReadFile(cfgPath)
-	write(t, s.real, ".waggle/control/real.yaml", string(data))
+	write(t, s.real, ".throcken/control/real.yaml", string(data))
 	if err := os.Remove(cfgPath); err != nil {
 		t.Fatal(err)
 	}
@@ -195,7 +195,7 @@ func TestClaimTaskProtected(t *testing.T) {
 // AC6: basePolicy reads the base blob and fails closed.
 func TestBasePolicy(t *testing.T) {
 	ctx := context.Background()
-	cfgRel := ".waggle/control/config.yaml"
+	cfgRel := ".throcken/control/config.yaml"
 	policyAt := func(f *fixture) (comb.TierPolicy, error) {
 		return basePolicy(ctx, &Git{Dir: f.real}, f.git("rev-parse", "HEAD"))
 	}
@@ -302,7 +302,7 @@ func TestCheckerPolicy(t *testing.T) {
 	}
 	got := tiers(withPolicy)
 	if len(got) != 2 || got[0].Path != "deploy/a.txt" || got[0].Rule != comb.RuleTier3 ||
-		got[0].Detail != "protected path (listed in .waggle/control/config.yaml); needs an admin bypass to merge" || got[1].Path != "go.mod" {
+		got[0].Detail != "protected path (listed in .throcken/control/config.yaml); needs an admin bypass to merge" || got[1].Path != "go.mod" {
 		t.Fatalf("with policy: %+v", got)
 	}
 	want := comb.CheckChanges(lease, []comb.Change{{Path: "deploy/a.txt", NewMode: "100644"}, {Path: "go.mod", NewMode: "100644"}, {Path: "internal/x/b.go", NewMode: "100644"}})
@@ -338,22 +338,22 @@ func TestReleaseTask(t *testing.T) {
 		branch string
 	}{
 		{"t-023 merged", merged("t-023"), nil, 0, "", "t-023"},
-		{"waggle/T-023 merged", merged("waggle/T-023"), nil, 0, "", "waggle/T-023"},
-		{"suffix form", merged("waggle/T-023-x"), branchArg("waggle/T-023-x"), 0, "", "waggle/T-023-x"},
-		{"other ticket's waggle branch", func(f *fixture) {}, branchArg("waggle/T-024"), ExitUsage, "usage", ""},
+		{"throcken/T-023 merged", merged("throcken/T-023"), nil, 0, "", "throcken/T-023"},
+		{"suffix form", merged("throcken/T-023-x"), branchArg("throcken/T-023-x"), 0, "", "throcken/T-023-x"},
+		{"other ticket's throcken branch", func(f *fixture) {}, branchArg("throcken/T-024"), ExitUsage, "usage", ""},
 		{"foreign branch", func(f *fixture) {}, branchArg("feature/x"), ExitUsage, "usage", ""},
 		{"unmerged", func(f *fixture) { branchWith(f, "t-023", "internal/x/b.go") }, nil, ExitClaim, "not_merged", ""},
-		{"unmerged t-023, merged waggle/T-023", func(f *fixture) {
+		{"unmerged t-023, merged throcken/T-023", func(f *fixture) {
 			branchWith(f, "t-023", "internal/x/b.go")
-			mergeBranch(f, "waggle/T-023")
+			mergeBranch(f, "throcken/T-023")
 		}, nil, ExitClaim, "not_merged", ""},
 		{"another owner", func(f *fixture) {}, func(r *ReleaseRequest) { r.Unmerged, r.Owner = true, "bob" }, ExitClaim, "not_owner", ""},
 		{"worktree marker", func(f *fixture) {
-			write(f.t, f.real, ".waggle/worktrees/T-023-builder.tainted", "run-1")
+			write(f.t, f.real, ".throcken/worktrees/T-023-builder.tainted", "run-1")
 		}, func(r *ReleaseRequest) { r.Unmerged = true }, ExitClaim, "task_busy", ""},
 		{"held dispatch.lock", func(f *fixture) {
-			write(f.t, f.real, ".waggle/worktrees/keep", "")
-			writeLock(f.t, filepath.Join(f.real, ".waggle/worktrees/dispatch.lock"), os.Getpid())
+			write(f.t, f.real, ".throcken/worktrees/keep", "")
+			writeLock(f.t, filepath.Join(f.real, ".throcken/worktrees/dispatch.lock"), os.Getpid())
 		}, func(r *ReleaseRequest) { r.Unmerged = true }, ExitEnv, "environment", ""},
 		{"unmerged flag", func(f *fixture) {}, func(r *ReleaseRequest) { r.Unmerged = true }, 0, "", ""},
 	}
@@ -395,7 +395,7 @@ func TestReleaseTaskUnmergedText(t *testing.T) {
 func TestReleaseTaskNoWorktreesDir(t *testing.T) {
 	f := newFixture(t, false, false)
 	releaseClaim(t, f, "alice")
-	dir := filepath.Join(f.real, ".waggle/worktrees")
+	dir := filepath.Join(f.real, ".throcken/worktrees")
 	if err := os.RemoveAll(dir); err != nil {
 		t.Fatal(err)
 	}
@@ -404,15 +404,15 @@ func TestReleaseTaskNoWorktreesDir(t *testing.T) {
 		t.Fatalf("%+v %v", res, err)
 	}
 	if exists(dir) {
-		t.Fatal("release created .waggle/worktrees")
+		t.Fatal("release created .throcken/worktrees")
 	}
 	if res, err := releaseTask(f); err != nil || res.Outcome != "no_claim" || res.OID != "" || ReleaseLine(res) != "no claim for T-023" {
 		t.Fatalf("second release: %+v %v", res, err)
 	}
 	// A file at that path is not absent: lockRepo refuses it.
-	write(t, f.real, ".waggle/worktrees", "a file")
+	write(t, f.real, ".throcken/worktrees", "a file")
 	if _, err := releaseTask(f); code(err) != ExitEnv {
-		t.Fatalf("file at .waggle/worktrees: %v", err)
+		t.Fatalf("file at .throcken/worktrees: %v", err)
 	}
 }
 
@@ -428,11 +428,11 @@ func TestReleaseTaskConcurrentUpdate(t *testing.T) {
 
 // AC12 helpers: a root commit whose config lists docs as protected.
 func evilCommit(f *fixture) string {
-	cfg, _ := os.ReadFile(filepath.Join(f.real, ".waggle/control/config.yaml"))
+	cfg, _ := os.ReadFile(filepath.Join(f.real, ".throcken/control/config.yaml"))
 	blob := shIn(f.t, f.real, inGate(f.t, string(cfg), "  protected_paths: \"docs\""), "hash-object", "-w", "--stdin")
 	control := shIn(f.t, f.real, "100644 blob "+blob+"\tconfig.yaml\n", "mktree")
-	waggle := shIn(f.t, f.real, "040000 tree "+control+"\tcontrol\n", "mktree")
-	root := shIn(f.t, f.real, "040000 tree "+waggle+"\t.waggle\n", "mktree")
+	throcken := shIn(f.t, f.real, "040000 tree "+control+"\tcontrol\n", "mktree")
+	root := shIn(f.t, f.real, "040000 tree "+throcken+"\t.throcken\n", "mktree")
 	return sh(f.t, f.real, "commit-tree", "-m", "evil", root)
 }
 
@@ -483,7 +483,7 @@ func TestDefaultBaseIgnoresTags(t *testing.T) {
 func TestClaimReleaseRemote(t *testing.T) {
 	f := newFixture(t, true, false)
 	ctx := context.Background()
-	remoteClaim := func() string { return sh(t, f.origin, "for-each-ref", "refs/waggle/claims/ticket-23") }
+	remoteClaim := func() string { return sh(t, f.origin, "for-each-ref", "refs/throcken/claims/ticket-23") }
 	res, err := ClaimTask(ctx, taskReq(f, func(r *ClaimTaskRequest) { r.Ticket, r.Dirs = "23", []string{"internal/x"} }))
 	if err != nil || res.Outcome != "claimed" || remoteClaim() == "" {
 		t.Fatalf("claim: %+v %v, claim on origin %q", res, err, remoteClaim())
@@ -499,7 +499,7 @@ func TestErrorCode(t *testing.T) {
 	for want, err := range map[string]error{
 		"invalid_task":      failf(ExitUsage, "%w", comb.ErrInvalidTicketID),
 		"usage":             failf(ExitUsage, "flag"),
-		"protected_path":    failf(ExitClaim, "x: %w: %w", comb.ErrWaggleDir, comb.ErrTier3Path),
+		"protected_path":    failf(ExitClaim, "x: %w: %w", comb.ErrThrockenDir, comb.ErrTier3Path),
 		"gate_too_low":      claimError(comb.ErrGateTooLow),
 		"invalid_lease":     claimError(comb.ErrInvalidLease),
 		"overlap":           claimError(comb.ErrLeaseOverlap),

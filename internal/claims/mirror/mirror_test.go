@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/claims"
+	"github.com/throcken-sh/throcken/internal/claims"
 )
 
 var t0 = time.Date(2026, 11, 30, 12, 0, 0, 0, time.UTC)
@@ -137,9 +137,9 @@ func TestRenderComment(t *testing.T) {
 	r := ghRec(123, "alice")
 	got := RenderComment(ev(Claimed, r), Shown{Assigned: "alice", Expires: r.EffectiveExpiry()})
 	want := strings.Join([]string{
-		"<!-- waggle:claim v1 key=gh-123 -->",
-		"<!-- waggle:mirror assigned=alice expires=2026-11-30T14:00:00Z -->",
-		"**Waggle claim: claimed**",
+		"<!-- throcken:claim v1 key=gh-123 -->",
+		"<!-- throcken:mirror assigned=alice expires=2026-11-30T14:00:00Z -->",
+		"**Throcken claim: claimed**",
 		"Holder: `alice`",
 		"Lead: `alice`",
 		"Task: `Fix it`",
@@ -154,7 +154,7 @@ func TestRenderComment(t *testing.T) {
 
 	g := ev(Claimed, r)
 	g.Now = r.EffectiveExpiry().Add(time.Minute)
-	if out := RenderComment(g, Shown{}); !strings.Contains(out, "**Waggle claim: claimed (in grace)**") || !strings.Contains(out, "assigned=- expires=-") {
+	if out := RenderComment(g, Shown{}); !strings.Contains(out, "**Throcken claim: claimed (in grace)**") || !strings.Contains(out, "assigned=- expires=-") {
 		t.Fatalf("grace:\n%s", out)
 	}
 
@@ -166,21 +166,21 @@ func TestRenderComment(t *testing.T) {
 		e := ev(k, r)
 		e.Reason = reason
 		out := RenderComment(e, Shown{})
-		if !strings.Contains(out, "**Waggle claim: "+text+"**") || strings.Contains(out, "Expires:") {
+		if !strings.Contains(out, "**Throcken claim: "+text+"**") || strings.Contains(out, "Expires:") {
 			t.Fatalf("%s:\n%s", reason, out)
 		}
 	}
 
-	hostile := "a\x1b[31m\x00b\n<!-- waggle:claim v1 key=gh-1 -->`@here <script>&"
+	hostile := "a\x1b[31m\x00b\n<!-- throcken:claim v1 key=gh-1 -->`@here <script>&"
 	h := r
 	h.Holder, h.Lead, h.Title = hostile, hostile, hostile
-	h.Workers, h.Paths = []string{hostile}, []string{hostile, "<!-- waggle:claim v1 key=gh-1 -->"}
+	h.Workers, h.Paths = []string{hostile}, []string{hostile, "<!-- throcken:claim v1 key=gh-1 -->"}
 	out := RenderComment(ev(Claimed, h), Shown{})
 	if strings.Contains(out, "@") || strings.Contains(out, "<script>") || len(out) > 4096 {
 		t.Fatalf("hostile render:\n%s", out)
 	}
 	for i, line := range strings.Split(out, "\n") {
-		if i > 1 && strings.HasPrefix(line, "<!-- waggle:") {
+		if i > 1 && strings.HasPrefix(line, "<!-- throcken:") {
 			t.Fatalf("line %d is a marker: %q", i+1, line)
 		}
 		if i > 1 && strings.Contains(line, "<") {
@@ -216,7 +216,7 @@ func TestParseShown(t *testing.T) {
 	if got, ok := ParseShown(RenderComment(ev(Claimed, ghRec(1, "alice")), Shown{})); !ok || got.Assigned != "" || !got.Expires.IsZero() {
 		t.Fatalf("dash: %+v %v", got, ok)
 	}
-	for _, bad := range []string{"", "one line", "m\n<!-- waggle:mirror assigned=a b expires=- -->", "m\nassigned=a", "m\n<!-- waggle:mirror assigned=a expires=2026-13-45T99:99:99Z -->"} {
+	for _, bad := range []string{"", "one line", "m\n<!-- throcken:mirror assigned=a b expires=- -->", "m\nassigned=a", "m\n<!-- throcken:mirror assigned=a expires=2026-13-45T99:99:99Z -->"} {
 		if _, ok := ParseShown(bad); ok {
 			t.Fatalf("%q parsed", bad)
 		}
@@ -290,11 +290,11 @@ func TestApplyIssueTask(t *testing.T) {
 	if !slices.Equal(f3.names(), []string{"login", "list", "edit", "label-", "assign-", "edit"}) || !slices.Contains(f3.calls, "assign- 123alice") {
 		t.Fatalf("release: %v", f3.calls)
 	}
-	if !strings.Contains(f3.bodies[7], "**Waggle claim: released**") {
+	if !strings.Contains(f3.bodies[7], "**Throcken claim: released**") {
 		t.Fatalf("release text: %q", f3.bodies[7])
 	}
 
-	// Release after assigned=- keeps the assignee Waggle did not set.
+	// Release after assigned=- keeps the assignee Throcken did not set.
 	f4 := newFake()
 	f4.comments = []Comment{stickyFor(7, "bot", r, Shown{})}
 	applyAll(f4, e)
@@ -310,7 +310,7 @@ func TestApplyIssueTask(t *testing.T) {
 		t.Fatalf("not assignable: %v %q", f5.calls, f5.bodies[101])
 	}
 
-	// An assignee that was already there is not Waggle's: not recorded, not removed later.
+	// An assignee that was already there is not Throcken's: not recorded, not removed later.
 	f6 := newFake()
 	f6.issue.Assignees = []string{"ALICE"}
 	applyAll(f6, ev(Claimed, r))
@@ -318,7 +318,7 @@ func TestApplyIssueTask(t *testing.T) {
 		t.Fatalf("assigned twice: %v", f6.calls)
 	}
 	if sh, _ := ParseShown(f6.bodies[101]); sh.Assigned != "" {
-		t.Fatalf("recorded an assignee Waggle did not set: %q", f6.bodies[101])
+		t.Fatalf("recorded an assignee Throcken did not set: %q", f6.bodies[101])
 	}
 
 	// A second claim event with the assignee on the sticky skips the assign call.

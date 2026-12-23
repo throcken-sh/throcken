@@ -8,17 +8,17 @@ import (
 	"strings"
 )
 
-// Marker pairs for the blocks Waggle owns inside project files.
+// Marker pairs for the blocks Throcken owns inside project files.
 const (
-	GitignoreStart = "# --- waggle:start ---"
-	GitignoreEnd   = "# --- waggle:end ---"
-	MarkdownStart  = "<!-- waggle:start -->"
-	MarkdownEnd    = "<!-- waggle:end -->"
+	GitignoreStart = "# --- throcken:start ---"
+	GitignoreEnd   = "# --- throcken:end ---"
+	MarkdownStart  = "<!-- throcken:start -->"
+	MarkdownEnd    = "<!-- throcken:end -->"
 )
 
-// ErrMarkers reports a file whose Waggle markers do not form exactly zero or one
+// ErrMarkers reports a file whose Throcken markers do not form exactly zero or one
 // well-ordered block.
-var ErrMarkers = errors.New("scaffold: malformed waggle marker block")
+var ErrMarkers = errors.New("scaffold: malformed throcken marker block")
 
 // findBlock splits content into lines (each keeping its newline) and returns
 // the indexes of the start and end marker lines, or -1, -1 when neither exists.
@@ -61,7 +61,7 @@ func bodyLines(body string) string {
 	return body + "\n"
 }
 
-// UpsertBlock returns content with exactly one Waggle block holding body.
+// UpsertBlock returns content with exactly one Throcken block holding body.
 // With no block it appends one, first adding a trailing newline to content if
 // missing. With one block it replaces only the lines between the markers.
 // Malformed markers return ErrMarkers and leave content unchanged.

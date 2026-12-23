@@ -125,8 +125,8 @@ func TestAcquireTier3Rejected(t *testing.T) {
 	b := newBackend(t, dir, "", newClock())
 	ctx := context.Background()
 	for _, d := range []string{
-		".waggle", ".waggle/roles", ".devcontainer", ".github", ".github/workflows",
-		".github/workflows/x", ".gitlab-ci.yml", ".WAGGLE", ".", "./", "a/..",
+		".throcken", ".throcken/roles", ".devcontainer", ".github", ".github/workflows",
+		".github/workflows/x", ".gitlab-ci.yml", ".THROCKEN", ".", "./", "a/..",
 	} {
 		err := b.AcquireLease(ctx, mkLease("T-001", "k1", "internal/ok", d))
 		if !errors.Is(err, ErrTier3Path) {
@@ -135,7 +135,7 @@ func TestAcquireTier3Rejected(t *testing.T) {
 	}
 	// Trailing dots would resolve to the Tier 3 path on Windows (F1); they fail
 	// directory validation before any Tier check.
-	for _, d := range []string{".waggle.", ".WAGGLE.", ".github./workflows", ".git."} {
+	for _, d := range []string{".throcken.", ".THROCKEN.", ".github./workflows", ".git."} {
 		err := b.AcquireLease(ctx, mkLease("T-001", "k1", "internal/ok", d))
 		if !errors.Is(err, ErrInvalidLease) {
 			t.Errorf("dir %q: got %v; want ErrInvalidLease", d, err)
@@ -259,7 +259,7 @@ func TestAcquireCommitShape(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := runGit(t, dir, "", nil, "rev-parse", "refs/waggle/claims/ticket-1"); got != oid {
+	if got := runGit(t, dir, "", nil, "rev-parse", "refs/throcken/claims/ticket-1"); got != oid {
 		t.Fatalf("ref = %s; ClaimOID = %s", got, oid)
 	}
 	if typ := runGit(t, dir, "", nil, "cat-file", "-t", oid); typ != "commit" {
@@ -273,8 +273,8 @@ func TestAcquireCommitShape(t *testing.T) {
 		t.Fatalf("tree = %q", tree)
 	}
 	commit := runGit(t, dir, "", nil, "cat-file", "-p", oid)
-	if !strings.Contains(commit, "author waggle <waggle@localhost> 1792245600 +0000") ||
-		!strings.Contains(commit, "waggle: claim T-001 by paulternate (builder, full)") {
+	if !strings.Contains(commit, "author throcken <throcken@localhost> 1792245600 +0000") ||
+		!strings.Contains(commit, "throcken: claim T-001 by paulternate (builder, full)") {
 		t.Errorf("unexpected commit:\n%s", commit)
 	}
 
@@ -339,7 +339,7 @@ func TestAcquireClaimRenewTakeover(t *testing.T) {
 	if l := readLease(t, dir, taken); l.KeeperID != "bob" {
 		t.Errorf("takeover keeper = %s", l.KeeperID)
 	}
-	if n := runGit(t, dir, "", nil, "rev-list", "--count", "refs/waggle/claims/ticket-5"); n != "3" {
+	if n := runGit(t, dir, "", nil, "rev-list", "--count", "refs/throcken/claims/ticket-5"); n != "3" {
 		t.Errorf("chain length = %s; want 3", n)
 	}
 }
@@ -369,7 +369,7 @@ func TestExpiryTakeoverLog(t *testing.T) {
 	if ps := parents(t, dir, cur); !reflect.DeepEqual(ps, []string{prev}) {
 		t.Fatalf("parents = %v; want [%s]", ps, prev)
 	}
-	logOut := runGit(t, dir, "", nil, "log", "--format=%H", "refs/waggle/claims/ticket-6")
+	logOut := runGit(t, dir, "", nil, "log", "--format=%H", "refs/throcken/claims/ticket-6")
 	if n := len(strings.Split(logOut, "\n")); n != 2 {
 		t.Errorf("git log shows %d commits; want 2", n)
 	}
@@ -395,7 +395,7 @@ func TestRelease(t *testing.T) {
 	if err := b.ReleaseLease(ctx, "T-007", "bob"); !errors.Is(err, ErrNotOwner) {
 		t.Fatalf("non-owner: %v; want ErrNotOwner", err)
 	}
-	if claimRefs(t, dir) != "refs/waggle/claims/ticket-7" {
+	if claimRefs(t, dir) != "refs/throcken/claims/ticket-7" {
 		t.Fatal("ref missing after non-owner release")
 	}
 	// Expired claims still require the owner.
@@ -462,7 +462,7 @@ func TestAcquireLostRaceLocalDeterministic(t *testing.T) {
 	if err := a.AcquireLease(ctx, mkLease("T-009", "alice", "pkg")); !errors.Is(err, ErrAlreadyClaimed) {
 		t.Fatalf("got %v; want ErrAlreadyClaimed", err)
 	}
-	if l := readLease(t, dir, "refs/waggle/claims/ticket-9"); l.KeeperID != "rival" {
+	if l := readLease(t, dir, "refs/throcken/claims/ticket-9"); l.KeeperID != "rival" {
 		t.Fatalf("winner = %s", l.KeeperID)
 	}
 }
@@ -494,14 +494,14 @@ func TestMalformedClaims(t *testing.T) {
 	}
 	set := func(ref, oid string) { runGit(t, dir, "", nil, "update-ref", ref, oid) }
 
-	set("refs/waggle/claims/ticket-1", blobOf("x"))
-	set("refs/waggle/claims/ticket-2", commitWith("lease.json", "{not json"))
-	set("refs/waggle/claims/ticket-3", commitWith("other.txt", "hi"))
-	set("refs/waggle/claims/ticket-007", commitWith("lease.json", leaseJSON(good("T-007"))))
-	set("refs/waggle/claims/ticket-4", commitWith("lease.json", leaseJSON(good("T-005"))))
+	set("refs/throcken/claims/ticket-1", blobOf("x"))
+	set("refs/throcken/claims/ticket-2", commitWith("lease.json", "{not json"))
+	set("refs/throcken/claims/ticket-3", commitWith("other.txt", "hi"))
+	set("refs/throcken/claims/ticket-007", commitWith("lease.json", leaseJSON(good("T-007"))))
+	set("refs/throcken/claims/ticket-4", commitWith("lease.json", leaseJSON(good("T-005"))))
 	badDirs := good("T-011")
 	badDirs.Directories = []string{"../escape"}
-	set("refs/waggle/claims/ticket-11", commitWith("lease.json", leaseJSON(badDirs)))
+	set("refs/throcken/claims/ticket-11", commitWith("lease.json", leaseJSON(badDirs)))
 
 	if err := b.AcquireLease(ctx, mkLease("T-008", "alice", "pkg")); err != nil {
 		t.Fatalf("valid acquire alongside malformed refs: %v", err)
@@ -527,8 +527,8 @@ func TestMalformedClaims(t *testing.T) {
 		gotRefs[c.Ref] = c.Reason
 	}
 	for _, ref := range []string{
-		"refs/waggle/claims/ticket-1", "refs/waggle/claims/ticket-2", "refs/waggle/claims/ticket-3",
-		"refs/waggle/claims/ticket-007", "refs/waggle/claims/ticket-4", "refs/waggle/claims/ticket-11",
+		"refs/throcken/claims/ticket-1", "refs/throcken/claims/ticket-2", "refs/throcken/claims/ticket-3",
+		"refs/throcken/claims/ticket-007", "refs/throcken/claims/ticket-4", "refs/throcken/claims/ticket-11",
 	} {
 		if gotRefs[ref] == "" {
 			t.Errorf("malformed ref %s not reported (got %v)", ref, gotRefs)
@@ -620,7 +620,7 @@ func TestLegacyClaimsReadBack(t *testing.T) {
 
 	leases, err := b.ListActiveLeases(ctx)
 	var mce *MalformedClaimsError
-	if !errors.As(err, &mce) || len(mce.Claims) != 1 || mce.Claims[0].Ref != "refs/waggle/claims/ticket-4" {
+	if !errors.As(err, &mce) || len(mce.Claims) != 1 || mce.Claims[0].Ref != "refs/throcken/claims/ticket-4" {
 		t.Fatalf("ListActiveLeases err = %v; want only ticket-4 malformed", err)
 	}
 	got := map[string]Lease{}
@@ -648,7 +648,7 @@ func TestLegacyClaimsReadBack(t *testing.T) {
 	if l := readLease(t, dir, renewed); l.Version != LeaseVersion || l.Role != "builder" {
 		t.Errorf("renewed lease = %+v; want version %d role builder", l, LeaseVersion)
 	}
-	if msg := runGit(t, dir, "", nil, "log", "-1", "--format=%s", renewed); msg != "waggle: renew T-001 by alice (builder, full)" {
+	if msg := runGit(t, dir, "", nil, "log", "-1", "--format=%s", renewed); msg != "throcken: renew T-001 by alice (builder, full)" {
 		t.Errorf("renewal message = %q", msg)
 	}
 	// The malformed legacy claim blocks its ticket until the Keeper deals with it.
@@ -765,7 +765,7 @@ func TestRemoteLostRaceDeterministic(t *testing.T) {
 	if err := ba.AcquireLease(ctx, mkLease("T-040", "alice", "pkg")); !errors.Is(err, ErrAlreadyClaimed) {
 		t.Fatalf("got %v; want ErrAlreadyClaimed", err)
 	}
-	if l := readLease(t, origin, "refs/waggle/claims/ticket-40"); l.KeeperID != "bob" {
+	if l := readLease(t, origin, "refs/throcken/claims/ticket-40"); l.KeeperID != "bob" {
 		t.Fatalf("origin names %s", l.KeeperID)
 	}
 	// Remote release CAS: bob renews from another clone between B's read and push.
@@ -778,7 +778,7 @@ func TestRemoteLostRaceDeterministic(t *testing.T) {
 	if err := bb.ReleaseLease(ctx, "T-040", "bob"); !errors.Is(err, ErrConcurrentUpdate) {
 		t.Fatalf("release got %v; want ErrConcurrentUpdate", err)
 	}
-	if claimRefs(t, origin) != "refs/waggle/claims/ticket-40" {
+	if claimRefs(t, origin) != "refs/throcken/claims/ticket-40" {
 		t.Fatal("origin ref deleted despite concurrent update")
 	}
 }
@@ -798,7 +798,7 @@ func TestRemoteVisibility(t *testing.T) {
 	if err := ba.AcquireLease(ctx, mkLease("T-010", "alice", "internal/comb")); err != nil {
 		t.Fatal(err)
 	}
-	if claimRefs(t, origin) != "refs/waggle/claims/ticket-10" {
+	if claimRefs(t, origin) != "refs/throcken/claims/ticket-10" {
 		t.Fatal("claim not on origin")
 	}
 	leases, err := bb.ListActiveLeases(ctx)
@@ -843,7 +843,7 @@ func TestRemoteExpiryTakeover(t *testing.T) {
 	if err := ba.AcquireLease(ctx, mkLease("T-012", "alice", "pkg/x")); err != nil {
 		t.Fatal(err)
 	}
-	aCommit := runGit(t, origin, "", nil, "rev-parse", "refs/waggle/claims/ticket-12")
+	aCommit := runGit(t, origin, "", nil, "rev-parse", "refs/throcken/claims/ticket-12")
 	if err := bb.AcquireLease(ctx, mkLease("T-012", "bob", "pkg/x")); !errors.Is(err, ErrAlreadyClaimed) {
 		t.Fatalf("before expiry: %v; want ErrAlreadyClaimed", err)
 	}
@@ -851,14 +851,14 @@ func TestRemoteExpiryTakeover(t *testing.T) {
 	if err := bb.AcquireLease(ctx, mkLease("T-012", "bob", "pkg/x")); err != nil {
 		t.Fatalf("takeover: %v", err)
 	}
-	bCommit := runGit(t, origin, "", nil, "rev-parse", "refs/waggle/claims/ticket-12")
+	bCommit := runGit(t, origin, "", nil, "rev-parse", "refs/throcken/claims/ticket-12")
 	if ps := parents(t, origin, bCommit); !reflect.DeepEqual(ps, []string{aCommit}) {
 		t.Fatalf("origin parents = %v; want [%s]", ps, aCommit)
 	}
 	if l := readLease(t, origin, bCommit); l.KeeperID != "bob" {
 		t.Errorf("origin keeper = %s", l.KeeperID)
 	}
-	if got := runGit(t, dirB, "", nil, "rev-parse", "refs/waggle/claims/ticket-12"); got != bCommit {
+	if got := runGit(t, dirB, "", nil, "rev-parse", "refs/throcken/claims/ticket-12"); got != bCommit {
 		t.Errorf("B mirror = %s; want %s", got, bCommit)
 	}
 	if err := ba.ReleaseLease(ctx, "T-012", "alice"); !errors.Is(err, ErrNotOwner) {
@@ -912,7 +912,7 @@ func TestForgedUnnormalizedClaimBlocksOverlap(t *testing.T) {
 	dir := newRepo(t, false)
 	b := newBackend(t, dir, "", newClock())
 	ctx := context.Background()
-	forgeClaim(t, dir, "refs/waggle/claims/ticket-1", `{"version": 2, "ticket_id": "T-001", "keeper_id": "mallory",`+
+	forgeClaim(t, dir, "refs/throcken/claims/ticket-1", `{"version": 2, "ticket_id": "T-001", "keeper_id": "mallory",`+
 		` "role": "builder", "gate": "full", "directories": ["foo/"],`+
 		` "claimed_at": "2026-10-17T14:00:00Z", "expires_at": "2026-10-17T16:00:00Z"}`)
 	leases, err := b.ListActiveLeases(ctx)
@@ -944,7 +944,7 @@ func TestForgedInvalidClaimsMalformed(t *testing.T) {
 		1: raw(1, LeaseVersion, "mallory", "builder", "x` "+payload),
 		2: raw(2, LeaseVersion, "a b", "builder", "ok/2"),
 		3: raw(3, LeaseVersion, "mallory", "queen", "ok/3"),
-		4: raw(4, LeaseVersion, "mallory", "builder", ".waggle"),
+		4: raw(4, LeaseVersion, "mallory", "builder", ".throcken"),
 		5: raw(5, LeaseVersion+1, "mallory", "builder", "ok/5"),
 	}
 	for n, j := range forged {
@@ -976,7 +976,7 @@ func TestForgedInvalidClaimsMalformed(t *testing.T) {
 		t.Errorf("reported %d malformed refs; want %d: %v", len(mce.Claims), len(forged), reasons)
 	}
 	if out := string(RenderWorkplan(leases, t0)); strings.Contains(out, payload) || strings.Contains(out, "a b") ||
-		strings.Contains(out, "queen") || strings.Contains(out, ".waggle") {
+		strings.Contains(out, "queen") || strings.Contains(out, ".throcken") {
 		t.Errorf("render leaks forged text:\n%s", out)
 	}
 	for n := range forged {
@@ -1054,13 +1054,13 @@ func TestInheritedGitDirIgnored(t *testing.T) {
 			t.Fatal(err)
 		}
 	})
-	if refs := claimRefs(t, dir); refs != "refs/waggle/claims/ticket-1" {
+	if refs := claimRefs(t, dir); refs != "refs/throcken/claims/ticket-1" {
 		t.Fatalf("real repo refs = %q", refs)
 	}
 	if ns := runGit(t, dir, "", nil, "for-each-ref", "refs/namespaces/"); ns != "" {
 		t.Fatalf("claim written under a namespace: %s", ns)
 	}
-	oid := runGit(t, dir, "", nil, "rev-parse", "refs/waggle/claims/ticket-1")
+	oid := runGit(t, dir, "", nil, "rev-parse", "refs/throcken/claims/ticket-1")
 	if typ := runGit(t, dir, "", nil, "cat-file", "-t", oid); typ != "commit" {
 		t.Fatalf("claim object type %q", typ)
 	}
@@ -1095,7 +1095,7 @@ func newFilesRepo(t *testing.T) string {
 func lockHooks(t *testing.T, b *GitBackend, dir string, n int, release bool) *int {
 	t.Helper()
 	gitDir := runGit(t, dir, "", nil, "rev-parse", "--absolute-git-dir")
-	lock := filepath.Join(gitDir, "refs", "waggle", "claims", fmt.Sprintf("ticket-%d.lock", n))
+	lock := filepath.Join(gitDir, "refs", "throcken", "claims", fmt.Sprintf("ticket-%d.lock", n))
 	t.Cleanup(func() { _ = os.Remove(lock) })
 	retries := new(int)
 	b.hookBeforeWrite = func() {
@@ -1130,7 +1130,7 @@ func TestLocalLockContentionRecovers(t *testing.T) {
 	if *retries != 1 {
 		t.Errorf("retry hook ran %d times; want 1", *retries)
 	}
-	if l := readLease(t, dir, "refs/waggle/claims/ticket-1"); l.KeeperID != "alice" {
+	if l := readLease(t, dir, "refs/throcken/claims/ticket-1"); l.KeeperID != "alice" {
 		t.Errorf("ref holds %+v", l)
 	}
 }
@@ -1221,7 +1221,7 @@ func TestRemoteRejectedUnchangedRecovers(t *testing.T) {
 	if *retries != 1 {
 		t.Errorf("retry hook ran %d times; want 1", *retries)
 	}
-	if l := readLease(t, origin, "refs/waggle/claims/ticket-1"); l.KeeperID != "alice" {
+	if l := readLease(t, origin, "refs/throcken/claims/ticket-1"); l.KeeperID != "alice" {
 		t.Errorf("origin holds %+v", l)
 	}
 }

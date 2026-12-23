@@ -15,8 +15,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
-	"github.com/waggle-sh/waggle/internal/layout"
+	"github.com/throcken-sh/throcken/internal/comb"
+	"github.com/throcken-sh/throcken/internal/layout"
 )
 
 // Reason codes added by the ballot store. Like the phase A codes they are
@@ -31,7 +31,7 @@ const (
 )
 
 // RefPrefix is the Quorum ref namespace (RFC-0006 6.1).
-const RefPrefix = "refs/waggle/quorum/"
+const RefPrefix = "refs/throcken/quorum/"
 
 // Tree entry names of a ballot commit (RFC-0006 6.3).
 const (
@@ -48,7 +48,7 @@ const maxCastAttempts = 5
 // baseOIDPattern is a full SHA-1 or SHA-256 object id, lowercase hex.
 var baseOIDPattern = regexp.MustCompile(`^[0-9a-f]{40}([0-9a-f]{24})?$`)
 
-var refPattern = regexp.MustCompile(`^refs/waggle/quorum/round-([1-9][0-9]{0,8})/(record|k-([0-9a-f]{64}))$`)
+var refPattern = regexp.MustCompile(`^refs/throcken/quorum/round-([1-9][0-9]{0,8})/(record|k-([0-9a-f]{64}))$`)
 
 // RecordRef is the round commit chain ref of round r.
 func RecordRef(r int) string { return fmt.Sprintf("%sround-%d/record", RefPrefix, r) }
@@ -70,9 +70,9 @@ type RefKind int
 const (
 	// RefOther is any ref under the namespace that is not canonical.
 	RefOther RefKind = iota
-	// RefRecord is refs/waggle/quorum/round-<r>/record.
+	// RefRecord is refs/throcken/quorum/round-<r>/record.
 	RefRecord
-	// RefBallot is refs/waggle/quorum/round-<r>/k-<hash>.
+	// RefBallot is refs/throcken/quorum/round-<r>/k-<hash>.
 	RefBallot
 )
 

@@ -48,7 +48,7 @@ func capabilityFinding(capab, why, branch string) Finding {
 		f.Status = StatusUnknown
 		f.Summary = "Forge capability: unknown. Could not tell whether a rule can require a check (" + why + ")."
 		f.NotEnforced = "this run could not tell whether a required check is possible here, so it cannot say which mode fits."
-		f.Fix = "run waggle doctor with a token that can read branch rules, or check the repo settings by hand."
+		f.Fix = "run throcken doctor with a token that can read branch rules, or check the repo settings by hand."
 	}
 	return f
 }
@@ -69,7 +69,7 @@ func (g *github) writeHolders(ctx context.Context) Finding {
 			return Finding{ID: "write-holders", Status: StatusUnknown,
 				Summary:     "Could not count who can write (needs push access to list collaborators).",
 				NotEnforced: "this run cannot say how many people could merge by hand.",
-				Fix:         "run waggle doctor with a token that can list collaborators."}
+				Fix:         "run throcken doctor with a token that can list collaborators."}
 		}
 		for _, c := range list {
 			if c.Permissions.Push {

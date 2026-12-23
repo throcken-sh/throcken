@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: MIT-0
-# Waggle gate configuration: the merge gate in CI reads this file, and a full install adds more keys later.
-# Edit protected_paths and approvers below; every other change is made through waggle upgrade.
+# Throcken gate configuration: the merge gate in CI reads this file, and a full install adds more keys later.
+# Edit protected_paths and approvers below; every other change is made through throcken upgrade.
 version: 1
 
-waggle:
-  pin: {{PIN}} # the Waggle build this repo runs: a release tag or a 40-hex commit. Change only through a logged upgrade.
+throcken:
+  pin: {{PIN}} # the Throcken build this repo runs: a release tag or a 40-hex commit. Change only through a logged upgrade.
 
 forge:
   provider: github

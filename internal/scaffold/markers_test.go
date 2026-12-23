@@ -8,8 +8,8 @@ import (
 )
 
 const (
-	tS = "<!-- waggle:start -->"
-	tE = "<!-- waggle:end -->"
+	tS = "<!-- throcken:start -->"
+	tE = "<!-- throcken:end -->"
 )
 
 func TestUpsertBlock(t *testing.T) {
@@ -65,7 +65,7 @@ func TestMalformedMarkers(t *testing.T) {
 
 func TestRemoveBlockRestores(t *testing.T) {
 	for _, orig := range []string{"", "x\n", "# project\n\nrules\n", "a\n\n\n"} {
-		with, err := UpsertBlock(orig, tS, tE, "@.waggle/control/WAGGLE.md\n")
+		with, err := UpsertBlock(orig, tS, tE, "@.throcken/control/THROCKEN.md\n")
 		if err != nil {
 			t.Fatal(err)
 		}

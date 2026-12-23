@@ -112,7 +112,7 @@ func TestReleaseWithReceiptLocal(t *testing.T) {
 	if err := b.AcquireLease(ctx, l); err != nil {
 		t.Fatal(err)
 	}
-	claimOID := refOID(t, dir, "refs/waggle/claims/ticket-50")
+	claimOID := refOID(t, dir, "refs/throcken/claims/ticket-50")
 	clock.Advance(time.Hour)
 	oid, err := b.ReleaseWithReceipt(ctx, "T-050", "alice", mergedRec("alice"))
 	if err != nil {
@@ -197,14 +197,14 @@ func TestReleaseWithReceiptLocalAtomic(t *testing.T) {
 			panic(err)
 		}
 	}
-	before := refOID(t, dir, "refs/waggle/claims/ticket-8")
+	before := refOID(t, dir, "refs/throcken/claims/ticket-8")
 	if _, err := a.ReleaseWithReceipt(ctx, "T-008", "alice", mergedRec("alice")); !errors.Is(err, ErrConcurrentUpdate) {
 		t.Fatalf("got %v; want ErrConcurrentUpdate", err)
 	}
 	if claimRefs(t, dir) == "" || hasRef(t, dir, ReceiptRef) {
 		t.Errorf("a lost CAS moved a ref: claims=%q receipts=%v", claimRefs(t, dir), hasRef(t, dir, ReceiptRef))
 	}
-	if refOID(t, dir, "refs/waggle/claims/ticket-8") == before {
+	if refOID(t, dir, "refs/throcken/claims/ticket-8") == before {
 		t.Error("the renewal did not land; the test raced nothing")
 	}
 }
@@ -258,12 +258,12 @@ func TestReleaseWithReceiptRemote(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	claim70 := refOID(t, origin, "refs/waggle/claims/ticket-70")
+	claim70 := refOID(t, origin, "refs/throcken/claims/ticket-70")
 	oid, err := ba.ReleaseWithReceipt(ctx, "T-070", "alice", mergedRec("alice"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if hasRef(t, origin, "refs/waggle/claims/ticket-70") || !hasRef(t, origin, "refs/waggle/claims/ticket-71") {
+	if hasRef(t, origin, "refs/throcken/claims/ticket-70") || !hasRef(t, origin, "refs/throcken/claims/ticket-71") {
 		t.Error("origin claims wrong after release")
 	}
 	if c := receiptChain(t, origin); len(c) != 1 || c[0] != oid {
@@ -272,7 +272,7 @@ func TestReleaseWithReceiptRemote(t *testing.T) {
 	if ps := parents(t, origin, oid); len(ps) != 2 || ps[1] != claim70 {
 		t.Errorf("parents = %v", ps)
 	}
-	if !hasRef(t, dirA, ReceiptRef) || hasRef(t, dirA, "refs/waggle/claims/ticket-70") {
+	if !hasRef(t, dirA, ReceiptRef) || hasRef(t, dirA, "refs/throcken/claims/ticket-70") {
 		t.Error("local mirror not updated")
 	}
 	// B has never seen the receipts: its release fetches them and chains on the head.
@@ -340,7 +340,7 @@ func TestReleaseWithReceiptRemoteClaimLost(t *testing.T) {
 	if _, err := ba.ReleaseWithReceipt(ctx, "T-090", "alice", mergedRec("alice")); !errors.Is(err, ErrConcurrentUpdate) {
 		t.Fatalf("got %v; want ErrConcurrentUpdate", err)
 	}
-	if !hasRef(t, origin, "refs/waggle/claims/ticket-90") || hasRef(t, origin, ReceiptRef) {
+	if !hasRef(t, origin, "refs/throcken/claims/ticket-90") || hasRef(t, origin, ReceiptRef) {
 		t.Error("a lost claim race moved a ref")
 	}
 }
@@ -380,7 +380,7 @@ func TestReceiptsRewound(t *testing.T) {
 	if _, err := bb.ReleaseWithReceipt(ctx, "T-102", "bob", unmergedRec("bob")); !errors.Is(err, ErrReceiptsRewound) {
 		t.Errorf("release over a rewound chain: %v", err)
 	}
-	if !hasRef(t, dirB, "refs/waggle/claims/ticket-102") {
+	if !hasRef(t, dirB, "refs/throcken/claims/ticket-102") {
 		t.Error("release over a rewound chain deleted the claim")
 	}
 }

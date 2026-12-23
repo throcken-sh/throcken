@@ -6,7 +6,7 @@ Copy-in how-to. It installs nothing and ships no converter.
 ## What the move is, and when to use it
 
 A repo keeps open work in a `TODO.md` style list, one line per task, such as
-`- [ ] T-12 · title · size · status · release · kind: fix · ...`. Waggle claims
+`- [ ] T-12 · title · size · status · release · kind: fix · ...`. Throcken claims
 work by Backlog.md task id, so open rows become Backlog.md tasks first. Use this
 once per repo, before its first claim. Only open rows move (`- [ ]`). Worked
 example: the dogfood repo (Expo), N open rows, prefix `expo`.

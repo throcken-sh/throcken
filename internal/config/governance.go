@@ -10,7 +10,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/waggle-sh/waggle/internal/claims"
+	"github.com/throcken-sh/throcken/internal/claims"
 )
 
 // GovernanceConfig is the governance: block (T-141, T-124 section 8). It is
@@ -44,17 +44,17 @@ func (g GovernanceConfig) Spec() claims.GovernanceSpec {
 }
 
 const (
-	claimsOnlyFile = "waggle.yml"
-	hiveFile       = ".waggle/control/config.yaml"
+	claimsOnlyFile = "throcken.yml"
+	hiveFile       = ".throcken/control/config.yaml"
 )
 
 var (
-	errNoConfigFile    = errors.New("config: neither waggle.yml nor .waggle/control/config.yaml exists")
-	errBothConfigFiles = errors.New("config: both waggle.yml and .waggle/control/config.yaml exist; keep one")
+	errNoConfigFile    = errors.New("config: neither throcken.yml nor .throcken/control/config.yaml exists")
+	errBothConfigFiles = errors.New("config: both throcken.yml and .throcken/control/config.yaml exist; keep one")
 )
 
-// FindFile returns the one config file under repoDir: waggle.yml for a
-// claims-only repo (layout "claims-only") or .waggle/control/config.yaml for
+// FindFile returns the one config file under repoDir: throcken.yml for a
+// claims-only repo (layout "claims-only") or .throcken/control/config.yaml for
 // a hive repo (layout "hive"). The path is repo-relative with / separators.
 // Both or neither is an error.
 func FindFile(repoDir string) (file, layout string, err error) {

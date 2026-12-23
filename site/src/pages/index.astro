@@ -30,7 +30,7 @@ const description =
           <div class="lp-hero-copy">
             <h1><span class="lp-forget">Agents forget.</span> <span class="lp-remember">Throcken remember.</span></h1>
             <p class="lp-name">
-              Throcken is our Harness for teams of coding agents. It is named after the throcken, or billy-bumblers, of Mid-World in Stephen King's Dark Tower books. <a href="/docs/why-waggle/#the-name">About the name</a>
+              Throcken is our Harness for teams of coding agents. It is named after the throcken, or billy-bumblers, of Mid-World in Stephen King's Dark Tower books. <a href="/docs/why-throcken/#the-name">About the name</a>
             </p>
             <p class="lede">
               Throcken runs a team of coding agents across many repositories. It keeps them out of each other's way, puts the plans you pay for to work, and keeps the timeline up to date as work lands.
@@ -45,7 +45,7 @@ const description =
 <pre class="lp-term lp-install" tabindex="0"><span class="p">$</span> curl -fsSL https://throcken.dev/install.sh -o install.sh
 <span class="p">$</span> less install.sh
 <span class="p">$</span> sh install.sh</pre>
-            <p class="lp-note">macOS and Linux. The command is called <code>waggle</code>.</p>
+            <p class="lp-note">macOS and Linux. The command is called <code>throcken</code>.</p>
           </div>
         </div>
         <RoseScene />
@@ -56,7 +56,7 @@ const description =
           <div class="lp-part-head">
             <h2 id="many">Every repository in one view</h2>
             <p>
-              Agents work in several repositories at once, and you are the one keeping track. List your checkouts in one file and <code>waggle hives status</code> shows who holds what in each. It only reads, and it reads your local copies, so fetch first.
+              Agents work in several repositories at once, and you are the one keeping track. List your checkouts in one file and <code>throcken hives status</code> shows who holds what in each. It only reads, and it reads your local copies, so fetch first.
             </p>
             <p>
               Claims and the merge check belong to each repository, because that is where agents collide.
@@ -65,7 +65,7 @@ const description =
           </div>
           <div>
             <p class="lp-cap">Real output for two example repositories, trimmed: the empty open, blocked and waiting lines are left out.</p>
-<pre class="lp-term" tabindex="0"><span class="p">$</span> waggle hives status --registry hives.json
+<pre class="lp-term" tabindex="0"><span class="p">$</span> throcken hives status --registry hives.json
 Hives: 2 registered, 2 read.
 
 shop-web  (view)
@@ -138,7 +138,7 @@ Plan D: skipped. It is using its
           </div>
           <div>
             <p class="lp-cap">Real output, from an empty folder. The task may change <code>payments</code> and <code>tests</code>. The third commit edits <code>infra</code>.</p>
-<pre class="lp-term" tabindex="0"><span class="p">$</span> waggle claim T-001 --dirs payments,tests --gate light --owner you --branch t-001
+<pre class="lp-term" tabindex="0"><span class="p">$</span> throcken claim T-001 --dirs payments,tests --gate light --owner you --branch t-001
 claimed T-001 for you until 2026-12-23T05:55:15Z: payments, tests (gate light, claim 87d2de897b7a)
 
 <span class="p">$</span> git log --oneline -4
@@ -147,7 +147,7 @@ d153ce5 T-001: log the amount
 689bc24 T-001: test the rounding
 73846ce T-001: round tax to the cent
 
-<span class="p">$</span> waggle gate verify --base main --head HEAD --branch t-001
+<span class="p">$</span> throcken gate verify --base main --head HEAD --branch t-001
 <span class="bad">leases: FAIL: infra/db.tf: T-001: path is outside the claim directories</span>
 tiers: ok
 decisions: unchanged
@@ -163,18 +163,18 @@ decisions: unchanged
               You tell an agent not to force push. The next session starts fresh and does it again. Write the correction down as a rule, and a check can enforce it where the agent works.
             </p>
             <p>
-              <code>waggle hook</code> stops a command that breaks a rule before it runs. <code>waggle launch lint</code> checks a task brief for the clauses your rules require, so a brief that leaves one out can be stopped before an agent starts.
+              <code>throcken hook</code> stops a command that breaks a rule before it runs. <code>throcken launch lint</code> checks a task brief for the clauses your rules require, so a brief that leaves one out can be stopped before an agent starts.
             </p>
             <p><a class="lp-more" href="/docs/using-the-harness/">Set up your first rule</a></p>
           </div>
           <div>
             <p class="lp-cap">Two rules: no force push, and sign off every commit. The hook prints JSON; its decision is shortened here. The lint output is exact.</p>
-<pre class="lp-term" tabindex="0"><span class="p">$</span> waggle hook pretooluse
+<pre class="lp-term" tabindex="0"><span class="p">$</span> throcken hook pretooluse
 command:  git push --force origin main
 decision: <span class="bad">deny</span>
 reason:   <span class="bad">[no-force-push] Never force push. Add a commit on top.</span>
 
-<span class="p">$</span> waggle launch lint --kind build --brief bad.md
+<span class="p">$</span> throcken launch lint --kind build --brief bad.md
 <span class="bad">clause-missing: sign-off (rule sign-off)</span>
 <span class="p">exit status 1</span></pre>
           </div>
@@ -186,11 +186,11 @@ reason:   <span class="bad">[no-force-push] Never force push. Add a commit on to
             Every command here was run on the published release, in two throwaway repositories. One change passes and one is blocked.
           </p>
           <ol class="lp-roles">
-            <li><h3>Add the gate to each repository</h3><p>In each, run <code>waggle init --gate-only --mode guard</code>, commit what it wrote and push. Then require the check <code>verify-leases-and-tiers</code> and pull requests on <code>main</code> in the repository's settings.</p></li>
-            <li><h3>Claim a task in each</h3><p><code>waggle claim T-001 --dirs src,tests --gate light --owner you --branch t-001</code>. Use <code>T-001</code>, not <code>T-1</code>.</p></li>
+            <li><h3>Add the gate to each repository</h3><p>In each, run <code>throcken init --gate-only --mode guard</code>, commit what it wrote and push. Then require the check <code>verify-leases-and-tiers</code> and pull requests on <code>main</code> in the repository's settings.</p></li>
+            <li><h3>Claim a task in each</h3><p><code>throcken claim T-001 --dirs src,tests --gate light --owner you --branch t-001</code>. Use <code>T-001</code>, not <code>T-1</code>.</p></li>
             <li><h3>Let an agent work on that branch</h3><p>Every commit subject starts with the task id, such as <code>T-001: add the sign-in form</code>.</p></li>
-            <li><h3>Check before you open the pull request</h3><p>Run <code>waggle gate verify --base main --head HEAD --branch t-001</code>. In the first repository it prints <code>leases: ok</code> and exits 0. In the second, a commit touched <code>infra</code> and it prints <code>leases: FAIL: infra/main.tf: T-001: path is outside the claim directories</code> and exits 1.</p></li>
-            <li><h3>See both at once</h3><p>List both checkouts in a registry file and run <code>waggle hives status --registry hives.json</code>.</p></li>
+            <li><h3>Check before you open the pull request</h3><p>Run <code>throcken gate verify --base main --head HEAD --branch t-001</code>. In the first repository it prints <code>leases: ok</code> and exits 0. In the second, a commit touched <code>infra</code> and it prints <code>leases: FAIL: infra/main.tf: T-001: path is outside the claim directories</code> and exits 1.</p></li>
+            <li><h3>See both at once</h3><p>List both checkouts in a registry file and run <code>throcken hives status --registry hives.json</code>.</p></li>
           </ol>
           <p><a class="lp-more" href="/docs/recipes/">Recipes for Claude Code agent teams and the Copilot cloud agent</a></p>
         </section>
@@ -205,7 +205,7 @@ reason:   <span class="bad">[no-force-push] Never force push. Add a commit on to
           <ul class="lp-plain">
             <li>It is not a sandbox. An agent can still run anything your machine lets it run.</li>
             <li>The gate binds only on pull requests that must pass the check. An admin bypass merges without it, and a workflow with the right permissions can forge the check.</li>
-            <li>It supports GitHub only. <code>waggle dispatch</code> runs Claude Code only.</li>
+            <li>It supports GitHub only. <code>throcken dispatch</code> runs Claude Code only.</li>
           </ul>
         </div>
       </section>
@@ -214,7 +214,7 @@ reason:   <span class="bad">[no-force-push] Never force push. Add a commit on to
     <footer class="lp-wrap lp-foot">
       <nav aria-label="Footer">
         <a href="/docs/roadmap/">Roadmap</a>
-        <a href="/docs/why-waggle/">Why Throcken</a>
+        <a href="/docs/why-throcken/">Why Throcken</a>
         <a href="/docs/glossary/">Glossary</a>
         <a href="/docs/recipes/">Recipes</a>
         <a href="https://github.com/throcken-sh/throcken">GitHub</a>

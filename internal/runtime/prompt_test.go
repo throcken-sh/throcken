@@ -18,11 +18,11 @@ func lines(n int, prefix string) []byte {
 }
 
 func TestAssemblePromptStablePrefix(t *testing.T) {
-	role, waggle := []byte("# Role: builder\nDo the task.\n"), []byte("# WAGGLE.md\nBoundaries.") // no final newline
-	a := PromptParts{RolePrompt: role, WaggleMD: waggle, Brief: []byte("# T-101\nbuild it\n"),
+	role, throcken := []byte("# Role: builder\nDo the task.\n"), []byte("# THROCKEN.md\nBoundaries.") // no final newline
+	a := PromptParts{RolePrompt: role, ThrockenMD: throcken, Brief: []byte("# T-101\nbuild it\n"),
 		TaskLines: []string{"Task: T-101", "Lease: internal/a/"}, ReadOnly: []ReadOnlyFile{{Path: "docs/x.md", Content: []byte("x\n")}}}
-	b := PromptParts{RolePrompt: role, WaggleMD: waggle, Brief: []byte("# T-202\nfix it\n"),
-		TaskLines: []string{"Task: T-202", "Lease: internal/b/", "Handoff: .waggle/control/handoffs/T-202-builder-1.md"},
+	b := PromptParts{RolePrompt: role, ThrockenMD: throcken, Brief: []byte("# T-202\nfix it\n"),
+		TaskLines: []string{"Task: T-202", "Lease: internal/b/", "Handoff: .throcken/control/handoffs/T-202-builder-1.md"},
 		Handoff:   RenderHandoff(Handoff{Task: "T-202", Role: "builder", Seq: 1, Done: []string{"half"}})}
 	balanced := ContextSettings{}
 	stableA, varA := AssemblePrompt(a, balanced)
@@ -30,7 +30,7 @@ func TestAssemblePromptStablePrefix(t *testing.T) {
 	if !bytes.Equal(stableA, stableB) {
 		t.Errorf("stable differs across tasks:\n%s\n---\n%s", stableA, stableB)
 	}
-	if want := "# Role: builder\nDo the task.\n\n# WAGGLE.md\nBoundaries.\n\n"; string(stableA) != want {
+	if want := "# Role: builder\nDo the task.\n\n# THROCKEN.md\nBoundaries.\n\n"; string(stableA) != want {
 		t.Errorf("stable = %q; want %q", stableA, want)
 	}
 	for _, id := range []string{"T-101", "T-202", "handoffs"} {

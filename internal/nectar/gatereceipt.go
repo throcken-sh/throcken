@@ -14,11 +14,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
-	"github.com/waggle-sh/waggle/internal/config"
-	"github.com/waggle-sh/waggle/internal/dispatch"
-	"github.com/waggle-sh/waggle/internal/forge"
-	"github.com/waggle-sh/waggle/internal/layout"
+	"github.com/throcken-sh/throcken/internal/comb"
+	"github.com/throcken-sh/throcken/internal/config"
+	"github.com/throcken-sh/throcken/internal/dispatch"
+	"github.com/throcken-sh/throcken/internal/forge"
+	"github.com/throcken-sh/throcken/internal/layout"
 )
 
 // ErrNoForge is a CommitLookup answer for "nothing to ask" (provider none, no
@@ -49,7 +49,7 @@ const (
 	gateMaxCommits = 5000        // first-parent commits read from one push
 )
 
-// GateReceiptRequest is one `waggle nectar gate-receipt` run.
+// GateReceiptRequest is one `throcken nectar gate-receipt` run.
 type GateReceiptRequest struct {
 	RepoDir, GitBin string
 	Before, After   string       // the push event's before and after SHAs

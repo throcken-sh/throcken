@@ -16,7 +16,7 @@ import (
 // library, internal/claims and internal/claims/store only; no network; os/exec
 // in git.go alone.
 func TestImportAllowList(t *testing.T) {
-	const mod = "github.com/waggle-sh/waggle/"
+	const mod = "github.com/throcken-sh/throcken/"
 	files, err := filepath.Glob("*.go")
 	if err != nil || len(files) == 0 {
 		t.Fatal("no files")

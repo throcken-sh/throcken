@@ -110,7 +110,7 @@ func TestK5ParseTyped(t *testing.T) {
 }
 
 func TestK6Refs(t *testing.T) {
-	if r, err := RefName("bl-back-260"); err != nil || r != "refs/waggle/claims/bl-back-260" {
+	if r, err := RefName("bl-back-260"); err != nil || r != "refs/throcken/claims/bl-back-260" {
 		t.Errorf("RefName = %q, %v", r, err)
 	}
 	if _, err := RefName("ticket-124"); err == nil {
@@ -119,13 +119,13 @@ func TestK6Refs(t *testing.T) {
 	if _, err := RefName("BL-A"); !errors.Is(err, ErrInvalidKey) {
 		t.Error("RefName accepted an invalid key")
 	}
-	for _, ref := range []string{"refs/waggle/claims/bl-a/b", "refs/waggle/claims/ticket-124",
-		"refs/waggle/claims/BL-A", "refs/heads/gh-9", "refs/waggle/claims/"} {
+	for _, ref := range []string{"refs/throcken/claims/bl-a/b", "refs/throcken/claims/ticket-124",
+		"refs/throcken/claims/BL-A", "refs/heads/gh-9", "refs/throcken/claims/"} {
 		if k, ok := KeyFromRef(ref); ok {
 			t.Errorf("KeyFromRef(%q) = %q, true", ref, k)
 		}
 	}
-	if k, ok := KeyFromRef("refs/waggle/claims/gh-9"); !ok || k != "gh-9" {
+	if k, ok := KeyFromRef("refs/throcken/claims/gh-9"); !ok || k != "gh-9" {
 		t.Errorf("KeyFromRef gh-9 = %q, %v", k, ok)
 	}
 	if !IsHiveKey("ticket-"+strconv.Itoa(124)) || IsHiveKey("ticket-0124") || IsHiveKey("ticket-1234567") {
@@ -156,7 +156,7 @@ func TestI1ImportAllowList(t *testing.T) {
 			p, _ := strconv.Unquote(im.Path.Value)
 			first, _, _ := strings.Cut(p, "/")
 			std := !strings.Contains(first, ".")
-			if banned[p] || (!std && p != "github.com/waggle-sh/waggle/internal/comb") {
+			if banned[p] || (!std && p != "github.com/throcken-sh/throcken/internal/comb") {
 				t.Errorf("%s imports %s", f, p)
 			}
 		}

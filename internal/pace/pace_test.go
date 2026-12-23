@@ -259,7 +259,7 @@ func checkText(t *testing.T, text string) {
 	if strings.ContainsAny(text, string([]rune{0x2013, 0x2014})) {
 		t.Errorf("dash in %q", text)
 	}
-	for _, w := range []string{"Keeper", "queen", "Cells", "waggled"} {
+	for _, w := range []string{"Keeper", "queen", "Cells", "throckend"} {
 		if strings.Contains(text, w) {
 			t.Errorf("%q holds %q", text, w)
 		}

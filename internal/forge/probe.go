@@ -36,7 +36,7 @@ func probeGitRun(ctx context.Context, dir string, args ...string) ([]byte, error
 }
 
 // ProbeClaimRefs checks that this clone can push claim refs to remote. With
-// write true it pushes two temporary refs under refs/waggle/probe/ in one
+// write true it pushes two temporary refs under refs/throcken/probe/ in one
 // atomic push and deletes them again; notice (if not nil) gets one line
 // before the first push. It never fetches, never forces and never retries,
 // and no git or remote text reaches the finding.
@@ -44,7 +44,7 @@ func ProbeClaimRefs(ctx context.Context, dir, remote string, write bool, notice 
 	f := Finding{ID: "claim-refs", Required: true}
 	unknown := func(summary, fix string) Finding {
 		f.Status, f.Summary, f.Fix = StatusUnknown, summary, fix
-		f.NotEnforced = "push access to refs/waggle/* was not tested, so claims may not reach the remote."
+		f.NotEnforced = "push access to refs/throcken/* was not tested, so claims may not reach the remote."
 		return f
 	}
 	if !remotePattern.MatchString(remote) {
@@ -58,22 +58,22 @@ func ProbeClaimRefs(ctx context.Context, dir, remote string, write bool, notice 
 		}
 	}
 	if err != nil || tip == "" {
-		return unknown("Cannot read "+remote+".", "check the remote URL and your git credentials, then run waggle doctor again.")
+		return unknown("Cannot read "+remote+".", "check the remote URL and your git credentials, then run throcken doctor again.")
 	}
 	if !write {
-		f.Status, f.Summary = StatusSkipped, "Not tested; run waggle doctor without --no-write."
+		f.Status, f.Summary = StatusSkipped, "Not tested; run throcken doctor without --no-write."
 		return f
 	}
 	if _, err := probeGit(ctx, dir, "cat-file", "-e", tip+"^{commit}"); err != nil {
 		return unknown("The tip of "+remote+" is not in this clone, so a test push cannot run.",
-			"run git fetch "+remote+", then waggle doctor.")
+			"run git fetch "+remote+", then throcken doctor.")
 	}
 	a, b, err := probeRefs()
 	if err != nil {
-		return unknown("Could not pick names for the test refs.", "run waggle doctor again.")
+		return unknown("Could not pick names for the test refs.", "run throcken doctor again.")
 	}
 	if notice != nil {
-		fmt.Fprintf(notice, "Testing pushes to %s with two temporary refs under refs/waggle/probe/ (deleted afterwards).\n", remote)
+		fmt.Fprintf(notice, "Testing pushes to %s with two temporary refs under refs/throcken/probe/ (deleted afterwards).\n", remote)
 	}
 	missing := func(summary, fix string) Finding {
 		f.Status, f.Summary, f.Fix = StatusMissing, summary, fix
@@ -86,8 +86,8 @@ func ProbeClaimRefs(ctx context.Context, dir, remote string, write bool, notice 
 			return missing("This remote does not support atomic pushes, which claims need.",
 				"use a git server that supports push --atomic, such as GitHub.")
 		}
-		return missing("This remote does not accept pushes to refs/waggle/*.",
-			"allow your user to create refs under refs/waggle/ on "+remote+".")
+		return missing("This remote does not accept pushes to refs/throcken/*.",
+			"allow your user to create refs under refs/throcken/ on "+remote+".")
 	}
 	dout, err := probeGit(ctx, dir, "push", "--atomic", "--porcelain", remote, ":"+a, ":"+b)
 	if err != nil || rejected(dout) {
@@ -95,7 +95,7 @@ func ProbeClaimRefs(ctx context.Context, dir, remote string, write bool, notice 
 		return missing("The test refs "+a+" and "+b+" were created on "+remote+" but could not be deleted.",
 			"delete them with: "+cmd+" (claims are released by deleting refs, so delete access is needed).")
 	}
-	f.Status, f.Summary = StatusOK, "Pushes to refs/waggle/* on "+remote+" work."
+	f.Status, f.Summary = StatusOK, "Pushes to refs/throcken/* on "+remote+" work."
 	return f
 }
 
@@ -108,6 +108,6 @@ func probeRefs() (a, b string, err error) {
 	if _, err := rand.Read(r[:]); err != nil {
 		return "", "", err
 	}
-	base := "refs/waggle/probe/" + hex.EncodeToString(r[:])
+	base := "refs/throcken/probe/" + hex.EncodeToString(r[:])
 	return base + "-a", base + "-b", nil
 }

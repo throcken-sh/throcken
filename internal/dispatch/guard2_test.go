@@ -65,7 +65,7 @@ func TestReuseRefusesInWorktreeGitFileRewrite(t *testing.T) {
 		sh(t, filepath.Dir(scratch), "init", "-q", "-b", "t-023", filepath.Base(scratch))
 		plant(t, scratch, canary)
 		_ = os.WriteFile(filepath.Join(scratch, ".git/info/exclude"), []byte(".evil\n"), 0o644)
-		for _, n := range []string{".waggle", "internal", ".gitignore", ".git"} {
+		for _, n := range []string{".throcken", "internal", ".gitignore", ".git"} {
 			_ = os.RemoveAll(filepath.Join(wt, n))
 		}
 		if err := os.Rename(filepath.Join(scratch, ".git"), filepath.Join(wt, ".evil")); err != nil {
@@ -96,7 +96,7 @@ func TestReuseAcceptsHonestWorktree(t *testing.T) {
 func TestNewRunDirRefusesSymlinkedRuns(t *testing.T) {
 	dir, _ := newRepo(t)
 	elsewhere := t.TempDir()
-	wt := filepath.Join(dir, ".waggle/worktrees")
+	wt := filepath.Join(dir, ".throcken/worktrees")
 	if err := os.MkdirAll(wt, 0o700); err != nil {
 		t.Fatal(err)
 	}

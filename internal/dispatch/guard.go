@@ -15,9 +15,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/waggle-sh/waggle/internal/comb"
-	"github.com/waggle-sh/waggle/internal/layout"
-	"github.com/waggle-sh/waggle/internal/runtime"
+	"github.com/throcken-sh/throcken/internal/comb"
+	"github.com/throcken-sh/throcken/internal/layout"
+	"github.com/throcken-sh/throcken/internal/runtime"
 )
 
 var verdictLine = regexp.MustCompile(`(?m)^Verdict: (pass|must-fix)$`)
@@ -34,10 +34,10 @@ func parseVerdict(final []byte) string {
 	return string(m[len(m)-1][1])
 }
 
-const markerPrefix = "<!-- waggle-review"
+const markerPrefix = "<!-- throcken-review"
 
 var (
-	markerLine = regexp.MustCompile(`^<!-- waggle-review v1 verdict=(pass|must-fix) head=(?:[0-9a-f]{40}|[0-9a-f]{64}) -->$`)
+	markerLine = regexp.MustCompile(`^<!-- throcken-review v1 verdict=(pass|must-fix) head=(?:[0-9a-f]{40}|[0-9a-f]{64}) -->$`)
 	hexHead    = regexp.MustCompile(`^(?:[0-9a-f]{40}|[0-9a-f]{64})$`)
 )
 

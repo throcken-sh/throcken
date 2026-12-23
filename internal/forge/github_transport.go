@@ -47,7 +47,7 @@ func (e *apiError) Error() string { return fmt.Sprintf("GitHub answered %d: %s",
 
 // pickTransport decides auth once (D-061): gh when it is on PATH and logged
 // in to github.com, else GITHUB_TOKEN, else ErrNoForgeAuth. The label names
-// the choice for the report. Waggle never reads gh's config or keyring; it
+// the choice for the report. Throcken never reads gh's config or keyring; it
 // only asks gh itself.
 func pickTransport(getenv func(string) string, lookPath func(string) (string, error), apiBase string) (doer, string, error) {
 	if bin, err := lookPath("gh"); err == nil {
@@ -72,7 +72,7 @@ func ghEnv() []string {
 }
 
 // ghTransport runs `gh api` with separate argv and the JSON body on stdin.
-// gh holds the credential; Waggle never sees it.
+// gh holds the credential; Throcken never sees it.
 type ghTransport struct{ bin string }
 
 func (g *ghTransport) do(ctx context.Context, method, path string, in, out any) (int, error) {

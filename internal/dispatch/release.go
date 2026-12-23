@@ -13,18 +13,18 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/waggle-sh/waggle/internal/comb"
-	"github.com/waggle-sh/waggle/internal/config"
-	"github.com/waggle-sh/waggle/internal/forge"
-	"github.com/waggle-sh/waggle/internal/layout"
+	"github.com/throcken-sh/throcken/internal/comb"
+	"github.com/throcken-sh/throcken/internal/config"
+	"github.com/throcken-sh/throcken/internal/forge"
+	"github.com/throcken-sh/throcken/internal/layout"
 )
 
 // ReleaseRequest asks to give back one ticket's claim.
 type ReleaseRequest struct {
 	RepoDir, GitBin, Ticket string
-	Branch                  string       // default t-<nnn>, else waggle/T-<nnn> (see ReleaseTask)
+	Branch                  string       // default t-<nnn>, else throcken/T-<nnn> (see ReleaseTask)
 	Unmerged                bool         // release without the merged check: the ticket makes no PR
-	Owner                   string       // default keeper_id from .waggle/local.yaml
+	Owner                   string       // default keeper_id from .throcken/local.yaml
 	Backend                 ClaimBackend // nil: built from config
 	CoKeepers               []string     // credited with the owner in the receipt (T-051): at most 4, not the owner
 	Forge                   PRLookup     // read once for the receipt's PR fields; nil: built from config
@@ -76,13 +76,13 @@ func ReleaseLine(res ReleaseTaskResult) string {
 
 // ReleaseTask deletes the owner's own claim for a ticket whose branch has merged
 // into main (or, with Unmerged, whose branch never will). When
-// .waggle/worktrees/ exists it runs under dispatch.lock and refuses while a
+// .throcken/worktrees/ exists it runs under dispatch.lock and refuses while a
 // worktree, lock, tainted marker or takeover guard of the ticket exists; when it
 // is absent no dispatch run can be there, so it takes no lock and creates
 // nothing. The delete goes through ReleaseLease, so the owner check and the
 // remote compare-and-swap stay the Comb's. A claim that is not there is not an
 // error. A backend that can record one (the Comb) also appends a receipt to
-// refs/waggle/receipts/main in the same transaction (RFC-0005 6.2): merged_sha
+// refs/throcken/receipts/main in the same transaction (RFC-0005 6.2): merged_sha
 // is found by the forge, then by the task binding on main, then by the merged
 // tip, else the receipt is unmerged; a forge failure marks the receipt
 // incomplete with one warning and never fails the release. Unmerged skips the
@@ -142,7 +142,7 @@ func ReleaseTask(ctx context.Context, r ReleaseRequest) (res ReleaseTaskResult, 
 				return res, err
 			}
 			if entry != "" || slices.ContainsFunc([]string{wt, wt + ".lock", wt + ".tainted", wt + ".lock.takeover"}, func(p string) bool { _, e := os.Lstat(p); return e == nil }) {
-				return res, failf(ExitClaim, "%w", taggedError{fmt.Sprintf("%s-%s is still there; run waggle dispatch clean %s first", id, role, id), errTaskBusy})
+				return res, failf(ExitClaim, "%w", taggedError{fmt.Sprintf("%s-%s is still there; run throcken dispatch clean %s first", id, role, id), errTaskBusy})
 			}
 		}
 	}
@@ -170,7 +170,7 @@ func ReleaseTask(ctx context.Context, r ReleaseRequest) (res ReleaseTaskResult, 
 	if !r.Unmerged {
 		branches := []string{r.Branch}
 		if r.Branch == "" {
-			branches = []string{"t-" + strings.TrimPrefix(id, "T-"), "waggle/" + id}
+			branches = []string{"t-" + strings.TrimPrefix(id, "T-"), "throcken/" + id}
 		}
 		if main, err = ResolveBase(ctx, g, g.Remote, ""); err != nil {
 			return res, err
@@ -246,14 +246,14 @@ func checkCoKeepers(co []string, owner string) error {
 }
 
 // checkReleaseBranch accepts the branch forms of checkBranch plus
-// waggle/T-<nnn>[-suffix], each for this ticket's number only.
+// throcken/T-<nnn>[-suffix], each for this ticket's number only.
 func checkReleaseBranch(branch, ticket string) error {
-	rest, ok := strings.CutPrefix(branch, "waggle/T-")
+	rest, ok := strings.CutPrefix(branch, "throcken/T-")
 	if !ok {
 		return checkBranch(branch, ticket)
 	}
 	if checkBranch("t-"+rest, ticket) != nil || len(branch) > 100 {
-		return fmt.Errorf("branch %q must be waggle/%s with an optional suffix of [A-Za-z0-9._-], at most 100 characters", branch, ticket)
+		return fmt.Errorf("branch %q must be throcken/%s with an optional suffix of [A-Za-z0-9._-], at most 100 characters", branch, ticket)
 	}
 	return nil
 }
