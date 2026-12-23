@@ -1,14 +1,14 @@
 {
   "version": 1,
   "source": "release",
-  "ticket_id": "T-217",
+  "ticket_id": "T-216",
   "keeper_id": "paulternate",
   "co_keepers": [],
   "role": "builder",
-  "gate": "full",
-  "claimed_at": "2026-12-23T15:23:42Z",
+  "gate": "light",
+  "claimed_at": "2026-12-23T15:23:46Z",
   "branches": [
-    "t-217-quorum-tests",
+    "t-216-readme",
     "combine-open-prs"
   ],
   "base_sha": null,
