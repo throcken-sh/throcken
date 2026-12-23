@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # The Harness: rules, hook, launch lint and new-repo checks
 
-**These commands are on main. They are not in v0.1.10**, the current release. A release binary answers `unknown subcommand` to `waggle rules`, `waggle hook`, `waggle launch` and `waggle newrepo`. Until a release carries them, build from source (Go 1.23 or later):
+**These commands ship in v0.1.11 and later.** An older release binary, such as v0.1.10, answers `unknown subcommand` to `waggle rules`, `waggle hook`, `waggle launch` and `waggle newrepo`. Install the latest release with the script in the [README quick start](https://github.com/throcken-sh/throcken#quick-start), or build from source (Go 1.23 or later):
 
 ```text
 git clone https://github.com/throcken-sh/throcken.git
@@ -9,7 +9,7 @@ cd throcken
 go build -o waggle ./cmd/waggle
 ```
 
-Put the `waggle` binary on your `PATH`. Everything below was run with a binary built this way, in an empty repository, in the order shown.
+Put the `waggle` binary on your `PATH`. Everything below was run with a binary built the way releases are built, in an empty repository, in the order shown.
 
 ## What the Harness is
 
@@ -21,16 +21,16 @@ Each capability has one label. **In the package** means you can install it today
 | --- | --- |
 | `waggle dispatch` runs a worker in its own worktree with a claim | In the package |
 | `waggle pace` sets serial, steady or max agent pace for each tool | In the package |
-| `waggle rules`: a rules registry for your own repo, with a validator | On main |
-| `waggle launch lint`: the launch check | On main |
-| `waggle hook`: blocks a tool call that breaks a rule and logs bypasses | On main |
-| `waggle newrepo check`: test gate, config drift, mobile history and keyboard Done | On main |
+| `waggle rules`: a rules registry for your own repo, with a validator | In the package |
+| `waggle launch lint`: the launch check | In the package |
+| `waggle hook`: blocks a tool call that breaks a rule and logs bypasses | In the package |
+| `waggle newrepo check`: test gate, config drift, mobile history and keyboard Done | In the package |
 | Our private registry, launch check and hook, wired to the router | In our setup |
 | Subscription registry and router that picks a model per job kind | In our setup |
 | Pacing against each plan's window, failover and cooldown across providers | In our setup |
 | `waggle route` and a subscription registry in the package | Planned |
 
-This page covers the four commands labeled On main. They are the generic part of our own setup: the rules, the launch check, the hook and the new-repo checks. The router, pacing and failover are not in the package and not in this guide. The design note is `docs/rfc-notes/harness-package.md`.
+This page covers the four commands added in v0.1.11. They are the generic part of our own setup: the rules, the launch check, the hook and the new-repo checks. The router, pacing and failover are not in the package and not in this guide. The design note is `docs/rfc-notes/harness-package.md`.
 
 All four commands run locally, read files in your repository, and send nothing over the network.
 
@@ -283,6 +283,15 @@ waggle newrepo check || echo "exit $?"
 ```
 
 The demo has no gate entry (a `scripts/gate/run.*` file or an npm `gate` script) for the check to find, so `gate` prints `FAIL` and the command exits 1. The other three print `NA` because the demo has no auth dependency, no web UI and no text input. With `enforce: false` the command prints findings as advice and exits 0.
+
+Add a gate entry and run it again:
+
+```sh
+mkdir -p scripts/gate && printf '#!/bin/sh\nexit 0\n' > scripts/gate/run.sh
+waggle newrepo check || echo "exit $?"
+```
+
+`gate` now prints `UNKNOWN`: it found the entry, and the demo has no deploy job for the gate to protect, so there is nothing to confirm. The command exits 0. Run it with `--release` and an `UNKNOWN` fails too.
 
 ### Desktop apps and source folders
 

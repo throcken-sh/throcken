@@ -43,8 +43,8 @@ In a [priority vote](/docs/quorum/), each voter's weight is the square root of t
 | Project owner veto | `waggle quorum veto`: a veto over Quorum results, held by the project owner | In the package |
 | `waggle pace` | Agent pace profiles (serial, steady, max) rendered for each agent tool; not subscription pacing | In the package |
 | The [Harness](/docs/harness/) router and pacing | Picks a model per job from a subscription registry and paces usage to each reset | In our setup |
-| The [rules](/docs/rules/) registry, launch check and hook | A repeated mistake becomes an enforced rule: `waggle rules`, `waggle launch lint` and `waggle hook` | On main |
-| New-repo checks | Test gate, config drift, mobile history and keyboard Done checks for a new repo | On main |
+| The [rules](/docs/rules/) registry, launch check and hook | A repeated mistake becomes an enforced rule: `waggle rules`, `waggle launch lint` and `waggle hook` | In the package |
+| New-repo checks | Test gate, config drift, mobile history and keyboard Done checks for a new repo | In the package |
 | Contributors without push access claiming for themselves | Today a maintainer writes the claim for a fork | Coming soon |
 | Coordinators opening issues from contributor conversations | Today a coordinator can do this with the GitHub tools it already has; Throcken does not do it itself | Roadmap |
 
