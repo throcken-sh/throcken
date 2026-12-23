@@ -29,7 +29,7 @@ Claims are cooperative. A claim stops honest agents and people from colliding. I
 | The Level 0 convention (`gh` only, above) | Ships today |
 | The gate: a required GitHub check that fails a PR whose commits change paths outside the claim of the task they name | Ships today; see the [quick start](#quick-start) |
 | `waggle claim` and `waggle release` for task ids such as `T-001` | Ships today; see [Writing a claim](#writing-a-claim) |
-| Backlog.md and GitHub issue claims, including `scope`, `renew`, `release`, `claims`, `next` and `sweep` | Shipped in v0.1.9 or earlier. [Try a local example](examples/claims/README.md). |
+| Backlog.md and GitHub issue claims, including `scope`, `renew`, `release`, `claims`, `next` and `sweep` | Available in the published CLI. [Try a local example](examples/claims/README.md). |
 | `waggle init --claims` and GitHub repository inference from the remote for `next` | Shipped in v0.1.10. |
 
 The gate is a required check named `verify-leases-and-tiers`. It works with any agent that pushes a branch and opens a PR. Each person runs their own agents on their own plan, so nobody shares agent credentials.
@@ -59,7 +59,7 @@ sh install.sh
 waggle version
 ```
 
-The script downloads the latest release archive for your OS and CPU, checks it against the release's `SHA256SUMS`, and installs `waggle` to `~/.local/bin` (or `/usr/local/bin` when that is not writable). Set `WAGGLE_VERSION=0.1.9` to pin a release or `WAGGLE_INSTALL_DIR` to choose the directory. With Go installed, `go install github.com/waggle-sh/waggle/cmd/waggle@latest` works too; that build prints a `-dev` version, since only release builds stamp it. On Windows, download the `.zip` from the [releases page](https://github.com/throcken-sh/throcken/releases).
+The script downloads the latest release archive for your OS and CPU, checks it against the release's `SHA256SUMS`, and installs `waggle` to `~/.local/bin` (or `/usr/local/bin` when that is not writable). Set `WAGGLE_VERSION` to a release number to pin it or `WAGGLE_INSTALL_DIR` to choose the directory. With Go installed, `go install github.com/waggle-sh/waggle/cmd/waggle@latest` works too; that build prints a `-dev` version, since only release builds stamp it. On Windows, download the `.zip` from the [releases page](https://github.com/throcken-sh/throcken/releases).
 
 Then gate your own GitHub repo:
 
@@ -76,7 +76,7 @@ Now a PR from branch `t-001` whose commits start with `T-001: ` passes while the
 
 ## Status
 
-"Built" means included in v0.1.9. Roadmap items are plans without promised dates.
+"Built" means available in the published CLI. Roadmap items are plans without promised dates.
 
 | Piece | Status |
 | --- | --- |
@@ -152,4 +152,4 @@ These are the usage lines `waggle claim -h`, `waggle release -h` and `waggle for
 How to run the gate under the agent you already use, in [docs/recipes](docs/recipes/README.md): [Claude Code agent teams](docs/recipes/claude-code-agent-teams.md), [GitHub Copilot cloud agent](docs/recipes/copilot-cloud-agent.md), and [gate-run receipts after a merge](docs/recipes/gate-run-receipts.md).
 
 ## License
-The Throcken CLI (`waggle`) is licensed under the Apache License 2.0 (`LICENSE`, `NOTICE`). The templates `waggle init` writes into your repository (everything from `internal/scaffold/templates/`: your `.waggle/` files and `.github/workflows/waggle-gate.yml`) are licensed under MIT-0 (`LICENSES/MIT-0.txt`): use, change and relicense them with no attribution. Copyright 2026 Level 19 Enterprises, LLC. Contributions are accepted under the Developer Certificate of Origin (see `CONTRIBUTING.md`).
+The Throcken CLI (`waggle`) is licensed under the Apache License 2.0 (`LICENSE`, `NOTICE`). The templates `waggle init` writes into your repository (everything from `internal/scaffold/templates/`: your `.waggle/` files and `.github/workflows/waggle-gate.yml`) are licensed under MIT-0 (`LICENSES/MIT-0.txt`): use, change and relicense them with no attribution. Copyright 2026 Level 19 Ventures, LLC. Contributions are accepted under the Developer Certificate of Origin (see `CONTRIBUTING.md`).
