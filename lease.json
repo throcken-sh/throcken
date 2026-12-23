@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "ticket_id": "T-206",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "full",
+  "directories": [
+    "docs/release-notes",
+    "internal/newrepo"
+  ],
+  "claimed_at": "2026-12-23T00:49:59Z",
+  "expires_at": "2026-12-23T08:49:59Z",
+  "branches": [
+    "t-206-yaml-alias"
+  ]
+}
