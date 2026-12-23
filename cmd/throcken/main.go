@@ -34,6 +34,10 @@ func runMain(args []string, stdin io.Reader, stdout, stderr io.Writer, getenv fu
 	}
 	rest := args[1:]
 
+	if msg := legacyRefusal(args[0], rest); msg != "" {
+		fmt.Fprintln(stderr, msg)
+		return 1
+	}
 	switch args[0] {
 	case "-h", "--help", "help":
 		printUsageTo(stdout)
@@ -101,6 +105,8 @@ func runMain(args []string, stdin io.Reader, stdout, stderr io.Writer, getenv fu
 		return runPace(rest, stdout, stderr)
 	case "upgrade":
 		return runUpgrade(rest, stdout, stderr)
+	case "migrate":
+		return runMigrate(rest, stdout, stderr)
 	case "doctor":
 		return runDoctor(rest, stdout, stderr, getenv)
 	case "telemetry":
@@ -116,7 +122,7 @@ func runMain(args []string, stdin io.Reader, stdout, stderr io.Writer, getenv fu
 }
 
 // commandNames lists every subcommand, for "did you mean" hints.
-var commandNames = []string{"init", "decide", "gate", "dispatch", "claim", "claims", "sweep", "next", "hook", "rules", "launch", "newrepo", "scope", "renew", "release", "force-release", "nectar", "vote", "quorum", "uninstall", "status", "hives", "pace", "upgrade", "doctor", "telemetry", "version", "help"}
+var commandNames = []string{"init", "decide", "gate", "dispatch", "claim", "claims", "sweep", "next", "hook", "rules", "launch", "newrepo", "scope", "renew", "release", "force-release", "nectar", "vote", "quorum", "uninstall", "status", "hives", "pace", "upgrade", "migrate", "doctor", "telemetry", "version", "help"}
 
 // nearCommand returns the command closest to word within edit distance 2,
 // or "" when none is that close.
@@ -189,6 +195,7 @@ Commands:
   launch    Check a worker brief against the launch template: throcken launch lint --kind <k> --brief <file>
   newrepo   New-repo checks (gate, config-drift, mobile-history, keyboard-done): throcken newrepo check [--release] [--json] [PATH]
   upgrade   Print the plan to re-render managed files from this build and move throcken.pin; --apply executes it
+  migrate   Move a repository set up as Waggle to the Throcken names: the control folder (.waggle/ to .throcken/), or with --refs the claim and record refs
   doctor    Check that claim refs can be pushed and the gate is a required check [--no-write]
   telemetry Print the exact weekly telemetry report, with no network: throcken telemetry show [--repo <dir>]
   version   Print version`)
