@@ -5,7 +5,7 @@ Throcken is the Harness and the rules for a team of coding agents. The Harness p
 
 Every page marks what a capability is today with one of four labels:
 
-- **In the package:** you can install it now. The current release is v0.1.10.
+- **In the package:** you can install it now. The current release is v0.1.11.
 - **On main:** merged, not in a release yet. Build from source to use it.
 - **In our setup:** Level 19 runs it every day in its own private repo. You cannot install it yet.
 - **Planned:** designed, not running.

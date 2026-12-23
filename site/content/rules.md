@@ -32,10 +32,10 @@ A validator checks the registry in CI, so a rule cannot name a check that does n
 | Hook that blocks a tool call that breaks a rule, with a log of bypass attempts | In our setup |
 | Claims and path leases enforced on every commit by the merge gate | In the package |
 | An append-only decisions log checked by the gate (`waggle decide`) | In the package |
-| `waggle rules`: a registry for your own repo, with a validator | On main |
-| `waggle launch lint`: the launch check | On main |
-| `waggle hook`: blocks a tool call that breaks a rule and logs bypasses | On main |
-| `waggle newrepo check`: test gate, config drift, mobile history and keyboard Done | On main |
+| `waggle rules`: a registry for your own repo, with a validator | In the package |
+| `waggle launch lint`: the launch check | In the package |
+| `waggle hook`: blocks a tool call that breaks a rule and logs bypasses | In the package |
+| `waggle newrepo check`: test gate, config drift, mobile history and keyboard Done | In the package |
 
 The merge gate is the rule that already ships: a commit that leaves its task's lease fails the required check. The registry extends the same idea to how work is launched.
 
