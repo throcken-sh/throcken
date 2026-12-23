@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# Install Waggle (for agents)
+# Install Throcken (for agents)
 
 For cooperative issue claims, [try the local example](examples/claims/README.md). A gated pull request needs a separate ticket lease.
 

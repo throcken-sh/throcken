@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# Contributing to Waggle
+# Contributing to Throcken
 
-This file is for people building Waggle itself. If you use Waggle in your own repo, the [README](README.md) and the [gate spec](docs/gate.md) are what you need; nothing here applies to your repo.
+This file is for people building Throcken itself. If you use Throcken in your own repo, the [README](README.md) and the [gate spec](docs/gate.md) are what you need; nothing here applies to your repo.
 
 ## Contributing
 
@@ -13,20 +13,20 @@ This file is for people building Waggle itself. If you use Waggle in your own re
 
 ## 1. Two layers in this repo
 
-- **Product:** Waggle itself. `cmd/`, `internal/` (including `internal/scaffold/templates/`, which is what every other hive receives), `go.mod`, `LICENSE`, `README.md`, `docs/` (the gate spec `docs/gate.md`, the recipes in `docs/recipes/`, the design history `docs/RFC-0003.md`), and the product CI workflow. This is what ships.
-- **Hive** (layer sense): our own installation of Waggle, used to build the product (own honey, defined in section 4). `.waggle/`, `.github/workflows/waggle-gate.yml`, and the marked import block in `CLAUDE.md`. Nothing in the hive ships.
+- **Product:** Throcken itself. `cmd/`, `internal/` (including `internal/scaffold/templates/`, which is what every other hive receives), `go.mod`, `LICENSE`, `README.md`, `docs/` (the gate spec `docs/gate.md`, the recipes in `docs/recipes/`, the design history `docs/RFC-0003.md`), and the product CI workflow. This is what ships.
+- **Hive** (layer sense): our own installation of Throcken, used to build the product (own honey, defined in section 4). `.waggle/`, `.github/workflows/waggle-gate.yml`, and the marked import block in `CLAUDE.md`. Nothing in the hive ships.
 
 ## 2. Rules
 
-- Our hive runs a pinned, known-good Waggle build recorded as `waggle.pin` in `.waggle/control/config.yaml`, never the code under construction. Changing the pin is a deliberate upgrade logged with `waggle decide` (D-041).
+- Our hive runs a pinned, known-good Throcken build recorded as `waggle.pin` in `.waggle/control/config.yaml`, never the code under construction. Changing the pin is a deliberate upgrade logged with `waggle decide` (D-041).
 - Template changes reach our hive only through `waggle upgrade`, run from the target build, which becomes the new pin when the hive PR merges. Do not hand-edit hive copies of templates (D-042, D-063).
-- Worker leases never include `.waggle/`; hive files change only through waggle commands or the Head Keeper. Waggle enforces this for every hive (D-043).
+- Worker leases never include `.waggle/`; hive files change only through waggle commands or the Head Keeper. Throcken enforces this for every hive (D-043).
 - A change that touches both layers is split: a product ticket first, then a hive upgrade.
 - `DECISIONS.md` records how our hive decided. Anything users rely on also lands in the product docs (D-045).
 
 ## 3. Conventions only this repo uses
 
-These are not part of Waggle's schema.
+These are not part of Throcken's schema.
 
 - Every brief carries a `Layer: product | hive` line.
 - CODEOWNERS protects `internal/scaffold/templates/` (D-034) and `README.md` (D-065), both via T-015; read `.github/CODEOWNERS` for what it covers now.
@@ -40,15 +40,15 @@ Our hive's records (briefs, decisions, reviews) use bee words, and [docs/glossar
 - Each entry is one or two plain sentences. No decision IDs in an entry; sources stay in the brief that adds it.
 - The scout owns this section. Changes take a Full gate.
 - Retired names stay listed in section 5 with a pointer to the current term, so old commits, decisions, and review records stay readable.
-- Product design that users rely on also lands in the product docs (D-045); `DECISIONS.md` records how our hive decided, not how Waggle works.
+- Product design that users rely on also lands in the product docs (D-045); `DECISIONS.md` records how our hive decided, not how Throcken works.
 
-Naming rule (D-073): bee terms are used only for concepts Waggle invents (Hive, Comb, roles). Things users already know keep their standard industry words (forge, PR, CI, commit, ref), and so do precise mechanisms (Gate, Lease, Claim, Risk Tier, Intent Packet).
+Naming rule (D-073): bee terms are used only for concepts Throcken invents (Hive, Comb, roles). Things users already know keep their standard industry words (forge, PR, CI, commit, ref), and so do precise mechanisms (Gate, Lease, Claim, Risk Tier, Intent Packet).
 
 No em dashes or en dashes in code, docs, or commits.
 
 ### Roles
 
-- **Keeper.** A human who runs Waggle on their own machine, donating compute and tokens. A Keeper talks only to the queen and answers decision cards.
+- **Keeper.** A human who runs Throcken on their own machine, donating compute and tokens. A Keeper talks only to the queen and answers decision cards.
 - **Head Keeper.** The Keeper with final authority over a hive: approves every Tier 3 change, can force-release a stuck claim, and does the admin merge that repairs a corrupt decision log. Identified in v0.1 by an allow-list in a Tier 3 file; formerly called Master Keeper or Controller.
 - **queen.** The entry session and the only agent a Keeper talks to. It asks decision cards and never waits on workers or writes code or specs.
 - **scout.** Planning role: breaks goals into task briefs under 400 lines, sets each task's lease and gate, and owns the roadmap, specs, and this section, but never writes feature code.
@@ -58,7 +58,7 @@ No em dashes or en dashes in code, docs, or commits.
 
 ### Terms
 
-- **Hive.** A repository with Waggle installed. Waggle keeps its files in `.waggle/` (control plane in `.waggle/control/`, plans and records in `.waggle/hive/`), plus the gate workflow and one marked import line.
+- **Hive.** A repository with Throcken installed. Throcken keeps its files in `.waggle/` (control plane in `.waggle/control/`, plans and records in `.waggle/hive/`), plus the gate workflow and one marked import line.
 - **Comb.** The hive's shared coordination state, stored as git refs under `refs/waggle/`.
 - **Swarm.** All the agents working in one hive at a time. An informal word, not a setting.
 - **Claim.** A hold on one ticket, stored as the ref `refs/waggle/claims/ticket-<n>`. It records the owner, expiry, gate level, leased directories and the PR branches it accepts (a list, up to 4). Renewals and takeovers add commits to the claim; releasing it deletes the ref.
@@ -69,7 +69,7 @@ No em dashes or en dashes in code, docs, or commits.
 - **Intent Packet.** The guard's short account of what changed, why, and the blast radius. Its trailers for ticket, risk tier and verdict are read from the PR description, not the merge commit (`cmd/waggle/gate_trailers.go:27`).
 - **Decision card.** A structured question the queen puts to a Keeper: at most four options, recommendation first, cost and reversibility stated. Approved answers go into the hive's `DECISIONS.md`.
 - **Capability level.** `frontier`, `standard`, or `fast`. Roles declare a minimum level, never a model name, and hive config maps levels to concrete models.
-- **Own honey.** Building Waggle with Waggle: the Waggle repo is itself a hive that runs a pinned, known-good Waggle build.
+- **Own honey.** Building Throcken with Throcken: the Throcken repo is itself a hive that runs a pinned, known-good Throcken build.
 
 ### Coming soon and roadmap
 
