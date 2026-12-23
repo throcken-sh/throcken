@@ -1,14 +1,14 @@
 {
   "version": 1,
   "source": "release",
-  "ticket_id": "T-215",
+  "ticket_id": "T-170",
   "keeper_id": "paulternate",
   "co_keepers": [],
   "role": "builder",
-  "gate": "light",
-  "claimed_at": "2026-12-23T15:23:50Z",
+  "gate": "full",
+  "claimed_at": "2026-12-23T15:23:53Z",
   "branches": [
-    "t-215-next-claim-gate",
+    "t-170-throcken-docs-b",
     "combine-open-prs"
   ],
   "base_sha": null,
