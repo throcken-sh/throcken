@@ -5,15 +5,15 @@
   "role": "builder",
   "gate": "full",
   "directories": [
-    "cmd/waggle/main.go",
-    "cmd/waggle/newrepo.go",
-    "site/astro.config.mjs",
-    "site/content",
-    "site/scripts/sync-docs.mjs"
+    "README.md",
+    "cmd/waggle/docs_harness_test.go",
+    "docs/claims.md",
+    "docs/harness.md",
+    "site/content"
   ],
-  "claimed_at": "2026-12-22T22:09:35Z",
-  "expires_at": "2026-12-23T06:09:35Z",
+  "claimed_at": "2026-12-23T00:39:40Z",
+  "expires_at": "2026-12-23T08:39:40Z",
   "branches": [
-    "t-200-help3"
+    "t-200-flip2"
   ]
 }
