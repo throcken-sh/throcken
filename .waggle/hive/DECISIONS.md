@@ -8486,3 +8486,99 @@
 **Keeper choice:** Option 1, answered by the Head Keeper in Home chat on Orca item 350 (event e20149, about 10:00 PM Pacific Time on 2026-12-20), choosing the option labeled "Skip the trial wait", whose text was "Tag v0.1.10 as soon as it's green and drop the Dec 23 trial gate."
 
 **Rationale:** This supersedes D-433's release timing only. v0.1.10 shipped on this basis: main c54378f held T-161 (#463) and T-135 (#464) with Product CI, the gate and the site green; the annotated tag v0.1.10 on c54378f passed release run 50740598475 (build, both smokes, draft), the release was published at 2026-12-21T06:12:03Z (release API publishedAt), and smoke-published in run 50741023324 passed at 2026-12-21T06:12:29Z (job completedAt). Consumer bump PRs did not open; that gap is tracked separately.
+
+## D-438: Item 11: T-119: do it now
+
+- **Date:** 2026-12-23
+- **Kind:** scope
+- **Tickets:** T-119
+- **Supersedes:** none
+
+**Question:** Should T-119 (reuse compiled code between CI runs, one edit to `.github/workflows/ci.yml`) be built now?
+
+**Options considered:**
+1. Build T-119 now, keeping `-race` on every pull request
+2. Leave it
+
+**Hive recommendation:** Option 1. The hive recommended it in the item 11 next-round list.
+
+**Keeper choice:** Option 1, answered by the Head Keeper on Orca item 11 (event e21746) to the question "Go with the five recommendations?" with the answer "Yes, all five (Recommended)".
+
+**Rationale:** The old T-119 claim from Nov 24 is expired and does not block it. The ticket is Tier 3 because it edits a workflow file, so its head needs the Head Keeper's own approval at merge. This entry is not that approval.
+
+## D-439: Item 11: T-121: drop it, keep the branch
+
+- **Date:** 2026-12-23
+- **Kind:** scope
+- **Tickets:** T-121
+- **Supersedes:** none
+
+**Question:** Should T-121 (credit a reviewer in merge receipts only when the approval named the exact merged head) be dropped?
+
+**Options considered:**
+1. Drop T-121 and keep the branch `receipts-approval-head`, no pull request
+2. Keep T-121 held
+
+**Hive recommendation:** Option 1. The hive recommended it in the item 11 next-round list.
+
+**Keeper choice:** Option 1, answered by the Head Keeper on Orca item 11 (event e21746) to the question "Go with the five recommendations?" with the answer "Yes, all five (Recommended)".
+
+**Rationale:** It only skews Nectar, which nobody uses yet, and the security side shipped as T-120 in v0.1.3. The branch stays at 48647a1 and no pull request is opened. This ends the T-121 hold that D-432 mentions. Reopen if Nectar comes back.
+
+## D-440: Item 11: T-143: later, only after claims do their basic job
+
+- **Date:** 2026-12-23
+- **Kind:** scope
+- **Tickets:** T-143
+- **Supersedes:** none
+
+**Question:** Should T-143 (sweep warns when a claim holder changes a task's priority) be built now?
+
+**Options considered:**
+1. Later, and only after claims do their basic job
+2. Build it now
+
+**Hive recommendation:** Option 1. The hive recommended it in the item 11 next-round list.
+
+**Keeper choice:** Option 1, answered by the Head Keeper on Orca item 11 (event e21746) to the question "Go with the five recommendations?" with the answer "Yes, all five (Recommended)".
+
+**Rationale:** The brief stays approved under D-436, but Q-T143-1 and Q-T143-4 stay unruled. No T-143 build starts until claims do their basic job, which the T-138 trial report says they did not yet, and the Head Keeper has ruled both questions.
+
+## D-441: Item 11: T-129: later
+
+- **Date:** 2026-12-23
+- **Kind:** scope
+- **Tickets:** T-129
+- **Supersedes:** none
+
+**Question:** Should T-129 (claims and `next` on Linear issues) be built now?
+
+**Options considered:**
+1. Later, when one of our own repos moves its tasks to Linear
+2. Build it now
+
+**Hive recommendation:** Option 1. The hive recommended it in the item 11 next-round list.
+
+**Keeper choice:** Option 1, answered by the Head Keeper on Orca item 11 (event e21746) to the question "Go with the five recommendations?" with the answer "Yes, all five (Recommended)".
+
+**Rationale:** The brief stays approved under D-434. A Linear key and a test workspace would come from the Head Keeper when it starts.
+
+## D-442: Item 11: T-156: later, but before T-175
+
+- **Date:** 2026-12-23
+- **Kind:** scope
+- **Tickets:** T-156, T-175
+- **Supersedes:** none
+
+**Question:** Should T-156 (merge a Throcken version bump in a consumer after the Head Keeper signs it, with no admin override) be built now?
+
+**Options considered:**
+1. Later, but before T-175
+2. Build it now
+3. Drop it
+
+**Hive recommendation:** Option 1. The hive recommended it in the item 11 next-round list.
+
+**Keeper choice:** Option 1, answered by the Head Keeper on Orca item 11 (event e21746) to the question "Go with the five recommendations?" with the answer "Yes, all five (Recommended)".
+
+**Rationale:** T-175 makes pin bumps in every consumer, so T-156 must land first. The brief awaits approval and nothing is dispatched. T-156 changes what the gate accepts, so it is Tier 3 with two guards.
