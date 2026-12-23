@@ -50,7 +50,7 @@ Claims (2 active):
 
 Raw git works too: `git ls-remote origin 'refs/waggle/claims/*'` lists the refs, and `git log refs/waggle/claims/ticket-<n>` shows a claim's chain of claim, renewal and takeover commits until it is released.
 
-**How to resolve an overlap.** The refusal names the other task and its owner. The options are human ones: wait for it to merge and be released, agree to narrow one lease and re-claim, or fold the work into one task. Waggle has no queue or arbitration step.
+**How to resolve an overlap.** The refusal names the other task and its owner. The options are human ones: wait for it to merge and be released, agree to narrow one lease and re-claim, or fold the work into one task. Throcken has no queue or arbitration step.
 
 **What the claim check cannot see.** Overlap is compared with ASCII letter case folded, so `Internal/Comb` overlaps `internal/comb`, because macOS and Windows checkouts treat them as one directory. A same-owner renewal keeps a directory it already holds byte for byte, so two claims that collided before this rule existed keep renewing. A renewal may still add a directory that does not collide with another claim, but the existing collision cannot grow to a new directory or change hands; `waggle status` prints a warning for each such pair and `waggle doctor` counts them in its `claims` finding. An older binary can still write a colliding claim, and the gate's `case_differs` and head tree checks still catch the commits at merge. Two claims written in the same instant against a stale view can both pass, because the compare-and-swap is per task ref, not per directory (RFC-0003 section 3.1). A claim also does not reserve files outside its directories. In each case the gate still holds each PR to its own lease, and git's own merge conflicts catch two PRs that edit the same lines. The gate does not compare one task's lease with another's.
 
@@ -70,7 +70,7 @@ Raw git works too: `git ls-remote origin 'refs/waggle/claims/*'` lists the refs,
 
 There are two separate things, and teams need both.
 
-1. **GitHub's required review.** A ruleset can require one or more approving reviews before merge. GitHub does not let anyone approve their own pull request, so this is where a second Keeper comes in. It is a GitHub setting, not a Waggle check, and it is also the main defense against a forged check (gate spec L11).
+1. **GitHub's required review.** A ruleset can require one or more approving reviews before merge. GitHub does not let anyone approve their own pull request, so this is where a second Keeper comes in. It is a GitHub setting, not a Throcken check, and it is also the main defense against a forged check (gate spec L11).
 2. **The gate's approver rule (D-233).** A change to a path in `gate.protected_paths` fails the gate unless a listed approver approved the PR at its exact head commit, after the last base change, with no listed approver at changes-requested; then someone with Write re-runs the failed check. Only the Head Keeper's approval passes `.waggle/hive/` paths. An approval never clears a path outside the lease on an ordinary path, and never clears a Tier 3 control path.
 
 A listed approver who opened the PR cannot approve it on GitHub, so the gate also counts a comment with the line `waggle-approve <40-hex head SHA>` from that approver (gate spec section 6). That passes the gate's approver rule only. It does not satisfy GitHub's required review, which still needs another person.
