@@ -63,6 +63,7 @@ func sshsigBlob(magic, version []byte, fields [][]byte) []byte {
 // With the real ssh-keygen, a crafted signature is a bad signature, never a
 // tool error, whatever ssh-keygen prints about it.
 func TestRealSSHCraftedSignaturesAreBad(t *testing.T) {
+	t.Parallel()
 	if _, err := exec.LookPath("ssh-keygen"); err != nil {
 		t.Skip("ssh-keygen not on PATH")
 	}
@@ -133,6 +134,7 @@ const probeCase = `case "$*" in *"-I probe "*) echo "probe" >> "$(dirname "$0")/
 // After a good probe, per-ballot stderr never turns a failure into a tool
 // error, and the probe runs once per Verifier.
 func TestProbeDecidesToolError(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	fake := writeFake(t, dir, "keygen-hostile", probeCase+"echo '"+hostilePhrase+"' >&2\nexit 1\n")
 	v, err := NewVerifier([]byte(regLine("alice", "k", NamespaceBallot)), fake)
@@ -163,6 +165,7 @@ func TestProbeDecidesToolError(t *testing.T) {
 // A signal-killed ssh-keygen is a plain error, not a bad signature and not a
 // tool error.
 func TestKeygenSignalIsPlainError(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	fake := writeFake(t, dir, "keygen-kill", probeCase+"kill -9 $$\n")
 	v, err := NewVerifier([]byte(regLine("alice", "k", NamespaceBallot)), fake)
@@ -198,6 +201,7 @@ func TestKeygenSignalIsPlainError(t *testing.T) {
 
 // A cancelled context during the probe is a plain error and is not cached.
 func TestProbeCancelledNotCached(t *testing.T) {
+	t.Parallel()
 	v, err := NewVerifier([]byte(regLine("alice", "k", NamespaceBallot)), fakeKeygenBin(t))
 	if err != nil {
 		t.Fatal(err)

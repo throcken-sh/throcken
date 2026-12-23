@@ -67,6 +67,7 @@ func scoreOf(t *testing.T, tl TallyRecord, item string) uint64 {
 }
 
 func TestA1Golden(t *testing.T) {
+	t.Parallel()
 	r := testRound("T-101", "T-102", "T-103")
 	n := fixtureNectar(t)
 	tl, err := Tally(r, rfcBallots(), n, nil)
@@ -121,6 +122,7 @@ func TestA1Golden(t *testing.T) {
 }
 
 func TestA2ParseNectar(t *testing.T) {
+	t.Parallel()
 	doc := func(nectar string) []byte {
 		return []byte(`{"schema_version":1,"keepers":[{"keeper_id":"k","nectar":` + nectar + `,"pending":9.5,"clawed_back":1.5}]}`)
 	}
@@ -193,6 +195,7 @@ func TestA2ParseNectar(t *testing.T) {
 }
 
 func TestA3ValidateBallot(t *testing.T) {
+	t.Parallel()
 	r := testRound("T-101", "T-102")
 	cases := []struct {
 		name string
@@ -255,6 +258,7 @@ func TestA3ValidateBallot(t *testing.T) {
 }
 
 func TestA4ItemGrammar(t *testing.T) {
+	t.Parallel()
 	for _, ok := range []string{"T-101", "T-000", "T-999999", "issue-1", "issue-123456789"} {
 		if CheckItem(ok) != nil {
 			t.Errorf("%q refused", ok)
@@ -268,6 +272,7 @@ func TestA4ItemGrammar(t *testing.T) {
 }
 
 func TestA5TieBreak(t *testing.T) {
+	t.Parallel()
 	r := testRound("T-200", "T-150", "issue-150", "issue-7", "T-900")
 	n := map[string]uint64{"A": 1000}
 	bs := []Ballot{ballot("A", "T-200", 1, "T-150", 1, "issue-150", 1, "issue-7", 1, "T-900", 1)}
@@ -281,6 +286,7 @@ func TestA5TieBreak(t *testing.T) {
 }
 
 func TestA6Veto(t *testing.T) {
+	t.Parallel()
 	r := testRound("T-101", "T-102", "T-103")
 	n := fixtureNectar(t)
 	base, _ := Tally(r, rfcBallots(), n, nil)
@@ -316,6 +322,7 @@ func TestA6Veto(t *testing.T) {
 }
 
 func TestA7Sybil(t *testing.T) {
+	t.Parallel()
 	r := testRound("T-101")
 	one, _ := Tally(r, []Ballot{ballot("whale", "T-101", 1)}, map[string]uint64{"whale": 400000}, nil)
 	split := map[string]uint64{"s1": 100000, "s2": 100000, "s3": 100000, "s4": 100000}
@@ -330,6 +337,7 @@ func TestA7Sybil(t *testing.T) {
 }
 
 func TestA8Overflow(t *testing.T) {
+	t.Parallel()
 	t.Run("parse", func(t *testing.T) {
 		_, err := ParseNectar([]byte(`{"schema_version":1,"keepers":[{"keeper_id":"k","nectar":18446744073709552.000}]}`))
 		if !errors.Is(err, ErrNectar) {
@@ -367,6 +375,7 @@ func TestA8Overflow(t *testing.T) {
 }
 
 func TestA9Encoding(t *testing.T) {
+	t.Parallel()
 	r := testRound("T-101", "T-102", "T-103", "issue-9")
 	n := fixtureNectar(t)
 	bs := rfcBallots()
@@ -407,6 +416,7 @@ func TestA9Encoding(t *testing.T) {
 }
 
 func TestMalformedBallotsListed(t *testing.T) {
+	t.Parallel()
 	r := testRound("T-101")
 	over := ballot("bad", "T-101", 11)
 	badID := ballot("evil\nid", "T-101", 1)

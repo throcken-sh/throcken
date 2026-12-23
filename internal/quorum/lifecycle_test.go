@@ -131,6 +131,7 @@ func (f *fixture) cast(l Lifecycle, round Round, id, token string, kv ...any) st
 
 // C1: two openers racing for a number get r and r+1.
 func TestC1OpenRace(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	f := newFixture(t)
 	a, b := f.life(f.dir, ""), f.life(f.dir, "")
@@ -163,6 +164,7 @@ func TestC1OpenRace(t *testing.T) {
 // C1: items from the roadmap come from the T- lines under ## Backlog at the
 // base commit, not the worktree.
 func TestC1FromRoadmap(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	f := newFixture(t)
 	writeRepoFile(t, f.dir, layout.Roadmap, roadmapText+"\nT-888 · worktree only · S\n")
@@ -198,6 +200,7 @@ func TestC1FromRoadmap(t *testing.T) {
 
 // C1: only a registered key of a gate.approvers entry may sign an open.
 func TestC1OpenApprovers(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	f := newFixture(t)
 	l := f.life(f.dir, "")
@@ -226,6 +229,7 @@ func TestC1OpenApprovers(t *testing.T) {
 
 // C1: nectar_at holds all four inputs.
 func TestC1NectarAt(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	f := newFixture(t)
 	writeRepoFile(t, f.dir, "x.txt", "x")
@@ -271,80 +275,107 @@ func (f *fixture) open(items ...string) openRound {
 // C2: a veto is applied with a matching decision entry and ignored with a
 // reason without one; all rejects the round; another approver cannot sign it.
 func TestC2Veto(t *testing.T) {
+	t.Parallel()
+	// Each case has its own repository so the cases run in parallel; each
+	// opens round 1 of its own.
 	ctx := context.Background()
-	f := newFixture(t)
-	alice := f.actor("alice", "keyalice")
 
-	o := f.open("T-101", "T-102", "T-103")
-	f.cast(o.l, o.round, "alice", "keyalice", "T-101", 5, "T-102", 3)
-	f.cast(o.l, o.round, "bob", "keybob", "T-102", 4)
-	if _, err := o.l.Veto(ctx, 1, "T-101", "D-001", alice); err != nil {
-		t.Fatal(err)
-	}
-	tl, _, err := o.l.Close(ctx, 1, f.base, alice)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !reflect.DeepEqual(tl.Order, []string{"T-102", "T-103"}) || len(tl.Vetoes) != 1 || len(tl.Ignored) != 0 {
-		t.Fatalf("applied: %+v", tl)
-	}
-	if s := scoreOf(t, tl, "T-101"); s == 0 {
-		t.Fatalf("a veto changed a score")
-	}
+	t.Run("applied", func(t *testing.T) {
+		t.Parallel()
+		f := newFixture(t)
+		alice := f.actor("alice", "keyalice")
+		o := f.open("T-101", "T-102", "T-103")
+		f.cast(o.l, o.round, "alice", "keyalice", "T-101", 5, "T-102", 3)
+		f.cast(o.l, o.round, "bob", "keybob", "T-102", 4)
+		if _, err := o.l.Veto(ctx, 1, "T-101", "D-001", alice); err != nil {
+			t.Fatal(err)
+		}
+		tl, _, err := o.l.Close(ctx, 1, f.base, alice)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(tl.Order, []string{"T-102", "T-103"}) || len(tl.Vetoes) != 1 || len(tl.Ignored) != 0 {
+			t.Fatalf("applied: %+v", tl)
+		}
+		if s := scoreOf(t, tl, "T-101"); s == 0 {
+			t.Fatalf("a veto changed a score")
+		}
+	})
 
 	// No matching decision entry: ignored and reported.
-	o = f.open("T-101", "T-102")
-	f.cast(o.l, o.round, "alice", "keyalice", "T-101", 5)
-	if _, err := o.l.Veto(ctx, 2, "T-101", "D-002", alice); err != nil {
-		t.Fatalf("a veto without a decision is written and judged at close: %v", err)
-	}
-	tl, _, err = o.l.Close(ctx, 2, f.base, alice)
-	if err != nil {
-		t.Fatal(err)
-	}
-	wantIg := []IgnoredVeto{{Item: "T-101", Decision: "D-002", Reason: ReasonVetoDecision}}
-	if !reflect.DeepEqual(tl.Ignored, wantIg) || tl.Order[0] != "T-101" || len(tl.Vetoes) != 0 {
-		t.Fatalf("ignored: %+v", tl)
-	}
+	t.Run("no decision", func(t *testing.T) {
+		t.Parallel()
+		f := newFixture(t)
+		alice := f.actor("alice", "keyalice")
+		o := f.open("T-101", "T-102")
+		f.cast(o.l, o.round, "alice", "keyalice", "T-101", 5)
+		if _, err := o.l.Veto(ctx, 1, "T-101", "D-002", alice); err != nil {
+			t.Fatalf("a veto without a decision is written and judged at close: %v", err)
+		}
+		tl, _, err := o.l.Close(ctx, 1, f.base, alice)
+		if err != nil {
+			t.Fatal(err)
+		}
+		wantIg := []IgnoredVeto{{Item: "T-101", Decision: "D-002", Reason: ReasonVetoDecision}}
+		if !reflect.DeepEqual(tl.Ignored, wantIg) || tl.Order[0] != "T-101" || len(tl.Vetoes) != 0 {
+			t.Fatalf("ignored: %+v", tl)
+		}
+	})
 
 	// all rejects the round: no new order, so the previous one stands.
-	o = f.open("T-101", "T-102")
-	if _, err := o.l.Veto(ctx, 3, VetoAll, "D-001", alice); err != nil {
-		t.Fatal(err)
-	}
-	tl, _, err = o.l.Close(ctx, 3, f.base, alice)
-	if err != nil || !tl.Rejected || len(tl.Order) != 0 || len(tl.Items) != 2 {
-		t.Fatalf("all: %+v, %v", tl, err)
-	}
+	t.Run("all", func(t *testing.T) {
+		t.Parallel()
+		f := newFixture(t)
+		alice := f.actor("alice", "keyalice")
+		o := f.open("T-101", "T-102")
+		if _, err := o.l.Veto(ctx, 1, VetoAll, "D-001", alice); err != nil {
+			t.Fatal(err)
+		}
+		tl, _, err := o.l.Close(ctx, 1, f.base, alice)
+		if err != nil || !tl.Rejected || len(tl.Order) != 0 || len(tl.Items) != 2 {
+			t.Fatalf("all: %+v, %v", tl, err)
+		}
+	})
 
 	// Another approver is refused at write; a record they sign anyway is
 	// ignored at close.
-	o = f.open("T-101", "T-102")
-	if _, err := o.l.Veto(ctx, 4, "T-101", "D-001", f.actor("bob", "keybob")); !errors.Is(err, ErrNotHeadKeeper) {
-		t.Fatalf("bob veto: %v", err)
-	}
-	if _, err := o.l.Veto(ctx, 4, "T-101", "D-001", f.actor("alice", "keybob")); !errors.Is(err, ErrKeyNotRegistered) {
-		t.Fatalf("wrong key: %v", err)
-	}
-	if _, err := o.l.Veto(ctx, 4, "T-999", "D-001", alice); err == nil {
-		t.Fatal("veto of an item outside the round written")
-	}
-	forgeVeto(t, ctx, f, o.l, 4, Veto{Version: 1, Round: 4, Item: "T-101", Decision: "D-001"}, "bob", "keybob")
-	tl, _, err = o.l.Close(ctx, 4, f.base, alice)
-	if err != nil {
-		t.Fatal(err)
-	}
-	wantIg = []IgnoredVeto{{Item: "T-101", Decision: "D-001", Reason: ReasonVetoSigner}}
-	if !reflect.DeepEqual(tl.Ignored, wantIg) || len(tl.Order) != 2 {
-		t.Fatalf("forged veto: %+v", tl)
-	}
+	t.Run("other approver", func(t *testing.T) {
+		t.Parallel()
+		f := newFixture(t)
+		alice := f.actor("alice", "keyalice")
+		o := f.open("T-101", "T-102")
+		if _, err := o.l.Veto(ctx, 1, "T-101", "D-001", f.actor("bob", "keybob")); !errors.Is(err, ErrNotHeadKeeper) {
+			t.Fatalf("bob veto: %v", err)
+		}
+		if _, err := o.l.Veto(ctx, 1, "T-101", "D-001", f.actor("alice", "keybob")); !errors.Is(err, ErrKeyNotRegistered) {
+			t.Fatalf("wrong key: %v", err)
+		}
+		if _, err := o.l.Veto(ctx, 1, "T-999", "D-001", alice); err == nil {
+			t.Fatal("veto of an item outside the round written")
+		}
+		forgeVeto(t, ctx, f, o.l, 1, Veto{Version: 1, Round: 1, Item: "T-101", Decision: "D-001"}, "bob", "keybob")
+		tl, _, err := o.l.Close(ctx, 1, f.base, alice)
+		if err != nil {
+			t.Fatal(err)
+		}
+		wantIg := []IgnoredVeto{{Item: "T-101", Decision: "D-001", Reason: ReasonVetoSigner}}
+		if !reflect.DeepEqual(tl.Ignored, wantIg) || len(tl.Order) != 2 {
+			t.Fatalf("forged veto: %+v", tl)
+		}
+	})
+
 	// A veto whose signature does not match its bytes is ignored too.
-	o = f.open("T-101")
-	forgeVetoSig(t, ctx, f, o.l, 5)
-	tl, _, err = o.l.Close(ctx, 5, f.base, alice)
-	if err != nil || len(tl.Ignored) != 1 || tl.Ignored[0].Reason != ReasonVetoSignature || len(tl.Order) != 1 {
-		t.Fatalf("bad signature: %+v, %v", tl, err)
-	}
+	t.Run("bad signature", func(t *testing.T) {
+		t.Parallel()
+		f := newFixture(t)
+		alice := f.actor("alice", "keyalice")
+		o := f.open("T-101")
+		forgeVetoSig(t, ctx, f, o.l, 1)
+		tl, _, err := o.l.Close(ctx, 1, f.base, alice)
+		if err != nil || len(tl.Ignored) != 1 || tl.Ignored[0].Reason != ReasonVetoSignature || len(tl.Order) != 1 {
+			t.Fatalf("bad signature: %+v, %v", tl, err)
+		}
+	})
 }
 
 func forgeVeto(t *testing.T, ctx context.Context, f *fixture, l Lifecycle, n int, v Veto, id, token string) {
@@ -392,6 +423,7 @@ func cloneOf(t *testing.T, origin string) string {
 // advance, a receipt after receipts_sha and a changed computed_at do not move
 // them.
 func TestC3Determinism(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	f := newFixture(t)
 	origin := t.TempDir()
@@ -497,68 +529,82 @@ func replaceTally(t *testing.T, f *fixture, o openRound, n int, data, sig []byte
 // C4: verify fails on an edited tally, a dropped counted ballot and a
 // restored vetoed item.
 func TestC4VerifyFails(t *testing.T) {
+	t.Parallel()
+	// Each case has its own repository so the cases run in parallel.
 	ctx := context.Background()
-	f := newFixture(t)
 
-	o, tl, n := f.closedRound(t, false)
-	good := Encode(tl)
-	edited := bytes.Replace(good, []byte(`"credits": 100`), []byte(`"credits": 101`), 1)
-	if len(edited) != len(good) || bytes.Equal(edited, good) {
-		t.Fatal("test edit did not apply")
-	}
-	replaceTally(t, f, o, n, edited, nil, "alice")
-	if _, err := o.l.Verify(ctx, n, ""); !errors.Is(err, ErrTallyMismatch) {
-		t.Fatalf("one byte edit, re-signed: %v", err)
-	}
-	// The same edit under the old signature fails the signature check.
-	ch, _ := o.l.loadChain(ctx, n)
-	oldSig := ch.TallyRec.Sig
-	replaceTally(t, f, o, n, good, nil, "alice")
-	if _, err := o.l.Verify(ctx, n, ""); err != nil {
-		t.Fatal(err)
-	}
-	replaceTally(t, f, o, n, edited, oldSig, "alice")
-	if _, err := o.l.Verify(ctx, n, ""); !errors.Is(err, ErrTallyMismatch) {
-		t.Fatalf("one byte edit, old signature: %v", err)
-	}
-	// A tally signed by a non-approver is refused.
-	replaceTally(t, f, o, n, good, nil, "carol")
-	if _, err := o.l.Verify(ctx, n, ""); !errors.Is(err, ErrTallyMismatch) {
-		t.Fatalf("non-approver tally: %v", err)
-	}
+	t.Run("edited tally", func(t *testing.T) {
+		t.Parallel()
+		f := newFixture(t)
+		o, tl, n := f.closedRound(t, false)
+		good := Encode(tl)
+		edited := bytes.Replace(good, []byte(`"credits": 100`), []byte(`"credits": 101`), 1)
+		if len(edited) != len(good) || bytes.Equal(edited, good) {
+			t.Fatal("test edit did not apply")
+		}
+		replaceTally(t, f, o, n, edited, nil, "alice")
+		if _, err := o.l.Verify(ctx, n, ""); !errors.Is(err, ErrTallyMismatch) {
+			t.Fatalf("one byte edit, re-signed: %v", err)
+		}
+		// The same edit under the old signature fails the signature check.
+		ch, _ := o.l.loadChain(ctx, n)
+		oldSig := ch.TallyRec.Sig
+		replaceTally(t, f, o, n, good, nil, "alice")
+		if _, err := o.l.Verify(ctx, n, ""); err != nil {
+			t.Fatal(err)
+		}
+		replaceTally(t, f, o, n, edited, oldSig, "alice")
+		if _, err := o.l.Verify(ctx, n, ""); !errors.Is(err, ErrTallyMismatch) {
+			t.Fatalf("one byte edit, old signature: %v", err)
+		}
+		// A tally signed by a non-approver is refused.
+		replaceTally(t, f, o, n, good, nil, "carol")
+		if _, err := o.l.Verify(ctx, n, ""); !errors.Is(err, ErrTallyMismatch) {
+			t.Fatalf("non-approver tally: %v", err)
+		}
+	})
 
 	// A counted ballot dropped from the record.
-	o, tl, n = f.closedRound(t, false)
-	drop := tl
-	drop.Counted = tl.Counted[1:]
-	replaceTally(t, f, o, n, Encode(drop), nil, "alice")
-	if _, err := o.l.Verify(ctx, n, ""); !errors.Is(err, ErrTallyMismatch) {
-		t.Fatalf("dropped ballot: %v", err)
-	}
+	t.Run("dropped ballot", func(t *testing.T) {
+		t.Parallel()
+		f := newFixture(t)
+		o, tl, n := f.closedRound(t, false)
+		drop := tl
+		drop.Counted = tl.Counted[1:]
+		replaceTally(t, f, o, n, Encode(drop), nil, "alice")
+		if _, err := o.l.Verify(ctx, n, ""); !errors.Is(err, ErrTallyMismatch) {
+			t.Fatalf("dropped ballot: %v", err)
+		}
+	})
 
 	// A vetoed item restored to the order.
-	o, tl, n = f.closedRound(t, true)
-	if tl.Order[0] == "T-101" || len(tl.Vetoes) != 1 {
-		t.Fatalf("veto not applied: %+v", tl)
-	}
-	rest := tl
-	rest.Vetoes = nil
-	rest.Order = nil
-	for i := range rest.Items {
-		rest.Items[i].Vetoed = false
-	}
-	for _, s := range rest.Items {
-		rest.Order = append(rest.Order, s.Item)
-	}
-	replaceTally(t, f, o, n, Encode(rest), nil, "alice")
-	if _, err := o.l.Verify(ctx, n, ""); !errors.Is(err, ErrTallyMismatch) {
-		t.Fatalf("restored veto: %v", err)
-	}
+	t.Run("restored veto", func(t *testing.T) {
+		t.Parallel()
+		f := newFixture(t)
+		o, tl, n := f.closedRound(t, true)
+		if tl.Order[0] == "T-101" || len(tl.Vetoes) != 1 {
+			t.Fatalf("veto not applied: %+v", tl)
+		}
+		rest := tl
+		rest.Vetoes = nil
+		rest.Order = nil
+		for i := range rest.Items {
+			rest.Items[i].Vetoed = false
+		}
+		for _, s := range rest.Items {
+			rest.Order = append(rest.Order, s.Item)
+		}
+		replaceTally(t, f, o, n, Encode(rest), nil, "alice")
+		if _, err := o.l.Verify(ctx, n, ""); !errors.Is(err, ErrTallyMismatch) {
+			t.Fatalf("restored veto: %v", err)
+		}
+	})
 }
 
 // Verify with a receipt names counted, superseded, missing and foreign
 // ballots; an open round does not verify.
 func TestVerifyReceipt(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	f := newFixture(t)
 	alice := f.actor("alice", "keyalice")
@@ -602,6 +648,7 @@ func TestVerifyReceipt(t *testing.T) {
 
 // Status is the close code path with nothing written.
 func TestStatus(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	f := newFixture(t)
 	alice := f.actor("alice", "keyalice")
@@ -642,6 +689,7 @@ func TestStatus(t *testing.T) {
 // C5: the ready list skips a vetoed item, a claimed item and an item with an
 // unmet dependency; an expired claim holds nothing.
 func TestC5Ready(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	f := newFixture(t)
 	alice := f.actor("alice", "keyalice")
@@ -703,6 +751,7 @@ func TestC5Ready(t *testing.T) {
 
 // C6: a second close is refused; an unknown round is a library error.
 func TestC6CloseRefusals(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	f := newFixture(t)
 	alice := f.actor("alice", "keyalice")
@@ -737,6 +786,7 @@ func TestC6CloseRefusals(t *testing.T) {
 }
 
 func TestLifecycleNoQuorumWrites(t *testing.T) {
+	t.Parallel()
 	f := newFixture(t)
 	f.open("T-101")
 	if refs := git(t, f.dir, "", nil, "for-each-ref", "refs/waggle/claims/"); refs != "" {
@@ -747,6 +797,7 @@ func TestLifecycleNoQuorumWrites(t *testing.T) {
 // A tally rebuilt consistently without one valid ballot, or with it relabeled
 // as malformed, fails verify against the ballot refs.
 func TestC4VerifyOmittedBallot(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	f := newFixture(t)
 	o, _, n := f.closedRound(t, false)
@@ -790,6 +841,7 @@ func TestC4VerifyOmittedBallot(t *testing.T) {
 // A round or tally record of another version is refused with
 // ErrUnknownVersion by load, close, verify and status, not "tally differs".
 func TestUnknownVersion(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	f := newFixture(t)
 
