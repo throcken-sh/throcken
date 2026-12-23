@@ -327,12 +327,54 @@ func scanRange(g gitRunner, base, head string, in scanInput, rep *gateReport) (s
 	return res, nil
 }
 
+// legacyRoot is layout.Root under the project's old name (T-176). A
+// repository that has not run throcken migrate still holds its control folder
+// there, and the pull request that moves it has that folder at its base.
+const legacyRoot = ".waggle"
+
+// baseControlDir returns the control folder of the base commit: layout.ControlDir,
+// or the same folder under legacyRoot when the base holds only that one. A
+// base that holds both is an error, since nothing says which one rules. Only
+// an exact-case tree counts, as everywhere else in the gate.
+func baseControlDir(g gitRunner, baseOID string) (string, error) {
+	out, err := g.run("ls-tree", "-z", "--full-tree", baseOID, "--", layout.Root, legacyRoot)
+	if err != nil {
+		return "", err
+	}
+	var current, legacy bool
+	for _, rec := range strings.Split(strings.TrimSuffix(string(out), "\x00"), "\x00") {
+		meta, name, _ := strings.Cut(rec, "\t")
+		if f := strings.Fields(meta); len(f) != 3 || f[1] != "tree" {
+			continue
+		}
+		switch name {
+		case layout.Root:
+			current = true
+		case legacyRoot:
+			legacy = true
+		}
+	}
+	switch {
+	case current && legacy:
+		return "", fmt.Errorf("base: both %s/ and %s/ exist; run throcken migrate and remove %s/", layout.Root, legacyRoot, legacyRoot)
+	case legacy:
+		return legacyRoot + strings.TrimPrefix(layout.ControlDir, layout.Root), nil
+	}
+	return layout.ControlDir, nil
+}
+
 // baseTierPolicy reads gate.protected_paths, gate.approvers and gate.mode from the config
-// at the PR base, never from the head tree or the worktree. A missing file
-// means no entries;
+// at the PR base, never from the head tree or the worktree. The base's control
+// folder is the current one, or the old name when only that exists
+// (baseControlDir). A missing file means no entries;
 // a symlink, tree, submodule, oversized or invalid file is an error.
 func baseTierPolicy(g gitRunner, baseOID string) (comb.TierPolicy, []string, string, error) {
-	out, err := g.run("ls-tree", "-z", "--full-tree", baseOID, "--", layout.Config)
+	control, err := baseControlDir(g, baseOID)
+	if err != nil {
+		return comb.TierPolicy{}, nil, "", err
+	}
+	configPath := control + strings.TrimPrefix(layout.Config, layout.ControlDir)
+	out, err := g.run("ls-tree", "-z", "--full-tree", baseOID, "--", configPath)
 	if err != nil {
 		return comb.TierPolicy{}, nil, config.GateModeGuard, err
 	}
@@ -346,7 +388,7 @@ func baseTierPolicy(g gitRunner, baseOID string) (comb.TierPolicy, []string, str
 		return comb.TierPolicy{}, nil, "", fmt.Errorf("%w ls-tree: unexpected output %q", errGit, recs[0])
 	}
 	if len(recs) != 1 || f[1] != "blob" || (f[0] != "100644" && f[0] != "100755") {
-		return comb.TierPolicy{}, nil, "", fmt.Errorf("base: %s is mode %s type %s; it must be a regular file", layout.Config, f[0], f[1])
+		return comb.TierPolicy{}, nil, "", fmt.Errorf("base: %s is mode %s type %s; it must be a regular file", configPath, f[0], f[1])
 	}
 	out, err = g.run("cat-file", "-s", f[2])
 	if err != nil {
@@ -357,7 +399,7 @@ func baseTierPolicy(g gitRunner, baseOID string) (comb.TierPolicy, []string, str
 		return comb.TierPolicy{}, nil, "", fmt.Errorf("%w cat-file -s: unexpected output %q", errGit, out)
 	}
 	if size > config.MaxFileSize {
-		return comb.TierPolicy{}, nil, "", fmt.Errorf("base: %s is %d bytes, over the %d byte cap", layout.Config, size, config.MaxFileSize)
+		return comb.TierPolicy{}, nil, "", fmt.Errorf("base: %s is %d bytes, over the %d byte cap", configPath, size, config.MaxFileSize)
 	}
 	data, err := g.run("cat-file", "blob", f[2])
 	if err != nil {

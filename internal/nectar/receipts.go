@@ -18,6 +18,9 @@ const (
 	// (commitTree), author and committer alike. Anything else marks a receipt
 	// written by other tooling.
 	throckenIdent = "throcken <throcken@localhost> / throcken <throcken@localhost>"
+	// legacyIdent is the same fixed identity from before the rename. Receipts
+	// written then stay on the chain, so both count as our own tooling.
+	legacyIdent = "waggle <waggle@localhost> / waggle <waggle@localhost>"
 )
 
 // receipt is one well-formed receipt on the chain.
@@ -82,7 +85,13 @@ func (g repo) readReceipts(ctx context.Context, head string, oidLen int) ([]rece
 // thirdParty reports whether the receipt was written by someone other than its
 // keeper or by other tooling than internal/comb (RFC-0005 6.2 trust note, Q-T051-6 (a)).
 func (rc receipt) thirdParty() bool {
-	return rc.r.ReleasedBy != rc.r.KeeperID || rc.commit.ident != throckenIdent
+	return rc.r.ReleasedBy != rc.r.KeeperID || !ownIdent(rc.commit.ident)
+}
+
+// ownIdent reports whether a receipt commit carries the identity internal/comb
+// writes, under the current name or the one from before the rename.
+func ownIdent(ident string) bool {
+	return ident == throckenIdent || ident == legacyIdent
 }
 
 // isRelay reads the released claim commit, the receipt's second parent, for the

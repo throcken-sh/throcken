@@ -8,6 +8,18 @@ import (
 	"github.com/throcken-sh/throcken/internal/layout"
 )
 
+// legacyWithLog creates main with a one-entry log under the old control
+// folder name, then a branch.
+func legacyWithLog(t *testing.T) gateRepo {
+	t.Helper()
+	r := newGateRepo(t)
+	r.write("README.md", []byte("hive\n"))
+	r.write(legacyDecisions, gateLog(1))
+	r.commit("D-001")
+	r.git("checkout", "-q", "-b", "branch")
+	return r
+}
+
 // A pull request that moves the control folder carries the decisions log from
 // one path to the other. The check follows the log: the move alone changes
 // nothing, a move with an append passes as that append, and a move that edits
@@ -15,10 +27,10 @@ import (
 func TestGateDecisionsFollowTheMove(t *testing.T) {
 	move := func(t *testing.T, next []byte) gateRepo {
 		t.Helper()
-		r := mainWithLog(t)
-		r.git("rm", "-q", layout.Decisions)
+		r := legacyWithLog(t)
+		r.git("rm", "-q", legacyDecisions)
 		if next != nil {
-			r.write(nextDecisions, next)
+			r.write(layout.Decisions, next)
 		}
 		r.commit("move")
 		return r
@@ -43,12 +55,9 @@ func TestGateDecisionsFollowTheMove(t *testing.T) {
 		move(t, nil).check(t, 1, "", "decisions: FAIL: ", nil)
 	})
 	t.Run("move back", func(t *testing.T) {
-		r := newGateRepo(t)
-		r.write(nextDecisions, gateLog(1))
-		r.commit("D-001")
-		r.git("checkout", "-q", "-b", "branch")
-		r.git("rm", "-q", nextDecisions)
-		r.write(layout.Decisions, gateLog(2))
+		r := mainWithLog(t)
+		r.git("rm", "-q", layout.Decisions)
+		r.write(legacyDecisions, gateLog(2))
 		r.commit("move back")
 		r.check(t, 0, "decisions: ok, appended D-002\n", "", nil)
 	})
@@ -56,23 +65,21 @@ func TestGateDecisionsFollowTheMove(t *testing.T) {
 
 // A head that holds a log at both paths fails: nothing says which is the record.
 func TestGateDecisionsBothPaths(t *testing.T) {
-	r := mainWithLog(t)
-	r.write(nextDecisions, gateLog(2))
+	r := legacyWithLog(t)
+	r.write(layout.Decisions, gateLog(2))
 	r.commit("copy")
-	r.check(t, 1, "", "decisions: FAIL: head: both "+layout.Decisions+" and "+nextDecisions+" exist", nil)
+	r.check(t, 1, "", "decisions: FAIL: head: both "+layout.Decisions+" and "+legacyDecisions+" exist", nil)
 }
 
-// A log under the renamed folder is checked in place like the current one.
-func TestGateDecisionsRenamedFolder(t *testing.T) {
-	r := newGateRepo(t)
-	r.write(nextDecisions, gateLog(1))
-	r.commit("D-001")
-	r.git("checkout", "-q", "-b", "branch")
-	r.write(nextDecisions, gateLog(2))
+// A log under the old folder name is still checked in place, for a
+// repository that has not moved.
+func TestGateDecisionsLegacyFolder(t *testing.T) {
+	r := legacyWithLog(t)
+	r.write(legacyDecisions, gateLog(2))
 	r.commit("D-002")
 	r.check(t, 0, "decisions: ok, appended D-002\n", "", nil)
 
-	r.git("rm", "-q", nextDecisions)
+	r.git("rm", "-q", legacyDecisions)
 	r.commit("delete")
 	r.check(t, 1, "", "decisions: FAIL: ", nil)
 
@@ -80,22 +87,22 @@ func TestGateDecisionsRenamedFolder(t *testing.T) {
 	r.git("checkout", "-q", "-B", "branch")
 	r.write("blob.txt", gateLog(1))
 	oid := r.git("hash-object", "-w", "blob.txt")
-	r.git("update-index", "--add", "--cacheinfo", "100644,"+oid+",.throcken/hive/decisions.md")
+	r.git("update-index", "--add", "--cacheinfo", "100644,"+oid+",.waggle/hive/decisions.md")
 	r.git("commit", "-q", "-m", "case variant")
-	r.check(t, 1, "", "decisions: FAIL: .throcken/hive/decisions.md is a case variant", nil)
+	r.check(t, 1, "", "decisions: FAIL: .waggle/hive/decisions.md is a case variant", nil)
 }
 
 // The Head Keeper's approval covers hive paths under either folder name, and
 // never a case variant or a control path.
-func TestKeeperPathRenamedFolder(t *testing.T) {
+func TestKeeperPathLegacyFolder(t *testing.T) {
 	for p, want := range map[string]bool{
-		".throcken/hive/tasks/T-001.md":  true,
-		".throcken/hive/DECISIONS.md":    true,
-		".throcken/hive/tasks/T-001.md":  true,
-		".throcken/HIVE/tasks/T-001.md":  false,
-		".throcken/control/config.yaml":  false,
-		".throcken/hivex/a":              false,
-		"docs/.throcken/hive/tasks/a.md": false,
+		".throcken/hive/tasks/T-001.md": true,
+		".waggle/hive/tasks/T-001.md":   true,
+		".waggle/hive/DECISIONS.md":     true,
+		".waggle/HIVE/tasks/T-001.md":   false,
+		".waggle/control/config.yaml":   false,
+		".waggle/hivex/a":               false,
+		"docs/.waggle/hive/tasks/a.md":  false,
 	} {
 		if got := keeperPath(p); got != want {
 			t.Errorf("keeperPath(%q) = %v; want %v", p, got, want)

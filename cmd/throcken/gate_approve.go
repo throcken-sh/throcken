@@ -128,7 +128,7 @@ func approvablePath(p comb.TierPolicy) func(string) bool {
 // exact-case .throcken/hive/ carve-out, which no claim can lease. A case variant
 // such as .throcken/HIVE/ resolves to Tier 3 and stays out (T-056).
 func keeperPath(path string) bool {
-	return (strings.HasPrefix(path, comb.HiveCarveOut) || strings.HasPrefix(path, comb.NextHiveCarveOut)) && comb.RequiredMinTier(path) == comb.Tier2Logic
+	return (strings.HasPrefix(path, comb.HiveCarveOut) || strings.HasPrefix(path, comb.LegacyHiveCarveOut)) && comb.RequiredMinTier(path) == comb.Tier2Logic
 }
 
 // isHeadKeeper reports whether entry, as approvedBy returns it, is the first

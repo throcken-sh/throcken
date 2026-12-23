@@ -28,11 +28,12 @@ const (
 // Any modification is a potential prompt-injection or sandbox-escape vector and
 // MUST require Head Keeper approval. Not configurable. Matched case-insensitively.
 // ".throcken/" covers every current and future subfolder except HiveCarveOut.
-// ".throcken/" is the same folder under the project's new name (T-176): a
-// repository holds one or the other, and both are protected alike.
+// ".waggle/" is the same folder under the project's old name (T-176): a
+// repository that has not run throcken migrate still holds it, and both are
+// protected alike.
 var HardcodedTier3Prefixes = []string{
 	".throcken/",
-	".throcken/",
+	".waggle/",
 	".github/workflows/",
 	".gitlab-ci.yml",
 	".devcontainer/",
@@ -47,14 +48,14 @@ var HardcodedTier3Prefixes = []string{
 // exact case only, so a case variant such as ".throcken/HIVE/" resolves upward to Tier 3.
 const HiveCarveOut = ".throcken/hive/"
 
-// NextHiveCarveOut is HiveCarveOut under the renamed control folder (T-176),
-// with the same exact-case rule.
-const NextHiveCarveOut = ".throcken/hive/"
+// LegacyHiveCarveOut is HiveCarveOut under the old control folder name
+// (T-176), with the same exact-case rule.
+const LegacyHiveCarveOut = ".waggle/hive/"
 
 // InHiveCarveOut reports whether a cleaned, slash-separated path is the hive
 // folder or lies inside it, under either control folder name, in exact case.
 func InHiveCarveOut(cleaned string) bool {
-	for _, c := range []string{HiveCarveOut, NextHiveCarveOut} {
+	for _, c := range []string{HiveCarveOut, LegacyHiveCarveOut} {
 		if cleaned == strings.TrimSuffix(c, "/") || strings.HasPrefix(cleaned, c) {
 			return true
 		}
@@ -68,7 +69,7 @@ func InHiveCarveOut(cleaned string) bool {
 // (Light Gate). Matched case-insensitively.
 var HardcodedTier2MinPrefixes = []string{
 	".throcken/hive/",
-	".throcken/hive/",
+	".waggle/hive/",
 	"CLAUDE.md",
 	"AGENTS.md",
 }
@@ -492,7 +493,7 @@ func isTier3Dir(dir string) bool {
 // contains .throcken, comparing case-insensitively (D-043). The hive carve-out
 // does not apply: worker leases never include any part of .throcken/.
 func isThrockenDir(dir string) bool {
-	return touchesPrefixes(dir, []string{".throcken/", ".throcken/"})
+	return touchesPrefixes(dir, []string{".throcken/", ".waggle/"})
 }
 
 // isTier2Dir reports whether a normalized directory equals, is contained by, or

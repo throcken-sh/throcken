@@ -50,7 +50,7 @@ func bindTask(subject, trailer string) string {
 	return id
 }
 
-const bindLogFormat = "--format=%H%x1f%P%x1f%ct%x1f%s%x1f%(trailers:key=Throcken-Ticket,valueonly,unfold,separator=%x2C)%x1e"
+const bindLogFormat = "--format=%H%x1f%P%x1f%ct%x1f%s%x1f%(trailers:key=Throcken-Ticket,key=Waggle-Ticket,valueonly,unfold,separator=%x2C)%x1e"
 
 type logCommit struct {
 	oid     string

@@ -102,7 +102,7 @@ const (
 	fieldSep = "\x1f"
 	// logFormat carries the same trailer expression the gate uses (cmd/throcken/gate_commits.go).
 	logFormat = "--format=%H" + "%x1f" + "%P" + "%x1f" + "%ct" + "%x1f" + "%s" + "%x1f" +
-		"%(trailers:key=Throcken-Ticket,valueonly,unfold,separator=%x2C)" + "%x1f" + "%an <%ae> / %cn <%ce>" + "%x1f" + "%b"
+		"%(trailers:key=Throcken-Ticket,key=Waggle-Ticket,valueonly,unfold,separator=%x2C)" + "%x1f" + "%an <%ae> / %cn <%ce>" + "%x1f" + "%b"
 )
 
 // log reads commits with git log -z. The body is the last field, so a field

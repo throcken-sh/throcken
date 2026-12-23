@@ -48,7 +48,9 @@ var commentsQuery = fmt.Sprintf(`query($owner: String!, $name: String!, $n: Int!
 }`, commentPageSize)
 
 // approveLine is a whole comment line, spaces trimmed, that approves one commit.
-var approveLine = regexp.MustCompile(`^throcken-approve[ \t]+([0-9a-f]{40})$`)
+// The line is accepted under the project's old name too (T-177), so an
+// approver's habit or a saved card still counts.
+var approveLine = regexp.MustCompile(`^(?:throcken|waggle)-approve[ \t]+([0-9a-f]{40})$`)
 
 // ApproveSHAs returns the commits named by the throcken-approve lines of body.
 func ApproveSHAs(body string) []string {

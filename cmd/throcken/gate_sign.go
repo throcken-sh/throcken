@@ -149,15 +149,21 @@ func splitSignature(raw []byte, sha256 bool) (payload, sig []byte, bad bool) {
 	return p.Bytes(), s.Bytes(), false
 }
 
-// baseSigners reads allowedSignersPath from baseOID. why is a plain-terms
+// baseSigners reads allowedSignersPath from baseOID, or the same file under
+// the old control folder name when the base holds only that one. why is a plain-terms
 // reason when the file is absent or not a regular file under the cap.
 func baseSigners(g gitRunner, baseOID string) (data []byte, why string, err error) {
-	out, err := g.run("ls-tree", "-z", "--full-tree", baseOID, "--", allowedSignersPath)
+	control, err := baseControlDir(g, baseOID)
+	if err != nil {
+		return nil, "", err
+	}
+	signersPath := control + "/" + filepath.Base(allowedSignersPath)
+	out, err := g.run("ls-tree", "-z", "--full-tree", baseOID, "--", signersPath)
 	if err != nil {
 		return nil, "", err
 	}
 	if len(out) == 0 {
-		return nil, "no " + allowedSignersPath + " at base", nil
+		return nil, "no " + signersPath + " at base", nil
 	}
 	recs := strings.Split(strings.TrimSuffix(string(out), "\x00"), "\x00")
 	meta, _, _ := strings.Cut(recs[0], "\t")
@@ -166,7 +172,7 @@ func baseSigners(g gitRunner, baseOID string) (data []byte, why string, err erro
 		return nil, "", fmt.Errorf("%w ls-tree: unexpected output %q", errGit, recs[0])
 	}
 	if len(recs) != 1 || f[1] != "blob" || (f[0] != "100644" && f[0] != "100755") {
-		return nil, allowedSignersPath + " at base is not a regular file", nil
+		return nil, signersPath + " at base is not a regular file", nil
 	}
 	out, err = g.run("cat-file", "-s", f[2])
 	if err != nil {
@@ -177,7 +183,7 @@ func baseSigners(g gitRunner, baseOID string) (data []byte, why string, err erro
 		return nil, "", fmt.Errorf("%w cat-file -s: unexpected output %q", errGit, out)
 	}
 	if size > maxAllowedSigners {
-		return nil, fmt.Sprintf("%s at base is over the %d byte cap", allowedSignersPath, maxAllowedSigners), nil
+		return nil, fmt.Sprintf("%s at base is over the %d byte cap", signersPath, maxAllowedSigners), nil
 	}
 	data, err = g.run("cat-file", "blob", f[2])
 	return data, "", err

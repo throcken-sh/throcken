@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT-0 -->
-<!-- GENERATED FILE: append-only, written by `waggle decide`. Never edit or delete an entry; record a new one that supersedes it. -->
+<!-- GENERATED FILE: append-only, written by `throcken decide`. Never edit or delete an entry; record a new one that supersedes it. -->
 # DECISIONS
 
 ## D-001: Claim refs wrap a single lease.json commit

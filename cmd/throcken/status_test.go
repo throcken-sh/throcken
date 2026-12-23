@@ -131,7 +131,7 @@ Usage: none recorded (.throcken/control/usage.jsonl absent)
 
 const claimsGolden = `Claims (2 active):
   T-012  builder  paul  full  internal/config/ internal/runtime/  expires in 1h42m
-  T-016  builder  paul  full  cmd/throcken/ internal/scaffold/      expires in 12m
+  T-016  builder  paul  full  cmd/throcken/ internal/scaffold/    expires in 12m
 `
 
 // Test 1: a fresh hive renders the golden report, run from inside the tree.
@@ -268,7 +268,7 @@ func TestRenderStatusPure(t *testing.T) {
 daemon: running (socket present)
 
 Claims (2 active):
-  T-002  r1  ann   light  a/ b/c/      expires in 2h0m
+  T-002  r1  ann   light  a/ b/c/        expires in 2h0m
   T-016  r2  paul  full   cmd/throcken/  expires in 0m
   malformed: 2 (refs/throcken/claims/ticket-7: tree has no lease.json); the first login in gate.approvers can clear it: throcken force-release --ref refs/throcken/claims/ticket-7
 

@@ -7,8 +7,8 @@ Enforcement: advisory (required-gate is missing)
   ok        custom-refs     refs/throcken/* can be pushed and deleted.
   ok        atomic-push     The remote accepts atomic multi-ref pushes.
   missing   required-gate   No rule on main requires the verify-leases-and-tiers check.
-                            Not enforced: a pull request can merge with a failing or missing Throcken
-                            gate.
+                            Not enforced: a pull request can merge with a failing or missing
+                            Throcken gate.
                             Fix: add a branch ruleset on main that requires
                             verify-leases-and-tiers.
   ok        up-to-date      Branches must be up to date before merging.

@@ -177,7 +177,7 @@ func listCommits(g gitRunner, mb, head string) ([]gateCommit, error) {
 	// or trailer field on its own line. The unfolded trailer values are joined
 	// with a comma, so each commit stays a fixed number of lines.
 	out, err := g.run("rev-list", "--reverse", "--parents",
-		"--format=.%s%n.%(trailers:key=Throcken-Ticket,valueonly,unfold,separator=%x2C)",
+		"--format=.%s%n.%(trailers:key=Throcken-Ticket,key=Waggle-Ticket,valueonly,unfold,separator=%x2C)",
 		fmt.Sprintf("--max-count=%d", maxGateCommits+1), mb+".."+head)
 	if err != nil {
 		return nil, err

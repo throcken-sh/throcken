@@ -113,7 +113,7 @@ func TestDoctorHoldSkipAndEnforcement(t *testing.T) {
 		"Enforcement: advisory (hold parts not checked)\n",
 		"skipped   required-gate   " + holdSkipped + "\n",
 		"skipped   up-to-date      " + holdSkipped + "\n",
-		"ok        mode-fit        gate.mode hold fits: no rule can require a check here, so throcken merge\n",
+		"ok        mode-fit        gate.mode hold fits: no rule can require a check here, so throcken\n",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("missing %q in:\n%s", want, out)

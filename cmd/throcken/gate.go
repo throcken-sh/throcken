@@ -247,14 +247,14 @@ func (g gitRunner) resolve(rev string) (string, error) {
 	return oid, nil
 }
 
-// nextDecisions is layout.Decisions under the renamed control folder (T-176).
-const nextDecisions = ".throcken/hive/DECISIONS.md"
+// legacyDecisions is layout.Decisions under the old control folder name (T-176).
+const legacyDecisions = ".waggle/hive/DECISIONS.md"
 
 // decisionsPaths lists the two places the decisions log may live. A commit
 // holds it at one of them, so a pull request that moves the control folder
 // carries the log from one path to the other and is still judged as an
 // append: the head log, wherever it is, must start with the base log.
-var decisionsPaths = []string{layout.Decisions, nextDecisions}
+var decisionsPaths = []string{layout.Decisions, legacyDecisions}
 
 // readLog returns the raw DECISIONS.md blob at commit, or exists=false when
 // neither path holds one. A commit that holds a log at both paths is a check

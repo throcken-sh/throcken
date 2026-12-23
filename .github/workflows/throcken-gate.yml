@@ -29,7 +29,10 @@ jobs:
           fetch-depth: 0
 
       - name: Fetch claim refs
-        run: git fetch origin 'refs/throcken/claims/*:refs/throcken/claims/*'
+        run: |
+          git fetch origin 'refs/throcken/claims/*:refs/throcken/claims/*'
+          # A checker built from a base before the rename reads the old namespace.
+          git fetch origin 'refs/waggle/claims/*:refs/waggle/claims/*'
 
       - name: Find gate source on base
         id: src
@@ -42,6 +45,11 @@ jobs:
           fi
           if git cat-file -e "$BASE_SHA:cmd/throcken/gate.go" 2>/dev/null; then
             echo "present=true" >> "$GITHUB_OUTPUT"
+            echo "pkg=./cmd/throcken" >> "$GITHUB_OUTPUT"
+          elif git cat-file -e "$BASE_SHA:cmd/waggle/gate.go" 2>/dev/null; then
+            # A base from before the rename still holds the checker under its old path.
+            echo "present=true" >> "$GITHUB_OUTPUT"
+            echo "pkg=./cmd/waggle" >> "$GITHUB_OUTPUT"
           else
             echo "present=false" >> "$GITHUB_OUTPUT"
             echo "::notice::throcken gate source not on base; running the pinned gate Action"
@@ -58,11 +66,12 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           GITHUB_TOKEN: ${{ github.token }}
+          GATE_PKG: ${{ steps.src.outputs.pkg }}
         run: |
           # The checker is built from the base revision, never from the PR head.
           # Repos without the gate source on base run the pinned gate Action instead.
           git worktree add --detach "$RUNNER_TEMP/gate-src" "$BASE_SHA"
-          (cd "$RUNNER_TEMP/gate-src" && go build -o "$RUNNER_TEMP/throcken" ./cmd/throcken)
+          (cd "$RUNNER_TEMP/gate-src" && go build -o "$RUNNER_TEMP/throcken" "$GATE_PKG")
           # A base older than T-107 has no --counts flag and would exit 2 on it.
           counts=()
           help=$("$RUNNER_TEMP/throcken" gate verify --help 2>&1 || true)

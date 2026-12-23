@@ -14,7 +14,7 @@ import (
 // branchTicket and trailerTickets in cmd/throcken/gate_commits.go and the
 // candidate loop and maintainer rule of classify in the same file. It lives
 // here because that parser is in package main. It must never bind more than the
-// gate does; TestBindingParity in cmd/waggle runs both over one fixture table
+// gate does; TestBindingParity in cmd/throcken runs both over one fixture table
 // (testdata/binding.tsv).
 
 const (

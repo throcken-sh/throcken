@@ -268,7 +268,7 @@ func (r *quorumRun) latestRound(ctx context.Context) (int, error) {
 // failure reports nothing merged, so no item becomes ready on a bad read.
 func (r *quorumRun) merged(ctx context.Context) func(string) bool {
 	out, err := r.git.Run(ctx, "log", "--no-merges",
-		"--format=%s%x1f%(trailers:key=Throcken-Ticket,valueonly,unfold,separator=%x2C)%x1e", r.main)
+		"--format=%s%x1f%(trailers:key=Throcken-Ticket,key=Waggle-Ticket,valueonly,unfold,separator=%x2C)%x1e", r.main)
 	bound := map[string]bool{}
 	if err == nil {
 		for _, rec := range strings.Split(string(out), "\x1e") {

@@ -480,7 +480,7 @@ func TestNectarJSONBytes(t *testing.T) {
 			t.Fatal(err)
 		}
 		rep := nectar.Report{Summary: nectar.Summary{SchemaVersion: 1, RulesVersion: 1, Repo: "acme/repo",
-			MainSHA: "29310fe6b638f849a02c9bf6e65f66c98a10150f", ComputedAt: "2026-02-11T05:03:00Z",
+			MainSHA: "411d6f663540bf7373872132440122fe1178e077", ComputedAt: "2026-02-11T05:03:00Z",
 			Keepers: []nectar.KeeperScore{
 				{KeeperID: "alice", Nectar: 6819, Matured: 6819, Units: 2},
 				{KeeperID: "bob", Nectar: 5334, Matured: 5334, Units: 1},
