@@ -335,26 +335,8 @@ body.lp {
   text-wrap: balance;
 }
 
-/* What each label means, once, before the first label is used. */
-.lp section.lp-legend {
-  padding: calc(var(--wg-space) * 6) 0 0;
-}
-.lp-legend h2 {
-  font-size: 1.625rem;
-}
-.lp-legend dl {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: calc(var(--wg-space) * 2) calc(var(--wg-space) * 4);
-  margin: 0;
-}
-.lp-legend dd {
-  margin: var(--wg-space) 0 0;
-  color: var(--wg-muted);
-}
-
-/* One part of Throcken: what it is on the left, a ruled list of what it does on the right, and what you can get in
-   its own column so a reader can scan the labels alone. */
+/* One part of Throcken: what it is on the left, a ruled list of what it does on the right, and a column of
+   examples beside it. */
 .lp-part {
   display: grid;
   grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
@@ -381,10 +363,6 @@ body.lp {
   gap: calc(var(--wg-space) * 3);
   align-items: start;
 }
-.lp-rows .lp-tag {
-  justify-self: end;
-  margin-top: 3px;
-}
 .lp-rows p {
   margin: 0;
 }
@@ -407,7 +385,7 @@ body.lp {
 .lp-roles {
   counter-reset: role;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
   gap: calc(var(--wg-space) * 4);
   padding: calc(var(--wg-space) * 2) 0 calc(var(--wg-space) * 3);
 }
@@ -420,28 +398,7 @@ body.lp {
 }
 .lp-roles p {
   margin: 0;
-}
-.lp-tag {
-  display: inline-block;
-  font-size: var(--wg-text-small);
-  font-weight: 600;
-  padding: 0 0.5em;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-.lp-tag.live {
-  color: var(--wg-pass);
-}
-.lp-tag.main,
-.lp-tag.ours {
-  color: var(--wg-wait);
-}
-.lp-tag.ours {
-  border-style: dashed;
-}
-
-/* The example diagram. Its smallest labels are 12 user units in the wide drawing and 16 in the narrow one, so the
+}/* The example diagram. Its smallest labels are 12 user units in the wide drawing and 16 in the narrow one, so the
    wide one is shown only at its full 1120 px and the narrow one is never drawn narrower than 285 px. */
 .lp-diagram {
   max-width: 30rem;
@@ -519,17 +476,6 @@ body.lp {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-/* Too narrow for a label column: the label goes above its heading. */
-@media (max-width: 560px) {
-  .lp-rows > li {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--wg-space);
-  }
-  .lp-rows .lp-tag {
-    justify-self: start;
-    order: -1;
-  }
-}
 @media (max-width: 760px) {
   body.lp {
     --wg-gutter: calc(var(--wg-space) * 2.5);
@@ -563,18 +509,9 @@ body.lp {
   body.lp {
     --wg-section: calc(var(--wg-space) * 8);
   }
-  .lp-legend dl,
   .lp-roles {
     grid-template-columns: minmax(0, 1fr);
     gap: calc(var(--wg-space) * 3);
-  }
-  .lp-legend dl > div {
-    display: grid;
-    grid-template-columns: 7.75rem minmax(0, 1fr);
-    gap: calc(var(--wg-space) * 2);
-  }
-  .lp-legend dd {
-    margin: 0;
   }
 }
 @media (max-width: 400px) {
@@ -584,4 +521,28 @@ body.lp {
   .lp h1 {
     font-size: 2.25rem;
   }
+}
+
+/* Real terminal output and example blocks. */
+.lp-cap {
+  font-size: 0.9375rem;
+}
+.lp pre.lp-term {
+  margin: 0 0 calc(var(--wg-space) * 2);
+  padding: calc(var(--wg-space) * 2);
+  overflow-x: auto;
+  background: var(--wg-surface);
+  border: 1px solid var(--wg-rule);
+  border-radius: var(--wg-radius);
+  color: var(--wg-ink);
+  font-family: var(--wg-font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  font-variant-ligatures: none;
+}
+.lp-term .p {
+  color: var(--wg-pass);
+}
+.lp-term .bad {
+  color: var(--wg-block);
 }

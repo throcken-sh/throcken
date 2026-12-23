@@ -1,36 +1,46 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Quick start
 
-Set up Throcken as a required GitHub check. The current release still names its executable `waggle`. Keep that name in the commands below.
+Set up the Throcken gate as a required GitHub check, starting from an empty folder.
 
 ## What you get
 
-On a repo where the check is required and PRs are required, the gate fails a PR whose commits change paths outside the claim of the task each commit names, or whose task's claim does not name the PR's branch. Each task gets a [claim](/docs/claims-and-leases/): the directories it may change and the branches its PR may come from. The gate reads the claims from git and compares them with the PR's commits.
+A required GitHub check, `verify-leases-and-tiers`, that fails a pull request when a commit changes paths outside the [claim](/docs/claims-and-leases/) of the task it names, or when the claim does not name the pull request's branch. A claim lists the directories a task may change and the branches that may submit it. The gate reads claims from git and compares them with the commits.
 
 ## Before you start
 
-- A GitHub repo you administer. v0.1 supports GitHub only (`waggle init` refuses any other forge).
-- For a release install on macOS or Linux, use the [installer](/install.sh). Windows users can download the ZIP from [GitHub releases](https://github.com/throcken-sh/throcken/releases).
-- For a source build, use Go and a clean clone of a **pushed** commit of Throcken. The Action ref written by `init` must exist on GitHub.
+- A GitHub repository you administer. Throcken supports GitHub only (`waggle init` refuses any other host).
+- macOS or Linux for the installer. On Windows, download the ZIP from [GitHub releases](https://github.com/throcken-sh/throcken/releases).
 
 ## Install
 
-On macOS or Linux, save the [installer](/install.sh) as `install.sh` and inspect it before running it.
+Save the [installer](/install.sh) as `install.sh`, read it, then run it:
 
 ```sh
 less install.sh
 sh install.sh
+waggle version
 ```
 
-The installer checks the release archive against `SHA256SUMS` before installing the CLI. Continue at step 2 if you installed a release.
+It checks the release archive against `SHA256SUMS` and puts `waggle` in `~/.local/bin`, or in `WAGGLE_INSTALL_DIR` when you set it. The command is still called `waggle`; keep that name below.
 
-1. Build `waggle` from a clean clone of a pushed commit, checked out at `<commit-sha>`: `go build -o <path outside the clone>/waggle ./cmd/waggle`. Build outside the clone: an untracked binary inside it makes the next build stamp a modified tree, and `init --gate-only` then refuses. Tagged releases carry `waggle_<version>_<os>_<arch>` archives and a `SHA256SUMS` file; check a download against its `SHA256SUMS` line.
-2. In your repo, run `waggle init --gate-only`. It writes `.github/workflows/waggle-gate.yml`, `.waggle/control/config.yaml` and `.waggle/hive/DECISIONS.md`.
-3. Commit those files. The install PR changes the workflow and `.waggle/`, so it fails its own gate. If a rule already requires the check, it needs an admin merge.
-4. Require the check `verify-leases-and-tiers`, and PRs, on your default branch. Without both, the gate binds nothing.
-5. Run `waggle doctor`. It checks that this clone can push claim refs and that a rule requires the check with up-to-date branches. It does not check that PRs are required, required reviews, code-owner review, or which app may post the check.
+## Add the gate to a repository
 
-The full workflow is in the [gate spec](/docs/gate/#13-the-calling-workflow). A pin is written `<commit-sha>`; for a release tag, read the commit with `git rev-parse vX.Y.Z^{commit}`.
+From an empty folder:
+
+```sh
+mkdir shop && cd shop
+git init -b main
+gh repo create shop --private --source . --remote origin
+waggle init --gate-only
+git add -A && git commit -m "Add the gate" && git push -u origin main
+```
+
+The gate needs a GitHub remote named `origin`; `gh repo create` makes one. `init` writes `.github/workflows/waggle-gate.yml`, `.waggle/control/config.yaml` and `.waggle/hive/DECISIONS.md`.
+
+Then, in the repository's settings, require the check `verify-leases-and-tiers` and require pull requests on `main`. Without both, the gate binds nothing. The install pull request changes the workflow, so it fails its own gate. If the rule already exists, an admin merges it.
+
+Run `waggle doctor`. It checks that this clone can push claim refs and that a rule requires the check with up-to-date branches. It does not check that pull requests are required, required reviews, code-owner review or which app may post the check.
 
 ## Write a claim
 
@@ -40,12 +50,18 @@ Before starting a worker, you or a trusted coordinator record the directories an
 waggle claim T-123 --dirs internal/parser,docs --gate light --owner <your GitHub login> --branch t-123
 ```
 
-Then the agent works on branch `t-123` and names the task in every commit subject, `T-123: fix the tokenizer`. Open the PR. The gate runs `verify-leases-and-tiers`:
+Task ids are padded to three digits, so write `T-123` or `T-001`, not `T-1`. Then the agent works on branch `t-123` and names the task in every commit subject, `T-123: fix the tokenizer`. Before you open the pull request, you can run the same check on your machine:
+
+```
+waggle gate verify --base main --head HEAD --branch t-123
+```
+
+On GitHub the gate runs as `verify-leases-and-tiers`. Either way:
 
 - a commit that touches `cmd/main.go` fails with `path is outside the claim directories`, because `cmd` is not in the lease;
 - a PR from branch `fix-parser` fails with `claim does not name this pull request's branch`, because the claim lists only `t-123`.
 
-When the PR merges, give the claim back: `waggle release T-123` (after a squash or rebase merge, `waggle release T-123 --unmerged`). The release records who held the task, which is what [Reputation](/docs/nectar/) scores. See [Claims and leases](/docs/claims-and-leases/) for every rule.
+When the PR merges, give the claim back: `waggle release T-123` (after a squash or rebase merge, `waggle release T-123 --unmerged`; pass `--owner <your GitHub login>` if you have no `.waggle/control/local.yaml`). The release records who held the task, which is what [Reputation](/docs/nectar/) scores. See [Claims and leases](/docs/claims-and-leases/) for every rule.
 
 ## What it does not do
 

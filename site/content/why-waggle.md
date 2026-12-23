@@ -12,9 +12,13 @@ One contributor can keep a plan in their head. When five contributors run agents
 
 Throcken gives each task a **claim**. It records who owns the work, which directories may change and which branches may submit it. A required GitHub check enforces the claim on every commit.
 
+## Many repositories, one team
+
+Most teams of agents work across several repositories. Claims and the gate are per repository, because that is where agents collide. The rest of Throcken spans all of them: one ranked queue, one set of rules checked before every launch, one registry of the plans you pay for, and one view of what is ready, blocked or waiting. The [roadmap](/docs/roadmap/) says which of those parts you can install today.
+
 ## Project roles
 
-A coordinator writes the claim before the worker starts. A separate reviewer checks the result. The project owner decides which paths need additional approval. See [project roles and release status](/docs/hive/) for the full workflow.
+A coordinator writes the claim before the worker starts. A separate reviewer checks the result. The project owner decides which paths need additional approval. See [project roles](/docs/hive/) for the full workflow.
 
 ## How is this different from branch protection or CODEOWNERS?
 
@@ -28,7 +32,7 @@ They work together. The gate needs branch protection (or a ruleset) to require p
 
 A trusted coordinator writes the claim before assigning the work.
 
-In the full Throcken setup, each contributor talks with their own coordinator. The contributor and the coordinator agree on the task. Today the coordinator writes the claim and starts a worker with `waggle dispatch`, which records the claim before the worker runs. **Coming soon:** the coordinator opening GitHub issues from the contributor's conversation. That is not built yet, and Throcken does not open issues today. The worker never writes its own claim.
+In the full Throcken setup, each contributor talks with their own coordinator. The contributor and the coordinator agree on the task. Today the coordinator writes the claim and starts a worker with `waggle dispatch`, which records the claim before the worker runs. **Planned:** the coordinator opening GitHub issues from the contributor's conversation. That is not built yet, and Throcken does not open issues today. The worker never writes its own claim.
 
 People can also skip the coordinator entirely. Open an issue by hand, write the claim yourself with `waggle claim`, and point any agent at it:
 
@@ -84,11 +88,11 @@ A few limits to know: Throcken supports GitHub only, the gate does not run in Gi
 
 Outside contributors, including anyone opening a pull request from a fork, cannot write claim refs to your repo. Today a maintainer writes the claim for them, naming the fork's branch as `<owner>/<repo>:<branch>`. The gate always reads claims from your repo, never from the fork.
 
-**Coming soon:** a way for contributors without push access to request and hold their own claims. It is not built yet. Guidance for many contributors sharing one repo is written up in the [team guide](https://github.com/throcken-sh/throcken/blob/main/docs/multi-keeper.md).
+**Planned:** a way for contributors without push access to request and hold their own claims. It is not built yet. Guidance for many contributors sharing one repo is written up in the [team guide](https://github.com/throcken-sh/throcken/blob/main/docs/multi-keeper.md).
 
 ## What are Reputation and Quorum?
 
-Both are in the current release. They are the other half of the vision, and they build on the gate's records.
+Both build on the gate's records.
 
 - **[Reputation](/docs/nectar/)** comes from merged work that survives 30 days on `main` without a revert. `waggle nectar` scores it from the merge history and the release records written when claims are given back. Anyone with a clone gets the same number.
 - **[Quorum](/docs/quorum/)** is weighted voting on what gets picked up next. `waggle vote` casts a signed ballot, and each voter's weight is the square root of their reputation. The project owner can veto the result with `waggle quorum veto`.

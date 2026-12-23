@@ -145,59 +145,6 @@ a.site-title {
 .doc-table td {
   min-width: 9rem;
 }
-.doc-table td:has(> .doc-tag) {
-  min-width: 8.5rem;
-}
-/* The start page's release labels. */
-.doc-tag {
-  display: inline-block;
-  padding: 0 0.5em;
-  border: 1px solid;
-  border-radius: 999px;
-  font-size: var(--sl-text-xs);
-  font-weight: 600;
-  white-space: nowrap;
-}
-.doc-tag.live {
-  color: var(--wg-sage);
-}
-.doc-tag:is(.main, .ours) {
-  color: var(--wg-wait);
-}
-.doc-tag.ours {
-  border-style: dashed;
-}
-.doc-tag.plan {
-  color: var(--wg-muted);
-  border-style: dotted;
-}
-
-/* A table of labelled capabilities stacks on a phone, so no label is cut off and no column is a few words wide. The
-   header row stays for screen readers (doc-tables.mjs states the table roles). */
-@media (max-width: 40rem) {
-  .doc-table:has(.doc-tag) :is(table, tbody, tr, td) {
-    display: block;
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-  .doc-table:has(.doc-tag) thead {
-    position: absolute;
-    clip-path: inset(50%);
-  }
-  .doc-table:has(.doc-tag) tbody tr {
-    padding: 0.875rem 0;
-    border-bottom: 1px solid var(--sl-color-gray-5);
-  }
-  .doc-table:has(.doc-tag) td:first-child {
-    font-weight: 600;
-    color: var(--sl-color-white);
-  }
-  .doc-table:has(.doc-tag) td:last-child {
-    margin-top: 0.375rem;
-  }
-}
 
 /* Touch: the menu, its links and the on-page list are 44 px tall below the desktop layout. */
 @media (max-width: 49.99rem) {

@@ -11,7 +11,7 @@ import heroNarrow from '../assets/brand/diagrams/checkout-example-narrow.svg?raw
 
 const title = 'Throcken: agents forget, Throcken remembers';
 const description =
-  'Throcken is the Harness and the rules for a team of coding agents: the right model for each job, usage paced to each reset, and every repeated mistake turned into a rule that blocks. Claims and a GitHub merge check keep agents inside their task.';
+  'Throcken keeps a team of coding agents from colliding or breaking rules, spends every subscription you pay for before it resets, and keeps a timeline that updates itself as work lands.';
 ---
 
 <!doctype html>
@@ -32,17 +32,15 @@ const description =
           <div class="lp-hero-copy">
             <h1><span class="lp-forget">Agents forget.</span> <span class="lp-remember">Throcken remembers.</span></h1>
             <p class="lede">
-              Throcken is the Harness and the rules for a team of coding agents.
-              It remembers who holds each task, what the team decided and which mistakes already happened once.
+              Throcken runs one team of coding agents across all your repositories. One place decides what runs next, on which plan and under which rules, and in each repository a merge gate keeps agents out of each other's way.
             </p>
             <div class="lp-actions">
-              <a class="lp-btn primary" href="/docs/" data-track="cta_clicked:docs">Read the docs</a>
-              <a class="lp-btn" href="/docs/quick-start/" data-track="cta_clicked:quick_start">Quick start</a>
-              <a class="lp-btn" href="/docs/harness/" data-track="cta_clicked:harness">How the Harness works</a>
+              <a class="lp-btn primary" href="/docs/quick-start/" data-track="cta_clicked:quick_start">Try the gate</a>
+              <a class="lp-btn" href="/docs/roadmap/" data-track="cta_clicked:roadmap">What works today</a>
+              <a class="lp-btn" href="/docs/" data-track="cta_clicked:docs">Read the docs</a>
             </div>
             <p class="lp-note">
-              Claims, the merge gate, reputation scoring and priority voting install today.
-              The Harness router runs in our own setup and is not installable yet.
+              Throcken is built in the open and runs our own projects. It is not finished.
             </p>
           </div>
         </div>
@@ -50,223 +48,147 @@ const description =
       </header>
 
       <div class="lp-wrap">
-        <section class="lp-legend" aria-labelledby="labels">
-          <h2 id="labels">What you can get today</h2>
-          <dl>
-            <div>
-              <dt><span class="lp-tag live">In the package</span></dt>
-              <dd>Installs with the current release.</dd>
-            </div>
-            <div>
-              <dt><span class="lp-tag main">On main</span></dt>
-              <dd>Merged, not in a release yet. Build from source to use it.</dd>
-            </div>
-            <div>
-              <dt><span class="lp-tag ours">In our setup</span></dt>
-              <dd>Runs daily at Level 19 in a private repo. You cannot install it yet.</dd>
-            </div>
-          </dl>
-        </section>
-
-        <section class="lp-part" aria-labelledby="harness">
+        <section class="lp-part" aria-labelledby="parts">
           <div class="lp-part-head">
-            <h2 id="harness">The Harness picks who works on it</h2>
+            <h2 id="parts">One team, many repositories</h2>
             <p>
-              It matches each job to a model, spends the usage you already pay for, and keeps going when one provider stops.
+              A team of agents rarely works in one repository. Throcken keeps one queue, one set of rules and one registry of the plans you pay for, and every repository draws on them.
             </p>
-            <p><a class="lp-more" href="/docs/harness/">How the Harness works</a></p>
+            <p>
+              Claims and the merge gate are per repository, because that is where agents collide. Everything else spans all of them.
+            </p>
+            <p><a class="lp-more" href="/docs/roadmap/">Works today and planned, item by item</a></p>
           </div>
-          <ul class="lp-rows" role="list">
-            <li>
-              <div>
-                <h3>The right model for each job</h3>
-                <p>
-                  One registry lists every subscription you pay for. The router reads each plan's live meter and picks a model for a build, a review or a hard design.
-                </p>
-              </div>
-              <span class="lp-tag ours">In our setup</span>
-            </li>
-            <li>
-              <div>
-                <h3>Usage paced to each reset</h3>
-                <p>
-                  Work goes to the plan that is behind its window, so included usage is spent before it resets.
-                </p>
-              </div>
-              <span class="lp-tag ours">In our setup</span>
-            </li>
-            <li>
-              <div>
-                <h3>Never stalled by one provider</h3>
-                <p>
-                  A limit, an auth error or a failed start moves the run to the next eligible plan.
-                </p>
-              </div>
-              <span class="lp-tag ours">In our setup</span>
-            </li>
-            <li>
-              <div>
-                <h3>Milestones without dates</h3>
-                <p>
-                  Each project has one finish line and an owner. The next job is the highest-ranked item that is ready.
-                </p>
-              </div>
-              <span class="lp-tag ours">In our setup</span>
-            </li>
-            <li>
-              <div>
-                <h3>One pace for each tool</h3>
-                <p>
-                  <code>waggle pace</code> sets how hard agents run on one machine: serial, steady or max.
-                </p>
-              </div>
-              <span class="lp-tag live">In the package</span>
-            </li>
-          </ul>
+          <div>
+            <p class="lp-cap">Example: three repositories, one team.</p>
+<pre class="lp-term" tabindex="0"> shop-web     shop-api     shop-infra
+ claims       claims       claims        per repository
+ gate         gate         gate
+    \            |            /
+ +--------------------------------------+
+ | one ranked queue                     |
+ | one set of rules, checked at launch  |  across all
+ | one registry of plans A, B and C     |  repositories
+ | one view of what is blocked          |
+ +--------------------------------------+</pre>
+            <p class="lp-cap">From our own logs, for different windows: 275 launches in 9 repositories over two days, on 2 machines and 4 plans. One launch check refused 17 of them in 4 repositories before any agent started. Over 14 days, 1,349 cloud runs in 16 repositories.</p>
+          </div>
         </section>
 
-        <section class="lp-part" aria-labelledby="rules">
-          <div class="lp-part-head">
-            <h2 id="rules">The rules stop a mistake the second time</h2>
-            <p>
-              A correction given in one session is gone in the next. When a mistake happens twice, it becomes a rule with a
-              source and, where possible, a check that blocks it.
-            </p>
-            <p><a class="lp-more" href="/docs/rules/">How a mistake becomes a rule</a></p>
-          </div>
-          <ul class="lp-rows" role="list">
-            <li>
-              <div>
-                <h3>Decisions the gate checks</h3>
-                <p>
-                  An append-only log of what the team decided, written with <code>waggle decide</code> and checked on every pull request.
-                </p>
-              </div>
-              <span class="lp-tag live">In the package</span>
-            </li>
-            <li>
-              <div>
-                <h3>A launch that breaks a rule never starts</h3>
-                <p>
-                  The brief is checked before any agent runs. A failed check starts nothing and is logged.
-                </p>
-              </div>
-              <span class="lp-tag ours">In our setup</span>
-            </li>
-            <li>
-              <div>
-                <h3>The same checks as commands</h3>
-                <p>
-                  <code>waggle rules</code>, <code>waggle launch lint</code>, <code>waggle hook</code> and <code>waggle newrepo check</code> are in the package, from v0.1.11.
-                </p>
-              </div>
-              <span class="lp-tag live">In the package</span>
-            </li>
-          </ul>
-        </section>
-
-        <section aria-labelledby="pains">
-          <h2 id="pains">What goes wrong without coordination</h2>
+        <section aria-labelledby="parts2">
+          <h2 id="parts2">Three parts</h2>
           <div class="lp-grid">
             <div>
-              <h3>Overlapping edits</h3>
-              <p>Your agents and a teammate's agents change the same files. One side overwrites the other, or the pull requests will not merge.</p>
+              <h3>1. Claims and a merge gate</h3>
+              <p>In each repository, a task records who holds it and which directories it may change. A required check fails any pull request that goes outside. You can install this today.</p>
             </div>
             <div>
-              <h3>The same work, twice</h3>
-              <p>Nothing shared records that a task is already taken, so another contributor's agent starts it and the effort is wasted.</p>
+              <h3>2. Every plan, used before it resets</h3>
+              <p>One router picks the model for each job in any repository, from the subscriptions you already pay for, and sends work to the plan that is behind. It runs our own projects and is not installable yet.</p>
             </div>
             <div>
-              <h3>Nobody can see who is on what</h3>
-              <p>Branches pile up, and a contributor has to work out from the diffs whose agent is doing which task.</p>
+              <h3>3. A timeline that updates itself</h3>
+              <p>Milestones have no dates. The state of every task in every repository is read from pull requests, claims and workers, so the next job is known. It runs our own projects and is not installable yet.</p>
             </div>
           </div>
         </section>
 
-        <section class="lp-part" aria-labelledby="claims">
+        <section class="lp-part" aria-labelledby="gate">
           <div class="lp-part-head">
-            <h2 id="claims">Claims and the gate keep agents apart</h2>
+            <h2 id="gate">In each repository, agents stop stepping on each other</h2>
             <p>
-              This is the part to install first. It works with any agent that pushes a branch and opens a pull request.
+              Two agents edit the same files and one overwrites the other. Two start the same task. Nobody can tell whose branch is doing what.
             </p>
-            <p><a class="lp-more" href="/docs/quick-start/">Install the gate</a></p>
+            <p>
+              A claim fixes the task, its directories and its branches before work starts. The gate reads every commit, not only the final diff.
+            </p>
+            <p><a class="lp-more" href="/docs/quick-start/">Quick start</a></p>
           </div>
-          <ul class="lp-rows" role="list">
-            <li>
-              <div>
-                <h3>A claim</h3>
-                <p>
-                  Before work starts, a coordinator records the task, who owns it and which branches may submit it. <a href="/docs/claims-and-leases/">Claims and leases</a>
-                </p>
-              </div>
-              <span class="lp-tag live">In the package</span>
-            </li>
-            <li>
-              <div>
-                <h3>A lease</h3>
-                <p>
-                  The list of directories the task may change. A checkout task might cover payments and tests, and leave production infrastructure alone.
-                </p>
-              </div>
-              <span class="lp-tag live">In the package</span>
-            </li>
-            <li>
-              <div>
-                <h3>The gate</h3>
-                <p>
-                  A required GitHub check, <code>verify-leases-and-tiers</code>. It reads every commit, not only the final diff, and fails the pull request if one leaves the lease. <a href="/docs/gate/">The gate spec</a>
-                </p>
-              </div>
-              <span class="lp-tag live">In the package</span>
-            </li>
-            <li>
-              <div>
-                <h3>Your approval on the paths that matter</h3>
-                <p>
-                  You choose who can approve changes to protected paths. A claim alone cannot authorize a workflow change. <a href="/docs/gate/#5-risk-tiers-and-protected-paths">Protected paths</a>
-                </p>
-              </div>
-              <span class="lp-tag live">In the package</span>
-            </li>
-            <li>
-              <div>
-                <h3>Reputation and voting</h3>
-                <p>
-                  Merged work that lasts 30 days on <code>main</code> earns weight in votes on what to build next. <a href="/docs/quorum/">Quorum</a>
-                </p>
-              </div>
-              <span class="lp-tag live">In the package</span>
-            </li>
-          </ul>
-        </section>
+          <div>
+            <p class="lp-cap">Real output, from an empty folder. A task may change <code>payments</code> and <code>tests</code>. The third commit edits <code>infra</code>.</p>
+<pre class="lp-term" tabindex="0"><span class="p">$</span> waggle claim T-001 --dirs payments,tests --gate light --owner you --branch t-001
+claimed T-001 for you until 2026-12-23T05:55:15Z: payments, tests (gate light, claim 87d2de897b7a)
 
-        <section aria-labelledby="how">
-          <h2 id="how">One stray commit blocks the merge</h2>
-          <p>
-            The task below may change two directories. Three commits stay inside them and one edits the production
-            database, so the pull request cannot merge until that commit is gone.
-          </p>
+<span class="p">$</span> git log --oneline -4
+d153ce5 T-001: log the amount
+10ee0e8 T-001: update the production database
+689bc24 T-001: test the rounding
+73846ce T-001: round tax to the cent
+
+<span class="p">$</span> waggle gate verify --base main --head HEAD --branch t-001
+<span class="bad">leases: FAIL: infra/db.tf: T-001: path is outside the claim directories</span>
+tiers: ok
+decisions: unchanged
+<span class="p">exit status 1</span></pre>
+            <p class="lp-cap">On GitHub the same check, <code>verify-leases-and-tiers</code>, blocks the merge until that commit is gone.</p>
+          </div>
         </section>
         <figure class="lp-diagram">
           <div class="wide" set:html={heroWide} />
           <div class="narrow" set:html={heroNarrow} />
         </figure>
 
-        <section aria-labelledby="hive">
-          <h2 id="hive">Who does what on one task</h2>
-          <p>
-            You decide what to build. The other five are instructions a full <code>waggle init</code> writes for your agents, in the
-            order they take up a task.
-          </p>
+        <section class="lp-part" aria-labelledby="plans">
+          <div class="lp-part-head">
+            <h2 id="plans">Every plan, used before it resets</h2>
+            <p>
+              Each subscription has its own window and reset. One registry lists them all, for every repository. For every job, the router reads each plan's live meter and picks one, sending work to the plan that is behind. It skips a plan that is billing extra usage, and a review skips the model that wrote the change.
+            </p>
+            <p>
+              It steers toward spending each plan before it resets, and scores every weekly reset. The first one recorded ran out days early, so hitting the target is still in progress.
+            </p>
+            <p><a class="lp-more" href="/docs/roadmap/">What is built and what is not</a></p>
+          </div>
+          <div>
+            <p class="lp-cap">Example: one launch decision from our log, with the plans renamed. Every launch writes one.</p>
+<pre class="lp-term" tabindex="0">job        build
+chosen     plan A    on pace: burning 0.67 points an hour against a target of 0.63, 33 points left
+skipped    plan B    ineligible
+           plan C    ineligible
+           plan D    throttled</pre>
+            <p>
+              When a plan hits a limit or fails to start, the run is meant to move to the next one. That path is written and tested. It has not had to run on a real outage yet.
+            </p>
+          </div>
+        </section>
+
+        <section class="lp-part" aria-labelledby="timeline">
+          <div class="lp-part-head">
+            <h2 id="timeline">A timeline that updates itself</h2>
+            <p>
+              Each project has one finish line and no dates. Every few minutes a program reads the backlog, pull requests, claims and running workers in every repository, and marks each task done, in review, in progress, blocked, ready or waiting on a person. The next job is the top ready task that nothing holds. Workers pull it by themselves in one of our repositories so far.
+            </p>
+            <p>
+              A person still sets the order of milestones. Nothing forecasts a finish date.
+            </p>
+            <p><a class="lp-more" href="/docs/roadmap/">What is built and what is not</a></p>
+          </div>
+          <div>
+            <p class="lp-cap">Example: the work graph code, run on made-up data. The reason on each line is what it prints.</p>
+<pre class="lp-term" tabindex="0">Milestone  Demo launch: people can sign up and pay
+
+T-4  Price table      done      PR #41 merged
+T-7  Receipt layout   review    PR #42 is open
+T-8  Invoice export   working   draft PR #43
+T-1  Sign-up form     waiting   waiting on a person: hold on PR #40
+T-2  Checkout page    blocked   waits on T-1
+T-3  Receipt email    blocked   waits on T-2
+T-6  Landing copy     ready     passes the ready lint</pre>
+            <p>
+              The hold on PR #40 stops T-1, T-2 and T-3 together. T-6 is the only ready task, so it is next.
+            </p>
+          </div>
+        </section>
+
+        <section aria-labelledby="how">
+          <h2 id="how">Run a team this way</h2>
           <ol class="lp-roles">
-            <li><h3>Contributor</h3><p>You set the goal, choose your agents and decide which changes to accept.</p></li>
-            <li><h3>Coordinator</h3><p>An agent you talk with. It plans the work, records the claim and assigns a worker.</p></li>
-            <li><h3>Planner</h3><p>Writes the task brief. You start it yourself for now; running it automatically is still in development.</p></li>
-            <li><h3>Investigator</h3><p>Reproduces a bug, writes a failing test and finds which directories the fix needs.</p></li>
-            <li><h3>Builder</h3><p>Implements the task inside the leased directories and opens a pull request.</p></li>
-            <li><h3>Reviewer</h3><p>Checks the pull request and lists any changes needed before merge.</p></li>
+            <li><h3>Write the tasks</h3><p>One backlog row per task, in the repository it belongs to, with the directories it touches. Backlog.md files or GitHub issues both work.</p></li>
+            <li><h3>Claim before work</h3><p>A coordinator, or you, records the claim. An agent takes the next unclaimed task with <code>waggle next --claim</code>.</p></li>
+            <li><h3>Name the task in every commit</h3><p>Each agent works on its own branch, on its own plan, and starts every commit subject with the task id.</p></li>
+            <li><h3>Let the gate decide</h3><p>Require the check. A commit outside the claim blocks the pull request. A person approves protected paths.</p></li>
           </ol>
-          <p><a class="lp-more" href="/docs/hive/">Roles and release status</a></p>
+          <p><a class="lp-more" href="/docs/recipes/">Recipes for Claude Code agent teams and the Copilot cloud agent</a></p>
         </section>
       </div>
 
@@ -274,14 +196,13 @@ const description =
         <div class="lp-wrap lp-part">
           <div class="lp-part-head">
             <h2 id="limits">What it does not do</h2>
-            <p>Throcken is pre-1.0 and supports GitHub only. The recipes have not been run end to end with each tool.</p>
             <p><a class="lp-more" href="/docs/gate/#10-limits-and-known-bypasses">Every known limit, with its test</a></p>
           </div>
           <ul class="lp-plain">
             <li>It is not a sandbox. An agent can still run anything your machine lets it run.</li>
-            <li>It binds only on pull requests that must pass the check. An admin bypass merges without it.</li>
-            <li>The required check can be forged by a workflow or token with the right permissions.</li>
-            <li>The package starts one worker per task with <code>waggle dispatch</code>, for Claude Code only. Model routing and subscription pacing are not in it yet.</li>
+            <li>The gate binds only on pull requests that must pass the check. An admin bypass merges without it, and a workflow with the right permissions can forge the check.</li>
+            <li>It supports GitHub only. <code>waggle dispatch</code> runs Claude Code only.</li>
+            <li>Parts 2 and 3 run across our repositories and are not installable. Failover has not met a real outage.</li>
           </ul>
         </div>
       </section>
@@ -289,6 +210,7 @@ const description =
 
     <footer class="lp-wrap lp-foot">
       <nav aria-label="Footer">
+        <a href="/docs/roadmap/">Roadmap</a>
         <a href="/docs/why-waggle/">Why Throcken</a>
         <a href="/docs/glossary/">Glossary</a>
         <a href="/docs/recipes/">Recipes</a>

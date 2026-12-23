@@ -63,7 +63,7 @@ test('page views go to /ingest only, with nothing stored and no @ in any payload
   await page.goto('/?ref=someone@example.com#mail@example.com');
   await expect.poll(() => seen.bodies.join('\n'), { timeout: 30_000 }).toContain('$pageview');
 
-  await page.locator('.lp-actions').getByRole('link', { name: 'Quick start' }).click();
+  await page.locator('.lp-actions').getByRole('link', { name: 'Try the gate' }).click();
   await page.waitForURL('**/docs/quick-start/');
   await page.goto('/privacy/?email=a@b.example');
   await expect.poll(() => seen.bodies.filter((b) => b.includes('cta_clicked')).length, { timeout: 30_000 }).toBeGreaterThan(0);

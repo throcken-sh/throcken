@@ -45,9 +45,9 @@ export default defineConfig({
           ],
         },
         {
-          label: 'The Harness and the rules',
+          label: 'Rules and plans',
           items: [
-            { label: 'The Harness', slug: 'docs/harness' },
+            { label: 'Roadmap', slug: 'docs/roadmap' },
             { label: 'The rules', slug: 'docs/rules' },
             { label: 'Using the Harness commands', slug: 'docs/using-the-harness' },
           ],

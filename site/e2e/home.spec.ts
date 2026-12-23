@@ -6,22 +6,18 @@
 import { expect, test } from '@playwright/test';
 import { EVENTS } from '../src/analytics/config';
 
-const LABELS = ['In the package', 'On main', 'In our setup'];
-
 test.beforeEach(async ({ page }) => {
   await page.route('**/ingest/**', (route) => route.fulfill({ status: 204 }));
 });
 
-test('the hero line is one heading, and every capability says what you can get', async ({ page }) => {
+test('the hero line is one heading, and the page names no release label', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Agents forget. Throcken remembers.');
-  await expect(page.locator('.lp-legend dt')).toHaveText(LABELS);
-  const rows = page.locator('.lp-rows > li');
-  expect(await rows.count()).toBeGreaterThan(8);
-  for (const row of await rows.all()) {
-    await expect(row.locator('.lp-tag')).toHaveCount(1);
-    expect(LABELS).toContain(await row.locator('.lp-tag').textContent());
+  const text = await page.locator('main').innerText();
+  for (const label of ['In the package', 'On main', 'In our setup', 'Keeper', 'nectar', 'queen']) {
+    expect(text, label).not.toContain(label);
   }
+  await expect(page.locator('pre.lp-term')).toHaveCount(4);
 });
 
 test('every tracked button sends a value the analytics allow list keeps', async ({ page }) => {

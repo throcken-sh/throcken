@@ -41,4 +41,4 @@ See [project roles](/docs/hive/) for the path from a task brief to a merged pull
 
 **Quorum.** Quadratic voting on roadmap and issue priority, where each person's weight is the square root of their reputation. The project owner can veto an item or a whole round. The commands are `waggle vote` and `waggle quorum`. See [Quorum](/docs/quorum/).
 
-See [the project](/docs/hive/#built-today-and-coming) for what is built and what is coming.
+See the [roadmap](/docs/roadmap/) for what works today and what is planned.
