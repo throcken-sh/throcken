@@ -1,38 +1,16 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# The Harness: rules, hook, launch lint and new-repo checks
+# The Harness commands: rules, hook, launch lint and new-repo checks
 
-**These commands ship in v0.1.11 and later.** An older release binary, such as v0.1.10, answers `unknown subcommand` to `waggle rules`, `waggle hook`, `waggle launch` and `waggle newrepo`. Install the latest release with the script in the [README quick start](https://github.com/throcken-sh/throcken#quick-start), or build from source (Go 1.23 or later):
+These four commands keep a coding agent inside your project's rules. Install `waggle` with the [quick start](/docs/quick-start/). They run locally, read files in your repository and send nothing over the network.
 
-```text
-git clone https://github.com/throcken-sh/throcken.git
-cd throcken
-go build -o waggle ./cmd/waggle
-```
+- `waggle rules` keeps a registry of your project's standing rules and validates it.
+- `waggle launch lint` checks a task brief against the clauses your rules require.
+- `waggle hook` stops an agent's shell command that breaks a rule, and logs each block.
+- `waggle newrepo check` looks at a new project's files and test evidence.
 
-Put the `waggle` binary on your `PATH`. Everything below was run with a binary built the way releases are built, in an empty repository, in the order shown.
+Model routing, usage pacing and failover are not in these commands. See the [roadmap](/docs/roadmap/).
 
-## What the Harness is
-
-The Harness is the part of Throcken that decides which model does which job, keeps your subscriptions from running dry or going unused, and keeps work moving when one provider stops. Claims and the merge gate say what an agent may change. The Harness says who works on it and when.
-
-Each capability has one label. **In the package** means you can install it today. **On main** means merged, not in a release yet; build from source to use it. **In our setup** means Level 19 runs it daily in a private repo and it cannot be installed yet. **Planned** means designed and not running.
-
-| Capability | Label |
-| --- | --- |
-| `waggle dispatch` runs a worker in its own worktree with a claim | In the package |
-| `waggle pace` sets serial, steady or max agent pace for each tool | In the package |
-| `waggle rules`: a rules registry for your own repo, with a validator | In the package |
-| `waggle launch lint`: the launch check | In the package |
-| `waggle hook`: blocks a tool call that breaks a rule and logs bypasses | In the package |
-| `waggle newrepo check`: test gate, config drift, mobile history and keyboard Done | In the package |
-| Our private registry, launch check and hook, wired to the router | In our setup |
-| Subscription registry and router that picks a model per job kind | In our setup |
-| Pacing against each plan's window, failover and cooldown across providers | In our setup |
-| `waggle route` and a subscription registry in the package | Planned |
-
-This page covers the four commands added in v0.1.11. They are the generic part of our own setup: the rules, the launch check, the hook and the new-repo checks. The router, pacing and failover are not in the package and not in this guide. The design note is `docs/rfc-notes/harness-package.md`.
-
-All four commands run locally, read files in your repository, and send nothing over the network.
+Follow the examples in a new repository, in the order shown.
 
 ## Start from an empty repository
 
@@ -185,7 +163,7 @@ A preset is a rules file you share. To start from one, copy it to `.waggle/contr
 
 ### In the scaffolded gate
 
-The gate workflow that `waggle init --gate-only` writes runs `waggle rules check --if-configured` on a pull request. A project with no registry (no `.waggle/control/rules.json` and no `rules.path` or `rules.template` in the config) is skipped and the step says so. A project that names a registry is checked, and when the file it names is missing the gate fails and prints which file. The step passes `--base` with the pull request's base commit, so `rules.path` and `rules.template` come from the base branch, not from the change: if the base names a registry or has `.waggle/control/rules.json`, that file is checked whatever the change does to the config, and a change that moves or removes the setting is judged by the base's (the output says `Judged by the base`). A change to `rules.path`, `rules.template` or `rules.extra` also fails the step with a `G01` finding, because once merged the new value would become the base and weaken the next change. It passes only when the Head Keeper (the first `gate.approvers` entry) signed the head commit, the same approval a Tier 3 path needs, and then the new files are checked as well. The step passes `--head` for that. `.waggle/control/config.yaml` is already a Tier 3 path, so the tier check stops the same change without the signature; the rules step makes the registry itself fail with it. A change that adds the first registry to a project whose base has none is checked by its own settings. A waggle build without `--base` uses the checkout's settings, one without `--if-configured` falls back to checking `.waggle/control/rules.json` when it exists, and one with no `rules` command skips the check entirely. `waggle dispatch` reads the launch template that `rules.template` names, from the base revision, and stops when a template named there is missing. The claim, lease and merge checks themselves do not change. The scaffolded gate has no new-repo step. Run `waggle newrepo check` yourself, or from your own workflow.
+The gate workflow that `waggle init --gate-only` writes runs `waggle rules check --if-configured` on a pull request. A project with no registry (no `.waggle/control/rules.json` and no `rules.path` or `rules.template` in the config) is skipped and the step says so. A project that names a registry is checked, and when the file it names is missing the gate fails and prints which file. The step passes `--base` with the pull request's base commit, so `rules.path` and `rules.template` come from the base branch, not from the change: if the base names a registry or has `.waggle/control/rules.json`, that file is checked whatever the change does to the config, and a change that moves or removes the setting is judged by the base's (the output says `Judged by the base`). A change to `rules.path`, `rules.template` or `rules.extra` also fails the step with a `G01` finding, because once merged the new value would become the base and weaken the next change. It passes only when the first approver listed in `gate.approvers` signed the head commit, the same approval a Tier 3 path needs, and then the new files are checked as well. The step passes `--head` for that. `.waggle/control/config.yaml` is already a Tier 3 path, so the tier check stops the same change without the signature; the rules step makes the registry itself fail with it. A change that adds the first registry to a project whose base has none is checked by its own settings. A `waggle` build without `--base` uses the checkout's settings, one without `--if-configured` falls back to checking `.waggle/control/rules.json` when it exists, and one with no `rules` command skips the check entirely. `waggle dispatch` reads the launch template that `rules.template` names, from the base revision, and stops when a template named there is missing. The claim, lease and merge checks themselves do not change. The scaffolded gate has no new-repo step. Run `waggle newrepo check` yourself, or from your own workflow.
 
 ## The hook
 
@@ -244,7 +222,7 @@ The lint skips blank lines and one tag line such as `NAME id=0123abcd` above the
 
 The lint reads the last `Standing rules:` marker, so a task cannot forge the clause section.
 
-`waggle dispatch` runs the same lint before it claims a ticket, but only when `.waggle/control/launch-template.json` exists on the base revision. A hive with no template still dispatches ordinary Markdown briefs.
+`waggle dispatch` runs the same lint before it claims a ticket. It reads the template that `rules.template` names, or else `.waggle/control/launch-template.json`, from the base revision. A repository with neither still dispatches ordinary Markdown briefs, but a template that `rules.template` names must exist or dispatch stops.
 
 ## New-repo checks
 

@@ -3,8 +3,6 @@
 
 Agents forget. A correction given in one session is gone in the next. The rules are how Throcken keeps it: when a mistake happens twice, it becomes an entry in a registry, and where possible a check that blocks the mistake instead of a sentence an agent is asked to remember.
 
-Each capability below has one label. **In the package** means you can install it today. **On main** means merged, not in a release yet; build from source to use it. **In our setup** means Level 19 runs it daily in a private repo and it cannot be installed yet. **Planned** means designed and not running.
-
 ## One registry, four classes
 
 Each rule has an id, a source, a class and the check that enforces it. The class says how the rule is held:
@@ -25,19 +23,14 @@ A validator checks the registry in CI, so a rule cannot name a check that does n
 
 ## What blocks
 
-| Capability | Label |
-| --- | --- |
-| Rules registry and validator | In our setup |
-| Launch check: one command builds the brief from a template, lints it and starts the worker; a failed lint starts nothing | In our setup |
-| Hook that blocks a tool call that breaks a rule, with a log of bypass attempts | In our setup |
-| Claims and path leases enforced on every commit by the merge gate | In the package |
-| An append-only decisions log checked by the gate (`waggle decide`) | In the package |
-| `waggle rules`: a registry for your own repo, with a validator | In the package |
-| `waggle launch lint`: the launch check | In the package |
-| `waggle hook`: blocks a tool call that breaks a rule and logs bypasses | In the package |
-| `waggle newrepo check`: test gate, config drift, mobile history and keyboard Done | In the package |
+- **The merge gate:** a commit that leaves its task's lease fails the required check.
+- **A decisions log** checked by the gate, written with `waggle decide`.
+- **`waggle rules`:** a registry for your own repository, with a validator.
+- **`waggle launch lint`:** checks a task brief against the clauses your rules require. A failed lint starts nothing.
+- **`waggle hook`:** blocks an agent's tool call that breaks a rule, and logs each block and bypass.
+- **`waggle newrepo check`:** checks a new project for a test gate, a config drift script, and tests for browser history and the keyboard's Done key.
 
-The merge gate is the rule that already ships: a commit that leaves its task's lease fails the required check. The registry extends the same idea to how work is launched.
+We run a private version of the registry and launch check on every one of our repositories: the same rules are checked before each launch, whichever repository it is for. The [guide](/docs/using-the-harness/) runs the CLI commands from an empty repository.
 
 ## Limits
 
