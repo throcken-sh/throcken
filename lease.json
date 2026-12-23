@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "ticket_id": "T-214",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "light",
+  "directories": [
+    "docs/claims.md",
+    "docs/multi-keeper.md"
+  ],
+  "claimed_at": "2026-12-23T04:10:44Z",
+  "expires_at": "2026-12-23T12:10:44Z",
+  "branches": [
+    "t-214-docs-wording"
+  ]
+}
