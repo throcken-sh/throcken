@@ -17,7 +17,7 @@ The goal is to follow a question in either direction. From a change, Sam could t
 
 The pilot is scoped to a read-only index. Source records stay authoritative. The planned graph would link to source records and respect their permissions. A contributor could see the public fix without learning about a restricted customer report. Missing evidence would stay unknown. A merge alone would say nothing about whether duplicate orders fell.
 
-## Planned Waggle Harness
+## Planned Throcken Harness
 
 What if Alex claims the retry test but no worker starts it? The Harness would set a deadline to check for progress. Before any retry, it would verify who owns the task, look for a running test and check what the first attempt changed. It would respect existing holds and avoid launching a second copy. If ownership or progress remained unclear at the deadline, it would ask the team to investigate.
 
