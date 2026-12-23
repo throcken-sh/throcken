@@ -187,7 +187,7 @@ Failure modes: clock skew (grace and the read-side cap); a zombie holder after a
 - `claim` takes over a key whose claim is past expiry and grace: a child commit of the old claim and a `taken-over` entry in the log. In grace or live, the claim is `already_claimed`.
 - A hash-shaped argument (`#<digits>`, `gh-<digits>`) is refused with `invalid_key` unless it is a GitHub issue number (1 to 9 digits, no leading zero), and so is a hand-typed `bl-` or `h-` key that is not a valid key as listed.
 
-**Proposed configuration.** The sweep command ships in v0.1.9. The settings below describe design goals. `claims.max_per_holder` is planned and not read: today the cap is `--max-per-holder` (default 5) and lease length is `--ttl`.
+**Proposed configuration.** The sweep command is available. The settings below describe design goals. `claims.max_per_holder` is planned and not read: today the cap is `--max-per-holder` (default 5) and lease length is `--ttl`.
 
 Put a `claims:` block in a root `waggle.yml` for a claims-only repo, or in `.waggle/control/config.yaml` for a hive repo. The loader reads exactly one and fails if both exist (the approved Q-T124-10 recommendation).
 

@@ -94,7 +94,7 @@ Ana and Ben share `example/shop`. Both logins are in `gate.approvers`; Ana is fi
 
 ## 7. Nectar and Quorum across Keepers
 
-Both ship in v0.1.9.
+Both are available.
 
 - **Nectar** credits each merged task to the Keeper in its release record: `keeper_id`, plus up to 4 `--co` keepers who share the credit. `waggle release` writes the record, and so do `waggle nectar backfill` and the gate's optional post-merge job, so a release no longer loses who held the task. `waggle nectar` scores every Keeper from `main` and those records, and anyone with a clone gets the same number. A self merge in a repo with several Keepers earns less review credit. See [Nectar](nectar.md).
 - **Quorum** orders the backlog by quadratic votes weighted by `sqrt(Nectar)`. Each voter signs ballots with an SSH key listed under their `keeper_id` in `.waggle/control/keepers`, a protected path. The rule is one person, one `keeper_id`. The Head Keeper can veto an item or a whole round, citing a decision. See [Quorum](quorum.md).
