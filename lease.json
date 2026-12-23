@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "ticket_id": "T-208",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "full",
+  "directories": [
+    "site/e2e/brand.spec.ts",
+    "site/public/brand/README.md",
+    "site/src/assets/brand/mark",
+    "site/src/components",
+    "site/src/styles"
+  ],
+  "claimed_at": "2026-12-23T02:22:55Z",
+  "expires_at": "2026-12-23T04:22:55Z",
+  "branches": [
+    "t-208-bridge-hero"
+  ]
+}
