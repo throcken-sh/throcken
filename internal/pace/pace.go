@@ -123,3 +123,5 @@ func Line(owner Pace, s Settings) string {
 	return fmt.Sprintf("pace: %s (default %s, limit %s): %d runs, %d subagents, CPU target %d%%, memory floor %d MiB",
 		s.Profile, owner.Profile, owner.Limit, s.ParallelRuns, s.Subagents, s.CPUTargetPercent, s.MemoryFloorMiB)
 }
+
+// probe: throwaway change for T-119 timing run, never merged.
