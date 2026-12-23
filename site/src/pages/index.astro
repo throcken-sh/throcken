@@ -9,7 +9,7 @@ import RoseScene from '../components/RoseScene.astro';
 
 const title = 'Throcken: agents forget, Throcken remember';
 const description =
-  'Throcken runs a team of coding agents across many repositories: claims and a merge check keep them out of each other\'s way, rules turn a correction into a check, and a router and timeline pick the next job and the plan to run it on.';
+  'Throcken runs a team of coding agents across many repositories: claims and a merge check keep them out of each other\'s way, rules turn a correction into a check, and a router and timeline show the next job and the plan to run it on. Claims, the gate and the rules install today; the router and timeline run our own projects and come next.';
 ---
 
 <!doctype html>
@@ -80,9 +80,9 @@ shop-api  (view)
         </section>
 
         <section aria-labelledby="next">
-          <h2 id="next">The next job picks itself</h2>
+          <h2 id="next">The next job is always known</h2>
           <p>
-            The timeline knows what is ready, because it reads pull requests, claims and running agents. Each plan's live meter shows which plan has room before its reset. Together they pick the next job, and who does it. We run our own projects this way.
+            The timeline knows what is ready, because it reads pull requests, claims and running agents. Each plan's live meter shows which plan has room before its reset. Together they show the next job and which plan should do it. We run our own projects this way.
           </p>
           <div class="lp-grid lp-examples">
             <div>
@@ -107,7 +107,7 @@ T-6 Landing copy
               <p>The hold on PR #40 stops T-1, T-2 and T-3 together. T-6 is the only ready task, so it is next.</p>
             </div>
             <div>
-              <h3>Every plan you pay for gets used</h3>
+              <h3>Every plan you pay for, put to work</h3>
               <p>Each subscription has its own window and reset. One registry lists them all. For each job Throcken reads every plan's live meter, picks one that has room and skips a plan that is billing extra usage. It aims to use each plan before it resets. A review never runs on the model that wrote the change.</p>
               <p class="lp-cap">Example, simplified from one entry in our launch log. Plan names removed.</p>
 <pre class="lp-term" tabindex="0">Job: build
@@ -163,7 +163,7 @@ decisions: unchanged
               You tell an agent not to force push. The next session starts fresh and does it again. Write the correction down as a rule, and a check can enforce it where the agent works.
             </p>
             <p>
-              <code>waggle hook</code> stops a command that breaks a rule before it runs. <code>waggle launch lint</code> checks a task brief for the clauses your rules require, so a brief that leaves one out never starts an agent.
+              <code>waggle hook</code> stops a command that breaks a rule before it runs. <code>waggle launch lint</code> checks a task brief for the clauses your rules require, so a brief that leaves one out can be stopped before an agent starts.
             </p>
             <p><a class="lp-more" href="/docs/using-the-harness/">Set up your first rule</a></p>
           </div>

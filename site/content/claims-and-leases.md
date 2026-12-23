@@ -5,9 +5,9 @@ A **claim** is the record that a task is being worked on. A **lease** is the lis
 
 ## An example
 
-A task may change `src/checkout/` and `src/payments/`. A pull request has four commits. Three stay inside those directories and pass. The fourth edits `infra/prod/database.tf`, so the check fails and the pull request cannot merge until that commit is removed or the claim is widened.
+A task may change `src/checkout/` and `src/payments/`. A pull request has four commits. Three stay inside those directories and pass. The fourth edits `infra/prod/database.tf`, so the check fails. It blocks the merge when it is required, until that commit is removed or the claim is widened.
 
-![A pull request with four commits: three inside the claim pass, one outside it fails and blocks the merge.](../../../assets/brand/diagrams/checkout-example-narrow.svg)
+![A pull request with four commits: three inside the claim pass, one outside it fails, and blocks the merge when the check is required.](../../../assets/brand/diagrams/checkout-example-narrow.svg)
 
 ## Who writes a claim
 
