@@ -7,8 +7,12 @@ Follow these steps in the repository you are working in. They work with any agen
 
 ## 1. Install the CLI
 
+Download the script, read it, then run it:
+
 ```
-curl -fsSL https://raw.githubusercontent.com/waggle-sh/waggle/main/install.sh | sh
+curl -fsSL https://throcken.dev/install.sh -o install.sh
+less install.sh
+sh install.sh
 ```
 
 If the script says the install directory is not on PATH, add it. Confirm with:
