@@ -29,6 +29,9 @@ func TestMain(m *testing.M) {
 	if os.Getenv(fakeEnv) == "1" {
 		os.Exit(fakeKeygen(os.Args[1:]))
 	}
+	// Set once for the whole run so tests can run in parallel: t.Setenv
+	// is refused in a parallel test. Real ssh-keygen and git ignore it.
+	os.Setenv(fakeEnv, "1")
 	os.Exit(m.Run())
 }
 
@@ -133,7 +136,6 @@ func regLine(id, key string, namespaces ...string) string {
 // ssh-keygen (the test binary itself).
 func fakeSigner(t *testing.T, token string) Signer {
 	t.Helper()
-	t.Setenv(fakeEnv, "1")
 	exe, err := os.Executable()
 	if err != nil {
 		t.Fatal(err)
@@ -147,7 +149,6 @@ func fakeSigner(t *testing.T, token string) Signer {
 
 func fakeKeygenBin(t *testing.T) string {
 	t.Helper()
-	t.Setenv(fakeEnv, "1")
 	exe, err := os.Executable()
 	if err != nil {
 		t.Fatal(err)
@@ -184,6 +185,7 @@ func twoKeeperRegistry() string {
 // B2: cast, recast chains to the previous ballot, last ballot wins; the
 // other Keeper's ballot is independent.
 func TestStoreCastRecastLocal(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	dir, base := newRepoWith(t, twoKeeperRegistry())
 	g := backend(t, dir, "", "")
@@ -235,6 +237,7 @@ func TestStoreCastRecastLocal(t *testing.T) {
 // B2, remote mode: a Keeper casts from one clone and recasts from another;
 // a third clone loads both.
 func TestStoreRemote(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	origin := t.TempDir()
 	git(t, origin, "", nil, "init", "-q", "--bare")
@@ -280,6 +283,7 @@ func TestStoreRemote(t *testing.T) {
 // B1 (store half) and B3: forged, edited, misplaced and stray refs are
 // reported by ref and reason code and never counted.
 func TestStoreLoadMalformed(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	dir, base := newRepoWith(t, twoKeeperRegistry())
 	g := backend(t, dir, "", "")
@@ -364,6 +368,7 @@ func TestStoreLoadMalformed(t *testing.T) {
 // B1: the registry is read at the round's base commit; a later change on the
 // worktree or on main does not change the round.
 func TestStoreRegistryAtBase(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	dir, base := newRepoWith(t, regLine("alice", "keyalice", NamespaceBallot))
 	g := backend(t, dir, "", "")
@@ -409,6 +414,7 @@ func TestStoreRegistryAtBase(t *testing.T) {
 // and its write; it re-reads and chains to the new tip. When every attempt
 // loses, it stops after maxCastAttempts with ErrRefLost.
 func TestStoreCastLostRace(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	dir, base := newRepoWith(t, twoKeeperRegistry())
 	g := backend(t, dir, "", "")
@@ -475,6 +481,7 @@ func TestStoreCastLostRace(t *testing.T) {
 // B1: registry rules. A line without namespaces=, with another namespace, a
 // wildcard or list principal, or extra options never reaches ssh-keygen.
 func TestRegistryRules(t *testing.T) {
+	t.Parallel()
 	good := regLine("alice", "k1", NamespaceBallot, NamespaceRound, NamespaceVeto)
 	bad := []string{
 		"alice ssh-ed25519 k2\n",
@@ -520,6 +527,7 @@ func TestRegistryRules(t *testing.T) {
 // One keeper_id may list several keys (rotation); a signature by either
 // verifies, and a key listed for another Keeper does not.
 func TestRegistryRotation(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	reg := regLine("alice", "keyold", NamespaceBallot) + regLine("alice", "keynew", NamespaceBallot) + regLine("bob", "keybob", NamespaceBallot)
 	v, err := NewVerifier([]byte(reg), fakeKeygenBin(t))
@@ -548,6 +556,7 @@ func TestRegistryRotation(t *testing.T) {
 // B3: keeper_ids with ., @, + and the 128-character maximum make valid ref
 // names; the ref hash is fixed length; a non-canonical ref is RefOther.
 func TestRefNames(t *testing.T) {
+	t.Parallel()
 	ids := []string{"a.b", "a@b", "a+b", "a-b_c", strings.Repeat("k", 128), "A"}
 	dir := t.TempDir()
 	git(t, dir, "", nil, "init", "-q")
@@ -580,6 +589,7 @@ func TestRefNames(t *testing.T) {
 
 // B5: an invalid ballot runs no git and no ssh-keygen.
 func TestCastValidatesBeforeGit(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	marker := filepath.Join(dir, "ran")
 	script := "#!/bin/sh\necho ran >> " + marker + "\nexit 1\n"
@@ -620,6 +630,7 @@ func TestCastValidatesBeforeGit(t *testing.T) {
 }
 
 func TestMissingKeygenIsClear(t *testing.T) {
+	t.Parallel()
 	_, err := Signer{KeyPath: "k", SSHKeygen: "waggle-no-such-ssh-keygen"}.Sign(context.Background(), NamespaceBallot, []byte("x"))
 	if !errors.Is(err, ErrNoSSHKeygen) {
 		t.Fatalf("sign: %v", err)
@@ -636,6 +647,7 @@ func TestMissingKeygenIsClear(t *testing.T) {
 // An ssh-keygen that runs but has no -Y form (exit 1 with usage text, as an
 // OpenSSH before 8.0 does) is a tool error, never a bad signature.
 func TestKeygenWithoutYIsToolError(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	cases := map[string]string{
 		"usage":   "echo 'usage: ssh-keygen [-q] [-b bits] [-C comment] [-f output_keyfile]' >&2\nexit 1\n",
@@ -678,6 +690,7 @@ func TestKeygenWithoutYIsToolError(t *testing.T) {
 }
 
 func TestFileNectarSource(t *testing.T) {
+	t.Parallel()
 	var src NectarSource = FileNectarSource{Path: "testdata/nectar-9.2.json"}
 	data, err := src.Snapshot(context.Background(), NectarAt{})
 	if err != nil {
@@ -722,6 +735,7 @@ func realLine(id, pub string, namespaces ...string) string {
 // wrong namespace; data edited after signing; a registry line without
 // namespaces=.
 func TestRealSSHSignatures(t *testing.T) {
+	t.Parallel()
 	requireRealKeygen(t)
 	ctx := context.Background()
 	kd := t.TempDir()
@@ -771,6 +785,7 @@ func TestRealSSHSignatures(t *testing.T) {
 
 // B1/B2 end to end with the real ssh-keygen and a registry at the base commit.
 func TestRealSSHCastAndLoad(t *testing.T) {
+	t.Parallel()
 	requireRealKeygen(t)
 	ctx := context.Background()
 	kd := t.TempDir()
