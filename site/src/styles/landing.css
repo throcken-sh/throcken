@@ -155,7 +155,7 @@ body.lp {
   position: absolute;
   inset: 0 -1px -1px;
   background:
-    radial-gradient(ellipse 66% 54% at 0% 50%, #091728f0 0%, #091728e0 55%, #09172800 100%),
+    radial-gradient(ellipse 50% 56% at 0% 48%, #091728f0 0%, #091728e6 72%, #091728a0 86%, #09172840 95%, #09172800 100%),
     linear-gradient(90deg, var(--wg-page) 2px, #09172800 40%),
     linear-gradient(var(--wg-page) 2px, #09172800 20%),
     linear-gradient(0deg, var(--wg-page) 2px, #09172800 16%);
@@ -166,6 +166,12 @@ body.lp {
   height: 100%;
   object-fit: cover;
   object-position: 100% 70%;
+}
+/* Just above the stacked layout the copy reaches the moon, so the picture is a little smaller and the moon moves right. */
+@media (min-width: 60.01em) and (max-width: 72em) {
+  .lp-top {
+    --scene-h: clamp(30rem, 50vw, 36rem);
+  }
 }
 @media (max-width: 60em) {
   .lp-top {
