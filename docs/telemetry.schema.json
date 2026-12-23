@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://getwaggle.dev/telemetry.schema.json",
+  "$id": "https://throcken.dev/telemetry.schema.json",
   "title": "Waggle telemetry payload v1",
   "description": "One weekly report. Allowlist: any key not listed here is rejected. See docs/telemetry.md.",
   "type": "object",
