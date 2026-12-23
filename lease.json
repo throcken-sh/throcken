@@ -5,14 +5,13 @@
   "role": "builder",
   "gate": "light",
   "directories": [
-    "docs/harness.md",
     "site/astro.config.mjs",
     "site/content",
     "site/e2e",
     "site/src"
   ],
-  "claimed_at": "2026-12-23T04:03:33Z",
-  "expires_at": "2026-12-23T12:03:33Z",
+  "claimed_at": "2026-12-23T04:32:13Z",
+  "expires_at": "2026-12-23T12:32:13Z",
   "branches": [
     "t-213-site-rework"
   ]
