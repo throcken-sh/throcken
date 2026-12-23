@@ -129,18 +129,16 @@ func buildCleanWaggle(t *testing.T, root string) string {
 	return bin
 }
 
-// TestHarnessDocStatus fails when the page stops saying where the commands
-// are and uses a label the site text does not.
+// TestHarnessDocStatus fails when the page stops naming the four commands it
+// documents or stops saying that they run locally.
 func TestHarnessDocStatus(t *testing.T) {
 	doc := driftRead(t, driftRepoRoot(t), "docs/harness.md")
 	for _, want := range []string{
-		"These commands ship in v0.1.11 and later",
-		"go build -o waggle ./cmd/waggle",
-		"**In the package**",
-		"**On main**",
-		"**In our setup**",
-		"**Planned**",
-		"decides which model does which job",
+		"waggle rules",
+		"waggle hook",
+		"waggle launch lint",
+		"waggle newrepo check",
+		"send nothing over the network",
 	} {
 		if !strings.Contains(doc, want) {
 			t.Errorf("harness.md lacks %q", want)
