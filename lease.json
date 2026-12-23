@@ -11,9 +11,10 @@
     "docs/multi-keeper.md",
     "examples/claims/README.md"
   ],
-  "claimed_at": "2026-12-23T09:11:11Z",
-  "expires_at": "2026-12-23T11:11:11Z",
+  "claimed_at": "2026-12-23T15:23:53Z",
+  "expires_at": "2026-12-24T15:23:53Z",
   "branches": [
-    "t-170-throcken-docs-b"
+    "t-170-throcken-docs-b",
+    "combine-open-prs"
   ]
 }
