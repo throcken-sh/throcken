@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # The Harness: rules, hook, launch lint and new-repo checks
 
-**These commands ship in v0.1.11 and later.** An older release binary, such as v0.1.10, answers `unknown subcommand` to `waggle rules`, `waggle hook`, `waggle launch` and `waggle newrepo`. Install the latest release with the script in the [README quick start](../README.md#quick-start), or build from source (Go 1.23 or later):
+**These commands ship in v0.1.11 and later.** An older release binary, such as v0.1.10, answers `unknown subcommand` to `waggle rules`, `waggle hook`, `waggle launch` and `waggle newrepo`. Install the latest release with the script in the [README quick start](https://github.com/throcken-sh/throcken#quick-start), or build from source (Go 1.23 or later):
 
 ```text
 git clone https://github.com/throcken-sh/throcken.git
