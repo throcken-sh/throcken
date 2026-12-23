@@ -1,0 +1,5 @@
+{"plan":"alpha","at":1799992800,"windows":{"session":{"used":10,"reset":1800003600},"weekly":{"used":38,"reset":1800345600}}}
+{"plan":"alpha","at":1799999940,"windows":{"session":{"used":12,"reset":1800003600},"weekly":{"used":38.2,"reset":1800345600}}}
+{"plan":"beta","at":1799992800,"windows":{"weekly":{"used":80,"reset":1800172800}}}
+
+{"plan":"beta","at":1799999940,"windows":{"weekly":{"used":86,"reset":1800172800}}}
