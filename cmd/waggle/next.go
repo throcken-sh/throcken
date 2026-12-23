@@ -7,7 +7,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"os/signal"
+	"path/filepath"
 	"slices"
 	"strings"
 
@@ -407,6 +409,9 @@ func runNext(args []string, stdout, stderr io.Writer, getenv func(string) string
 			chosen = &r.Task
 		}
 	}
+	if opts.claim && failure == nil && chosen != nil && gateInstalled(root) {
+		warns = append(warns, gateWarning(chosen.Key))
+	}
 	o.warn(warns)
 	out.Warnings = nonNil(warns)
 	if chosen != nil {
@@ -436,6 +441,19 @@ func runNext(args []string, stdout, stderr io.Writer, getenv func(string) string
 		fmt.Fprintln(stdout, claimRowLine(strings.ReplaceAll(won.Outcome, "_", " "), won.Claim))
 	}
 	return 0
+}
+
+// gateInstalled reports whether the checkout has the merge gate workflow.
+func gateInstalled(root string) bool {
+	_, err := os.Stat(filepath.Join(root, filepath.FromSlash(layout.GateWorkflow)))
+	return err == nil
+}
+
+// gateWarning says why the merge gate cannot use a cooperative claim: the gate
+// reads claims for T-<id> tickets only, so a pull request for this task would
+// fail its leases check (T-215).
+func gateWarning(key string) string {
+	return key + " is a cooperative claim, and the merge gate reads T-<id> claims only; this repository has the gate installed, so claim a ticket with waggle claim T-<id> --dirs <dirs> --owner <you> --branch <branch> before you commit"
 }
 
 // nextFail prints a failed run. nothing_to_claim keeps the whole object with its
