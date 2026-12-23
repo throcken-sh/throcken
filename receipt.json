@@ -1,25 +1,25 @@
 {
   "version": 1,
-  "source": "release",
-  "ticket_id": "T-170",
+  "source": "gate_run",
+  "ticket_id": "T-198",
   "keeper_id": "paulternate",
   "co_keepers": [],
   "role": "builder",
   "gate": "full",
-  "claimed_at": "2026-12-23T15:23:53Z",
+  "claimed_at": "2026-12-23T16:27:40Z",
   "branches": [
-    "t-170-throcken-docs-b",
-    "combine-open-prs"
+    "t-198-route-core",
+    "t-198-brief"
   ],
-  "base_sha": null,
-  "merged_sha": null,
-  "merged_at": null,
-  "pr_number": null,
-  "pr_author": null,
-  "head_branch": null,
+  "base_sha": "b7e774f46ad03d29dc209e01208a1356ee8d7e15",
+  "merged_sha": "55456cc59cdd6eddfd3b4caa13146901da6ddf2d",
+  "merged_at": "2026-12-23T16:41:02Z",
+  "pr_number": 535,
+  "pr_author": "paulternate",
+  "head_branch": "t-198-route-core",
   "approvers": [],
   "released_by": "paulternate",
-  "status": "unmerged",
+  "status": "merged",
   "incomplete": false,
-  "merge_proof": "none"
+  "merge_proof": "binding"
 }
