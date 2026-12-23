@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "ticket_id": "T-198",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "full",
+  "directories": [
+    "internal/route"
+  ],
+  "claimed_at": "2026-12-23T16:27:30Z",
+  "expires_at": "2026-12-23T18:27:30Z",
+  "branches": [
+    "t-198-route-core",
+    "t-198-brief"
+  ]
+}
