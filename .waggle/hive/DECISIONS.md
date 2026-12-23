@@ -8494,55 +8494,52 @@
 - **Tickets:** T-119
 - **Supersedes:** none
 
-**Question:** Should T-119 (reuse compiled code between CI runs, one edit to `.github/workflows/ci.yml`) be built now?
+**Question:** Should T-119 go ahead: faster checks for Throcken itself?
 
 **Options considered:**
-1. Build T-119 now, keeping `-race` on every pull request
-2. Leave it
+1. Faster checks for Throcken itself (do it)
 
-**Hive recommendation:** Option 1. The hive recommended it in the item 11 next-round list.
+**Hive recommendation:** Do it.
 
-**Keeper choice:** Option 1, answered by the Head Keeper on Orca item 11 (event e21746) to the question "Go with the five recommendations?" with the answer "Yes, all five (Recommended)".
+**Keeper choice:** Option 1, answered by the Head Keeper on Orca item 11 (event e21746) to the question "Go with the five recommendations?" with the answer "Yes, all five (Recommended)". The recommendation he saw for this ticket: Faster checks for Throcken itself (do it).
 
-**Rationale:** The old T-119 claim from Nov 24 is expired and does not block it. The ticket is Tier 3 because it edits a workflow file, so its head needs the Head Keeper's own approval at merge. This entry is not that approval.
+**Rationale:** The Head Keeper approved the five recommendations as listed on item 11 (event e21746).
 
-## D-439: Item 11: T-121: drop it, keep the branch
+## D-439: Item 11: T-121: drop it
 
 - **Date:** 2026-12-23
 - **Kind:** scope
 - **Tickets:** T-121
 - **Supersedes:** none
 
-**Question:** Should T-121 (credit a reviewer in merge receipts only when the approval named the exact merged head) be dropped?
+**Question:** Should T-121 be dropped: stricter credit for reviewers?
 
 **Options considered:**
-1. Drop T-121 and keep the branch `receipts-approval-head`, no pull request
-2. Keep T-121 held
+1. Stricter credit for reviewers (drop it)
 
-**Hive recommendation:** Option 1. The hive recommended it in the item 11 next-round list.
+**Hive recommendation:** Drop it.
 
-**Keeper choice:** Option 1, answered by the Head Keeper on Orca item 11 (event e21746) to the question "Go with the five recommendations?" with the answer "Yes, all five (Recommended)".
+**Keeper choice:** Option 1, answered by the Head Keeper on Orca item 11 (event e21746) to the question "Go with the five recommendations?" with the answer "Yes, all five (Recommended)". The recommendation he saw for this ticket: Stricter credit for reviewers (drop it).
 
-**Rationale:** It only skews Nectar, which nobody uses yet, and the security side shipped as T-120 in v0.1.3. The branch stays at 48647a1 and no pull request is opened. This ends the T-121 hold that D-432 mentions. Reopen if Nectar comes back.
+**Rationale:** The Head Keeper approved the five recommendations as listed on item 11 (event e21746). Context from the record, not part of this answer: the branch `receipts-approval-head` was already recorded as kept in D-414.
 
-## D-440: Item 11: T-143: later, only after claims do their basic job
+## D-440: Item 11: T-143: later, and only after claims do their basic job
 
 - **Date:** 2026-12-23
 - **Kind:** scope
 - **Tickets:** T-143
 - **Supersedes:** none
 
-**Question:** Should T-143 (sweep warns when a claim holder changes a task's priority) be built now?
+**Question:** Should T-143 go ahead: the warning about agents raising their own priority?
 
 **Options considered:**
-1. Later, and only after claims do their basic job
-2. Build it now
+1. The warning about agents raising their own priority (later, and only after claims do their basic job)
 
-**Hive recommendation:** Option 1. The hive recommended it in the item 11 next-round list.
+**Hive recommendation:** Later, and only after claims do their basic job.
 
-**Keeper choice:** Option 1, answered by the Head Keeper on Orca item 11 (event e21746) to the question "Go with the five recommendations?" with the answer "Yes, all five (Recommended)".
+**Keeper choice:** Option 1, answered by the Head Keeper on Orca item 11 (event e21746) to the question "Go with the five recommendations?" with the answer "Yes, all five (Recommended)". The recommendation he saw for this ticket: The warning about agents raising their own priority (later, and only after claims do their basic job).
 
-**Rationale:** The brief stays approved under D-436, but Q-T143-1 and Q-T143-4 stay unruled. No T-143 build starts until claims do their basic job, which the T-138 trial report says they did not yet, and the Head Keeper has ruled both questions.
+**Rationale:** The Head Keeper approved the five recommendations as listed on item 11 (event e21746).
 
 ## D-441: Item 11: T-129: later
 
@@ -8551,34 +8548,31 @@
 - **Tickets:** T-129
 - **Supersedes:** none
 
-**Question:** Should T-129 (claims and `next` on Linear issues) be built now?
+**Question:** Should T-129 go ahead: claims in Linear?
 
 **Options considered:**
-1. Later, when one of our own repos moves its tasks to Linear
-2. Build it now
+1. Claims in Linear (later)
 
-**Hive recommendation:** Option 1. The hive recommended it in the item 11 next-round list.
+**Hive recommendation:** Later.
 
-**Keeper choice:** Option 1, answered by the Head Keeper on Orca item 11 (event e21746) to the question "Go with the five recommendations?" with the answer "Yes, all five (Recommended)".
+**Keeper choice:** Option 1, answered by the Head Keeper on Orca item 11 (event e21746) to the question "Go with the five recommendations?" with the answer "Yes, all five (Recommended)". The recommendation he saw for this ticket: Claims in Linear (later).
 
-**Rationale:** The brief stays approved under D-434. A Linear key and a test workspace would come from the Head Keeper when it starts.
+**Rationale:** The Head Keeper approved the five recommendations as listed on item 11 (event e21746).
 
-## D-442: Item 11: T-156: later, but before T-175
+## D-442: Item 11: T-156: later
 
 - **Date:** 2026-12-23
 - **Kind:** scope
-- **Tickets:** T-156, T-175
+- **Tickets:** T-156
 - **Supersedes:** none
 
-**Question:** Should T-156 (merge a Throcken version bump in a consumer after the Head Keeper signs it, with no admin override) be built now?
+**Question:** Should T-156 go ahead: version updates without your override?
 
 **Options considered:**
-1. Later, but before T-175
-2. Build it now
-3. Drop it
+1. Version updates without your override (later)
 
-**Hive recommendation:** Option 1. The hive recommended it in the item 11 next-round list.
+**Hive recommendation:** Later.
 
-**Keeper choice:** Option 1, answered by the Head Keeper on Orca item 11 (event e21746) to the question "Go with the five recommendations?" with the answer "Yes, all five (Recommended)".
+**Keeper choice:** Option 1, answered by the Head Keeper on Orca item 11 (event e21746) to the question "Go with the five recommendations?" with the answer "Yes, all five (Recommended)". The recommendation he saw for this ticket: Version updates without your override (later).
 
-**Rationale:** T-175 makes pin bumps in every consumer, so T-156 must land first. The brief awaits approval and nothing is dispatched. T-156 changes what the gate accepts, so it is Tier 3 with two guards.
+**Rationale:** The Head Keeper approved the five recommendations as listed on item 11 (event e21746). Sequencing note by the coordinator, not the Head Keeper's words: T-156 is planned before T-175.
