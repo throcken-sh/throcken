@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "ticket_id": "T-213",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "light",
+  "directories": [
+    "docs/harness.md",
+    "site/astro.config.mjs",
+    "site/content",
+    "site/e2e",
+    "site/src"
+  ],
+  "claimed_at": "2026-12-23T04:03:33Z",
+  "expires_at": "2026-12-23T12:03:33Z",
+  "branches": [
+    "t-213-site-rework"
+  ]
+}
