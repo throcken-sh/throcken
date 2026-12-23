@@ -103,8 +103,8 @@ for (const [name, script] of [
     await page.addInitScript(script);
     const seen = await watch(page);
     await page.goto('/');
-    await page.getByRole('link', { name: 'Read the docs' }).first().click();
-    await page.waitForURL('**/docs/');
+    await page.getByRole('link', { name: 'What works today' }).first().click();
+    await page.waitForURL('**/docs/roadmap/');
     await page.waitForTimeout(3_000);
     expect(seen.ingest.map((r) => r.url())).toEqual([]);
     expect(seen.posthogHost).toEqual([]);
