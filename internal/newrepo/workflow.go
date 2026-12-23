@@ -168,48 +168,96 @@ func stepsOf(block string) []string {
 	return parts
 }
 
-// blockScalarStart matches a line that opens a literal or folded block scalar:
-// the value after a key or a sequence dash is only | or >, with optional
-// chomping and indent indicators and an optional comment.
-var blockScalarStart = regexp.MustCompile(`(?:^|[:\-])\s+[>|][+-]?\d*[+-]?\s*(?:#.*)?$`)
+// Where YAML 1.2 allows the header of a block scalar (| literal or > folded),
+// and what this reader does with each place. The text of the scalar is data, so
+// it is skipped; only its header line is read as YAML.
+//
+//	key: |                    after a mapping key (plain, "double" or 'single' quoted)
+//	- |                       after a sequence dash
+//	- key: |                  after a dash and a key
+//	- - |   - ? |             after several indicators on one line
+//	? |                       after an explicit-key mark
+//	: |                       after an explicit-value mark
+//	--- |                     after a document start
+//	key: &a !!str |           with an anchor and/or a tag before the header, in either order
+//	&a key: |  !!str key: |   with them before the key
+//	|+  |-  |2  |2-  |-2      with a chomping mark, an indentation digit, or both in either order
+//	| # note                  with a comment after the header
+//
+// What a header does not allow: text after it other than a comment (|x is a
+// plain scalar), a comment glued to it (|#x), and a flow collection holding
+// one. Content lines are those indented deeper than the parent node: the
+// column of the key for a mapping value, the column of the last indicator
+// (dash, ? or :) for a direct item, and any column for a document-start scalar
+// until the next --- or ... line.
+var (
+	blockProps  = `(?:(?:![^\s]*|&[^\s]+)\s+)*`
+	blockHeader = `[|>](?:[1-9][+-]?|[+-][1-9]?)?(?:\s+#.*)?\s*$`
+	blockKey    = `(?:"(?:[^"\\]|\\.)*"|'(?:[^']|'')*'|[^\s#'"\[{|>&!*?:](?:[^#:]|:\S)*?)`
+	keyedHeader = regexp.MustCompile(`^` + blockProps + blockKey + `\s*:\s+` + blockProps + blockHeader)
+	bareHeader  = regexp.MustCompile(`^` + blockProps + blockHeader)
+	docHeader   = regexp.MustCompile(`^---\s+` + blockProps + blockHeader)
+	headerAt    = regexp.MustCompile(blockHeader)
+	anchorToken = regexp.MustCompile(`(?:^|\s)&\S`)
+)
+
+// blockScalarParent reports whether line opens a block scalar and, if so, the
+// indentation of its parent node. -1 means a document-level scalar.
+func blockScalarParent(line string) (int, bool) {
+	rest := strings.TrimLeft(line, " ")
+	col := len(line) - len(rest)
+	if docHeader.MatchString(rest) {
+		return -1, true
+	}
+	last := -1 // column of the last indicator before the node
+	for {
+		ind := len(rest) >= 2 && strings.ContainsRune("-?:", rune(rest[0])) && rest[1] == ' '
+		if !ind {
+			break
+		}
+		last = col
+		rest = strings.TrimLeft(rest[2:], " ")
+		col = len(line) - len(rest)
+	}
+	switch {
+	case keyedHeader.MatchString(rest):
+		return col, true
+	case last >= 0 && bareHeader.MatchString(rest):
+		return last, true
+	}
+	return 0, false
+}
 
 // hasYAMLRedirect reports whether the workflow uses a YAML anchor, alias or
-// merge key. The text inside a literal or folded block scalar (a run: | script,
-// an if: > expression) is data, not YAML, so it is skipped by indentation: a
-// block ends at the first non-blank line indented no deeper than the key that
-// opened it. A shell case pattern such as *-counts*) in a run script is not an
-// alias.
+// merge key. The text inside a block scalar (a run: | script, an if: >
+// expression) is data, not YAML, so it is skipped by indentation (see
+// blockScalarParent). A shell case pattern such as *-counts*) in a run script
+// is not an alias.
 func hasYAMLRedirect(text string) bool {
-	blockIndent := -1 // indent of the node that opened the block scalar, -1 outside one
-	for _, line := range strings.Split(text, "\n") {
+	blockParent := -2 // parent indent of the open block scalar; -2 outside one
+	for _, line := range strings.Split(strings.ReplaceAll(text, "\r\n", "\n"), "\n") {
 		if strings.TrimSpace(line) == "" {
 			continue
 		}
 		indent := len(line) - len(strings.TrimLeft(line, " "))
-		if blockIndent >= 0 {
-			if indent > blockIndent {
+		if blockParent > -2 {
+			docMarker := blockParent == -1 && (strings.HasPrefix(line, "---") || strings.HasPrefix(line, "..."))
+			if indent > blockParent && !docMarker {
 				continue
 			}
-			blockIndent = -1
+			blockParent = -2
 		}
 		if yamlRedirect.MatchString(line) {
 			return true
 		}
-		if blockScalarStart.MatchString(line) {
-			blockIndent = nodeIndent(line)
+		if parent, ok := blockScalarParent(line); ok {
+			blockParent = parent
+			// An anchor on the header line is a real anchor, which the line
+			// pattern above only sees at the start of a line.
+			if loc := headerAt.FindStringIndex(line); loc != nil && anchorToken.MatchString(line[:loc[0]]) {
+				return true
+			}
 		}
 	}
 	return false
-}
-
-// nodeIndent is the column of the mapping key on a line, counting any leading
-// sequence dashes ("- run: |" has its key two columns in).
-func nodeIndent(line string) int {
-	rest := strings.TrimLeft(line, " ")
-	col := len(line) - len(rest)
-	for strings.HasPrefix(rest, "- ") {
-		rest = strings.TrimLeft(rest[2:], " ")
-		col = len(line) - len(rest)
-	}
-	return col
 }
