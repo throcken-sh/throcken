@@ -79,3 +79,4 @@ With both folders present and no tracked file left under `.waggle/`, it moves ea
 ## Open pull requests
 
 A pull request opened before the move needs no edit. Its claim is found after step 4, its `Waggle-Ticket` trailers still bind, and a new approve line can use either name. An approve line posted before the move no longer counts, because the base changed after it; post a new one.
+
