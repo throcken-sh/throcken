@@ -336,6 +336,44 @@ jobs:
           expect 1 waggle gate tiers --base "$c2" --head "$c3"
           expect 0 waggle gate decisions --base "$c1" --head "$c2"
 
+      - name: Check the Harness commands (T-201)
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/fixture"
+          help="$(waggle -h 2>&1)"
+          for cmd in rules hook launch newrepo; do
+            if ! printf '%s\n' "$help" | grep -Eq "^  $cmd +"; then
+              echo "::error::waggle -h does not list $cmd"
+              exit 1
+            fi
+          done
+          expect() {
+            want="$1"; shift
+            rc=0
+            "$@" > "$RUNNER_TEMP/harness.out" 2>&1 || rc=$?
+            if [ "$rc" != "$want" ] || grep -q 'Unknown subcommand' "$RUNNER_TEMP/harness.out"; then
+              echo "::error::$* exited $rc, want $want"
+              cat "$RUNNER_TEMP/harness.out"
+              exit 1
+            fi
+          }
+          mkdir -p .waggle/control
+          printf '{"version":1,"rules":[]}\n' > .waggle/control/rules.json
+          expect 0 waggle rules check
+          expect 0 waggle rules list
+          printf '{"version":1,"hosts":["laptop"],"clauses":[]}\n' > .waggle/control/launch-template.json
+          printf 'Item 1. Repo acme/site. Worktree current. Host laptop. Kind build.\n\nAdd a contact page. Check that the page tests pass.\n\nStanding rules:\n' > brief.md
+          expect 0 waggle launch lint --kind build --brief brief.md
+          rc=0
+          out="$(printf '%s' '{"tool_name":"Bash","tool_input":{"command":"gh pr update-branch 5"}}' | waggle hook pretooluse)" || rc=$?
+          if [ "$rc" != 0 ] || ! printf '%s\n' "$out" | grep -q '"permissionDecision":"deny"'; then
+            echo "::error::waggle hook pretooluse did not deny gh pr update-branch (exit $rc)"
+            exit 1
+          fi
+          # The fixture has no gate entry of its own, so the new-repo gate check
+          # fails with exit 1. Exit 2 or an unknown command means the build lacks it.
+          expect 1 waggle newrepo check
+
   release:
     name: release
     if: github.event_name == 'push'
