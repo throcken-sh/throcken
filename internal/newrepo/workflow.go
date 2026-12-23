@@ -168,11 +168,48 @@ func stepsOf(block string) []string {
 	return parts
 }
 
+// blockScalarStart matches a line that opens a literal or folded block scalar:
+// the value after a key or a sequence dash is only | or >, with optional
+// chomping and indent indicators and an optional comment.
+var blockScalarStart = regexp.MustCompile(`(?:^|[:\-])\s+[>|][+-]?\d*[+-]?\s*(?:#.*)?$`)
+
+// hasYAMLRedirect reports whether the workflow uses a YAML anchor, alias or
+// merge key. The text inside a literal or folded block scalar (a run: | script,
+// an if: > expression) is data, not YAML, so it is skipped by indentation: a
+// block ends at the first non-blank line indented no deeper than the key that
+// opened it. A shell case pattern such as *-counts*) in a run script is not an
+// alias.
 func hasYAMLRedirect(text string) bool {
+	blockIndent := -1 // indent of the node that opened the block scalar, -1 outside one
 	for _, line := range strings.Split(text, "\n") {
+		if strings.TrimSpace(line) == "" {
+			continue
+		}
+		indent := len(line) - len(strings.TrimLeft(line, " "))
+		if blockIndent >= 0 {
+			if indent > blockIndent {
+				continue
+			}
+			blockIndent = -1
+		}
 		if yamlRedirect.MatchString(line) {
 			return true
 		}
+		if blockScalarStart.MatchString(line) {
+			blockIndent = nodeIndent(line)
+		}
 	}
 	return false
+}
+
+// nodeIndent is the column of the mapping key on a line, counting any leading
+// sequence dashes ("- run: |" has its key two columns in).
+func nodeIndent(line string) int {
+	rest := strings.TrimLeft(line, " ")
+	col := len(line) - len(rest)
+	for strings.HasPrefix(rest, "- ") {
+		rest = strings.TrimLeft(rest[2:], " ")
+		col = len(line) - len(rest)
+	}
+	return col
 }
