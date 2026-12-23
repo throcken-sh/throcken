@@ -1,25 +1,25 @@
 {
   "version": 1,
   "source": "release",
-  "ticket_id": "T-138",
+  "ticket_id": "T-217",
   "keeper_id": "paulternate",
   "co_keepers": [],
   "role": "builder",
   "gate": "full",
-  "claimed_at": "2026-12-23T15:23:57Z",
+  "claimed_at": "2026-12-23T15:23:42Z",
   "branches": [
-    "records-item11-decisions",
+    "t-217-quorum-tests",
     "combine-open-prs"
   ],
-  "base_sha": "3f0631a83e51b45e9f448e32a9a52a89a6ee3fd1",
-  "merged_sha": "d11b700f1df8cb51220ea557d98e7ec7cfccefbe",
-  "merged_at": "2026-12-08T19:56:20Z",
+  "base_sha": null,
+  "merged_sha": null,
+  "merged_at": null,
   "pr_number": null,
   "pr_author": null,
   "head_branch": null,
   "approvers": [],
   "released_by": "paulternate",
-  "status": "merged",
+  "status": "unmerged",
   "incomplete": false,
-  "merge_proof": "merged_tip"
+  "merge_proof": "none"
 }
