@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "flexible_kinds": ["backlog"],
+  "plans": [
+    {"id": "alpha", "provider": "vendor-a", "model": "a-large", "review_model": "a-review", "kinds": ["*"], "prefers": ["build"], "order": 1, "headroom": 2},
+    {"id": "beta", "provider": "vendor-b", "model": "b-large", "kinds": ["build", "review", "backlog"], "prefers": ["review"], "order": 2, "headroom": 2}
+  ]
+}
