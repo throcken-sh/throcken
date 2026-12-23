@@ -1,24 +1,24 @@
 {
   "version": 1,
   "source": "release",
-  "ticket_id": "T-177",
+  "ticket_id": "T-174",
   "keeper_id": "paulternate",
   "co_keepers": [],
   "role": "builder",
   "gate": "full",
-  "claimed_at": "2026-12-23T17:04:54Z",
+  "claimed_at": "2026-12-23T17:13:55Z",
   "branches": [
-    "t-177-gate-reads-throcken"
+    "t-174-rename-to-throcken"
   ],
-  "base_sha": "5756de713713f58656c422fff5819a4dccc19b97",
-  "merged_sha": "742db797496a1a0dc8b334b9d1cb3fde299452c7",
-  "merged_at": "2026-12-23T17:11:59Z",
-  "pr_number": null,
-  "pr_author": null,
-  "head_branch": null,
+  "base_sha": "742db797496a1a0dc8b334b9d1cb3fde299452c7",
+  "merged_sha": "f77fe041cf677374be194f04957bc15f43cd51bc",
+  "merged_at": "2026-12-23T20:23:27Z",
+  "pr_number": 537,
+  "pr_author": "paulternate",
+  "head_branch": "t-174-rename-to-throcken",
   "approvers": [],
   "released_by": "paulternate",
   "status": "merged",
   "incomplete": false,
-  "merge_proof": "binding"
+  "merge_proof": "forge"
 }
