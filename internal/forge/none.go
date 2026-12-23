@@ -93,7 +93,7 @@ func (n *none) merge(ctx context.Context, c Change, req MergeRequest) error {
 	if n.beforeWrite != nil {
 		n.beforeWrite()
 	}
-	reflog := "waggle: merge " + c.Head + " into " + c.Base
+	reflog := "throcken: merge " + c.Head + " into " + c.Base
 	if _, err := gitRun(ctx, n.repoDir, nil, "update-ref", "-m", reflog, baseRef, merged, base); err != nil {
 		if cur, rerr := gitOID(ctx, n.repoDir, nil, "rev-parse", "--verify", baseRef+"^{commit}"); rerr == nil && cur != base {
 			return fmt.Errorf("%s moved from %s to %s: %w", baseRef, base, cur, ErrHeadMoved)
@@ -148,16 +148,16 @@ func (n *none) CIShim() (Shim, bool) { return Shim{}, false }
 // noneFinding is the fixed finding of every none report.
 var noneFinding = Finding{
 	ID: "code-host", Status: StatusMissing, Summary: "No code host.",
-	NotEnforced: "nothing outside Waggle runs the gate or blocks a merge; " +
+	NotEnforced: "nothing outside Throcken runs the gate or blocks a merge; " +
 		"anyone with git access to main can merge anything.",
 	Fix: "none needed for a solo local hive; use provider github to get enforced checks.",
 }
 
 // Probe returns the local-only report. Git probes of the remote come later.
 func (n *none) Probe(ctx context.Context, opt ProbeOptions) (Report, error) {
-	claims := "refs/waggle/claims/* in this repository only"
+	claims := "refs/throcken/claims/* in this repository only"
 	if n.remote != "" {
-		claims = "refs/waggle/claims/* on " + n.remote
+		claims = "refs/throcken/claims/* on " + n.remote
 	}
 	return Report{Provider: "none", Remote: n.remote, MergeStrategy: opt.MergeStrategy,
 		Claims: claims, Findings: []Finding{noneFinding}}, nil

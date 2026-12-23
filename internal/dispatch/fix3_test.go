@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 // D-192: a branch section that git push -u writes does not trip the record;

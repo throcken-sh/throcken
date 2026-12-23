@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
-	"github.com/waggle-sh/waggle/internal/config"
+	"github.com/throcken-sh/throcken/internal/comb"
+	"github.com/throcken-sh/throcken/internal/config"
 )
 
 var now = time.Date(2026, 11, 21, 12, 0, 0, 0, time.UTC)
@@ -254,7 +254,7 @@ func approvalInput(t *testing.T) ApprovalInput {
 	if pending.Kind != KindPending {
 		t.Fatalf("setup: %+v", pending)
 	}
-	body := "/waggle claim T-123 --dirs internal/pricing --branch alice/shop:t-123"
+	body := "/throcken claim T-123 --dirs internal/pricing --branch alice/shop:t-123"
 	oe := orig.Event
 	oe.Body = body
 	in := baseInput(Request{Command: CommandApprove, Digest: pending.Digest})
@@ -299,11 +299,11 @@ func TestDecideApproval(t *testing.T) {
 	})
 	t.Run("edited request", func(t *testing.T) {
 		for _, body := range []string{
-			"/waggle claim T-123 --dirs internal/pricing,internal/billing --branch alice/shop:t-123",
-			"/waggle claim T-123 --dirs internal/pricing --branch alice/shop:t-123 --gate light",
-			"/waggle claim T-123 --dirs internal/pricing --branch alice/shop:other",
-			"/waggle claim T-123 --dirs internal/pricing --branch alice/shop:t-123 --ttl 600m",
-			"/waggle claim T-124 --dirs internal/pricing --branch alice/shop:t-123",
+			"/throcken claim T-123 --dirs internal/pricing,internal/billing --branch alice/shop:t-123",
+			"/throcken claim T-123 --dirs internal/pricing --branch alice/shop:t-123 --gate light",
+			"/throcken claim T-123 --dirs internal/pricing --branch alice/shop:other",
+			"/throcken claim T-123 --dirs internal/pricing --branch alice/shop:t-123 --ttl 600m",
+			"/throcken claim T-124 --dirs internal/pricing --branch alice/shop:t-123",
 		} {
 			in := approvalInput(t)
 			in.Original = body
@@ -311,7 +311,7 @@ func TestDecideApproval(t *testing.T) {
 		}
 	})
 	t.Run("request deleted or no longer a claim", func(t *testing.T) {
-		for _, body := range []string{"", "thanks", "/waggle release T-123", "/waggle claim T-123 --owner bob --dirs a"} {
+		for _, body := range []string{"", "thanks", "/throcken release T-123", "/throcken claim T-123 --owner bob --dirs a"} {
 			in := approvalInput(t)
 			in.Original = body
 			wantRefuse(t, DecideApproval(in))

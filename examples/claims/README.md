@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Try a checkout claim in a temporary repository
 
-Use Git and Throcken on macOS or Linux. This models GitHub issue 123 using a local remote. It needs no GitHub credentials. Run the block in a shell with `waggle` on PATH.
+Use Git and Throcken on macOS or Linux. This models GitHub issue 123 using a local remote. It needs no GitHub credentials. Run the block in a shell with `throcken` on PATH.
 
 ```sh
 (
@@ -14,11 +14,11 @@ Use Git and Throcken on macOS or Linux. This models GitHub issue 123 using a loc
   git remote add origin "$demo/origin.git"
   git -c user.name=Alex -c user.email=alex@example.org commit -q --allow-empty -m Start
   git push -q origin main
-  waggle claim gh-123 --paths src/checkout --owner alex
-  waggle claims --check gh-123 --owner alex
-  waggle claims
-  waggle release gh-123 --owner alex
-  waggle claims
+  throcken claim gh-123 --paths src/checkout --owner alex
+  throcken claims --check gh-123 --owner alex
+  throcken claims
+  throcken release gh-123 --owner alex
+  throcken claims
 )
 ```
 

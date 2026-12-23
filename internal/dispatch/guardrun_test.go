@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/waggle-sh/waggle/internal/runtime"
+	"github.com/throcken-sh/throcken/internal/runtime"
 )
 
 // verdictEvent is a result event whose report is text (no single quote, and
@@ -35,7 +35,7 @@ func (f *fixture) guard(scenario string, mut ...func(*Request, *Deps)) (Result, 
 	return f.run(scenario, append([]func(*Request, *Deps){func(r *Request, _ *Deps) { r.Role, r.Dirs, r.Gate = "guard", nil, "" }}, mut...)...)
 }
 
-func (f *fixture) claimRef() string { return f.git("rev-parse", "refs/waggle/claims/ticket-23") }
+func (f *fixture) claimRef() string { return f.git("rev-parse", "refs/throcken/claims/ticket-23") }
 
 // Test 16: the guard path. The verdict is the last matching line; a verdict
 // of either kind is exit 0; none is no_verdict, exit 5; a final cut at
@@ -80,7 +80,7 @@ func TestGuardRefusals(t *testing.T) {
 			t.Fatalf("%s: %v", name, err)
 		}
 	}
-	if sh(t, f.real, "for-each-ref", "refs/waggle/claims/", "refs/heads/t-023") != "" {
+	if sh(t, f.real, "for-each-ref", "refs/throcken/claims/", "refs/heads/t-023") != "" {
 		t.Fatal("a refused guard wrote a ref")
 	}
 	g := guardFixture(t, false)
@@ -94,8 +94,8 @@ func TestGuardRefusals(t *testing.T) {
 // behind fails rule 3 (exit 1) with the verdict still recorded.
 func TestGuardSecondResetsWorktree(t *testing.T) {
 	f := guardFixture(t, false)
-	cfg, _ := os.ReadFile(filepath.Join(f.real, ".waggle/control/config.yaml"))
-	write(t, f.real, ".waggle/control/config.yaml", strings.Replace(string(cfg), "        fast: haiku\n", "        fast: haiku\n      alternates:\n        standard: haiku\n", 1))
+	cfg, _ := os.ReadFile(filepath.Join(f.real, ".throcken/control/config.yaml"))
+	write(t, f.real, ".throcken/control/config.yaml", strings.Replace(string(cfg), "        fast: haiku\n", "        fast: haiku\n      alternates:\n        standard: haiku\n", 1))
 	seen, seenA := filepath.Join(t.TempDir(), "seen"), filepath.Join(t.TempDir(), "seenA")
 	pass := emit(assistant(100), verdictEvent(`Verdict: pass`))
 	res, err := f.guard("echo probe > probe.txt\nmkdir -p sub && echo p > sub/q.txt\necho x >> internal/x/b.go\ngit update-index --skip-worktree internal/x/a.go\necho POISON >> internal/x/a.go\n" + pass)
@@ -122,7 +122,7 @@ func TestGuardZeroChange(t *testing.T) {
 		"commit":       {"git -c user.name=a -c user.email=a@e.co commit -q --allow-empty -m probe\n", "HEAD"},
 		"detach moved": {"git checkout -q --detach HEAD~1\n", "HEAD"},
 		"branch moved": {"git update-ref refs/heads/t-023 HEAD~1\n", "refs/heads/t-023"},
-		"claim moved":  {"git update-ref refs/waggle/claims/ticket-23 HEAD~1\n", "refs/waggle/claims/ticket-23"},
+		"claim moved":  {"git update-ref refs/throcken/claims/ticket-23 HEAD~1\n", "refs/throcken/claims/ticket-23"},
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -143,7 +143,7 @@ func TestGuardZeroChange(t *testing.T) {
 // enforces (TestSecondGuardRefusals).
 func TestMustFixCountPerPhase(t *testing.T) {
 	commit := func(f *fixture, name, body string) {
-		write(t, f.real, ".waggle/hive/reviews/"+name, body)
+		write(t, f.real, ".throcken/hive/reviews/"+name, body)
 		f.git("add", "-A")
 		f.git("commit", "-q", "-m", "review "+name)
 	}
@@ -186,7 +186,7 @@ func TestLedger(t *testing.T) {
 	if err != nil || res.End != "max_budget" {
 		t.Fatalf("end %s err %v", res.End, err)
 	}
-	line, _ := os.ReadFile(filepath.Join(f.real, ".waggle/control/usage.jsonl"))
+	line, _ := os.ReadFile(filepath.Join(f.real, ".throcken/control/usage.jsonl"))
 	for _, want := range []string{`"ticket":"T-023"`, `"role":"builder"`, `"session":"s9"`, `"end":"max_budget"`, `"input_tokens":7`, `"adapter":"claude-code"`} {
 		if !strings.Contains(string(line), want) {
 			t.Fatalf("ledger line lacks %s: %s", want, line)
@@ -196,7 +196,7 @@ func TestLedger(t *testing.T) {
 		t.Fatalf("%d ledger lines for one session", n)
 	}
 	h := newFixture(t, false, false)
-	if err := os.Mkdir(filepath.Join(h.real, ".waggle/control/usage.jsonl"), 0o755); err != nil {
+	if err := os.Mkdir(filepath.Join(h.real, ".throcken/control/usage.jsonl"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	res, err = h.run(okScenario)

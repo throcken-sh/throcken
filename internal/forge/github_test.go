@@ -172,7 +172,7 @@ func TestGitHubAutoMerge(t *testing.T) {
 
 func TestGitHubCIShim(t *testing.T) {
 	s, ok := (&github{}).CIShim()
-	if !ok || s.Path != ".github/workflows/waggle-gate.yml" || s.Template != "waggle-gate.yml.tmpl" {
+	if !ok || s.Path != ".github/workflows/throcken-gate.yml" || s.Template != "throcken-gate.yml.tmpl" {
 		t.Errorf("got %+v %v", s, ok)
 	}
 }

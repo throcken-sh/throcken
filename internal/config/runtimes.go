@@ -5,7 +5,7 @@ package config
 import (
 	"regexp"
 
-	"github.com/waggle-sh/waggle/internal/runtime"
+	"github.com/throcken-sh/throcken/internal/runtime"
 )
 
 // modelPattern matches a model ID or CLI alias: no spaces and no leading "-",

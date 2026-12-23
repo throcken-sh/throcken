@@ -56,7 +56,7 @@
       "clawed_back": 0.000,
       "carried": 0.000,
       "receipt": {
-        "oid": "554fe704abe92d4cef88b33d0f5c766b083849e9",
+        "oid": "d8642f685daab4a434cbf64a8aaead4f1365c1b7",
         "source": "release",
         "status": "merged",
         "merge_proof": "forge",
@@ -83,9 +83,9 @@
       "task": "T-002",
       "kind": "unit",
       "commits": [
-        "25c6df19ab159c30fc2bc52c43d016af0ce96f4f"
+        "3880b3988f40ecbbdbd3b8f44078da6ccb727d14"
       ],
-      "merged_sha": "25c6df19ab159c30fc2bc52c43d016af0ce96f4f",
+      "merged_sha": "3880b3988f40ecbbdbd3b8f44078da6ccb727d14",
       "base_sha": "16e756846a4c43e6b0aa994d8445a2b59bc4eef1",
       "merged_at": "2026-01-01T03:00:00Z",
       "first_seen": null,
@@ -113,7 +113,7 @@
       "clawed_back": 0.000,
       "carried": 0.000,
       "receipt": {
-        "oid": "5039638d47528e1bb504fa8415429060479bd2ff",
+        "oid": "01eeffb1bf8788b26089fa5613e75a880dad2035",
         "source": "release",
         "status": "merged",
         "merge_proof": "forge",
@@ -140,10 +140,10 @@
       "task": "T-003",
       "kind": "unit",
       "commits": [
-        "c8b983d3915749397089d994592ac382e9a61911"
+        "1d275a9ed11bb3206f27dda852d2e3b81842ea79"
       ],
-      "merged_sha": "c8b983d3915749397089d994592ac382e9a61911",
-      "base_sha": "25c6df19ab159c30fc2bc52c43d016af0ce96f4f",
+      "merged_sha": "1d275a9ed11bb3206f27dda852d2e3b81842ea79",
+      "base_sha": "3880b3988f40ecbbdbd3b8f44078da6ccb727d14",
       "merged_at": "2026-02-10T04:00:00Z",
       "first_seen": null,
       "matures_at": "2026-03-12T04:00:00Z",
@@ -165,7 +165,7 @@
       "clawed_back": 0.000,
       "carried": 0.000,
       "receipt": {
-        "oid": "a275306309cb5a933ecb8e24fcb4c5d5c9f330b2",
+        "oid": "6be2d057736649d35d02660d2aaf2e440e15dfbe",
         "source": "release",
         "status": "merged",
         "merge_proof": "forge",
@@ -192,9 +192,9 @@
       "task": "",
       "kind": "unit",
       "commits": [
-        "29310fe6b638f849a02c9bf6e65f66c98a10150f"
+        "411d6f663540bf7373872132440122fe1178e077"
       ],
-      "merged_sha": "29310fe6b638f849a02c9bf6e65f66c98a10150f",
+      "merged_sha": "411d6f663540bf7373872132440122fe1178e077",
       "base_sha": null,
       "merged_at": "2026-02-10T05:03:00Z",
       "first_seen": null,

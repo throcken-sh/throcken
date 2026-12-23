@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/waggle-sh/waggle/internal/layout"
-	"github.com/waggle-sh/waggle/internal/runtime"
+	"github.com/throcken-sh/throcken/internal/layout"
+	"github.com/throcken-sh/throcken/internal/runtime"
 )
 
 var contextRoster = map[string]runtime.Level{
@@ -75,7 +75,7 @@ func TestContextRejections(t *testing.T) {
 		"empty":           {"context:\n  profile: \"\"\n", "context.profile"},
 		"unknown key":     {"context:\n  profile: lean\n  budget: 5\n", "context.budget: unknown key"},
 		"not in roster":   {"context:\n  roles:\n    scout: lean\n", "context.roles.scout: unknown role"},
-		"waggled":         {"context:\n  roles:\n    waggled: lean\n", "context.roles.waggled"},
+		"throckend":       {"context:\n  roles:\n    throckend: lean\n", "context.roles.throckend"},
 		"bad role value":  {"context:\n  roles:\n    guard: max\n", "context.roles.guard"},
 		"roles scalar":    {"context:\n  roles: guard\n", "context.roles: must be a mapping"},
 		"context scalar":  {"context: lean\n", "context: must be a mapping"},

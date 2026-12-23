@@ -1,27 +1,27 @@
 #!/bin/sh
 # SPDX-License-Identifier: Apache-2.0
 #
-# Shows the Waggle gate passing and failing on a throwaway repo, with no
+# Shows the Throcken gate passing and failing on a throwaway repo, with no
 # network and no GitHub. Everything happens in a mktemp directory that is
 # removed on exit.
 #
-# Usage: run.sh <path-to-waggle-binary>
+# Usage: run.sh <path-to-throcken-binary>
 set -eu
 
 if [ "$#" -ne 1 ]; then
-	echo "usage: run.sh <path-to-waggle-binary>" >&2
+	echo "usage: run.sh <path-to-throcken-binary>" >&2
 	exit 2
 fi
 case $1 in
-/*) waggle=$1 ;;
-*) waggle=$(pwd)/$1 ;;
+/*) throcken=$1 ;;
+*) throcken=$(pwd)/$1 ;;
 esac
-if [ ! -x "$waggle" ]; then
-	echo "run.sh: $waggle is not an executable file" >&2
+if [ ! -x "$throcken" ]; then
+	echo "run.sh: $throcken is not an executable file" >&2
 	exit 2
 fi
 
-work=$(mktemp -d "${TMPDIR:-/tmp}/waggle-gate-walkthrough.XXXXXX")
+work=$(mktemp -d "${TMPDIR:-/tmp}/throcken-gate-walkthrough.XXXXXX")
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 
 # Keep git away from the user's own configuration and identity.
@@ -42,14 +42,14 @@ git clone --quiet "$work/origin.git" "$work/repo" 2>/dev/null
 cd "$work/repo"
 git checkout --quiet -b main
 
-step "waggle init --gate-only, committed on main"
-"$waggle" init --gate-only
-git add .github .waggle
-git commit --quiet -s -m "Install the Waggle gate"
+step "throcken init --gate-only, committed on main"
+"$throcken" init --gate-only
+git add .github .throcken
+git commit --quiet -s -m "Install the Throcken gate"
 git push --quiet origin main
 
-step "waggle claim T-001 --dirs src --gate light --branch t-001 --owner demo"
-"$waggle" claim T-001 --dirs src --gate light --branch t-001 --owner demo
+step "throcken claim T-001 --dirs src --gate light --branch t-001 --owner demo"
+"$throcken" claim T-001 --dirs src --gate light --branch t-001 --owner demo
 
 step "commit T-001: add src/a.txt on branch t-001"
 git checkout --quiet -b t-001
@@ -58,9 +58,9 @@ echo "first file" >src/a.txt
 git add src/a.txt
 git commit --quiet -s -m "T-001: add src/a.txt"
 
-step "waggle gate verify --base main --head t-001 --branch t-001"
+step "throcken gate verify --base main --head t-001 --branch t-001"
 status=0
-"$waggle" gate verify --base main --head t-001 --branch t-001 || status=$?
+"$throcken" gate verify --base main --head t-001 --branch t-001 || status=$?
 echo "exit $status"
 [ "$status" -eq 0 ] || exit 1
 
@@ -69,8 +69,8 @@ echo "demo" >README.md
 git add README.md
 git commit --quiet -s -m "T-001: touch README.md"
 
-step "waggle gate verify --base main --head t-001 --branch t-001"
+step "throcken gate verify --base main --head t-001 --branch t-001"
 status=0
-"$waggle" gate verify --base main --head t-001 --branch t-001 || status=$?
+"$throcken" gate verify --base main --head t-001 --branch t-001 || status=$?
 echo "exit $status"
 [ "$status" -eq 1 ] || exit 1

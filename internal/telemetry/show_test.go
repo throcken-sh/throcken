@@ -15,10 +15,10 @@ import (
 	"time"
 )
 
-// writeConfig writes .waggle/control/config.yaml under dir.
+// writeConfig writes .throcken/control/config.yaml under dir.
 func writeConfig(t *testing.T, dir, body string) {
 	t.Helper()
-	p := filepath.Join(dir, ".waggle/control/config.yaml")
+	p := filepath.Join(dir, ".throcken/control/config.yaml")
 	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -41,15 +41,15 @@ func TestRunShow(t *testing.T) {
 		errHas     string // stderr must contain this
 		errMissing string // stderr must not contain this
 	}{
-		{name: "no subcommand", setup: func(t *testing.T) string { return t.TempDir() }, args: nil, want: 2, errHas: "Usage: waggle telemetry show"},
-		{name: "unknown subcommand", setup: func(t *testing.T) string { return t.TempDir() }, args: []string{"send"}, want: 2, errHas: "Usage: waggle telemetry show"},
-		{name: "extra args", setup: func(t *testing.T) string { d, _ := newFixture(t, false); writeConfig(t, d, goodConfig); return d }, args: []string{"show", "extra"}, want: 2, errHas: "Usage: waggle telemetry show"},
+		{name: "no subcommand", setup: func(t *testing.T) string { return t.TempDir() }, args: nil, want: 2, errHas: "Usage: throcken telemetry show"},
+		{name: "unknown subcommand", setup: func(t *testing.T) string { return t.TempDir() }, args: []string{"send"}, want: 2, errHas: "Usage: throcken telemetry show"},
+		{name: "extra args", setup: func(t *testing.T) string { d, _ := newFixture(t, false); writeConfig(t, d, goodConfig); return d }, args: []string{"show", "extra"}, want: 2, errHas: "Usage: throcken telemetry show"},
 		{name: "unknown flag", setup: func(t *testing.T) string { return t.TempDir() }, args: []string{"show", "--nope"}, want: 2},
 		{name: "bad config", setup: func(t *testing.T) string {
 			d, _ := newFixture(t, false)
 			writeConfig(t, d, "version: 1\ngate:\n  mode: nonsense\n")
 			return d
-		}, args: []string{"show"}, want: 1, errHas: "waggle telemetry refused"},
+		}, args: []string{"show"}, want: 1, errHas: "throcken telemetry refused"},
 		{name: "not a git repo", setup: func(t *testing.T) string { return t.TempDir() }, args: []string{"show"}, want: 3, errHas: "is not a git repository"},
 		{name: "show with telemetry off", setup: func(t *testing.T) string {
 			d, _ := newFixture(t, true)
@@ -116,8 +116,8 @@ func TestRunShowCreatesNothing(t *testing.T) {
 	if got := RunShow([]string{"show"}, d, "0.1.0", &o, &e); got != 0 {
 		t.Fatalf("exit %d: %s", got, e.String())
 	}
-	if _, err := os.Stat(filepath.Join(d, ".git/waggle")); !os.IsNotExist(err) {
-		t.Errorf(".git/waggle exists: %v", err)
+	if _, err := os.Stat(filepath.Join(d, ".git/throcken")); !os.IsNotExist(err) {
+		t.Errorf(".git/throcken exists: %v", err)
 	}
 }
 
@@ -125,7 +125,7 @@ func TestRunShowCreatesNothing(t *testing.T) {
 func addReceipts(t *testing.T, dir string, mergedAts map[string]time.Time) {
 	t.Helper()
 	date := iso(fixtureNow)
-	prev := git(t, dir, "", date, "rev-parse", "refs/waggle/receipts/main")
+	prev := git(t, dir, "", date, "rev-parse", "refs/throcken/receipts/main")
 	sha := strings.Repeat("a", 40)
 	for _, id := range receiptIDs(mergedAts) {
 		m := mergedAts[id]
@@ -139,7 +139,7 @@ func addReceipts(t *testing.T, dir string, mergedAts map[string]time.Time) {
 		tree := git(t, dir, "100644 blob "+blob+"\treceipt.json\n", date, "mktree")
 		prev = git(t, dir, "", date, "commit-tree", "-p", prev, "-m", "receipt", tree)
 	}
-	git(t, dir, "", date, "update-ref", "refs/waggle/receipts/main", prev)
+	git(t, dir, "", date, "update-ref", "refs/throcken/receipts/main", prev)
 }
 
 func receiptIDs(m map[string]time.Time) []string {

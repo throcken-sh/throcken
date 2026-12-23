@@ -58,7 +58,7 @@ func testLaunch(t *testing.T, task string) (Invocation, ContextSettings) {
 func mustPrepare(t *testing.T, a *ClaudeAdapter, task string, variable []byte) LaunchSpec {
 	t.Helper()
 	inv, s := testLaunch(t, task)
-	spec, err := a.Prepare(inv, s, []byte("# Role\n\n# WAGGLE.md\n"), variable)
+	spec, err := a.Prepare(inv, s, []byte("# Role\n\n# THROCKEN.md\n"), variable)
 	if err != nil {
 		t.Fatalf("Prepare: %v", err)
 	}
@@ -226,7 +226,7 @@ func TestPrepareStableAcrossTasks(t *testing.T) {
 	if string(one.Stdin) != "brief five VARIABLE-5" || strings.Contains(strings.Join(one.Argv, " "), "VARIABLE") {
 		t.Errorf("variable prompt must be on stdin only: stdin %q", one.Stdin)
 	}
-	if v, _ := argValue(one.Argv, "--append-system-prompt"); v != "# Role\n\n# WAGGLE.md\n" {
+	if v, _ := argValue(one.Argv, "--append-system-prompt"); v != "# Role\n\n# THROCKEN.md\n" {
 		t.Errorf("stable prompt = %q", v)
 	}
 }

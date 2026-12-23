@@ -90,7 +90,7 @@ func Render(w io.Writer, r Report) error {
 	if r.Remote != "" {
 		where = " (remote " + r.Remote + ")"
 	}
-	b.WriteString("Waggle setup check: " + strings.TrimSpace(r.Provider+" "+r.Repo) + where + "\n")
+	b.WriteString("Throcken setup check: " + strings.TrimSpace(r.Provider+" "+r.Repo) + where + "\n")
 	for _, l := range [][2]string{{"Auth", r.Auth}, {"Claims", r.Claims}, {"Merge strategy", r.MergeStrategy}} {
 		if l[1] != "" {
 			b.WriteString(l[0] + ": " + l[1] + "\n")
@@ -120,7 +120,7 @@ func Render(w io.Writer, r Report) error {
 			first, size := utf8.DecodeRuneInString(f.NotEnforced)
 			wrap(&b, "  - ", "    ", strings.ToUpper(string(first))+f.NotEnforced[size:])
 		}
-		b.WriteString("Waggle runs here, but it cannot stop the merges listed above.\n")
+		b.WriteString("Throcken runs here, but it cannot stop the merges listed above.\n")
 	}
 	_, err := io.WriteString(w, b.String())
 	return err

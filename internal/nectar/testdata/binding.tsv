@@ -17,13 +17,13 @@ trailer field too long	x	T-001,T-001,T-001,T-001,T-001,T-001,T-001,xxxxxxxxxxxxx
 maintainer subject	Head Keeper: T-001: pin			
 maintainer with trailer	Head Keeper: pin	T-001		
 maintainer prefix lowercase	head keeper: T-001: pin			
-branch waggle form	wip		waggle/T-007	T-007
+branch throcken form	wip		throcken/T-007	T-007
 branch t form	wip		t-007	T-007
 branch t form with suffix	wip		t-007-nectar-b	T-007
 branch too short	wip		t-07-x	
 branch other prefix	wip		feature/t-007	
 branch agrees with subject	T-007: x		t-007-x	T-007
 branch conflicts with subject	T-007: x		t-008-x	
-branch conflicts with trailer	x	T-007	waggle/T-008	
+branch conflicts with trailer	x	T-007	throcken/T-008	
 all three agree	T-009: x	T-009	t-009	T-009
 no source	just a commit			

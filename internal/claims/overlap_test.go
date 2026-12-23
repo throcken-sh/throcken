@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 func nc(key string, scoped string, paths ...string) Claim {
@@ -216,7 +216,7 @@ func TestO6Scoped(t *testing.T) {
 			t.Errorf("%v -> %v: %+v, %v", r.from, r.to, got, err)
 		}
 	}
-	for _, bad := range [][]string{{".waggle/x"}, {"a", "b", "c", "d", "e", "f"}} {
+	for _, bad := range [][]string{{".throcken/x"}, {"a", "b", "c", "d", "e", "f"}} {
 		got, err := Scoped(base, bad, now)
 		if err == nil || !reflect.DeepEqual(got, base) {
 			t.Errorf("%v: err %v, record changed", bad, err)

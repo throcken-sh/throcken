@@ -9,7 +9,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/waggle-sh/waggle/internal/claims"
+	"github.com/throcken-sh/throcken/internal/claims"
 )
 
 // WindowTask is a Backlog.md task file at the default branch head. Last is true
@@ -146,7 +146,7 @@ func staleBody(w Issue, t WindowTask) bool {
 	return sha == nil || sha[1] != strings.Trim(plain(t.SHA, 64), "`")
 }
 
-// syncWindow keeps a window Waggle created in step with its file: a new claim
+// syncWindow keeps a window Throcken created in step with its file: a new claim
 // reopens it and re-renders the body when the file's sha changed, and a release
 // closes it when the task finished or left tasks/.
 func (m *Mirror) syncWindow(ctx context.Context, ev Event, w Issue, t WindowTask, warn func(string)) {

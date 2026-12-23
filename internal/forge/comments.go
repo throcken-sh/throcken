@@ -14,7 +14,7 @@ import (
 
 // Comment is one pull request conversation comment as the merge gate reads
 // it. The body is never kept: Approves holds only the commits its
-// waggle-approve lines name, in order. Created is zero when GitHub sent no
+// throcken-approve lines name, in order. Created is zero when GitHub sent no
 // usable time.
 type Comment struct {
 	ID       int64
@@ -48,9 +48,11 @@ var commentsQuery = fmt.Sprintf(`query($owner: String!, $name: String!, $n: Int!
 }`, commentPageSize)
 
 // approveLine is a whole comment line, spaces trimmed, that approves one commit.
-var approveLine = regexp.MustCompile(`^waggle-approve[ \t]+([0-9a-f]{40})$`)
+// The line is accepted under the project's old name too (T-177), so an
+// approver's habit or a saved card still counts.
+var approveLine = regexp.MustCompile(`^(?:throcken|waggle)-approve[ \t]+([0-9a-f]{40})$`)
 
-// ApproveSHAs returns the commits named by the waggle-approve lines of body.
+// ApproveSHAs returns the commits named by the throcken-approve lines of body.
 func ApproveSHAs(body string) []string {
 	var out []string
 	for _, line := range strings.Split(body, "\n") {

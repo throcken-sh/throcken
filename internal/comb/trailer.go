@@ -11,12 +11,12 @@ import (
 // Relay trailer keys allowed on a claim commit (T-065 section 2.1 item 2).
 const (
 	// TrailerRelayRequest is the URL of the request comment.
-	TrailerRelayRequest = "Waggle-Relay-Request"
+	TrailerRelayRequest = "Throcken-Relay-Request"
 	// TrailerRelayRequester is the login of the contributor who asked.
-	TrailerRelayRequester = "Waggle-Relay-Requester"
+	TrailerRelayRequester = "Throcken-Relay-Requester"
 	// TrailerRelayApprovedBy is the approver's login, or auto:<association>,
 	// or auto:nectar.
-	TrailerRelayApprovedBy = "Waggle-Relay-Approved-By"
+	TrailerRelayApprovedBy = "Throcken-Relay-Approved-By"
 )
 
 // maxTrailerValue is the longest allowed trailer value in bytes.
@@ -34,7 +34,7 @@ type Trailer struct {
 // trailers return the empty string. Errors wrap ErrInvalidLease and never
 // carry the value.
 //
-// Keys must be one of the Waggle-Relay-* keys, each at most once. A value is
+// Keys must be one of the Throcken-Relay-* keys, each at most once. A value is
 // printable ASCII with no newline, at most 256 bytes. Requester and approver
 // values are logins (the keeper id pattern) or, for the approver, auto:<word>.
 func formatTrailers(trailers []Trailer) (string, error) {
@@ -78,7 +78,7 @@ func formatTrailers(trailers []Trailer) (string, error) {
 	return sb.String(), nil
 }
 
-// RelayRequester returns the login in the Waggle-Relay-Requester trailer of
+// RelayRequester returns the login in the Throcken-Relay-Requester trailer of
 // the newest commit in the ticket's claim chain that carries one, or "" when
 // no commit does. A claim that is not there returns ErrNotFound. In remote
 // mode it syncs first. The relay policy uses it to tell relay claims from

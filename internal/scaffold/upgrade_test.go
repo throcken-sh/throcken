@@ -16,7 +16,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/waggle-sh/waggle/internal/layout"
+	"github.com/throcken-sh/throcken/internal/layout"
 )
 
 var (
@@ -71,7 +71,7 @@ func hive(t *testing.T, rt string, build func() (*debug.BuildInfo, bool), tfs fs
 	o, _ := opts(dir, rt)
 	o.BuildInfo, o.Templates = build, tfs
 	mustInit(t, o)
-	commitAll(t, dir, "waggle init")
+	commitAll(t, dir, "throcken init")
 	return dir
 }
 
@@ -164,7 +164,7 @@ func TestUpgradeRoundTripRemovesDroppedRole(t *testing.T) {
 	if want := strings.Replace(before[layout.Config], pinA, pinB, 1); cfg != want {
 		t.Errorf("config.yaml changed beyond the pin value:\n%s", cfg)
 	}
-	if !strings.Contains(cfg, "  pin: "+pinB+" # the Waggle build this hive runs") {
+	if !strings.Contains(cfg, "  pin: "+pinB+" # the Throcken build this hive runs") {
 		t.Errorf("pin line lost its comment:\n%s", cfg)
 	}
 	if got := names(t, dir, layout.RolesDir, ""); !reflect.DeepEqual(got, roleNames) {
@@ -203,7 +203,7 @@ func TestUpgradeUnchangedPinIsNoop(t *testing.T) {
 			}
 			wantLines(t, out, verb+f.dst)
 		}
-		wantLines(t, out, "[pin]     "+testPin+" (unchanged)", "[keep]    refs/waggle/* and "+layout.HiveDir+"/**")
+		wantLines(t, out, "[pin]     "+testPin+" (unchanged)", "[keep]    refs/throcken/* and "+layout.HiveDir+"/**")
 		if strings.Contains(out, "[shims]") {
 			t.Errorf("runtime none regenerated shims:\n%s", out)
 		}
@@ -238,17 +238,17 @@ func TestUpgradeRestoresHandEditedManagedFile(t *testing.T) {
 
 func TestUpgradeSeededFilesKeepTheirBytes(t *testing.T) {
 	dir := hive(t, "none", commitBuild(pinA), nil)
-	edited := get(t, dir, layout.WaggleMD) + "\n## 4. Mine\n"
-	put(t, dir, layout.WaggleMD, edited)
+	edited := get(t, dir, layout.ThrockenMD) + "\n## 4. Mine\n"
+	put(t, dir, layout.ThrockenMD, edited)
 	put(t, dir, layout.Local, "runtime: none\nmine: yes\n")
 	commitAll(t, dir, "seeded edits")
 	cfgBefore := get(t, dir, layout.Config)
 
 	o, _ := upgradeOpts(dir, "none", commitBuild(pinB), true)
 	out := upgrade(t, o)
-	wantLines(t, out, "[skip]    "+layout.Config+" (seeded)", "[skip]    "+layout.WaggleMD+" (seeded)", "[skip]    "+layout.Local+" (seeded)")
-	if got := get(t, dir, layout.WaggleMD); got != edited {
-		t.Error("WAGGLE.md edit lost")
+	wantLines(t, out, "[skip]    "+layout.Config+" (seeded)", "[skip]    "+layout.ThrockenMD+" (seeded)", "[skip]    "+layout.Local+" (seeded)")
+	if got := get(t, dir, layout.ThrockenMD); got != edited {
+		t.Error("THROCKEN.md edit lost")
 	}
 	if got := get(t, dir, layout.Local); got != "runtime: none\nmine: yes\n" {
 		t.Error("local.yaml changed")
@@ -316,7 +316,7 @@ func TestUpgradeRefusesWithoutWriting(t *testing.T) {
 		}, wantMsg: "first dirty path: CLAUDE.md"},
 		"legacy layout": {setup: func(t *testing.T) (string, string) {
 			dir := newRepo(t)
-			put(t, dir, ".waggle/config.yaml", "x\n")
+			put(t, dir, ".throcken/config.yaml", "x\n")
 			commitAll(t, dir, "legacy")
 			return dir, dir
 		}, wantErr: ErrLegacyLayout},
@@ -324,28 +324,28 @@ func TestUpgradeRefusesWithoutWriting(t *testing.T) {
 			dir := newRepo(t)
 			commitAll(t, dir, "empty")
 			return dir, dir
-		}, wantMsg: "run waggle init first"},
+		}, wantMsg: "run throcken init first"},
 		"socket present": {setup: func(t *testing.T) (string, string) {
 			dir, _ := fresh(t)
 			put(t, dir, layout.Socket, "")
 			return dir, dir
-		}, wantMsg: "stop waggled first"},
+		}, wantMsg: "stop throckend first"},
 		"bad markers": {setup: func(t *testing.T) (string, string) {
 			dir, _ := fresh(t)
-			put(t, dir, "AGENTS.md", "<!-- waggle:end -->\nx\n")
+			put(t, dir, "AGENTS.md", "<!-- throcken:end -->\nx\n")
 			commitAll(t, dir, "broken markers")
 			return dir, dir
 		}, wantErr: ErrMarkers},
 		"unpinned build": {setup: fresh, build: unpinnedBuild, wantMsg: "clean, stamped checkout"},
 		"no pin line": {setup: withConfig(func(c string) string {
 			return strings.Replace(c, "  pin: ", "  pinned: ", 1)
-		}), wantMsg: "no pin: line under waggle:"},
+		}), wantMsg: "no pin: line under throcken:"},
 		"two pin lines": {setup: withConfig(func(c string) string {
-			return strings.Replace(c, "waggle:\n", "waggle:\n  pin: "+pinB+"\n", 1)
-		}), wantMsg: "2 pin: lines under waggle:"},
+			return strings.Replace(c, "throcken:\n", "throcken:\n  pin: "+pinB+"\n", 1)
+		}), wantMsg: "2 pin: lines under throcken:"},
 		"short hash": {setup: withConfig(func(c string) string {
 			return strings.Replace(c, pinA, pinA[:7], 1)
-		}), wantMsg: "set waggle.pin to the full 40-hex commit"},
+		}), wantMsg: "set throcken.pin to the full 40-hex commit"},
 		"trailing text": {setup: withConfig(func(c string) string {
 			return strings.Replace(c, pinA, "v1.0.0 beta", 1)
 		}), wantMsg: `pin "v1.0.0 beta" is not a full 40-hex commit`},
@@ -506,7 +506,7 @@ func TestUpgradeNeverRemovesProjectContent(t *testing.T) {
 	workflow := "name: mine\non: push\n"
 	put(t, dir, layout.GateWorkflow, workflow)
 	put(t, dir, ".claude/agents/foo.md", "---\nname: foo\n---\n")
-	put(t, dir, layout.ShimPrefix+"foo.md", "---\nname: waggle-foo\n---\n")
+	put(t, dir, layout.ShimPrefix+"foo.md", "---\nname: throcken-foo\n---\n")
 	put(t, dir, layout.HiveDir+"/notes.md", "keep\n")
 	put(t, dir, "CLAUDE.md", "# My project\n\n"+get(t, dir, "CLAUDE.md")+"\nMore.\n")
 	put(t, dir, ".gitignore", get(t, dir, ".gitignore")+"node_modules/\n")
@@ -515,15 +515,15 @@ func TestUpgradeNeverRemovesProjectContent(t *testing.T) {
 
 	o, _ := upgradeOpts(dir, "claude-code", commitBuild(pinB), true)
 	out := upgrade(t, o)
-	wantLines(t, out, "[skip]    "+layout.GateWorkflow+" (warning: no \"# waggle:managed\" line, project file)",
-		"[skip]    "+layout.ShimPrefix+"foo.md (not generated by waggle)",
-		"[same]    .gitignore (waggle block)", "[same]    CLAUDE.md (waggle block)")
+	wantLines(t, out, "[skip]    "+layout.GateWorkflow+" (warning: no \"# throcken:managed\" line, project file)",
+		"[skip]    "+layout.ShimPrefix+"foo.md (not generated by throcken)",
+		"[same]    .gitignore (throcken block)", "[same]    CLAUDE.md (throcken block)")
 	if strings.Contains(out, "[remove]") {
 		t.Errorf("unexpected removal:\n%s", out)
 	}
 	after := project(t, dir)
 	for _, rel := range []string{layout.GateWorkflow, ".claude/agents/foo.md", layout.ShimPrefix + "foo.md",
-		layout.HiveDir + "/notes.md", "CLAUDE.md", ".gitignore", layout.WaggleMD} {
+		layout.HiveDir + "/notes.md", "CLAUDE.md", ".gitignore", layout.ThrockenMD} {
 		if after[rel] != before[rel] {
 			t.Errorf("%s changed:\n%s", rel, after[rel])
 		}
@@ -539,7 +539,7 @@ func TestUpgradeMarkedBlocks(t *testing.T) {
 	commitAll(t, dir, "stale block")
 	o, _ := upgradeOpts(dir, "none", fixedBuild, true)
 	out := upgrade(t, o)
-	wantLines(t, out, "[edit]    .gitignore (waggle block)", "[same]    AGENTS.md (waggle block)")
+	wantLines(t, out, "[edit]    .gitignore (throcken block)", "[same]    AGENTS.md (throcken block)")
 	if got := get(t, dir, ".gitignore"); got != GitignoreStart+"\n"+gitignoreBody+GitignoreEnd+"\n" {
 		t.Errorf(".gitignore = %q", got)
 	}
@@ -552,7 +552,7 @@ func TestUpgradeDecisionInput(t *testing.T) {
 	dir := hive(t, "none", commitBuild(pinA), nil)
 	o, _ := upgradeOpts(dir, "none", commitBuild(pinB), false)
 	out := upgrade(t, o)
-	_, rest, ok := strings.Cut(out, "--- waggle decide input (save as upgrade-decision.json) ---\n")
+	_, rest, ok := strings.Cut(out, "--- throcken decide input (save as upgrade-decision.json) ---\n")
 	body, _, ok2 := strings.Cut(rest, "--- end ---\n")
 	if !ok || !ok2 {
 		t.Fatalf("decision block missing:\n%s", out)
@@ -579,12 +579,12 @@ func TestUpgradeDecisionInput(t *testing.T) {
 			t.Errorf("%s = %q violates T-006 4.2", name, s.v)
 		}
 	}
-	wantLines(t, out, "Run: waggle decide --file upgrade-decision.json")
+	wantLines(t, out, "Run: throcken decide --file upgrade-decision.json")
 }
 
 func TestReadWritePin(t *testing.T) {
 	dir := t.TempDir()
-	content := "version: 1\n\nwaggle:\n  # comment\n  pin: \"" + pinA + "\"  # keep me\n\nhive:\n  pin: v9.9.9\n"
+	content := "version: 1\n\nthrocken:\n  # comment\n  pin: \"" + pinA + "\"  # keep me\n\nhive:\n  pin: v9.9.9\n"
 	put(t, dir, "c.yaml", content)
 	pin, err := ReadPin(filepath.Join(dir, "c.yaml"))
 	if err != nil || pin != pinA {
@@ -604,12 +604,12 @@ func TestReadWritePin(t *testing.T) {
 		t.Error("ReadPin of a missing file succeeded")
 	}
 	for _, v := range []string{"v1.0.0 beta", "\"" + pinA + "\" beta", pinA + " junk", "v1.0.0#x", "\"v1.0.0 beta\""} {
-		put(t, dir, "bad.yaml", "waggle:\n  pin: "+v+"  # comment\n")
+		put(t, dir, "bad.yaml", "throcken:\n  pin: "+v+"  # comment\n")
 		if pin, err := ReadPin(filepath.Join(dir, "bad.yaml")); err == nil || !strings.Contains(err.Error(), "line 2") {
 			t.Errorf("ReadPin(pin: %s) = %q, %v; want refusal naming line 2", v, pin, err)
 		}
 	}
-	put(t, dir, "ok.yaml", "waggle:\n  pin: "+pinB+"\t \n")
+	put(t, dir, "ok.yaml", "throcken:\n  pin: "+pinB+"\t \n")
 	if pin, err := ReadPin(filepath.Join(dir, "ok.yaml")); err != nil || pin != pinB {
 		t.Errorf("ReadPin with trailing whitespace = %q, %v", pin, err)
 	}

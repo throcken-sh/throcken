@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 const golden = `{
@@ -95,8 +95,8 @@ func TestR2Refusals(t *testing.T) {
 		{"paths no scoped", edit(`  "scoped_at": "2026-12-01T09:20:00Z",`+"\n", ""), "scoped_at"},
 		{"scoped no paths", edit(`"paths": ["src/export/retry.ts"]`, `"paths": []`), "scoped_at"},
 		{"traversal", edit(`"src/export/retry.ts"`, `"../x"`), "paths"},
-		{"waggle", edit(`"src/export/retry.ts"`, `".waggle/hive"`), "paths"},
-		{"WAGGLE", edit(`"src/export/retry.ts"`, `".WAGGLE"`), "paths"},
+		{"throcken", edit(`"src/export/retry.ts"`, `".throcken/hive"`), "paths"},
+		{"THROCKEN", edit(`"src/export/retry.ts"`, `".THROCKEN"`), "paths"},
 		{"six", edit(`"src/export/retry.ts"`, `"a","b","c","d","e","f"`), "paths"},
 		{"not normalized", edit(`"src/export/retry.ts"`, `"a/../b"`), "paths"},
 		{"unsorted", edit(`"src/export/retry.ts"`, `"b","a"`), "paths"},
@@ -234,8 +234,8 @@ func TestNormalizePathsAndCapText(t *testing.T) {
 	if p, err := NormalizePaths([]string{"b/", "a", "a"}); err != nil || !reflect.DeepEqual(p, []string{"a", "b"}) {
 		t.Errorf("%v %v", p, err)
 	}
-	if _, err := NormalizePaths([]string{".Waggle/x"}); err == nil {
-		t.Error(".Waggle accepted")
+	if _, err := NormalizePaths([]string{".Throcken/x"}); err == nil {
+		t.Error(".Throcken accepted")
 	}
 	if got := CapText("aéé", 4); got != "aé" {
 		t.Errorf("cut mid rune: %q", got)

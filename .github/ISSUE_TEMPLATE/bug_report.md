@@ -1,7 +1,7 @@
 ---
 # SPDX-License-Identifier: Apache-2.0
 name: Bug report
-about: Something in Waggle does not work as documented
+about: Something in Throcken does not work as documented
 labels: bug
 ---
 
@@ -17,7 +17,7 @@ labels: bug
 
 **Environment**
 
-- Waggle version or Action ref:
+- Throcken version or Action ref:
 - OS and Go version (if built from source):
 - Forge (GitHub or none):
 

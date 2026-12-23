@@ -5,8 +5,8 @@ package dispatch
 import (
 	"path/filepath"
 
-	"github.com/waggle-sh/waggle/internal/layout"
-	"github.com/waggle-sh/waggle/internal/usage"
+	"github.com/throcken-sh/throcken/internal/layout"
+	"github.com/throcken-sh/throcken/internal/usage"
 )
 
 // ledgerEnd maps result.end to the ledger's End (T-023 9.1): the limit stops

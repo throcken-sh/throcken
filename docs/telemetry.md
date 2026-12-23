@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# Waggle telemetry: payload schema v1
+# Throcken telemetry: payload schema v1
 
 This page lists every field of the weekly telemetry report and the data that is never sent. The machine-readable form is [`telemetry.schema.json`](telemetry.schema.json) (JSON Schema 2020-12). It sets `additionalProperties: false` on the root and on every nested object, so any key not listed here is rejected. Design: `docs/rfc-notes/telemetry-insights-held-hive.md`, section 3.2.
 
@@ -7,7 +7,7 @@ Telemetry is off unless a hive opts in. Nothing is sent before the collector shi
 
 ## Fields
 
-"Required" means always sent. The seven optional fields are omitted, never guessed, when their source is missing. `forge_capability`, `fix_cycles_per_pr` and `rebase_cycles_per_pr` need the forge, so a payload built from local refs alone, such as `waggle telemetry show`, leaves them out (D-405).
+"Required" means always sent. The seven optional fields are omitted, never guessed, when their source is missing. `forge_capability`, `fix_cycles_per_pr` and `rebase_cycles_per_pr` need the forge, so a payload built from local refs alone, such as `throcken telemetry show`, leaves them out (D-405).
 
 | Name | Type | Required | Meaning |
 | :--- | :--- | :--- | :--- |
@@ -28,7 +28,7 @@ Telemetry is off unless a hive opts in. Nothing is sent before the collector shi
 | `stage_dwell_hours` | p50 and p90 per stage, rounded to 1, 4, 12, 24, 72, 168 or 336+ | no | Time in each stage, from git history of the stage field. |
 | `ticket_to_merge_hours` | p50 and p90, same rounding | yes | Task file creation to receipt `merged_at`. |
 | `tickets_by_stage` | counts per `backlog`, `ready`, `in-progress`, `done`, each bucketed (`0`, `1-5`, `6-20`, `21-50`, `51+`) | no | Tickets per stage, from the structured stage field. |
-| `waggle_version` | release tag, minor only (`0.2`) | yes | Build version. |
+| `throcken_version` | release tag, minor only (`0.2`) | yes | Build version. |
 | `week` | ISO week, e.g. `2026-W48` | yes | Report week, from the clock. |
 | `would_fail` | counts per check | no | Counts per check (`leases`, `tiers`, `binding`, `decisions`), bucketed (`0`, `1-5`, `6-20`, `21-50`, `51+`), of findings that would fail under a stricter mode. From the gate counts artifact. |
 
@@ -40,7 +40,7 @@ Logins, names, emails, repo or org names, URLs, branch names, ticket IDs or titl
 
 ## Install id
 
-The install id is a random 128 bit value, written as 32 lowercase hex characters, kept in a local file under `.git/waggle/`, so it is never committed (D-405). `waggle telemetry show` leaves it out until `waggle telemetry send` creates it. It is never derived from repo data.
+The install id is a random 128 bit value, written as 32 lowercase hex characters, kept in a local file under `.git/throcken/`, so it is never committed (D-405). `throcken telemetry show` leaves it out until `throcken telemetry send` creates it. It is never derived from repo data.
 
 - It is replaced every 90 days, so one id is linkable across at most 13 weekly reports.
 - It is tied to no one: it names no person, repo or org.
@@ -48,12 +48,12 @@ The install id is a random 128 bit value, written as 32 lowercase hex characters
 
 ## Gate counts artifact
 
-The gate can write `waggle-gate-counts.json` as a job artifact under any mode. It holds counts per check, with no paths and no messages. The weekly job reads the last 7 days of these artifacts. Without the artifact, `would_fail` and `failed` are omitted, never guessed.
+The gate can write `throcken-gate-counts.json` as a job artifact under any mode. It holds counts per check, with no paths and no messages. The weekly job reads the last 7 days of these artifacts. Without the artifact, `would_fail` and `failed` are omitted, never guessed.
 
 ## Seeing the payload before anything is sent
 
-- `waggle telemetry show` computes this week's report and prints the exact JSON that would be sent, byte for byte. It needs no network and works with telemetry off.
-- `waggle telemetry send` prints the same JSON, then sends it. With telemetry off it refuses.
+- `throcken telemetry show` computes this week's report and prints the exact JSON that would be sent, byte for byte. It needs no network and works with telemetry off.
+- `throcken telemetry send` prints the same JSON, then sends it. With telemetry off it refuses.
 - The weekly workflow writes the payload into its job summary, so every sent report is visible in the repo's own Actions log.
 - Adding a field is a schema version bump and a Head Keeper decision.
 
@@ -70,7 +70,7 @@ The gate can write `waggle-gate-counts.json` as a job artifact under any mode. I
 - **Network metadata.** The collector sees the source IP when a request arrives (a CI runner IP, or the user's own IP for a hand `send`). The collector drops it and does not store it. Cloudflare still processes it.
 - **Version and mode.** A rare version combined with `hold` and a `21+` contributor bucket is a small set. Version is sent at minor granularity only.
 - **Supply chain.** A malicious PR could add fields to the sender. This page and the schema are listed in `gate.protected_paths` (D-402), so a change to either needs a listed approver at the head, and the collector rejects unknown keys.
-- **Forks.** A fork of Waggle can send anything. The guarantees hold only for official builds.
+- **Forks.** A fork of Throcken can send anything. The guarantees hold only for official builds.
 
 ## Privacy statement
 

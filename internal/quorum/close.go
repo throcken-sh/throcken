@@ -10,9 +10,9 @@ import (
 	"sort"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
-	"github.com/waggle-sh/waggle/internal/decisions"
-	"github.com/waggle-sh/waggle/internal/layout"
+	"github.com/throcken-sh/throcken/internal/comb"
+	"github.com/throcken-sh/throcken/internal/decisions"
+	"github.com/throcken-sh/throcken/internal/layout"
 )
 
 // Reason codes of an ignored veto (RFC-0006 8). Fixed strings.

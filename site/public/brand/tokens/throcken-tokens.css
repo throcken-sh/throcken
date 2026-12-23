@@ -1,0 +1,21 @@
+/* Throcken brand tokens v1 — Walt kit.
+   Ink values #181B1E / #ECEFF1 are exact from approved [W] SVG.
+   Blue / Apricot sampled from the selected original bee artwork (not historic design-system tokens). */
+:root {
+  --throcken-ink: #181B1E;
+  --throcken-ink-rgb: 24, 27, 30;
+  --throcken-offwhite: #ECEFF1;
+  --throcken-paper: #F5F5F4;
+  --throcken-blue: #506AFD;
+  --throcken-blue-rgb: 80, 106, 253;
+  --throcken-apricot: #FFA161;
+  --throcken-apricot-rgb: 255, 161, 97;
+  --throcken-deep: #0F1724;
+  --throcken-slate: #5A6270;
+  --throcken-wing: #F7F5F0;
+  --throcken-pass: #1F9D6C;
+  --throcken-mustfix: #C4553B;
+
+  --throcken-font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --throcken-font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}

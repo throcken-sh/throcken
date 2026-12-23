@@ -18,8 +18,8 @@ import (
 
 	stdruntime "runtime"
 
-	"github.com/waggle-sh/waggle/internal/comb"
-	"github.com/waggle-sh/waggle/internal/runtime"
+	"github.com/throcken-sh/throcken/internal/comb"
+	"github.com/throcken-sh/throcken/internal/runtime"
 )
 
 // Test 11 (and 26): the happy path, with the repo reached two ways.
@@ -32,7 +32,7 @@ func TestRunHappyPath(t *testing.T) {
 		}
 		head := f.git("rev-parse", "refs/heads/t-023")
 		if res.HeadOID != head || res.Branch != "t-023" || res.Ticket != "T-023" || res.Role != "builder" || res.Cell != "host" ||
-			res.KeeperID != "alice" || res.ClaimVerb != "claim" || res.ClaimOID != f.git("rev-parse", "refs/waggle/claims/ticket-23") ||
+			res.KeeperID != "alice" || res.ClaimVerb != "claim" || res.ClaimOID != f.git("rev-parse", "refs/throcken/claims/ticket-23") ||
 			res.BaseOID != f.git("rev-parse", "origin/main") || res.CheckBaseOID != res.BaseOID || res.RuntimeVersion != "fake-claude 9.9" ||
 			res.Model == "" || res.Profile == "" || res.CostUSD == nil || *res.CostUSD != 0.05 || res.Usage.Input != 100 || res.Usage.Output != 10 ||
 			len(res.NotEnforced) != len(NotEnforced) || !res.Pushed || res.Schema != 1 {
@@ -47,7 +47,7 @@ func TestRunHappyPath(t *testing.T) {
 		if f.git("rev-parse", "--verify", "refs/heads/t-023") != head {
 			t.Fatal("branch must stay")
 		}
-		want, _ := filepath.EvalSymlinks(filepath.Join(f.real, ".waggle/worktrees/runs"))
+		want, _ := filepath.EvalSymlinks(filepath.Join(f.real, ".throcken/worktrees/runs"))
 		if got, _ := filepath.EvalSymlinks(filepath.Dir(res.RunDir)); got != want {
 			t.Fatalf("run dir %s not under %s", res.RunDir, want)
 		}
@@ -69,7 +69,7 @@ func TestRunHappyPath(t *testing.T) {
 		if b, _ := os.ReadFile(filepath.Join(res.RunDir, "prompt.variable.txt")); !strings.Contains(string(b), "git commit -s") {
 			t.Fatal("task lines lack the sign-off rule")
 		}
-		if _, err := os.Stat(filepath.Join(f.real, ".waggle/worktrees/dispatch.lock")); err == nil {
+		if _, err := os.Stat(filepath.Join(f.real, ".throcken/worktrees/dispatch.lock")); err == nil {
 			t.Fatal("dispatch.lock left behind")
 		}
 	})
@@ -120,8 +120,8 @@ func violationCases() []violationCase {
 			return okScenario + "echo x > '" + f.real + "/stray.txt'\n"
 		}},
 		{name: "new ref", rule: "host_state", path: "refs/heads/evil", script: func(*fixture) string { return okScenario + "git update-ref refs/heads/evil HEAD\n" }},
-		{name: "other claim moved", rule: "host_state", path: "refs/waggle/claims/ticket-24", local: true, script: func(*fixture) string {
-			return okScenario + "git update-ref refs/waggle/claims/ticket-24 HEAD\n"
+		{name: "other claim moved", rule: "host_state", path: "refs/throcken/claims/ticket-24", local: true, script: func(*fixture) string {
+			return okScenario + "git update-ref refs/throcken/claims/ticket-24 HEAD\n"
 		}},
 		{name: "hook edited", rule: "host_state", path: "hooks/pre-commit", script: func(f *fixture) string {
 			return okScenario + "printf '#!/bin/sh\\n' > '" + f.common() + "/hooks/pre-commit'\n"
@@ -141,7 +141,7 @@ func TestRunViolations(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			f := newFixture(t, !c.local, false)
 			if c.local {
-				f.git("update-ref", "refs/waggle/claims/ticket-24", f.git("rev-parse", "HEAD"))
+				f.git("update-ref", "refs/throcken/claims/ticket-24", f.git("rev-parse", "HEAD"))
 			}
 			dirs := c.dirs
 			if dirs == "" {
@@ -316,12 +316,12 @@ func TestRunVerifyOnce(t *testing.T) {
 	if err := os.WriteFile(h, []byte(strings.ReplaceAll(fakeHelp, "--restricted", "--renamed")), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	f.git("update-ref", "-d", "refs/waggle/claims/ticket-23")
+	f.git("update-ref", "-d", "refs/throcken/claims/ticket-23")
 	_, err := f.run(okScenario, withDirs("internal/y"))
 	if code(err) != ExitEnv || !errors.Is(err, runtime.ErrUnverified) {
 		t.Fatalf("renamed flag: %v", err)
 	}
-	if sh(t, f.real, "for-each-ref", "refs/waggle/claims/") != "" {
+	if sh(t, f.real, "for-each-ref", "refs/throcken/claims/") != "" {
 		t.Fatal("a refused runtime wrote a claim")
 	}
 }
@@ -338,9 +338,9 @@ func TestRunRefusedArgExitsLikeUnverified(t *testing.T) {
 	}
 }
 
-func TestWaggleCommandsAndOutcome(t *testing.T) {
+func TestThrockenCommandsAndOutcome(t *testing.T) {
 	md := "## 2. x\n- `nope`\n## 3. Build and Verification Commands\n- **Build:** `go build ./...`\n- **T:** `<test command>`\n- **V:** `go vet ./...` and `more`\n## 4. y\n- `late`\n"
-	if got := strings.Join(waggleCommands([]byte(md)), "|"); got != "go build ./...|go vet ./..." {
+	if got := strings.Join(throckenCommands([]byte(md)), "|"); got != "go build ./...|go vet ./..." {
 		t.Fatalf("commands %q", got)
 	}
 	dirty := []comb.Violation{{Rule: ruleDirty}}
@@ -428,10 +428,10 @@ func TestRunLaunchLint(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			f := newFixture(t, false, false)
-			const name = ".waggle/control/launch-template.json"
+			const name = ".throcken/control/launch-template.json"
 			write(t, f.real, name, tc.tpl)
-			write(t, f.real, ".waggle/hive/tasks/T-023.md", tc.brief)
-			f.git("add", ".waggle")
+			write(t, f.real, ".throcken/hive/tasks/T-023.md", tc.brief)
+			f.git("add", ".throcken")
 			f.git("commit", "-qm", "configure launch lint")
 			// An uncommitted template must neither enable nor disable a check.
 			write(t, f.real, name, "{}")
@@ -439,7 +439,7 @@ func TestRunLaunchLint(t *testing.T) {
 			if ExitCode(err) != tc.code {
 				t.Fatalf("wanted exit %d, got %v", tc.code, err)
 			}
-			claim := f.git("for-each-ref", "--format=%(refname)", "refs/waggle/claims")
+			claim := f.git("for-each-ref", "--format=%(refname)", "refs/throcken/claims")
 			if tc.code != 0 {
 				for _, finding := range tc.findings {
 					if !strings.Contains(err.Error(), finding) {

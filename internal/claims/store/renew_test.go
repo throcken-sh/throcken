@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/claims"
+	"github.com/throcken-sh/throcken/internal/claims"
 )
 
 // P9: the who-and-how-many rules run before git does.

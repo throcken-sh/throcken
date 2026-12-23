@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/waggle-sh/waggle/internal/layout"
-	"github.com/waggle-sh/waggle/internal/runtime"
+	"github.com/throcken-sh/throcken/internal/layout"
+	"github.com/throcken-sh/throcken/internal/runtime"
 )
 
 const rosterTemplatePath = "../scaffold/templates/roster.json.tmpl"
@@ -90,7 +90,7 @@ func TestLoadRosterRejects(t *testing.T) {
 		{"model name as level", strings.Replace(base, `"min_level": "fast"`, `"min_level": "opus"`, 1), runtime.ErrInvalidLevel},
 		{"wrong key case", strings.Replace(base, `"min_level": "fast"`, `"MIN_LEVEL": "fast"`, 1), nil},
 		{"duplicate role id", strings.Replace(base, `"id": "forager"`, `"id": "scout"`, 1), nil},
-		{"waggled role", strings.Replace(base, `"id": "forager"`, `"id": "waggled"`, 1), runtime.ErrNoModelRole},
+		{"throckend role", strings.Replace(base, `"id": "forager"`, `"id": "throckend"`, 1), runtime.ErrNoModelRole},
 		{"empty id", strings.Replace(base, `"id": "forager"`, `"id": ""`, 1), nil},
 		{"no roles", `{"version": 1, "roles": []}`, nil},
 		{"not json", `{"roles": [`, nil},

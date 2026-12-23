@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Package dispatch is the library core of waggle dispatch (T-023): request
+// Package dispatch is the library core of throcken dispatch (T-023): request
 // validation, the Comb claim, the worktree lifecycle and the prompt inputs
 // read from the base revision. Phase B is inert: nothing here launches an
 // agent, and the post-run checks arrive with the run phase.
@@ -13,8 +13,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/waggle-sh/waggle/internal/comb"
-	"github.com/waggle-sh/waggle/internal/config"
+	"github.com/throcken-sh/throcken/internal/comb"
+	"github.com/throcken-sh/throcken/internal/config"
 )
 
 // Exit codes shared by the library and the CLI (T-023 section 4).
@@ -95,7 +95,7 @@ func (r Request) Validate() (Request, error) {
 	r.Ticket = id
 	switch r.Role {
 	case "builder", "forager", "guard":
-	case "queen", "scout", "waggled":
+	case "queen", "scout", "throckend":
 		return r, failf(ExitUsage, "role %q stays outside dispatch (hive files no lease can cover)", r.Role)
 	default:
 		return r, failf(ExitUsage, "role %q is not a claim role; use builder, forager or guard", r.Role)

@@ -12,8 +12,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/waggle-sh/waggle/internal/layout"
-	"github.com/waggle-sh/waggle/internal/runtime"
+	"github.com/throcken-sh/throcken/internal/layout"
+	"github.com/throcken-sh/throcken/internal/runtime"
 )
 
 // ErrRefused reports an uninstall or upgrade precondition that failed.
@@ -21,14 +21,14 @@ import (
 // git or I/O failure and maps to exit code 3.
 var ErrRefused = errors.New("scaffold: refused, nothing written")
 
-// ManagedLine marks a gate workflow that waggle init installed. uninstall
+// ManagedLine marks a gate workflow that throcken init installed. uninstall
 // removes the workflow only when a line carries it.
-const ManagedLine = "# waggle:managed"
+const ManagedLine = "# throcken:managed"
 
 // uninstallLastLine closes every uninstall report.
 const uninstallLastLine = "Review with git status, then commit. Removing " + layout.ControlDir + "/ is Tier 3, so only an admin bypass merges it."
 
-// UninstallOptions holds flags passed to `waggle uninstall`.
+// UninstallOptions holds flags passed to `throcken uninstall`.
 type UninstallOptions struct {
 	// Dir is the directory the command runs in. It must be the work tree root.
 	Dir string
@@ -45,19 +45,19 @@ type UninstallOptions struct {
 // uninstallPlan is every action, computed before any write.
 type uninstallPlan struct {
 	root      string
-	removeDir []string      // directories removed recursively (.waggle) or when empty, in order
+	removeDir []string      // directories removed recursively (.throcken) or when empty, in order
 	remove    []string      // files removed
-	edits     []pendingEdit // files rewritten without their waggle block; new == "" removes the file
+	edits     []pendingEdit // files rewritten without their throcken block; new == "" removes the file
 }
 
 func (plan *uninstallPlan) abs(rel string) string {
 	return filepath.Join(plan.root, filepath.FromSlash(rel))
 }
 
-// Uninstall removes everything waggle init installed and nothing else: the
-// .waggle/ tree, the managed gate workflow, the marked blocks in .gitignore and
+// Uninstall removes everything throcken init installed and nothing else: the
+// .throcken/ tree, the managed gate workflow, the marked blocks in .gitignore and
 // in CLAUDE.md or AGENTS.md, and the generated runtime shims. It never commits
-// and never touches refs/waggle/*. All preconditions are checked before any
+// and never touches refs/throcken/*. All preconditions are checked before any
 // write; a failed one returns an error wrapping ErrRefused. The plan is printed
 // in every mode and executed only with opts.Apply.
 func Uninstall(opts UninstallOptions) error {
@@ -87,12 +87,12 @@ func Uninstall(opts UninstallOptions) error {
 		return fmt.Errorf("%s not found; nothing to uninstall: %w", layout.Config, ErrRefused)
 	}
 	if _, err := os.Lstat(filepath.Join(root, filepath.FromSlash(layout.Socket))); err == nil {
-		return fmt.Errorf("%s exists; stop waggled first: %w", layout.Socket, ErrRefused)
+		return fmt.Errorf("%s exists; stop throckend first: %w", layout.Socket, ErrRefused)
 	}
 
 	plan := &uninstallPlan{root: root}
 
-	// 1. The whole .waggle/ tree.
+	// 1. The whole .throcken/ tree.
 	total, hive, err := countFiles(root, layout.Root, layout.HiveDir)
 	if err != nil {
 		return err
@@ -123,7 +123,7 @@ func Uninstall(opts UninstallOptions) error {
 	}
 
 	// 5. Comb refs are never touched.
-	fmt.Fprintf(out, "  [keep]   refs/waggle/* (list with: git for-each-ref --format='%%(refname)' refs/waggle/)\n")
+	fmt.Fprintf(out, "  [keep]   refs/throcken/* (list with: git for-each-ref --format='%%(refname)' refs/throcken/)\n")
 
 	if opts.Apply {
 		if err := plan.execute(); err != nil {
@@ -181,7 +181,7 @@ func planWorkflow(plan *uninstallPlan, out io.Writer) error {
 		fmt.Fprintf(out, "  [skip]   %s (not found)\n", rel)
 		return nil
 	case !hasManagedLine(content):
-		fmt.Fprintf(out, "  [skip]   %s (warning: no %q line, so waggle did not install it; remove it by hand if it should go)\n", rel, ManagedLine)
+		fmt.Fprintf(out, "  [skip]   %s (warning: no %q line, so throcken did not install it; remove it by hand if it should go)\n", rel, ManagedLine)
 		return nil
 	}
 	plan.remove = append(plan.remove, rel)
@@ -244,7 +244,7 @@ func (plan *uninstallPlan) removes(rel string) bool {
 	return false
 }
 
-// planUnblock strips the waggle block from a project file. A file left with
+// planUnblock strips the throcken block from a project file. A file left with
 // only whitespace is removed instead; the edit records that with new == "".
 func planUnblock(plan *uninstallPlan, out io.Writer, rel, start, end string) error {
 	old, found, err := readOptional(plan.abs(rel))
@@ -259,16 +259,16 @@ func planUnblock(plan *uninstallPlan, out io.Writer, rel, start, end string) err
 		return fmt.Errorf("%s: %w: %w", rel, ErrRefused, err)
 	}
 	if !had {
-		fmt.Fprintf(out, "  [skip]   %s (no waggle block)\n", rel)
+		fmt.Fprintf(out, "  [skip]   %s (no throcken block)\n", rel)
 		return nil
 	}
 	if strings.TrimSpace(updated) == "" {
 		plan.edits = append(plan.edits, pendingEdit{rel: rel, old: old, existed: true})
-		fmt.Fprintf(out, "  [remove] %s (holds only the waggle block)\n", rel)
+		fmt.Fprintf(out, "  [remove] %s (holds only the throcken block)\n", rel)
 		return nil
 	}
 	plan.edits = append(plan.edits, pendingEdit{rel: rel, old: old, new: updated, existed: true})
-	fmt.Fprintf(out, "  [edit]   %s (waggle block removed)\n", rel)
+	fmt.Fprintf(out, "  [edit]   %s (throcken block removed)\n", rel)
 	return nil
 }
 
@@ -292,7 +292,7 @@ func planShims(plan *uninstallPlan, out io.Writer) error {
 			return fmt.Errorf("reading %s: %w", rel, err)
 		}
 		if !runtime.IsGeneratedShim(content) {
-			fmt.Fprintf(out, "  [skip]   %s (not generated by waggle)\n", rel)
+			fmt.Fprintf(out, "  [skip]   %s (not generated by throcken)\n", rel)
 			continue
 		}
 		plan.remove = append(plan.remove, rel)

@@ -1,4 +1,4 @@
-<!-- GENERATED FILE: derived from refs/waggle/claims/* by waggled. Do not edit by hand. -->
+<!-- GENERATED FILE: derived from refs/throcken/claims/* by throckend. Do not edit by hand. -->
 # WORKPLAN
 
 > Derived view of active Comb claims. Edits here are overwritten and never change a claim.
@@ -7,5 +7,5 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | T-001 | keeper-a | builder | light | `internal/scaffold` | 2026-10-17T12:00:00Z | 2026-10-17T15:00:01Z |
 | T-002 | paulternate | builder | full | `internal/comb` | 2026-10-17T14:00:00Z | 2026-10-17T16:00:00Z |
-| T-010 | keeper-b | guard | full | `cmd/waggle`, `internal/runtime` | 2026-10-17T13:00:00Z | 2026-10-17T17:00:00Z |
+| T-010 | keeper-b | guard | full | `cmd/throcken`, `internal/runtime` | 2026-10-17T13:00:00Z | 2026-10-17T17:00:00Z |
 | (invalid) | (invalid) | builder | light | (invalid), (invalid) | 2026-10-17T14:30:00Z | 2026-10-17T18:00:00Z |

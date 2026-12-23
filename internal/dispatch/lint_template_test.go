@@ -32,15 +32,15 @@ func TestRunLaunchLintConfiguredTemplate(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			f := newFixture(t, false, false)
-			existing, err := os.ReadFile(filepath.Join(f.real, ".waggle/control/config.yaml"))
+			existing, err := os.ReadFile(filepath.Join(f.real, ".throcken/control/config.yaml"))
 			if err != nil {
 				t.Fatal(err)
 			}
-			write(t, f.real, ".waggle/control/config.yaml", string(existing)+"\n"+tc.config)
+			write(t, f.real, ".throcken/control/config.yaml", string(existing)+"\n"+tc.config)
 			if tc.template {
 				write(t, f.real, "conf/launch-template.json", template)
 			}
-			write(t, f.real, ".waggle/hive/tasks/T-023.md", tc.brief)
+			write(t, f.real, ".throcken/hive/tasks/T-023.md", tc.brief)
 			f.git("add", "-A")
 			f.git("commit", "-qm", "configure launch lint")
 			_, err = f.run(okScenario)
@@ -61,11 +61,11 @@ func TestRunLaunchLintConfiguredTemplateLink(t *testing.T) {
 		f := newFixture(t, false, false)
 		outside := t.TempDir()
 		write(t, outside, "t.json", `{"hosts":["local"],"clauses":[]}`)
-		existing, err := os.ReadFile(filepath.Join(f.real, ".waggle/control/config.yaml"))
+		existing, err := os.ReadFile(filepath.Join(f.real, ".throcken/control/config.yaml"))
 		if err != nil {
 			t.Fatal(err)
 		}
-		write(t, f.real, ".waggle/control/config.yaml", string(existing)+"\nrules:\n  template: conf/t.json\n")
+		write(t, f.real, ".throcken/control/config.yaml", string(existing)+"\nrules:\n  template: conf/t.json\n")
 		if linkDir {
 			if err := os.Symlink(outside, filepath.Join(f.real, "conf")); err != nil {
 				t.Fatal(err)
@@ -76,7 +76,7 @@ func TestRunLaunchLintConfiguredTemplateLink(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		write(t, f.real, ".waggle/hive/tasks/T-023.md", "Item 23. Repo repo. Worktree new-child. Host local. Kind build.\n\nTest the updated command.\n")
+		write(t, f.real, ".throcken/hive/tasks/T-023.md", "Item 23. Repo repo. Worktree new-child. Host local. Kind build.\n\nTest the updated command.\n")
 		f.git("add", "-A")
 		f.git("commit", "-qm", "link the template")
 		if _, err := f.run(okScenario); ExitCode(err) != ExitEnv {

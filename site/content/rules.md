@@ -24,11 +24,11 @@ A validator checks the registry in CI, so a rule cannot name a check that does n
 ## What blocks
 
 - **The merge gate:** a commit that leaves its task's lease fails the required check.
-- **A decisions log** checked by the gate, written with `waggle decide`.
-- **`waggle rules`:** a registry for your own repository, with a validator.
-- **`waggle launch lint`:** checks a task brief against the clauses your rules require. A failed lint starts nothing.
-- **`waggle hook`:** blocks an agent's tool call that breaks a rule, and logs each block and bypass.
-- **`waggle newrepo check`:** checks a new project for a test gate, a config drift script, and tests for browser history and the keyboard's Done key.
+- **A decisions log** checked by the gate, written with `throcken decide`.
+- **`throcken rules`:** a registry for your own repository, with a validator.
+- **`throcken launch lint`:** checks a task brief against the clauses your rules require. A failed lint starts nothing.
+- **`throcken hook`:** blocks an agent's tool call that breaks a rule, and logs each block and bypass.
+- **`throcken newrepo check`:** checks a new project for a test gate, a config drift script, and tests for browser history and the keyboard's Done key.
 
 We run a private version of the registry and launch check on every one of our repositories: the same rules are checked before each launch, whichever repository it is for. The [guide](/docs/using-the-harness/) runs the CLI commands from an empty repository.
 

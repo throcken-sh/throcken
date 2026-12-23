@@ -18,18 +18,18 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/waggle-sh/waggle/internal/config"
-	"github.com/waggle-sh/waggle/internal/layout"
-	"github.com/waggle-sh/waggle/internal/runtime"
+	"github.com/throcken-sh/throcken/internal/config"
+	"github.com/throcken-sh/throcken/internal/layout"
+	"github.com/throcken-sh/throcken/internal/runtime"
 )
 
-// Embed all template files directly into the static Go binary so `waggle init`
+// Embed all template files directly into the static Go binary so `throcken init`
 // requires zero external network calls or template directories on disk.
 //
 //go:embed all:templates
 var templateFS embed.FS
 
-// InitOptions holds flags passed to `waggle init`.
+// InitOptions holds flags passed to `throcken init`.
 type InitOptions struct {
 	TargetDir string
 	Profile   string // v0.1 supports "cli"
@@ -41,7 +41,7 @@ type InitOptions struct {
 	GateOnly  bool   // write only the gate workflow, a small config and DECISIONS.md
 	GateMode  string // gate.mode to seed: "guard", "open" or "hold"; empty means guard (D-382, T-080)
 
-	// BuildInfo supplies the build stamp used for waggle.pin. Nil means debug.ReadBuildInfo.
+	// BuildInfo supplies the build stamp used for throcken.pin. Nil means debug.ReadBuildInfo.
 	BuildInfo func() (*debug.BuildInfo, bool)
 	// Out receives progress lines. Nil means os.Stdout.
 	Out io.Writer
@@ -58,9 +58,9 @@ func templates(tfs fs.FS) fs.FS {
 }
 
 // ErrLegacyLayout reports a hive that still uses the pre-T-011 layout.
-var ErrLegacyLayout = errors.New("scaffold: legacy waggle layout (.waggle/config.yaml or .waggle/roles/); migrate it to .waggle/control/ by hand, nothing was written")
+var ErrLegacyLayout = errors.New("scaffold: legacy throcken layout (.throcken/config.yaml or .throcken/roles/); migrate it to .throcken/control/ by hand, nothing was written")
 
-// Unpinned is the waggle.pin value written when the build has no usable stamp.
+// Unpinned is the throcken.pin value written when the build has no usable stamp.
 const Unpinned = "unpinned"
 
 type templateFile struct {
@@ -73,11 +73,11 @@ type templateFile struct {
 func templateFiles(tfs fs.FS) ([]templateFile, error) {
 	files := []templateFile{
 		{"templates/config.yaml.tmpl", layout.Config, true},
-		{"templates/WAGGLE.md.tmpl", layout.WaggleMD, true},
+		{"templates/THROCKEN.md.tmpl", layout.ThrockenMD, true},
 		{"templates/local.yaml.tmpl", layout.Local, true},
 		{"templates/roster.json.tmpl", layout.Roster, false},
 		{"templates/devcontainer.json.tmpl", layout.Devcontainer, false},
-		{"templates/waggle-gate.yml.tmpl", layout.GateWorkflow, false},
+		{"templates/throcken-gate.yml.tmpl", layout.GateWorkflow, false},
 	}
 	roles, err := fs.ReadDir(tfs, "templates/roles")
 	if err != nil {
@@ -90,7 +90,7 @@ func templateFiles(tfs fs.FS) ([]templateFile, error) {
 	return files, nil
 }
 
-// gitignoreBody lists only Waggle runtime state; project-owned files are never ignored.
+// gitignoreBody lists only Throcken runtime state; project-owned files are never ignored.
 var gitignoreBody = strings.Join([]string{
 	layout.Local,
 	layout.Socket,
@@ -222,9 +222,9 @@ func importTarget(root, rt string) (rel, body string) {
 		rel = "AGENTS.md"
 	}
 	if rel == "CLAUDE.md" {
-		return rel, "@" + layout.WaggleMD + "\n"
+		return rel, "@" + layout.ThrockenMD + "\n"
 	}
-	return rel, "Read " + layout.WaggleMD + " before working in this repo.\n"
+	return rel, "Read " + layout.ThrockenMD + " before working in this repo.\n"
 }
 
 // gateMode returns the gate.mode to seed: guard unless the caller chose one
@@ -240,9 +240,9 @@ func gateMode(m string) (string, error) {
 }
 
 // InitRepo scaffolds the single-folder footprint into opts.TargetDir: the
-// .waggle/control/ and .waggle/hive/ trees, the gate workflow, one marked block
+// .throcken/control/ and .throcken/hive/ trees, the gate workflow, one marked block
 // in .gitignore and in CLAUDE.md or AGENTS.md, and the runtime shims. Project
-// files are edited only between Waggle markers. Marker problems and a legacy
+// files are edited only between Throcken markers. Marker problems and a legacy
 // layout are detected before anything is written.
 func InitRepo(opts InitOptions) error {
 	mode, err := gateMode(opts.GateMode)
@@ -318,7 +318,7 @@ func InitRepo(opts InitOptions) error {
 	}
 	pin, pinned := resolvePin(read)
 	if !pinned {
-		fmt.Fprintln(out, "  [warn]   built from a modified or unstamped tree; set waggle.pin by hand")
+		fmt.Fprintln(out, "  [warn]   built from a modified or unstamped tree; set throcken.pin by hand")
 	}
 	ref, refByTag, refOK := gateRef(read)
 	values := []string{
@@ -353,16 +353,16 @@ func InitRepo(opts InitOptions) error {
 
 	for _, e := range edits {
 		if e.existed && e.new == e.old {
-			fmt.Fprintf(out, "  [skip]   %s (waggle block up to date)\n", e.rel)
+			fmt.Fprintf(out, "  [skip]   %s (throcken block up to date)\n", e.rel)
 			continue
 		}
 		if err := os.WriteFile(filepath.Join(root, filepath.FromSlash(e.rel)), []byte(e.new), 0o644); err != nil {
 			return fmt.Errorf("writing %s: %w", e.rel, err)
 		}
-		fmt.Fprintf(out, "  [edit]   %s (waggle block)\n", e.rel)
+		fmt.Fprintf(out, "  [edit]   %s (throcken block)\n", e.rel)
 	}
 	if importRel == "AGENTS.md" && opts.Runtime == "claude-code" {
-		fmt.Fprintf(out, "  [note]   Claude Code reads CLAUDE.md, not AGENTS.md; import %s there if you use it\n", layout.WaggleMD)
+		fmt.Fprintf(out, "  [note]   Claude Code reads CLAUDE.md, not AGENTS.md; import %s there if you use it\n", layout.ThrockenMD)
 	}
 
 	if opts.Runtime == "claude-code" {
@@ -409,10 +409,10 @@ func renderFile(out io.Writer, root string, tfs fs.FS, f templateFile, values []
 	return nil
 }
 
-// gateOnlyFiles is the whole footprint of `waggle init --gate-only`. It is
+// gateOnlyFiles is the whole footprint of `throcken init --gate-only`. It is
 // separate from templateFiles so a full init and upgrade keep their file set.
 var gateOnlyFiles = []templateFile{
-	{"templates/waggle-gate.yml.tmpl", layout.GateWorkflow, false},
+	{"templates/throcken-gate.yml.tmpl", layout.GateWorkflow, false},
 	{"templates/gate-config.yaml.tmpl", layout.Config, true},
 	{"templates/gate-decisions.md.tmpl", layout.Decisions, true},
 }

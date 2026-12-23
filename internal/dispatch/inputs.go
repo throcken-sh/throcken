@@ -13,11 +13,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/waggle-sh/waggle/internal/comb"
-	"github.com/waggle-sh/waggle/internal/config"
-	"github.com/waggle-sh/waggle/internal/launch"
-	"github.com/waggle-sh/waggle/internal/layout"
-	"github.com/waggle-sh/waggle/internal/runtime"
+	"github.com/throcken-sh/throcken/internal/comb"
+	"github.com/throcken-sh/throcken/internal/config"
+	"github.com/throcken-sh/throcken/internal/launch"
+	"github.com/throcken-sh/throcken/internal/layout"
+	"github.com/throcken-sh/throcken/internal/runtime"
 )
 
 // Caps on what is read from base (T-023 section 5.3).
@@ -29,9 +29,9 @@ const (
 
 // Inputs are the prompt inputs for one run, all read from the base revision.
 type Inputs struct {
-	Brief, RolePrompt, WaggleMD, Review []byte
-	ReadOnly                            []runtime.ReadOnlyFile
-	MustFix                             int // must-fix verdicts in Review; 0 when absent
+	Brief, RolePrompt, ThrockenMD, Review []byte
+	ReadOnly                              []runtime.ReadOnlyFile
+	MustFix                               int // must-fix verdicts in Review; 0 when absent
 }
 
 // MissingRemoteError reports that forge.remote names a remote this repo does
@@ -120,9 +120,9 @@ func blobAt(ctx context.Context, g *Git, oid, path string, max int) (data []byte
 	return data, true, nil
 }
 
-// ReadInputs reads the brief, role prompt, WAGGLE.md, review file and the
+// ReadInputs reads the brief, role prompt, THROCKEN.md, review file and the
 // request's read-only paths from baseOID. A missing brief, role prompt or
-// WAGGLE.md is ExitEnv; a missing review means zero must-fix, and a missing
+// THROCKEN.md is ExitEnv; a missing review means zero must-fix, and a missing
 // read-only path is ExitEnv. Nothing comes from the main checkout, so an
 // uncommitted or injected edit cannot reach a worker (D-113).
 func ReadInputs(ctx context.Context, g *Git, baseOID string, req Request) (in Inputs, err error) {
@@ -138,7 +138,7 @@ func ReadInputs(ctx context.Context, g *Git, baseOID string, req Request) (in In
 	}
 	in.Brief = get(layout.TasksDir+"/"+req.Ticket+".md", maxBrief, true)
 	in.RolePrompt = get(layout.RolesDir+"/"+req.Role+".md", maxPromptFile, true)
-	in.WaggleMD = get(layout.WaggleMD, maxPromptFile, true)
+	in.ThrockenMD = get(layout.ThrockenMD, maxPromptFile, true)
 	in.Review = get(layout.ReviewsDir+"/"+req.Ticket+".md", maxBrief, false)
 	in.MustFix = countReviewMustFix(in.Review)
 	if err == nil {
@@ -231,7 +231,7 @@ func WritePrompts(runDir string, in Inputs, lines []string, s runtime.ContextSet
 // anything is written.
 func BuildPrompts(in Inputs, lines []string, s runtime.ContextSettings) (stable, variable []byte) {
 	return runtime.AssemblePrompt(runtime.PromptParts{
-		RolePrompt: in.RolePrompt, WaggleMD: in.WaggleMD, Brief: in.Brief, TaskLines: lines, ReadOnly: in.ReadOnly,
+		RolePrompt: in.RolePrompt, ThrockenMD: in.ThrockenMD, Brief: in.Brief, TaskLines: lines, ReadOnly: in.ReadOnly,
 	}, s)
 }
 
@@ -246,7 +246,7 @@ func SavePrompts(runDir string, stable, variable []byte) error {
 }
 
 // lintLaunch uses the template from the same revision as the brief: the file
-// rules.template names, else the default under .waggle/control/. Hives without
+// rules.template names, else the default under .throcken/control/. Hives without
 // a launch template still use ordinary Markdown ticket briefs, but a template
 // the config names must exist.
 func lintLaunch(ctx context.Context, g *Git, baseOID, root, brief string) ([]string, error) {

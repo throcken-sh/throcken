@@ -260,7 +260,7 @@ func TestNoneMergeUnreachableRemote(t *testing.T) {
 }
 
 // TestNoneMergeIgnoresInheritedGitDir proves an inherited GIT_DIR (a git hook
-// starting waggled) cannot redirect the merge into another repository.
+// starting throckend) cannot redirect the merge into another repository.
 func TestNoneMergeIgnoresInheritedGitDir(t *testing.T) {
 	requireGit(t)
 	dir, decoy := newRepo(t, false), newRepo(t, false)

@@ -1,14 +1,14 @@
 bin/
 
-# --- waggle:start ---
-.waggle/control/local.yaml
-.waggle/control/run.sock
-.waggle/control/handoffs/
-.waggle/control/usage.jsonl
-.waggle/worktrees/
-.claude/agents/waggle-*.md
-# --- waggle:end ---
+# --- throcken:start ---
+.throcken/control/local.yaml
+.throcken/control/run.sock
+.throcken/control/handoffs/
+.throcken/control/usage.jsonl
+.throcken/worktrees/
+.claude/agents/throcken-*.md
+# --- throcken:end ---
 .claude/settings.local.json
 .claude/worktrees/
 .dashboard/
-.waggle/control/scan-names.local
+.throcken/control/scan-names.local

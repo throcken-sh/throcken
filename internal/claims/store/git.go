@@ -14,12 +14,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/claims"
+	"github.com/throcken-sh/throcken/internal/claims"
 )
 
 const (
 	// LogRef is the audit ref every release and takeover appends to.
-	LogRef = "refs/waggle/claim-log"
+	LogRef = "refs/throcken/claim-log"
 	// MaxListed caps the new-kind claim refs one listing accepts.
 	MaxListed = 1000
 	// MaxRenewBatch caps the refs in one renew push (phase t-145b).
@@ -28,13 +28,13 @@ const (
 	// comb.MaxLeaseBytes; a test pins that.
 	MaxBlobBytes = 64 << 10
 
-	claimPrefix = "refs/waggle/claims/" // comb.ClaimRefPrefix, pinned by a test
+	claimPrefix = "refs/throcken/claims/" // comb.ClaimRefPrefix, pinned by a test
 	lsPattern   = claimPrefix + "*"
-	seenPrefix  = "refs/waggle/claims-seen/" // private mirror, never claimPrefix
-	logSeenRef  = "refs/waggle/claim-log-seen"
+	seenPrefix  = "refs/throcken/claims-seen/" // private mirror, never claimPrefix
+	logSeenRef  = "refs/throcken/claim-log-seen"
 	// commitSeenPrefix mirrors FetchCommit. It is outside seenPrefix so no
 	// claim key (even "commit") can collide with it as a directory/file ref.
-	commitSeenPrefix = "refs/waggle/claims-seen-commit/"
+	commitSeenPrefix = "refs/throcken/claims-seen-commit/"
 	maxLsRemote      = 4 << 20
 	maxRounds        = 5
 )

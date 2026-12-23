@@ -19,13 +19,13 @@ import (
 // is the previous receipt head (the chain starts at an empty root commit, as
 // the audit chain does) and its second parent, when there is one, is the
 // released claim commit, so the claim's whole chain stays reachable. The merge
-// gate never reads this ref. Anyone who can push refs/waggle/* can append to,
+// gate never reads this ref. Anyone who can push refs/throcken/* can append to,
 // rewind or delete it (docs/gate.md L3); a reader treats it as a record, not
 // as proof.
-const ReceiptRef = "refs/waggle/receipts/main"
+const ReceiptRef = "refs/throcken/receipts/main"
 
 // receiptRefPrefix is the namespace the receipt sync mirrors from the remote.
-const receiptRefPrefix = "refs/waggle/receipts/"
+const receiptRefPrefix = "refs/throcken/receipts/"
 
 const (
 	// ReceiptVersion is the receipt.json version written here.
@@ -232,7 +232,7 @@ func (b *GitBackend) buildReceipt(ctx context.Context, r Receipt, head, claimOID
 		if err != nil {
 			return "", err
 		}
-		if head, err = b.commitTree(ctx, empty, nil, "waggle: receipts root", now); err != nil {
+		if head, err = b.commitTree(ctx, empty, nil, "throcken: receipts root", now); err != nil {
 			return "", err
 		}
 	}
@@ -240,7 +240,7 @@ func (b *GitBackend) buildReceipt(ctx context.Context, r Receipt, head, claimOID
 	if claimOID != "" {
 		parents = append(parents, claimOID)
 	}
-	return b.commitTree(ctx, tree, parents, "waggle: receipt "+r.TicketID+" ("+r.Source+")", now)
+	return b.commitTree(ctx, tree, parents, "throcken: receipt "+r.TicketID+" ("+r.Source+")", now)
 }
 
 // writeReceiptRefs moves the receipt ref from old to newOID and, when claimRef
@@ -255,7 +255,7 @@ func (b *GitBackend) writeReceiptRefs(ctx context.Context, claimRef, claimOID, o
 			script += "delete " + claimRef + " " + claimOID + "\n"
 		}
 		script += "update " + ReceiptRef + " " + newOID + " " + old + "\nprepare\ncommit\n"
-		_, err := b.git(ctx, []byte(script), nil, "update-ref", "-m", "waggle: receipt", "--stdin")
+		_, err := b.git(ctx, []byte(script), nil, "update-ref", "-m", "throcken: receipt", "--stdin")
 		return nil, err
 	}
 	lease := func(ref, oid string) string {

@@ -12,12 +12,32 @@ import (
 
 // header opens every rendered log; one blank line precedes each entry.
 const header = "<!-- SPDX-License-Identifier: MIT-0 -->\n" +
+	"<!-- GENERATED FILE: append-only, written by `throcken decide`. Never edit or delete an entry; record a new one that supersedes it. -->\n" +
+	"# DECISIONS\n"
+
+// legacyHeader is the header written before the project was renamed (T-176).
+// A log that starts with it is read as it is and keeps it: the log is append
+// only, so its first lines never change. Both headers have the same number of
+// lines.
+const legacyHeader = "<!-- SPDX-License-Identifier: MIT-0 -->\n" +
 	"<!-- GENERATED FILE: append-only, written by `waggle decide`. Never edit or delete an entry; record a new one that supersedes it. -->\n" +
 	"# DECISIONS\n"
 
+// headerOf returns the header data starts with: legacyHeader for a log
+// written before the rename, header otherwise.
+func headerOf(data []byte) string {
+	if bytes.HasPrefix(data, []byte(legacyHeader)) {
+		return legacyHeader
+	}
+	return header
+}
+
 // Render returns the whole log for entries: header, then each entry
 // preceded by one blank line. LF endings, single trailing newline.
-func Render(entries []Entry) []byte {
+func Render(entries []Entry) []byte { return renderWith(header, entries) }
+
+// renderWith is Render under the given header.
+func renderWith(header string, entries []Entry) []byte {
 	var b bytes.Buffer
 	b.WriteString(header)
 	for _, e := range entries {
@@ -67,6 +87,7 @@ func Parse(data []byte) ([]Entry, error) {
 		return nil, corrupt(len(got), "missing trailing newline")
 	}
 	p := &parser{lines: got[:len(got)-1]}
+	header := headerOf(data)
 	for _, h := range strings.Split(strings.TrimSuffix(header, "\n"), "\n") {
 		if _, err := p.line(h, false); err != nil {
 			return nil, err
@@ -80,7 +101,7 @@ func Parse(data []byte) ([]Entry, error) {
 		}
 		entries = append(entries, e)
 	}
-	if rendered := Render(entries); !bytes.Equal(rendered, data) {
+	if rendered := renderWith(header, entries); !bytes.Equal(rendered, data) {
 		want := strings.Split(string(rendered), "\n")
 		n := 0
 		for n < len(got) && n < len(want) && got[n] == want[n] {

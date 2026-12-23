@@ -173,7 +173,7 @@ func TestAcquireUnicodeRejected(t *testing.T) {
 	if after := objectState(t, dir); after != before {
 		t.Errorf("git state changed: %q to %q", before, after)
 	}
-	forgeClaim(t, dir, "refs/waggle/claims/ticket-1", forgedJSON("T-001", "ben", `"docs", "café"`))
+	forgeClaim(t, dir, "refs/throcken/claims/ticket-1", forgedJSON("T-001", "ben", `"docs", "café"`))
 	var mce *MalformedClaimsError
 	if leases, err := b.ListActiveLeases(ctx); len(leases) != 0 || !errors.As(err, &mce) {
 		t.Fatalf("ListActiveLeases = %+v, %v; want one malformed claim", leases, err)
@@ -198,8 +198,8 @@ func TestCaseCollisionGrandfather(t *testing.T) {
 		t.Run(m.name, func(t *testing.T) {
 			r := newCaseRig(t, m.remote, m.ignoreCase)
 			ctx := context.Background()
-			forgeClaim(t, r.store, "refs/waggle/claims/ticket-1", forgedJSON("T-001", "ben", `"docs"`))
-			forgeClaim(t, r.store, "refs/waggle/claims/ticket-2", forgedJSON("T-002", "carl", `"Docs/api"`))
+			forgeClaim(t, r.store, "refs/throcken/claims/ticket-1", forgedJSON("T-001", "ben", `"docs"`))
+			forgeClaim(t, r.store, "refs/throcken/claims/ticket-2", forgedJSON("T-002", "carl", `"Docs/api"`))
 
 			leases, err := r.other.ListActiveLeases(ctx)
 			if err != nil || len(leases) != 2 || leases[0].Directories[0] != "docs" || leases[1].Directories[0] != "Docs/api" {
@@ -260,9 +260,9 @@ func TestCaseCollisionGrandfather(t *testing.T) {
 func TestCaseCollisionsListing(t *testing.T) {
 	r := newCaseRig(t, false, "false")
 	ctx := context.Background()
-	forgeClaim(t, r.store, "refs/waggle/claims/ticket-10", forgedJSON("T-010", "ben", `"Docs", "pkg"`))
-	forgeClaim(t, r.store, "refs/waggle/claims/ticket-2", forgedJSON("T-002", "carl", `"docs/api", "docs/b"`))
-	forgeClaim(t, r.store, "refs/waggle/claims/ticket-3", forgedJSON("T-003", "ana", `"PKG/x"`))
+	forgeClaim(t, r.store, "refs/throcken/claims/ticket-10", forgedJSON("T-010", "ben", `"Docs", "pkg"`))
+	forgeClaim(t, r.store, "refs/throcken/claims/ticket-2", forgedJSON("T-002", "carl", `"docs/api", "docs/b"`))
+	forgeClaim(t, r.store, "refs/throcken/claims/ticket-3", forgedJSON("T-003", "ana", `"PKG/x"`))
 	want := []CaseCollision{
 		{"T-002", "docs/api", "carl", "T-010", "Docs", "ben"},
 		{"T-002", "docs/b", "carl", "T-010", "Docs", "ben"},
@@ -297,7 +297,7 @@ func TestLeaseSelfCaseCheck(t *testing.T) {
 	if err := r.claimer.AcquireLease(ctx, mkLease("T-001", "ben", "internal", "internal/comb")); err != nil {
 		t.Errorf("lease [internal internal/comb]: %v", err)
 	}
-	forgeClaim(t, r.store, "refs/waggle/claims/ticket-5", forgedJSON("T-005", "carl", `"a", "A"`))
+	forgeClaim(t, r.store, "refs/throcken/claims/ticket-5", forgedJSON("T-005", "carl", `"a", "A"`))
 	leases, err := r.claimer.ListActiveLeases(ctx)
 	if err != nil || len(leases) != 2 || !reflect.DeepEqual(leases[1].Directories, []string{"A", "a"}) {
 		t.Fatalf("ListActiveLeases = %+v, %v; want the stored pair listed", leases, err)

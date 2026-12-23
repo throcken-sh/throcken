@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # RFC-0005: Nectar
 
-> **ACCEPTED DESIGN, BEING BUILT.** The Head Keeper accepted this design pending fix on 2026-11-19 (D-368). T-051 builds it in phases; the receipt ref lands first (T-051 phase A). Anything not yet merged under T-051 or T-052 does not exist in a Waggle build.
+> **ACCEPTED DESIGN, BEING BUILT.** The Head Keeper accepted this design pending fix on 2026-11-19 (D-368). T-051 builds it in phases; the receipt ref lands first (T-051 phase A). Anything not yet merged under T-051 or T-052 does not exist in a Throcken build.
 
 - **Status:** Accepted pending fix by the Head Keeper, Paul Cleary, on 2026-11-19 (D-368). Ticket T-050.
 - **Release target:** v0.2 (honey), after the public gate (D-366, D-287).
@@ -31,7 +31,7 @@ Non-goals: no public dashboard, hosted service, token or payment (T-052 is a CLI
 
 ### 3.1 What is a credited merge
 
-A **credited merge** is a change on the first-parent line of `main` that binds to a task (D-234: `T-<id>:` subject, `Waggle-Ticket:` trailer, or ticket branch). The gate requires this for every PR commit.
+A **credited merge** is a change on the first-parent line of `main` that binds to a task (D-234: `T-<id>:` subject, `Throcken-Ticket:` trailer, or ticket branch). The gate requires this for every PR commit.
 
 | Strategy | What `main` gets | How the scorer sees it |
 | :--- | :--- | :--- |
@@ -43,7 +43,7 @@ Rules:
 
 - **No task binding.** A commit on `main` with no task (an admin direct push, a bot commit) has no claim and so no owner. It is reported as `unbound`, never silently dropped.
 - **Bot commits.** Credit follows the claim, not the author. A bot working under a Keeper's claim credits that Keeper. A bot with its own claim is a Keeper like any other; a repo may list it in `nectar.exclude_keepers`, and the report shows the excluded ids and their weight.
-- **Hive-only merges** (records batches touching only `.waggle/hive/`) are credited when bound to a task, at the docs factor (3.3). Whether to credit them at all is open question 10.
+- **Hive-only merges** (records batches touching only `.throcken/hive/`) are credited when bound to a task, at the docs factor (3.3). Whether to credit them at all is open question 10.
 - **Merge from base** into a branch is not a credited unit.
 
 ### 3.2 Unit of credit (proposed: per merged task)
@@ -92,7 +92,7 @@ A unit survives if, at maturity:
 
 **Ordinary later work is not a revert.** Later edits lower the alive ratio, but a unit is dropped only if more than half its lines were deleted or rewritten within 30 days. A rename or move keeps its blame.
 
-- **Planned supersede.** A `Waggle-Supersedes: T-<id>` trailer (proposed) exempts the earlier unit from rule 2. Rule 1 is unaffected.
+- **Planned supersede.** A `Throcken-Supersedes: T-<id>` trailer (proposed) exempts the earlier unit from rule 2. Rule 1 is unaffected.
 - **Pure deletion tasks** (no added lines) use rule 1 only and weigh as a minimal unit.
 - **Docs and hive lines** count in rule 2 like any added line.
 
@@ -110,7 +110,7 @@ A repo that allows force-push to `main` can rewrite history and the score.
 
 - The scorer reads `main` by first-parent line and checks each receipt's `merged_sha` against it. `base_sha` (6.2) lets it tell a rewritten history from a missing one.
 - If `merged_sha` is no longer reachable from `main`, the unit is `orphaned` and **suspended**: not paid, not clawed back, until a new receipt or a maintainer entry resolves it. Orphans are listed.
-- T-051 adds a `waggle doctor` finding that warns when `main` allows force-push.
+- T-051 adds a `throcken doctor` finding that warns when `main` allows force-push.
 
 ## 5. Revert detection and clawback
 
@@ -135,13 +135,13 @@ A revert commit earns nothing itself: `kind: revert`, weight 0.
 
 ### 6.1 Where the owner comes from
 
-`refs/waggle/claims/ticket-<n>` holds `lease.json` (`internal/comb/backend.go`, `Lease`): `ticket_id`, `keeper_id`, `role`, `gate`, `directories`, `claimed_at`, `expires_at`, `branches`. `keeper_id` is the owner, a GitHub login by convention (D-016; `internal/config/local.go`). Credit goes to the `keeper_id` of the claim whose `branches` names the merged PR's head branch and whose ticket matches the task, the same match the gate makes.
+`refs/throcken/claims/ticket-<n>` holds `lease.json` (`internal/comb/backend.go`, `Lease`): `ticket_id`, `keeper_id`, `role`, `gate`, `directories`, `claimed_at`, `expires_at`, `branches`. `keeper_id` is the owner, a GitHub login by convention (D-016; `internal/config/local.go`). Credit goes to the `keeper_id` of the claim whose `branches` names the merged PR's head branch and whose ticket matches the task, the same match the gate makes.
 
 ### 6.2 The gaps and the receipt ref
 
-Today `waggle release` deletes the claim ref (`ReleaseLease`, `internal/comb/git.go`) and the commit chain is left to garbage collection. The gate records nothing about who owned a task when a PR merged, and the force-release audit ref (`refs/waggle/audit/force-releases`) holds only forced releases. The git author is not enough: a squash author can be the forge or a bot, and a maintainer can merge for a fork contributor. Forge facts (PR number, approvers) are also not in `main`.
+Today `throcken release` deletes the claim ref (`ReleaseLease`, `internal/comb/git.go`) and the commit chain is left to garbage collection. The gate records nothing about who owned a task when a PR merged, and the force-release audit ref (`refs/throcken/audit/force-releases`) holds only forced releases. The git author is not enough: a squash author can be the forge or a bot, and a maintainer can merge for a fork contributor. Forge facts (PR number, approvers) are also not in `main`.
 
-**Proposed record change for T-051a:** an append-only **receipt ref**, `refs/waggle/receipts/main`, like the audit chain. One commit per receipt, first parent is the previous receipt head, tree holds one `receipt.json`:
+**Proposed record change for T-051a:** an append-only **receipt ref**, `refs/throcken/receipts/main`, like the audit chain. One commit per receipt, first parent is the previous receipt head, tree holds one `receipt.json`:
 
 ```json
 {
@@ -168,9 +168,9 @@ Today `waggle release` deletes the claim ref (`ReleaseLease`, `internal/comb/git
 - **`base_sha`:** the first parent on `main` of the unit's first commit. **`merged_sha`:** the credited merge (3.1; the last commit of a rebase run). **First-seen** is the receipt commit's committer time (4.1).
 - **Forge fields** `pr_number`, `pr_author`, `head_branch`, `approvers` are read from the forge **once, when the receipt is written**, and never again. `approvers` is every login whose latest review is APPROVED at the merged head and not dismissed. **This is a record change:** the gate reads only *listed* approvers (`docs/gate.md`, section 6, D-233), so it does not hold this list today. The receipt writer reads all reviews through the forge adapter (`internal/forge/reviews.go`). If the forge is unreachable, the fields are left empty, the receipt is marked `incomplete`, and the scorer reports it.
 - The claim's own commit chain is a second parent of the receipt, as in the audit chain, so renewals and takeovers are kept.
-- Pushed with the same CAS rules as claims. The gate and `waggle doctor` already probe that a clone can push `refs/waggle/*`.
+- Pushed with the same CAS rules as claims. The gate and `throcken doctor` already probe that a clone can push `refs/throcken/*`.
 
-**How `merged_sha` is found.** `branchMerged` (`internal/dispatch/release.go`) detects only a merged branch tip, and this repo squash-merges, so a squash or rebase merge today needs `waggle release --unmerged`. T-051a therefore resolves `merged_sha` itself, in order:
+**How `merged_sha` is found.** `branchMerged` (`internal/dispatch/release.go`) detects only a merged branch tip, and this repo squash-merges, so a squash or rebase merge today needs `throcken release --unmerged`. T-051a therefore resolves `merged_sha` itself, in order:
 
 1. **Forge:** the merge commit the forge reports for the merged PR whose head branch is in `branches` (squash, rebase and merge commit alike).
 2. **Git only:** the first first-parent commit on `main` after `claimed_at` that binds to the ticket (D-234). For a rebase run, take the run to its last commit; if two candidates differ in PR, take none.
@@ -181,20 +181,20 @@ Today `waggle release` deletes the claim ref (`ReleaseLease`, `internal/comb/git
 
 **Claims that expire or are never released.**
 
-- **Post-merge gate run.** The gate action, on a push to `main`, writes a receipt with `source: "gate_run"` for each credited merge that has no receipt, reading the live claim ref if it still exists (`keeper_id`, `branches`). This also covers direct merges by admins. It needs the gate workflow to run on `push` to `main` and to be able to push `refs/waggle/receipts/*`.
-- **Backfill.** `waggle nectar backfill` fills older tasks from claim refs that still exist, reachable claim history and `DECISIONS.md` references, marked `source: "backfill"`.
+- **Post-merge gate run.** The gate action, on a push to `main`, writes a receipt with `source: "gate_run"` for each credited merge that has no receipt, reading the live claim ref if it still exists (`keeper_id`, `branches`). This also covers direct merges by admins. It needs the gate workflow to run on `push` to `main` and to be able to push `refs/throcken/receipts/*`.
+- **Backfill.** `throcken nectar backfill` fills older tasks from claim refs that still exist, reachable claim history and `DECISIONS.md` references, marked `source: "backfill"`.
 
 **Named remaining gaps.** (a) A claim that expired, was pruned or deleted before any release, gate run or backfill, with no `DECISIONS.md` reference, stays `unattributed` and earns nothing; the report counts it. (b) A repo where the gate never runs on `main` pushes depends on release and backfill alone. (c) Forge data missing at write time is `incomplete` and cannot be recovered offline later. (d) A history before receipts exist is covered only as far as backfill can reach.
 
 Alternative: keep the claim ref and mark it released instead of deleting. Rejected as the proposal because it changes the claim contract the gate reads (D-232) and keeps a ref per task forever.
 
-**Trust note.** Receipts are writable by anyone who can push `refs/waggle/*` (`docs/gate.md`, L3). The scorer treats a receipt as valid only if its `merged_sha` is on `main` and its `branches` or `head_branch` match that commit's PR, and reports a receipt written by someone other than `keeper_id` or a listed maintainer as `third_party` (shown, not rejected, since maintainers write claims for fork contributors).
+**Trust note.** Receipts are writable by anyone who can push `refs/throcken/*` (`docs/gate.md`, L3). The scorer treats a receipt as valid only if its `merged_sha` is on `main` and its `branches` or `head_branch` match that commit's PR, and reports a receipt written by someone other than `keeper_id` or a listed maintainer as `third_party` (shown, not rejected, since maintainers write claims for fork contributors).
 
 ### 6.3 Several Keepers on one task
 
 - **Default:** one owner, 100%.
 - **Takeover:** a takeover chains a new claim commit with a new owner. Credit follows the owner when the PR **merged**. Earlier partial work is not credited unless listed.
-- **Shared credit:** `co_keepers` (written by `waggle release --co <id>`) splits the weight equally with the owner, at most 4. A co-keeper must be named by the owner. Weighted split is open question 3.
+- **Shared credit:** `co_keepers` (written by `throcken release --co <id>`) splits the weight equally with the owner, at most 4. A co-keeper must be named by the owner. Weighted split is open question 3.
 - **Guards and reviewers** earn no Nectar for review in v0.2 (open question 5).
 
 ### 6.4 Agents and humans
@@ -210,15 +210,15 @@ nectar(main history, receipts, rules_version, now) -> scores
 ```
 
 - **Inputs, and only these:** first-parent history of `main`; the receipt ref, including its forge fields `pr_number`, `pr_author`, `head_branch`, `approvers`, `base_sha` and `merged_at`; `.git-blame-ignore-revs`; the repo's tier and Nectar config; `now`. **Scoring is offline.** The scorer makes no network call. Forge data enters once, when a receipt is written (6.2).
-- **No central server.** A clone with `refs/waggle/receipts/*` fetched computes it alone.
+- **No central server.** A clone with `refs/throcken/receipts/*` fetched computes it alone.
 - **Deterministic:** no wall clock in the scorer (`--now` is explicit; the CLI shell passes the wall clock), no map iteration order, sort by `(merged_at, sha)`. Same inputs give byte-identical JSON.
-- **Cache:** `.git/waggle/nectar/<rules_version>.json`, local, never committed, never authoritative. A stale or corrupt cache is ignored. `waggle nectar --recompute` ignores it.
+- **Cache:** `.git/throcken/nectar/<rules_version>.json`, local, never committed, never authoritative. A stale or corrupt cache is ignored. `throcken nectar --recompute` ignores it.
 - **Rules versioning:** `rules_version` is in the output. A rules change is a recorded decision. The scorer can compute under an older version.
 - **Nothing is committed to `main` for scores.** A published snapshot is an optional export signed by a Keeper, never a scorer input.
 
 ## 8. Gameability and prior art
 
-Prior art (repositioning.md section 4 and the Oct 23 review): **Wasteland stamps** give reputation as signed stamps from other participants. **Gittensor** pays for merged contributions with a token on a public chain. Waggle differs: the evidence is the repo's own `main` plus gate records, there is no token or market, and credit is withdrawn on revert. Each risk has a control, and no control zeroes a unit.
+Prior art (repositioning.md section 4 and the Oct 23 review): **Wasteland stamps** give reputation as signed stamps from other participants. **Gittensor** pays for merged contributions with a token on a public chain. Throcken differs: the evidence is the repo's own `main` plus gate records, there is no token or market, and credit is withdrawn on revert. Each risk has a control, and no control zeroes a unit.
 
 | Risk | Control |
 | :--- | :--- |
@@ -238,9 +238,9 @@ Prior art (repositioning.md section 4 and the Oct 23 review): **Wasteland stamps
 ### 9.1 CLI for T-052
 
 ```
-waggle nectar [--repo <dir>] [--keeper <id>] [--now <rfc3339>] [--recompute] [--json]
-waggle nectar explain <task> [--json]
-waggle nectar backfill
+throcken nectar [--repo <dir>] [--keeper <id>] [--now <rfc3339>] [--recompute] [--json]
+throcken nectar explain <task> [--json]
+throcken nectar backfill
 ```
 
 Plain output is a table: `keeper_id`, `nectar`, `matured`, `pending`, `clawed_back`. `explain` shows one task's weight, factors, dates, and why it was or was not credited. Exit 0 success, 1 scoring finding (orphans, unattributed), 2 usage, 3 unreadable repo. `--json > nectar.json` is enough for a static site.
@@ -253,7 +253,7 @@ Stable under `schema_version`:
 {
   "schema_version": 1,
   "rules_version": 1,
-  "repo": "waggle-sh/waggle",
+  "repo": "throcken-sh/throcken",
   "main_sha": "<40 hex>",
   "computed_at": "2026-11-20T12:00:00Z",
   "keepers": [
@@ -281,9 +281,9 @@ Stable under `schema_version`:
 
 ### 11.1 Phasing
 
-- **T-051a:** receipt ref write in `waggle release`, the `merged_sha` resolver, the post-merge gate-run receipt, and `backfill`. It stops the loss of owners and can land before v0.2.
+- **T-051a:** receipt ref write in `throcken release`, the `merged_sha` resolver, the post-merge gate-run receipt, and `backfill`. It stops the loss of owners and can land before v0.2.
 - **T-051b:** scorer: units, weights, window, revert detection, clawback, cache.
-- **T-052:** `waggle nectar` and `explain`, JSON in 9.2.
+- **T-052:** `throcken nectar` and `explain`, JSON in 9.2.
 - **Planned cut for T-051:** 051a and 051b split at the receipt ref.
 
 ### 11.2 Test plan
@@ -295,7 +295,7 @@ Fixture repos built with git in a temp dir, fixed `--now`:
 - No trailer or bot-only gives `unbound`; docs-only and hive-only units earn credit at the docs factor.
 - Day 29 vs day 30, and a clock that moves back.
 - Full, partial, manual, merge-commit and late (day 400) reverts; revert then re-land (restored, new `merged_at`, original weight); force-push orphan.
-- Rewrite over 50% vs a move or format change; `Waggle-Supersedes`.
+- Rewrite over 50% vs a move or format change; `Throcken-Supersedes`.
 - Takeover, `co_keepers`, fork contributor claim.
 - Receipt not matching `main` is rejected; `third_party`; `incomplete` forge fields.
 - Determinism: shuffle input and cache state, compare JSON byte for byte; scorer runs with the network disabled.
@@ -309,7 +309,7 @@ Fixture repos built with git in a temp dir, fixed `--now`:
 3. Weighted `co_keepers` split instead of equal.
 4. Who confirms an `unconfirmed_revert`: owner, maintainer, or both?
 5. Should review work (guards, approvers) earn Nectar? This RFC says no for v0.2.
-6. Is the receipt ref acceptable, or should the claim be tombstoned (rejected above, but it touches D-232)? A new `refs/waggle/receipts/*` namespace also needs a mention in the gate and doctor docs.
+6. Is the receipt ref acceptable, or should the claim be tombstoned (rejected above, but it touches D-232)? A new `refs/throcken/receipts/*` namespace also needs a mention in the gate and doctor docs.
 7. Self-merge: a single-Keeper repo is the default solo case at full weight, and a multi-Keeper self-merge is halved. Is the definition (at most one listed approver) right, and is 0.5 the right factor?
 8. Backfill: how far back, and is `DECISIONS.md` an acceptable source?
 9. Must a signed snapshot back Quorum ballots, or is the live derived value enough?

@@ -8,14 +8,14 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/waggle-sh/waggle/internal/claims"
-	"github.com/waggle-sh/waggle/internal/forge"
+	"github.com/throcken-sh/throcken/internal/claims"
+	"github.com/throcken-sh/throcken/internal/forge"
 )
 
 const (
 	maxPathsLineBytes = 2048
-	windowMarker      = "<!-- waggle:task key="
-	windowLabel       = "waggle-task"
+	windowMarker      = "<!-- throcken:task key="
+	windowLabel       = "throcken-task"
 	blockedLabel      = "blocked"
 	maxIssueNumber    = 999999999
 )
@@ -111,7 +111,7 @@ func eachLine(s string, f func(string) bool) {
 	}
 }
 
-// hasWindowLine reports whether a body line starts the marker of a Waggle
+// hasWindowLine reports whether a body line starts the marker of a Throcken
 // window issue.
 func hasWindowLine(body string) bool {
 	found := false

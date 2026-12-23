@@ -24,7 +24,7 @@ var ErrStateLost = errors.New("sweep state: ref moved, write refused")
 
 const (
 	stateFile = "state.json"
-	seenRef   = "refs/waggle/sweep-seen"
+	seenRef   = "refs/throcken/sweep-seen"
 	maxOut    = 1 << 20
 )
 
@@ -177,8 +177,8 @@ func (g *gitState) Write(ctx context.Context, data []byte, expect string) (strin
 		now = time.Now
 	}
 	at := now().UTC().Format(time.RFC3339)
-	ident := []string{"GIT_AUTHOR_NAME=waggle", "GIT_AUTHOR_EMAIL=waggle@localhost", "GIT_COMMITTER_NAME=waggle",
-		"GIT_COMMITTER_EMAIL=waggle@localhost", "GIT_AUTHOR_DATE=" + at, "GIT_COMMITTER_DATE=" + at}
+	ident := []string{"GIT_AUTHOR_NAME=throcken", "GIT_AUTHOR_EMAIL=throcken@localhost", "GIT_COMMITTER_NAME=throcken",
+		"GIT_COMMITTER_EMAIL=throcken@localhost", "GIT_AUTHOR_DATE=" + at, "GIT_COMMITTER_DATE=" + at}
 	commit, err := g.run(ctx, nil, ident, "commit-tree", "--no-gpg-sign", strings.TrimSpace(string(tree)), "-m", "sweep state")
 	if err != nil {
 		return "", err

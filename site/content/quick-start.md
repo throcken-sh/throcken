@@ -21,10 +21,10 @@ Save the [installer](/install.sh) as `install.sh`, read it, then run it:
 curl -fsSL https://throcken.dev/install.sh -o install.sh
 less install.sh
 sh install.sh
-waggle version
+throcken version
 ```
 
-It checks the release archive against `SHA256SUMS` and puts `waggle` in `~/.local/bin`, or in `/usr/local/bin` when `~/.local/bin` cannot be used. Set `WAGGLE_INSTALL_DIR` to choose another folder. The command is called `waggle`; keep that name below.
+It checks the release archive against `SHA256SUMS` and puts `throcken` in `~/.local/bin`, or in `/usr/local/bin` when `~/.local/bin` cannot be used. Set `THROCKEN_INSTALL_DIR` to choose another folder. The command is called `throcken`; keep that name below.
 
 ## Add the gate to a repository
 
@@ -34,15 +34,15 @@ From an empty folder, with the GitHub CLI signed in:
 mkdir shop && cd shop
 git init -b main
 gh repo create shop --private --source . --remote origin
-waggle init --gate-only --mode guard
+throcken init --gate-only --mode guard
 git add -A && git commit -m "Add the gate" && git push -u origin main
 ```
 
-The gate needs a GitHub remote named `origin`; `gh repo create` makes one. `init` writes `.github/workflows/waggle-gate.yml`, `.waggle/control/config.yaml` and `.waggle/hive/DECISIONS.md`. Pass `--mode guard` so a finding fails the check. In `open` mode the gate only warns, and it would not block the example below. Without `--mode`, `init` asks on a terminal and uses `guard` otherwise.
+The gate needs a GitHub remote named `origin`; `gh repo create` makes one. `init` writes `.github/workflows/throcken-gate.yml`, `.throcken/control/config.yaml` and `.throcken/hive/DECISIONS.md`. Pass `--mode guard` so a finding fails the check. In `open` mode the gate only warns, and it would not block the example below. Without `--mode`, `init` asks on a terminal and uses `guard` otherwise.
 
-Then, in the repository's settings, require the check `verify-leases-and-tiers` and require pull requests on `main`. Without both, the gate binds nothing. In an existing repository, the pull request that adds the gate changes the workflow and `.waggle/`, so it fails its own gate; if a rule already requires the check, an admin merges it.
+Then, in the repository's settings, require the check `verify-leases-and-tiers` and require pull requests on `main`. Without both, the gate binds nothing. In an existing repository, the pull request that adds the gate changes the workflow and `.throcken/`, so it fails its own gate; if a rule already requires the check, an admin merges it.
 
-Run `waggle doctor`. It checks that this clone can push claim refs and that a rule requires the check with up-to-date branches. It does not check that pull requests are required, required reviews, code-owner review or which app may post the check.
+Run `throcken doctor`. It checks that this clone can push claim refs and that a rule requires the check with up-to-date branches. It does not check that pull requests are required, required reviews, code-owner review or which app may post the check.
 
 To gate a second repository, repeat the same steps in it. Each repository has its own claims.
 
@@ -51,13 +51,13 @@ To gate a second repository, repeat the same steps in it. Each repository has it
 Before starting a worker, you or a trusted coordinator record the directories and branch it can use.
 
 ```
-waggle claim T-123 --dirs internal/parser,docs --gate light --owner <your GitHub login> --branch t-123
+throcken claim T-123 --dirs internal/parser,docs --gate light --owner <your GitHub login> --branch t-123
 ```
 
 Task ids are padded to three digits, so write `T-123` or `T-001`, not `T-1`. Then the agent works on branch `t-123` and names the task in every commit subject, `T-123: fix the tokenizer`. Before you open the pull request, you can run the same check on your machine:
 
 ```
-waggle gate verify --base main --head HEAD --branch t-123
+throcken gate verify --base main --head HEAD --branch t-123
 ```
 
 On GitHub the gate runs as `verify-leases-and-tiers`. Either way:
@@ -65,7 +65,7 @@ On GitHub the gate runs as `verify-leases-and-tiers`. Either way:
 - a commit that touches `cmd/main.go` fails with `path is outside the claim directories`, because `cmd` is not in the lease;
 - a PR from branch `fix-parser` fails with `claim does not name this pull request's branch`, because the claim lists only `t-123`.
 
-When the PR merges, give the claim back: `waggle release T-123` (after a squash or rebase merge, `waggle release T-123 --unmerged`; pass `--owner <your GitHub login>` if you have no `.waggle/control/local.yaml`). The release records who held the task, which is what [Reputation](/docs/nectar/) scores. See [Claims and leases](/docs/claims-and-leases/) for every rule.
+When the PR merges, give the claim back: `throcken release T-123` (after a squash or rebase merge, `throcken release T-123 --unmerged`; pass `--owner <your GitHub login>` if you have no `.throcken/control/local.yaml`). The release records who held the task, which is what [Reputation](/docs/nectar/) scores. See [Claims and leases](/docs/claims-and-leases/) for every rule.
 
 ## What it does not do
 

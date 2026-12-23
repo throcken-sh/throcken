@@ -14,7 +14,7 @@ import (
 // footer is printed whenever usage lines are printed.
 const footer = "  Not counted: sessions a Keeper starts directly (today the queen and the planning role) and other Keepers' machines.\n"
 
-// Render returns the usage block of waggle status, footer included. path is
+// Render returns the usage block of throcken status, footer included. path is
 // the ledger path as shown to the Keeper. No summaries renders the single
 // "none recorded" line with no footer. Costs are the runtime's own estimate
 // summed from the ledger, labeled est. $.

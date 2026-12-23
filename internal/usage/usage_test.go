@@ -13,7 +13,7 @@ import (
 )
 
 const (
-	ledgerPath = ".waggle/control/usage.jsonl"
+	ledgerPath = ".throcken/control/usage.jsonl"
 	dashes     = "\u2013\u2014"
 )
 

@@ -58,17 +58,17 @@ func TestEnsureLabel(t *testing.T) {
 			if l.Repository() != "acme/widgets" {
 				t.Errorf("Repository %q", l.Repository())
 			}
-			created, err := l.EnsureLabel(context.Background(), "waggle-task", "#0e8a16", "a label")
+			created, err := l.EnsureLabel(context.Background(), "throcken-task", "#0e8a16", "a label")
 			if created != tc.wantCreated {
 				t.Errorf("created %v", created)
 			}
 			if (len(reqs) == 2) != tc.wantPost {
 				t.Errorf("requests %v", reqs)
 			}
-			if reqs[0] != "GET /repos/acme/widgets/labels/waggle-task" {
+			if reqs[0] != "GET /repos/acme/widgets/labels/throcken-task" {
 				t.Errorf("first request %q", reqs[0])
 			}
-			if tc.wantPost && (posted["name"] != "waggle-task" || posted["color"] != "0e8a16" || posted["description"] != "a label") {
+			if tc.wantPost && (posted["name"] != "throcken-task" || posted["color"] != "0e8a16" || posted["description"] != "a label") {
 				t.Errorf("posted %v", posted)
 			}
 			if tc.wantStatus == 0 {

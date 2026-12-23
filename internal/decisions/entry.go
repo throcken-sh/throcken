@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Package decisions is the append-only writer for the hive decision log,
-// .waggle/hive/DECISIONS.md. It validates one structured entry, assigns the
+// .throcken/hive/DECISIONS.md. It validates one structured entry, assigns the
 // next ID, and atomically appends the rendered entry; nothing in this package
 // edits, reorders, or deletes an existing entry.
 //
-// The command cannot verify that a decision was approved. In v0.1 `waggle
+// The command cannot verify that a decision was approved. In v0.1 `throcken
 // decide` is run by the Keeper, or by the queen only after an explicit Keeper
-// answer in the same session. Later waggled calls Append when a decision card
+// answer in the same session. Later throckend calls Append when a decision card
 // is answered over run.sock. Cells never get this command.
 //
 // The package never reads the clock; callers pass the time so tests stay
@@ -26,7 +26,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 var (
@@ -58,7 +58,7 @@ const (
 // MaxInputBytes is the largest JSON input DecodeInput accepts.
 const MaxInputBytes = 64 << 10
 
-// Input is the JSON object `waggle decide --file` reads. Tickets accept
+// Input is the JSON object `throcken decide --file` reads. Tickets accept
 // "T-007" or "7"; supersedes entries are canonical IDs such as "D-007".
 type Input struct {
 	Kind           string   `json:"kind"`

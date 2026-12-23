@@ -64,7 +64,7 @@ type ContextSettings struct {
 	MaxSessions     int     // fresh sessions per task and role before escalating
 	MaxTurns        int     // turns per session
 	ToolOutputChars int     // the runtime's own tool output cap
-	OutputLines     int     // TrimOutput cap for waggle's own output
+	OutputLines     int     // TrimOutput cap for throcken's own output
 	InlineReadOnly  bool    // inline read-only context instead of listing paths
 	Thinking        Profile // thinking budget step: lean low, balanced medium, thorough high
 }

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="wg" viewBox="0 0 360 692" width="360" height="692" role="img" aria-labelledby="wg-hive-n-t wg-hive-n-d">
-<title id="wg-hive-n-t">How Waggle builds Waggle</title>
-<desc id="wg-hive-n-d">How the Waggle repo builds Waggle. The Keeper, the human, answers decision cards from the queen, the only agent session the Keeper talks to. The queen sends a goal to a scout, which writes a task brief with its lease, gate and risk tier. A builder writes the code inside that lease. Two guards running on different models review it; each returns pass or must-fix with an Intent Packet, and both must pass. Waggle Gate checks every commit against the lease, protected paths need the Head Keeper, and the PR merges.</desc>
+<title id="wg-hive-n-t">How Throcken builds Throcken</title>
+<desc id="wg-hive-n-d">How the Throcken repo builds Throcken. The Keeper, the human, answers decision cards from the queen, the only agent session the Keeper talks to. The queen sends a goal to a scout, which writes a task brief with its lease, gate and risk tier. A builder writes the code inside that lease. Two guards running on different models review it; each returns pass or must-fix with an Intent Packet, and both must pass. Throcken Gate checks every commit against the lease, protected paths need the Head Keeper, and the PR merges.</desc>
 <style>.wg{--wg-page:#FFFFFF;--wg-surface:#F4F5F7;--wg-ink:#181B1E;--wg-muted:#575B60;--wg-rule:#D5D8DB;--wg-pass:#1A7F37;--wg-block:#CF222E;--wg-wait:#9A6700}
 @media (prefers-color-scheme:dark){.wg{--wg-page:#101214;--wg-surface:#181B1E;--wg-ink:#ECEFF1;--wg-muted:#A0A5AB;--wg-rule:#323639;--wg-pass:#3FB950;--wg-block:#F85149;--wg-wait:#D29922}}
 [data-theme="light"] .wg{--wg-page:#FFFFFF;--wg-surface:#F4F5F7;--wg-ink:#181B1E;--wg-muted:#575B60;--wg-rule:#D5D8DB;--wg-pass:#1A7F37;--wg-block:#CF222E;--wg-wait:#9A6700}
@@ -14,7 +14,7 @@
 .wg .mono{font-family:'Martian Mono', ui-monospace, 'SF Mono', Menlo, monospace;font-stretch:87.5%;font-size:12px}
 .wg .sm{font-size:12px}.wg .b{font-weight:600}.wg .mono.b{font-weight:500}.wg .title{font-size:15px;font-weight:600}</style>
 <rect class="bg" width="360" height="692"/>
-<text x="20" y="32" class="title f-ink">How Waggle builds Waggle</text>
+<text x="20" y="32" class="title f-ink">How Throcken builds Throcken</text>
 <rect x="20" y="60" width="132" height="44" rx="22" class="f-page s-ink" stroke-width="1.5"/>
 <text x="86" y="87" class="b f-ink" text-anchor="middle">Keeper</text>
 <text x="168" y="76" class="sm f-muted">The human. Answers cards</text><text x="168" y="92" class="sm f-muted">and approves protected</text><text x="168" y="108" class="sm f-muted">paths.</text>
@@ -48,7 +48,7 @@
 <text x="168" y="460" class="sm f-muted">Two reviewers on different</text><text x="168" y="476" class="sm f-muted">models. Both must pass.</text><text x="168" y="492" class="sm f-muted">They never fix.</text>
 <path d="M86 526L86 548" fill="none" class="s-ink" stroke-width="1.5"/><path d="M89.39 543.05L86 548L82.61 543.05" fill="none" class="s-ink" stroke-width="1.5" stroke-linejoin="miter"/>
 <line x1="20" y1="564" x2="152" y2="564" class="s-ink" stroke-width="3" stroke-linecap="square"/>
-<text x="20" y="586" class="sm b f-ink">Waggle Gate</text>
+<text x="20" y="586" class="sm b f-ink">Throcken Gate</text>
 <text x="168" y="568" class="sm f-muted">Checks every commit</text><text x="168" y="584" class="sm f-muted">against the lease.</text>
 <path d="M86 594L86 616" fill="none" class="s-ink" stroke-width="1.5"/><path d="M89.39 611.05L86 616L82.61 611.05" fill="none" class="s-ink" stroke-width="1.5" stroke-linejoin="miter"/>
 <rect x="20" y="620" width="132" height="44" class="f-page s-pass" stroke-width="1.5"/>

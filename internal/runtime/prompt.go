@@ -15,19 +15,19 @@ type ReadOnlyFile struct {
 	Content []byte
 }
 
-// PromptParts are the inputs of a launch prompt. RolePrompt and WaggleMD must
+// PromptParts are the inputs of a launch prompt. RolePrompt and ThrockenMD must
 // hold nothing task-specific: they form the cacheable prefix shared by every
 // task of a role. TaskLines carry the per-task facts (task ID, lease, handoff
 // file path), one per line.
 type PromptParts struct {
-	RolePrompt, WaggleMD, Brief []byte
-	TaskLines                   []string
-	Handoff                     []byte
-	ReadOnly                    []ReadOnlyFile
+	RolePrompt, ThrockenMD, Brief []byte
+	TaskLines                     []string
+	Handoff                       []byte
+	ReadOnly                      []ReadOnlyFile
 }
 
 // AssemblePrompt builds the two halves of a launch prompt in cache-friendly
-// order. stable is the role prompt then WAGGLE.md, byte-identical across tasks
+// order. stable is the role prompt then THROCKEN.md, byte-identical across tasks
 // of a role. variable is the brief, then the read-only context (file contents
 // when s.InlineReadOnly, up to InlineReadOnlyLines lines in list order, then
 // paths for the rest; paths only otherwise), then the task lines, then the
@@ -35,7 +35,7 @@ type PromptParts struct {
 func AssemblePrompt(p PromptParts, s ContextSettings) (stable, variable []byte) {
 	var sb, vb bytes.Buffer
 	section(&sb, p.RolePrompt)
-	section(&sb, p.WaggleMD)
+	section(&sb, p.ThrockenMD)
 	section(&vb, p.Brief)
 	budget, inline, paths := InlineReadOnlyLines, s.InlineReadOnly, false
 	for _, f := range p.ReadOnly {

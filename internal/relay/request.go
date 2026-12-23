@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Package relay is the pure core of the `/waggle` comment relay (T-065): the
+// Package relay is the pure core of the `/throcken` comment relay (T-065): the
 // request grammar, the decoded GitHub event, the approval digest and the
 // policy that stands between attacker text and a claim write.
 //
@@ -18,7 +18,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 // MaxBodyBytes caps a comment body the parser looks at.
@@ -37,9 +37,9 @@ const (
 	GateFull  = "full"
 )
 
-// ErrNoRequest means the body holds no line that starts with "/waggle ". The
+// ErrNoRequest means the body holds no line that starts with "/throcken ". The
 // comment is not for the relay; it is ignored, not answered.
-var ErrNoRequest = errors.New("relay: no /waggle request line")
+var ErrNoRequest = errors.New("relay: no /throcken request line")
 
 // Refusal is a request the relay refuses. Reason is fixed text safe to post
 // as a reply: it never quotes the request.
@@ -75,14 +75,14 @@ var (
 	digestPattern = regexp.MustCompile(`^[0-9a-f]{12}$`)
 )
 
-// flagsRefused are options `waggle claim` has that a relay request must not
+// flagsRefused are options `throcken claim` has that a relay request must not
 // carry: the owner is the commenter and the base and repo come from the
 // workflow.
 var flagsRefused = map[string]bool{"--owner": true, "--base": true, "--repo": true, "--json": true}
 
-// Parse reads the first line of body that starts with "/waggle " (after
+// Parse reads the first line of body that starts with "/throcken " (after
 // trimming spaces) and parses it. Other lines are ignored; the gate's
-// `waggle-approve <sha>` comment never matches. maxDirs is the limit
+// `throcken-approve <sha>` comment never matches. maxDirs is the limit
 // `leases.max_directories_per_claim` sets, 0 for the default.
 //
 // No such line returns ErrNoRequest. Everything else wrong returns *Refusal.
@@ -97,7 +97,7 @@ func Parse(body string, maxDirs int) (Request, error) {
 	found := false
 	for _, l := range strings.Split(body, "\n") {
 		l = strings.Trim(strings.TrimSuffix(l, "\r"), " ")
-		if strings.HasPrefix(l, "/waggle ") {
+		if strings.HasPrefix(l, "/throcken ") {
 			line, found = l, true
 			break
 		}
@@ -123,7 +123,7 @@ func Parse(body string, maxDirs int) (Request, error) {
 		return parseClaim(args, maxDirs)
 	case CommandRelease:
 		if len(args) != 1 || strings.HasPrefix(args[0], "-") {
-			return Request{}, refuse("usage: /waggle release <task>")
+			return Request{}, refuse("usage: /throcken release <task>")
 		}
 		task, err := comb.ParseTicketID(args[0])
 		if err != nil {
@@ -132,7 +132,7 @@ func Parse(body string, maxDirs int) (Request, error) {
 		return Request{Command: CommandRelease, Task: task}, nil
 	case CommandApprove:
 		if len(args) != 1 || !digestPattern.MatchString(args[0]) {
-			return Request{}, refuse("usage: /waggle approve-claim <12 hex digit digest>")
+			return Request{}, refuse("usage: /throcken approve-claim <12 hex digit digest>")
 		}
 		return Request{Command: CommandApprove, Digest: args[0]}, nil
 	}
@@ -140,7 +140,7 @@ func Parse(body string, maxDirs int) (Request, error) {
 }
 
 func parseClaim(args []string, maxDirs int) (Request, error) {
-	const usage = "usage: /waggle claim <task> --dirs <a,b> --branch <owner>/<repo>:<branch> [--ttl <minutes>m] [--gate light|full]"
+	const usage = "usage: /throcken claim <task> --dirs <a,b> --branch <owner>/<repo>:<branch> [--ttl <minutes>m] [--gate light|full]"
 	req := Request{Command: CommandClaim, Gate: GateFull}
 	var haveDirs, haveTTL, haveGate bool
 	for i := 0; i < len(args); i++ {

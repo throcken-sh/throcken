@@ -5,18 +5,18 @@ Throcken is one way to run a team of coding agents across many repositories. Cla
 
 The command line tool is open source. The router and timeline run all our own repositories from one private setup. It is not finished. The [roadmap](/docs/roadmap/) says what works today and what is planned.
 
-The command is still `waggle`, with a `.waggle/` directory and a `refs/waggle/` namespace. Copy commands and configuration keys exactly as shown.
+The command is still `throcken`, with a `.throcken/` directory and a `refs/throcken/` namespace. Copy commands and configuration keys exactly as shown.
 
 ## Start here
 
 - [Quick start](/docs/quick-start/) installs the gate.
 - [Troubleshooting](/docs/troubleshooting/) lists every failure message with its fix.
-- [Why Throcken](/docs/why-waggle/) explains how claims complement branch protection.
+- [Why Throcken](/docs/why-throcken/) explains how claims complement branch protection.
 
 ## Rules and plans
 
 - [The rules](/docs/rules/) covers how a recurring mistake becomes a check that blocks it.
-- [Using the Harness commands](/docs/using-the-harness/) walks through `waggle rules`, `waggle hook`, `waggle launch lint` and `waggle newrepo check` from an empty repository.
+- [Using the Harness commands](/docs/using-the-harness/) walks through `throcken rules`, `throcken hook`, `throcken launch lint` and `throcken newrepo check` from an empty repository.
 - [Roadmap](/docs/roadmap/) covers model routing, usage pacing, failover and the self-updating timeline.
 
 ## Plan work

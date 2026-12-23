@@ -7,7 +7,7 @@ import (
 	"io"
 )
 
-// AdapterConfig holds model- and runtime-specific thresholds loaded from .waggle/control/config.yaml.
+// AdapterConfig holds model- and runtime-specific thresholds loaded from .throcken/control/config.yaml.
 // Keeping token limits in config rather than hardcoded in the binary allows operators to
 // tune thresholds as model context windows evolve.
 type AdapterConfig struct {
@@ -24,9 +24,9 @@ type Invocation struct {
 	WorktreeDir string
 	PromptFile  string
 	BriefFile   string
-	SocketPath  string      // Path to waggled's .waggle/control/run.sock
+	SocketPath  string      // Path to throckend's .throcken/control/run.sock
 	Selection   Selection   // Resolved model for Role; Prepare refuses a zero value
-	Commands    []string    // build, test, vet and format commands from WAGGLE.md section 3, allowed in Bash
+	Commands    []string    // build, test, vet and format commands from THROCKEN.md section 3, allowed in Bash
 	GitIdentity GitIdentity // author and committer of the worker's commits; the zero value sets none
 	ScratchDir  string      // per-run TMPDIR whose pushes the tripwire lets through; empty for none
 }
@@ -35,7 +35,7 @@ type Invocation struct {
 // with only one field set or with a control character in either.
 type GitIdentity struct{ Name, Email string }
 
-// UsageStats reports token consumption back to waggled so the daemon can enforce
+// UsageStats reports token consumption back to throckend so the daemon can enforce
 // NudgeTokens and MaxTokens boundaries between turns. TotalTokens is the sum
 // of the other four.
 type UsageStats struct {
@@ -51,8 +51,8 @@ type UsageStats struct {
 type AgentRuntime interface {
 	Name() string
 	Config() AdapterConfig
-	// Materialize generates gitignored vendor-specific files (e.g., .claude/agents/waggle-*.md)
-	// from the canonical .waggle/control/roles/*.md sources. It never writes CLAUDE.md.
+	// Materialize generates gitignored vendor-specific files (e.g., .claude/agents/throcken-*.md)
+	// from the canonical .throcken/control/roles/*.md sources. It never writes CLAUDE.md.
 	Materialize(repoDir string) error
 	// Verify checks the installed runtime supports every security flag
 	// Prepare emits; Prepare fails closed until it has succeeded.

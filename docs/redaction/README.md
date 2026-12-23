@@ -17,11 +17,11 @@ This pull request does not rewrite history. It adds this recipe, the public text
 
 - `NOTICE` copyright line `Level 19 Enterprises, LLC`.
 - `.github/CODEOWNERS` owner `@paulternate`.
-- The whole `.waggle/hive/` tree, including `.waggle/hive/media/T-046/probe/atk-delete-post.yml` and the rest of `media/T-046/probe/`.
+- The whole `.throcken/hive/` tree, including `.throcken/hive/media/T-046/probe/atk-delete-post.yml` and the rest of `media/T-046/probe/`.
 - Author and committer identity `27632860+paulternate@users.noreply.github.com`, whatever name it already has (`paulternate` or `Paul Cleary`).
 - Committer `noreply@github.com` / `GitHub` on commits GitHub itself created.
 - `ghp_` strings. They are short test fixtures, not live tokens. Do not treat them as secrets to strip.
-- Generic prose that names the macOS temp root without a machine-specific directory under it. That is how the repo talks about macOS temp dirs, including `.waggle/control/scripts/scan-hive.sh`.
+- Generic prose that names the macOS temp root without a machine-specific directory under it. That is how the repo talks about macOS temp dirs, including `.throcken/control/scripts/scan-hive.sh`.
 
 ## Mailmap
 
@@ -62,7 +62,7 @@ literal:Signed-off-by: Paul Cleary <27632860+paulternate@users.noreply.github.co
 literal:27632860+paulternate@users.noreply.github.com==>27632860+paulternate@users.noreply.github.com
 literal:27632860+paulternate@users.noreply.github.com==>27632860+paulternate@users.noreply.github.com
 literal:27632860+paulternate@users.noreply.github.com==>27632860+paulternate@users.noreply.github.com
-literal:/private/tmp/claude-redactedredactedredacted/waggle-scratch==>/private/tmp/claude-redactedredactedredacted/waggle-scratch
+literal:/private/tmp/claude-redactedredactedredacted/throcken-scratch==>/private/tmp/claude-redactedredactedredacted/throcken-scratch
 literal:/tmp/claude-redactedredacted==>/tmp/claude-redactedredacted
 literal:/var/folders/xx/redacted==>/var/folders/xx/redacted
 literal:/Users/example==>/Users/example
@@ -74,17 +74,17 @@ literal:redacted.local==>redacted.local
 Two extensions of the approved strings, found while checking HEAD:
 
 - `/tmp/claude-redactedredacted` is the same uid-qualified temp directory as `/private/tmp/claude-redactedredactedredacted/...`, without the `/private` prefix. It is in the T-006 and T-007 probe logs. It is also a substring of the longer scratchpad path, so it must be the later rule.
-- `~/redacted/znap` is the tilde form of `/Users/example/Repos/znap` in `.waggle/hive/reviews/T-020c-sonnet.md`. The `/Users/example` rule does not match a tilde.
+- `~/redacted/znap` is the tilde form of `/Users/example/Repos/znap` in `.throcken/hive/reviews/T-020c-sonnet.md`. The `/Users/example` rule does not match a tilde.
 
-`redacted.local` is absent from HEAD. One commit tree still has it: `7cfed306e7`, in the probe logs `.waggle/hive/media/T-023b/fable-recheck-probes.txt`, `fable-recheck2-probes.txt`, `opus-fixpass-output.txt`, and `opus-fixpass2-output.txt`. The next records commit removed it from those files. `--replace-text` still has to rewrite that blob. `.waggle/hive/handoff/queen.md` likewise held the email address and the scratchpad path in history and is clean at HEAD.
+`redacted.local` is absent from HEAD. One commit tree still has it: `7cfed306e7`, in the probe logs `.throcken/hive/media/T-023b/fable-recheck-probes.txt`, `fable-recheck2-probes.txt`, `opus-fixpass-output.txt`, and `opus-fixpass2-output.txt`. The next records commit removed it from those files. `--replace-text` still has to rewrite that blob. `.throcken/hive/handoff/queen.md` likewise held the email address and the scratchpad path in history and is clean at HEAD.
 
 ## Intended git-filter-repo invocation
 
-Do this in a fresh mirror, after the merges named in "Order". Do not run it in a working checkout of this repository. `git-filter-repo` deletes the origin remote of the clone it rewrites, which is a useful stop, and it rewrites every ref in the mirror, including other branches and `refs/waggle/claims/`.
+Do this in a fresh mirror, after the merges named in "Order". Do not run it in a working checkout of this repository. `git-filter-repo` deletes the origin remote of the clone it rewrites, which is a useful stop, and it rewrites every ref in the mirror, including other branches and `refs/throcken/claims/`.
 
 ```sh
-git clone --mirror git@github.com:waggle-sh/waggle.git waggle-rewrite.git
-cd waggle-rewrite.git
+git clone --mirror git@github.com:throcken-sh/throcken.git throcken-rewrite.git
+cd throcken-rewrite.git
 git filter-repo \
   --mailmap /ABSOLUTE/PATH/OUTSIDE/mailmap \
   --replace-text /ABSOLUTE/PATH/OUTSIDE/expressions.txt \
@@ -128,7 +128,7 @@ git rev-list --all | xargs -n 30 git grep -I -F \
   -e '~/redacted/znap'
 ```
 
-Also confirm the kept strings are still present: `Level 19 Enterprises, LLC` in `NOTICE`, `@paulternate` in `.github/CODEOWNERS`, and `.waggle/hive/media/T-046/probe/atk-delete-post.yml` in the HEAD tree.
+Also confirm the kept strings are still present: `Level 19 Enterprises, LLC` in `NOTICE`, `@paulternate` in `.github/CODEOWNERS`, and `.throcken/hive/media/T-046/probe/atk-delete-post.yml` in the HEAD tree.
 
 `dry-run.sh` is the same search before the rewrite. Its "HEAD outside docs/redaction" section is the working-tree leftovers. Its history section counts commits whose trees still contain each needle. After the rewrite both should be empty, including inside `docs/redaction/`, because the expression file in git was rewritten too.
 
@@ -136,15 +136,15 @@ Also confirm the kept strings are still present: `Level 19 Enterprises, LLC` in 
 
 Two lease blocks. This branch does not edit those paths.
 
-**Hive.** A worker lease cannot name `.waggle/` or anything under it. `isWaggleDir` refuses it, and the hive carve-out does not make hive leasable (`internal/comb/backend.go` `isWaggleDir`). Hive changes need a Head Keeper admin merge, or the Head Keeper approval path once that gate behavior is what the repo runs. Do not delete the hive.
+**Hive.** A worker lease cannot name `.throcken/` or anything under it. `isThrockenDir` refuses it, and the hive carve-out does not make hive leasable (`internal/comb/backend.go` `isThrockenDir`). Hive changes need a Head Keeper admin merge, or the Head Keeper approval path once that gate behavior is what the repo runs. Do not delete the hive.
 
-**`docs/rfc-notes/`.** Claim `refs/waggle/claims/ticket-55` is still active: keeper `paulternate`, directories `CONTRIBUTING.md` and `docs/rfc-notes`, branches `t-055-vision-restore` and `t-055-docs`, `expires_at` `2026-11-08T02:53:02Z`. Pull request 197 is already merged. The claim ref was not released. Overlap at claim time refuses another ticket on `docs/rfc-notes` until that expiry or a release by `paulternate`. This branch does not edit `docs/rfc-notes/repositioning.md`.
+**`docs/rfc-notes/`.** Claim `refs/throcken/claims/ticket-55` is still active: keeper `paulternate`, directories `CONTRIBUTING.md` and `docs/rfc-notes`, branches `t-055-vision-restore` and `t-055-docs`, `expires_at` `2026-11-08T02:53:02Z`. Pull request 197 is already merged. The claim ref was not released. Overlap at claim time refuses another ticket on `docs/rfc-notes` until that expiry or a release by `paulternate`. This branch does not edit `docs/rfc-notes/repositioning.md`.
 
 What this branch does lease (`T-058`, directories `docs/redaction` and `internal/runtime`):
 
 - This cookbook.
 - `docs/redaction/repositioning.public.md`, the approved public text. It keeps the ruled product decisions, including the D-235 eight-week / three-outside-repos kill criterion, and it drops the competitor survey and the internal sizing and schedule notes.
-- `internal/runtime/stream_test.go`, the only HEAD file outside `.waggle/` that contained the scratchpad prefix. The test checks the session id and the malformed-line count, not the path bytes.
+- `internal/runtime/stream_test.go`, the only HEAD file outside `.throcken/` that contained the scratchpad prefix. The test checks the session id and the malformed-line count, not the path bytes.
 
 ### Admin apply, after the leases are clear
 
@@ -155,55 +155,55 @@ Copy `docs/redaction/` outside the repository first. Then, in a Head Keeper comm
 
 Snapshot of HEAD files outside `docs/redaction` that match the needles, after the `stream_test.go` edit in this branch. `dry-run.sh` reprints the live list.
 
-- `.waggle/hive/media/T-006/cli-run.txt`
-- `.waggle/hive/media/T-007/probe.sh`
-- `.waggle/hive/media/T-007/probe2.sh`
-- `.waggle/hive/media/T-007/probe3.sh`
-- `.waggle/hive/media/T-007/probe4.sh`
-- `.waggle/hive/media/T-007/probes.txt`
-- `.waggle/hive/media/T-011b/ac.sh`
-- `.waggle/hive/media/T-011b/pre.sh`
-- `.waggle/hive/media/T-011b/preconditions.txt`
-- `.waggle/hive/media/T-014b/p1.sh`
-- `.waggle/hive/media/T-014b/p2.sh`
-- `.waggle/hive/media/T-014b/p3.sh`
-- `.waggle/hive/media/T-014b/p4.sh`
-- `.waggle/hive/media/T-014b/p5.sh`
-- `.waggle/hive/media/T-014b/p6.sh`
-- `.waggle/hive/media/T-016/hostile.txt`
-- `.waggle/hive/media/T-016/hostile4-symlinks.txt`
-- `.waggle/hive/media/T-016/rehearsal-diff.txt`
-- `.waggle/hive/media/T-020b/log.txt`
-- `.waggle/hive/media/T-020c/pr-body.md`
-- `.waggle/hive/media/T-023a/fable-run1-permissions.jsonl`
-- `.waggle/hive/media/T-023a/fable-run2-prompt.txt`
-- `.waggle/hive/media/T-023a/fable-run2-tools.jsonl`
-- `.waggle/hive/media/T-023a/fable-run3-restricted-prompt.txt`
-- `.waggle/hive/media/T-023a/fable-run3-restricted.jsonl`
-- `.waggle/hive/media/T-023a/fable-spec.json`
-- `.waggle/hive/media/T-023a/fable-worker-bash-env.txt`
-- `.waggle/hive/media/T-023a/probe-control.jsonl`
-- `.waggle/hive/media/T-023a/probe-repo/.claude/hooks/start.sh`
-- `.waggle/hive/media/T-023a/probe-repo/.claude/hooks/stop.sh`
-- `.waggle/hive/media/T-023a/probe-worker.jsonl`
-- `.waggle/hive/media/T-023a/sonnet-checks.txt`
-- `.waggle/hive/media/T-023a/sonnet-live-compound.jsonl`
-- `.waggle/hive/media/T-023a/sonnet-live-prompt2.txt`
-- `.waggle/hive/media/T-023a/sonnet-maxturns1.jsonl`
-- `.waggle/hive/media/T-023a/sonnet-rereview-gobuild.jsonl`
-- `.waggle/hive/media/T-023a/sonnet-rereview-spec.json`
-- `.waggle/hive/media/T-023a/sonnet-writescope-bare.jsonl`
-- `.waggle/hive/media/T-023a/sonnet-writescope-scoped.jsonl`
-- `.waggle/hive/reviews/T-002.md`
-- `.waggle/hive/reviews/T-020b.md`
-- `.waggle/hive/reviews/T-020c-fable.md`
-- `.waggle/hive/reviews/T-020c-sonnet.md`
-- `.waggle/hive/reviews/T-025a.md`
-- `.waggle/hive/reviews/hive-records-4.md`
-- `.waggle/hive/reviews/hive-records-6.md`
-- `.waggle/hive/tasks/T-025.md`
+- `.throcken/hive/media/T-006/cli-run.txt`
+- `.throcken/hive/media/T-007/probe.sh`
+- `.throcken/hive/media/T-007/probe2.sh`
+- `.throcken/hive/media/T-007/probe3.sh`
+- `.throcken/hive/media/T-007/probe4.sh`
+- `.throcken/hive/media/T-007/probes.txt`
+- `.throcken/hive/media/T-011b/ac.sh`
+- `.throcken/hive/media/T-011b/pre.sh`
+- `.throcken/hive/media/T-011b/preconditions.txt`
+- `.throcken/hive/media/T-014b/p1.sh`
+- `.throcken/hive/media/T-014b/p2.sh`
+- `.throcken/hive/media/T-014b/p3.sh`
+- `.throcken/hive/media/T-014b/p4.sh`
+- `.throcken/hive/media/T-014b/p5.sh`
+- `.throcken/hive/media/T-014b/p6.sh`
+- `.throcken/hive/media/T-016/hostile.txt`
+- `.throcken/hive/media/T-016/hostile4-symlinks.txt`
+- `.throcken/hive/media/T-016/rehearsal-diff.txt`
+- `.throcken/hive/media/T-020b/log.txt`
+- `.throcken/hive/media/T-020c/pr-body.md`
+- `.throcken/hive/media/T-023a/fable-run1-permissions.jsonl`
+- `.throcken/hive/media/T-023a/fable-run2-prompt.txt`
+- `.throcken/hive/media/T-023a/fable-run2-tools.jsonl`
+- `.throcken/hive/media/T-023a/fable-run3-restricted-prompt.txt`
+- `.throcken/hive/media/T-023a/fable-run3-restricted.jsonl`
+- `.throcken/hive/media/T-023a/fable-spec.json`
+- `.throcken/hive/media/T-023a/fable-worker-bash-env.txt`
+- `.throcken/hive/media/T-023a/probe-control.jsonl`
+- `.throcken/hive/media/T-023a/probe-repo/.claude/hooks/start.sh`
+- `.throcken/hive/media/T-023a/probe-repo/.claude/hooks/stop.sh`
+- `.throcken/hive/media/T-023a/probe-worker.jsonl`
+- `.throcken/hive/media/T-023a/sonnet-checks.txt`
+- `.throcken/hive/media/T-023a/sonnet-live-compound.jsonl`
+- `.throcken/hive/media/T-023a/sonnet-live-prompt2.txt`
+- `.throcken/hive/media/T-023a/sonnet-maxturns1.jsonl`
+- `.throcken/hive/media/T-023a/sonnet-rereview-gobuild.jsonl`
+- `.throcken/hive/media/T-023a/sonnet-rereview-spec.json`
+- `.throcken/hive/media/T-023a/sonnet-writescope-bare.jsonl`
+- `.throcken/hive/media/T-023a/sonnet-writescope-scoped.jsonl`
+- `.throcken/hive/reviews/T-002.md`
+- `.throcken/hive/reviews/T-020b.md`
+- `.throcken/hive/reviews/T-020c-fable.md`
+- `.throcken/hive/reviews/T-020c-sonnet.md`
+- `.throcken/hive/reviews/T-025a.md`
+- `.throcken/hive/reviews/hive-records-4.md`
+- `.throcken/hive/reviews/hive-records-6.md`
+- `.throcken/hive/tasks/T-025.md`
 
-Known HEAD hits the approved note named, all on that list: `27632860+paulternate@users.noreply.github.com` in `.waggle/hive/media/T-020b/log.txt` lines 1 and 4; `27632860+paulternate@users.noreply.github.com` in `.waggle/hive/reviews/T-020c-sonnet.md`, `hive-records-4.md`, `hive-records-6.md`, and `.waggle/hive/media/T-023a/fable-run2-tools.jsonl`; `/Users/example` across the hive files above; `redacted-company.md` in `.waggle/hive/tasks/T-025.md` and also `.waggle/hive/reviews/T-025a.md`.
+Known HEAD hits the approved note named, all on that list: `27632860+paulternate@users.noreply.github.com` in `.throcken/hive/media/T-020b/log.txt` lines 1 and 4; `27632860+paulternate@users.noreply.github.com` in `.throcken/hive/reviews/T-020c-sonnet.md`, `hive-records-4.md`, `hive-records-6.md`, and `.throcken/hive/media/T-023a/fable-run2-tools.jsonl`; `/Users/example` across the hive files above; `redacted-company.md` in `.throcken/hive/tasks/T-025.md` and also `.throcken/hive/reviews/T-025a.md`.
 
 Apply with the outside expression file, in order, only to those paths:
 
@@ -215,7 +215,7 @@ for line in pathlib.Path(sys.argv[1]).read_text().splitlines():
     if line.startswith("literal:"):
         pairs.append(line[len("literal:"):].split("==>", 1))
 root = pathlib.Path(".").resolve()
-for path in pathlib.Path(".waggle/hive").rglob("*"):
+for path in pathlib.Path(".throcken/hive").rglob("*"):
     if not path.is_file():
         continue
     data = path.read_bytes()
@@ -244,10 +244,10 @@ Other open branches and the old `origin/hive-records-*` branches need to be in t
 
 These are still in HEAD after the expression list. They are not private emails, the home prefix, the temp prefixes, or the hostname. Listed so a later pass can decide.
 
-- The word `email` in review prose, after the full address is replaced: `.waggle/hive/media/T-020c/pr-body.md`, `.waggle/hive/reviews/T-020c-fable.md`, `.waggle/hive/reviews/T-020c-sonnet.md`, `.waggle/hive/reviews/hive-records-7.md`, `hive-records-8.md`, `hive-records-9.md`, `hive-records-10.md`.
-- `USER=example` and `LOGNAME=example` in `.waggle/hive/media/T-023a/fable-spec.json`, `fable-worker-bash-env.txt`, and `sonnet-rereview-spec.json`.
-- macOS `ls` owner `paul` in `.waggle/hive/media/T-011a/init-runs.txt`, `.waggle/hive/media/T-016/hostile4-symlinks.txt`, and `.waggle/hive/media/T-016/rehearsal-rerun.txt`.
-- The hosting team name and plan in `.waggle/hive/DECISIONS.md` (D-313, D-318). `DECISIONS.md` is append-only, so a working-tree edit is not allowed; the history rewrite is the only fix. The design repo path in the T-041 briefs, the hosting team name and plan in `tasks/T-041.md` and the briefs, and the machine temp directory in `media/T-023b/` were scrubbed in T-062.
+- The word `email` in review prose, after the full address is replaced: `.throcken/hive/media/T-020c/pr-body.md`, `.throcken/hive/reviews/T-020c-fable.md`, `.throcken/hive/reviews/T-020c-sonnet.md`, `.throcken/hive/reviews/hive-records-7.md`, `hive-records-8.md`, `hive-records-9.md`, `hive-records-10.md`.
+- `USER=example` and `LOGNAME=example` in `.throcken/hive/media/T-023a/fable-spec.json`, `fable-worker-bash-env.txt`, and `sonnet-rereview-spec.json`.
+- macOS `ls` owner `paul` in `.throcken/hive/media/T-011a/init-runs.txt`, `.throcken/hive/media/T-016/hostile4-symlinks.txt`, and `.throcken/hive/media/T-016/rehearsal-rerun.txt`.
+- The hosting team name and plan in `.throcken/hive/DECISIONS.md` (D-313, D-318). `DECISIONS.md` is append-only, so a working-tree edit is not allowed; the history rewrite is the only fix. The design repo path in the T-041 briefs, the hosting team name and plan in `tasks/T-041.md` and the briefs, and the machine temp directory in `media/T-023b/` were scrubbed in T-062.
 - `Cursor Agent <cursoragent@cursor.com>` and `Co-authored-by: Paul Cleary <paulternate@users.noreply.github.com>` on `9fa9ac1`, once pull request 201 merges.
 - The public handle `paulternate` inside the captured `.gitconfig` text in `fable-run2-tools.jsonl`. `CODEOWNERS` keeps `@paulternate`, so the login is not a strip target.
 

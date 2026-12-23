@@ -10,9 +10,9 @@
 
 ## 1. Problem
 
-A claim is a ref, `refs/waggle/claims/ticket-<n>`, pushed to the base repository. Only someone who can push there can write one. An outside contributor working from a fork cannot. Today the only path is that a maintainer writes the claim for them, with a branch entry `<owner>/<repo>:<branch>` that the gate matches against the fork PR's head repository (gate spec section 3 and L3).
+A claim is a ref, `refs/throcken/claims/ticket-<n>`, pushed to the base repository. Only someone who can push there can write one. An outside contributor working from a fork cannot. Today the only path is that a maintainer writes the claim for them, with a branch entry `<owner>/<repo>:<branch>` that the gate matches against the fork PR's head repository (gate spec section 3 and L3).
 
-The code carries a stub: `forge.comb_mode: relay` parses, and then every claim, release and list call refuses with `relay comb mode not implemented in v0.1` (`internal/comb/git.go`). RFC-0003 named the idea (contributors comment `/waggle claim`, a workflow writes the ref) and never specified it.
+The code carries a stub: `forge.comb_mode: relay` parses, and then every claim, release and list call refuses with `relay comb mode not implemented in v0.1` (`internal/comb/git.go`). RFC-0003 named the idea (contributors comment `/throcken claim`, a workflow writes the ref) and never specified it.
 
 What must hold for any option:
 
@@ -27,23 +27,23 @@ What must hold for any option:
 - **`pull_request_target`** runs the default branch's workflow file in the base repository's context, with a write-capable token and secrets. It is safe only if it never checks out or executes the PR's code; checking out the head under this event is the well-known "pwn request" pattern. The gate does not run here (gate spec L5).
 - **`issue_comment`** also runs the default branch's workflow with a write-capable token. The comment body is attacker text: interpolating `${{ github.event.comment.body }}` into a shell step is a code injection. The commenter's login and `author_association` (OWNER, MEMBER, COLLABORATOR, CONTRIBUTOR, FIRST_TIME_CONTRIBUTOR, NONE) come from GitHub and can be trusted as identity.
 - **Labels** can be added only by people with Triage access or more, so a label is a cheap maintainer signal.
-- **Ref scope.** `contents: write` lets a token push any ref, branches included. Rulesets target branches and tags; whether one can confine a token to `refs/waggle/` is not verified. A relay token is therefore as strong as a repo writer for refs.
+- **Ref scope.** `contents: write` lets a token push any ref, branches included. Rulesets target branches and tags; whether one can confine a token to `refs/throcken/` is not verified. A relay token is therefore as strong as a repo writer for refs.
 
 ## 3. Options
 
 ### Option A: relay, a trusted workflow writes the claim from a request
 
-A contributor asks for a claim. A workflow on the default branch reads the request, checks it, and runs the base tree's own `waggle claim` to write the ref, with `--owner` set to the requester's login. The request can arrive three ways:
+A contributor asks for a claim. A workflow on the default branch reads the request, checks it, and runs the base tree's own `throcken claim` to write the ref, with `--owner` set to the requester's login. The request can arrive three ways:
 
-- **A1, issue or PR comment:** `/waggle claim T-123 --dirs internal/pricing --branch alice/shop:t-123`. Works before any PR exists, on the task's issue.
-- **A2, PR label:** the contributor opens the PR with a claim request in its description; a maintainer adds `waggle:claim`, and a `pull_request_target` job (no checkout of the head) writes the claim.
-- **A3, a claim-request file in the PR:** the request is a file the PR adds. The relay must read it from the head without executing anything, which means fetching one blob through the API. It also cannot live under `.waggle/` (Tier 3).
+- **A1, issue or PR comment:** `/throcken claim T-123 --dirs internal/pricing --branch alice/shop:t-123`. Works before any PR exists, on the task's issue.
+- **A2, PR label:** the contributor opens the PR with a claim request in its description; a maintainer adds `throcken:claim`, and a `pull_request_target` job (no checkout of the head) writes the claim.
+- **A3, a claim-request file in the PR:** the request is a file the PR adds. The relay must read it from the head without executing anything, which means fetching one blob through the API. It also cannot live under `.throcken/` (Tier 3).
 
 **Security.**
 - *Spoofing:* the requester is the comment author or PR author as GitHub reports it, never a field in the request text. The relay refuses a fork entry whose owner is not the requester, so nobody can claim on behalf of someone else's fork.
-- *Lease squatting:* an outsider could claim wide directories or many tasks to block others. Answers: a per-login cap on active relay claims, a shorter maximum TTL for relay claims, an optional allowlist of directories relay may lease, and an approval mode where a maintainer label or `/waggle approve-claim` is needed before the write. `waggle claim` already refuses Tier 3 paths, `.waggle/`, Tier 2 paths under `light`, protected paths and overlaps.
+- *Lease squatting:* an outsider could claim wide directories or many tasks to block others. Answers: a per-login cap on active relay claims, a shorter maximum TTL for relay claims, an optional allowlist of directories relay may lease, and an approval mode where a maintainer label or `/throcken approve-claim` is needed before the write. `throcken claim` already refuses Tier 3 paths, `.throcken/`, Tier 2 paths under `light`, protected paths and overlaps.
 - *Sybil and spam:* many throwaway accounts defeat a per-login cap. Approval mode is the default for `FIRST_TIME_CONTRIBUTOR` and `NONE`; auto-approval is opt-in by association, and later by a Nectar threshold (open question 3). A concurrency group and a per-login rate limit bound Actions minutes.
-- *Injection:* the comment body reaches `waggle` only as an environment variable and is parsed by Go, never by the shell.
+- *Injection:* the comment body reaches `throcken` only as an environment variable and is parsed by Go, never by the shell.
 - *Token blast radius:* the job has `contents: write` and nothing else, never `actions: write` (which would let it delete gate runs, L11). It runs only the binary built from the default branch.
 
 **Attribution.** `keeper_id` is the requester's login, so Nectar credits the contributor. The claim commit's author is the relay identity, and its message records the request (comment or PR URL), so `git log` on the claim ref shows both who asked and who wrote.
@@ -63,7 +63,7 @@ The PR declares its own task and directories (in the description or a file). No 
 
 ### Option C: maintainer pre-claims
 
-The maintainer writes the claim: `waggle claim T-123 --dirs internal/pricing --branch alice/shop:t-123 --owner alice`. This works today with no code (gate spec L3).
+The maintainer writes the claim: `throcken claim T-123 --dirs internal/pricing --branch alice/shop:t-123 --owner alice`. This works today with no code (gate spec L3).
 
 - **Security:** strongest. A person with push access decides every lease.
 - **Contention:** full claim-time checks.
@@ -88,11 +88,11 @@ The maintainer writes the claim: `waggle claim T-123 --dirs internal/pricing --b
 
 ## 5. Proposed follow-up ticket (number assigned by scout)
 
-**Relay claims: `/waggle claim` comments write claim refs for contributors without push access.**
+**Relay claims: `/throcken claim` comments write claim refs for contributors without push access.**
 
 - **Release:** v0.2. Not part of the v0.1 gate slice.
-- **Lease (likely):** `cmd/waggle/`, `internal/comb/`, `internal/config/`, `internal/scaffold/`, `docs/`; the workflow lands as a Head Keeper commit under `.github/workflows/`.
-- **Scope:** a `waggle relay` entry point that reads one `issue_comment` event; `relay.*` config (enabled, auto-approve associations, max active claims per login, max TTL, optional directory allowlist); the fork-owner-equals-requester check; approval mode via label or `/waggle approve-claim`; `/waggle release` by the requester; a scaffolded workflow with `contents: write` only; remove the `ErrRelayNotImplemented` refusal for the paths relay owns.
+- **Lease (likely):** `cmd/throcken/`, `internal/comb/`, `internal/config/`, `internal/scaffold/`, `docs/`; the workflow lands as a Head Keeper commit under `.github/workflows/`.
+- **Scope:** a `throcken relay` entry point that reads one `issue_comment` event; `relay.*` config (enabled, auto-approve associations, max active claims per login, max TTL, optional directory allowlist); the fork-owner-equals-requester check; approval mode via label or `/throcken approve-claim`; `/throcken release` by the requester; a scaffolded workflow with `contents: write` only; remove the `ErrRelayNotImplemented` refusal for the paths relay owns.
 - **Acceptance:** a fork contributor's comment produces a claim with their login as `keeper_id` and their fork branch listed; the gate passes their PR unchanged; a comment that names another user's fork, a protected path, an overlap, or exceeds a cap is refused with a reply and no ref write; no step interpolates comment text into a shell; tests cover injection strings in the comment.
 - **Depends on:** T-050 for the final attribution fields; can start without it.
 
@@ -103,7 +103,7 @@ The maintainer writes the claim: `waggle claim T-123 --dirs internal/pricing --b
 3. **Auto-approval by Nectar:** should a contributor above a Nectar threshold skip approval mode? This ties relay to T-050 and is the "earn a say" path in VISION.md.
 4. **Release on PR close:** a `pull_request_target` job on `closed` (no checkout) could release relay claims, or a scheduled sweep could. Either adds a write-token trigger.
 5. **Durable history for Nectar:** release deletes the claim ref today, so a relay claim's attribution disappears with it. Whether Nectar keeps its own record is a T-050 question, flagged here.
-6. **Ref scope:** can a ruleset or App permission confine the relay token to `refs/waggle/claims/`? If not, relay is a repo-writer credential and must be documented as one.
+6. **Ref scope:** can a ruleset or App permission confine the relay token to `refs/throcken/claims/`? If not, relay is a repo-writer credential and must be documented as one.
 7. **CUT? needs Head Keeper typed reason.** Option B would drop claim-time leases for fork PRs, which narrows core item 1 ("Optimistic at claim time, authoritative at merge"). It is listed for comparison, not recommended.
 
 ## 7. Decision requested
@@ -117,4 +117,4 @@ The maintainer writes the claim: `waggle claim T-123 --dirs internal/pricing --b
 
 **Hive recommendation:** Option 1.
 
-**Keeper choice:** Fork contributor claims: maintainer claims on contributor's behalf now; v0.2 builds /waggle claim comment relay with maintainer approval on by default. Head Keeper decision, Paul Cleary, 2026-11-19.
+**Keeper choice:** Fork contributor claims: maintainer claims on contributor's behalf now; v0.2 builds /throcken claim comment relay with maintainer approval on by default. Head Keeper decision, Paul Cleary, 2026-11-19.

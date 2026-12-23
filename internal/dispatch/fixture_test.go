@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
-	"github.com/waggle-sh/waggle/internal/scaffold"
+	"github.com/throcken-sh/throcken/internal/comb"
+	"github.com/throcken-sh/throcken/internal/scaffold"
 )
 
 const fakeHelp = "--print --output-format stream-json --verbose --model --strict-mcp-config --setting-sources --settings " +
@@ -96,16 +96,16 @@ func newFixture(t *testing.T, remote, link bool) *fixture {
 			t.Fatal(err)
 		}
 	})
-	cfgPath := filepath.Join(f.real, ".waggle/control/config.yaml")
+	cfgPath := filepath.Join(f.real, ".throcken/control/config.yaml")
 	cfg, _ := os.ReadFile(cfgPath)
 	c := strings.Replace(string(cfg), "binary: claude", "binary: "+filepath.Join(f.binDir, "claude"), 1)
 	if remote {
 		c = strings.Replace(c, "  provider: none", "  provider: none\n  remote: origin", 1)
 	}
-	write(t, f.real, ".waggle/control/config.yaml", c)
-	write(t, f.real, ".waggle/control/local.yaml", "keeper_id: alice\n")
+	write(t, f.real, ".throcken/control/config.yaml", c)
+	write(t, f.real, ".throcken/control/local.yaml", "keeper_id: alice\n")
 	for _, n := range []string{"023", "024"} {
-		write(t, f.real, ".waggle/hive/tasks/T-"+n+".md", "# brief "+n+"\n")
+		write(t, f.real, ".throcken/hive/tasks/T-"+n+".md", "# brief "+n+"\n")
 	}
 	write(t, f.real, "internal/x/a.go", "package x\n")
 	write(t, f.real, "README", "readme\n")

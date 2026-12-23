@@ -1,18 +1,18 @@
 #!/bin/sh
 # SPDX-License-Identifier: Apache-2.0
 #
-# Install the waggle CLI from a GitHub release of waggle-sh/waggle.
+# Install the throcken CLI from a GitHub release of throcken-sh/throcken.
 #
-#   curl -fsSL https://raw.githubusercontent.com/waggle-sh/waggle/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/throcken-sh/throcken/main/install.sh | sh
 #
 # It picks the archive for this OS and CPU, checks it against the release's
-# SHA256SUMS, and puts the waggle binary in the install directory.
+# SHA256SUMS, and puts the throcken binary in the install directory.
 #
 # Environment:
-#   WAGGLE_VERSION      release to install, e.g. 0.1.0 or v0.1.0 (default: latest)
-#   WAGGLE_INSTALL_DIR  where to put the binary (default: ~/.local/bin if it is
+#   THROCKEN_VERSION      release to install, e.g. 0.1.0 or v0.1.0 (default: latest)
+#   THROCKEN_INSTALL_DIR  where to put the binary (default: ~/.local/bin if it is
 #                       writable or can be created, else /usr/local/bin)
-#   WAGGLE_BASE_URL     directory URL holding SHA256SUMS and the archives,
+#   THROCKEN_BASE_URL     directory URL holding SHA256SUMS and the archives,
 #                       overriding the GitHub release URL (any URL curl or wget
 #                       accepts, including file://); used for testing and mirrors
 #
@@ -20,13 +20,13 @@
 
 set -eu
 
-REPO="waggle-sh/waggle"
-# curl may follow only these schemes. A WAGGLE_BASE_URL override also allows
+REPO="throcken-sh/throcken"
+# curl may follow only these schemes. A THROCKEN_BASE_URL override also allows
 # http, for a local test server.
 PROTO="=https"
 
 say() {
-	printf 'waggle-install: %s\n' "$*" >&2
+	printf 'throcken-install: %s\n' "$*" >&2
 }
 
 die() {
@@ -44,15 +44,15 @@ fetch() {
 		curl -fsSL --proto "$PROTO" -o "$2" "$1"
 	elif have wget; then
 		# Same scheme rule as curl's --proto: https only, and http and file
-		# only under a WAGGLE_BASE_URL override.
+		# only under a THROCKEN_BASE_URL override.
 		case "$1" in
 		https://*) wget -q -O "$2" "$1" ;;
 		file://*)
-			[ -n "${WAGGLE_BASE_URL:-}" ] || die "refusing non-https URL: $1"
+			[ -n "${THROCKEN_BASE_URL:-}" ] || die "refusing non-https URL: $1"
 			cp "${1#file://}" "$2"
 			;;
 		http://*)
-			[ -n "${WAGGLE_BASE_URL:-}" ] || die "refusing non-https URL: $1"
+			[ -n "${THROCKEN_BASE_URL:-}" ] || die "refusing non-https URL: $1"
 			wget -q -O "$2" "$1"
 			;;
 		*) die "refusing URL with unsupported scheme: $1" ;;
@@ -93,8 +93,8 @@ detect_arch() {
 }
 
 pick_dir() {
-	if [ -n "${WAGGLE_INSTALL_DIR:-}" ]; then
-		echo "$WAGGLE_INSTALL_DIR"
+	if [ -n "${THROCKEN_INSTALL_DIR:-}" ]; then
+		echo "$THROCKEN_INSTALL_DIR"
 		return
 	fi
 	if [ -n "${HOME:-}" ] && mkdir -p "$HOME/.local/bin" 2>/dev/null && [ -w "$HOME/.local/bin" ]; then
@@ -108,10 +108,10 @@ main() {
 	os=$(detect_os)
 	arch=$(detect_arch)
 
-	version="${WAGGLE_VERSION:-}"
+	version="${THROCKEN_VERSION:-}"
 	version="${version#v}"
-	if [ -n "${WAGGLE_BASE_URL:-}" ]; then
-		base="${WAGGLE_BASE_URL%/}"
+	if [ -n "${THROCKEN_BASE_URL:-}" ]; then
+		base="${THROCKEN_BASE_URL%/}"
 		PROTO="=https,http,file"
 	elif [ -n "$version" ]; then
 		base="https://github.com/$REPO/releases/download/v$version"
@@ -119,28 +119,28 @@ main() {
 		base="https://github.com/$REPO/releases/latest/download"
 	fi
 
-	tmp=$(mktemp -d 2>/dev/null || mktemp -d -t waggle-install)
+	tmp=$(mktemp -d 2>/dev/null || mktemp -d -t throcken-install)
 	trap 'rm -rf "$tmp"' EXIT
 	trap 'exit 130' INT TERM
 
 	say "fetching $base/SHA256SUMS"
 	if ! fetch "$base/SHA256SUMS" "$tmp/SHA256SUMS"; then
-		if [ -z "${WAGGLE_BASE_URL:-}" ] && [ -z "$version" ]; then
+		if [ -z "${THROCKEN_BASE_URL:-}" ] && [ -z "$version" ]; then
 			say "a 404 from releases/latest/download usually means no release is published yet"
-			say "set WAGGLE_VERSION (e.g. WAGGLE_VERSION=0.1.0) to pick one, or see https://github.com/$REPO/releases"
+			say "set THROCKEN_VERSION (e.g. THROCKEN_VERSION=0.1.0) to pick one, or see https://github.com/$REPO/releases"
 		fi
 		die "could not download $base/SHA256SUMS"
 	fi
 
 	# A SHA256SUMS line is "<hex>  <file>". Pick this platform's archive,
-	# pinned to WAGGLE_VERSION when it is set.
+	# pinned to THROCKEN_VERSION when it is set.
 	if [ -n "$version" ]; then
-		want="waggle_${version}_${os}_${arch}.tar.gz"
+		want="throcken_${version}_${os}_${arch}.tar.gz"
 		line=$(awk -v f="$want" '$2 == f || $2 == "*" f { print; exit }' "$tmp/SHA256SUMS")
 	else
 		line=$(awk -v s="_${os}_${arch}.tar.gz" '
 			{ f = $2; sub(/^\*/, "", f) }
-			f ~ /^waggle_/ && substr(f, length(f) - length(s) + 1) == s { print; exit }
+			f ~ /^throcken_/ && substr(f, length(f) - length(s) + 1) == s { print; exit }
 		' "$tmp/SHA256SUMS")
 	fi
 	[ -n "$line" ] || die "no ${os}_${arch} archive listed in $base/SHA256SUMS"
@@ -161,9 +161,9 @@ main() {
 	say "checksum ok ($sum)"
 
 	mkdir "$tmp/x"
-	tar -xzf "$tmp/$archive" -C "$tmp/x" "$dir/waggle" || die "$archive has no $dir/waggle"
-	bin="$tmp/x/$dir/waggle"
-	[ -f "$bin" ] || die "$archive has no $dir/waggle"
+	tar -xzf "$tmp/$archive" -C "$tmp/x" "$dir/throcken" || die "$archive has no $dir/throcken"
+	bin="$tmp/x/$dir/throcken"
+	[ -f "$bin" ] || die "$archive has no $dir/throcken"
 	chmod 755 "$bin"
 
 	dest=$(pick_dir)
@@ -171,16 +171,16 @@ main() {
 		mkdir -p "$dest" 2>/dev/null || true
 	fi
 	if [ -d "$dest" ] && [ -w "$dest" ]; then
-		mv -f "$bin" "$dest/waggle"
+		mv -f "$bin" "$dest/throcken"
 	elif have sudo; then
 		say "$dest is not writable; using sudo"
 		sudo mkdir -p "$dest"
-		sudo mv -f "$bin" "$dest/waggle"
+		sudo mv -f "$bin" "$dest/throcken"
 	else
-		die "$dest is not writable; set WAGGLE_INSTALL_DIR to a directory you own"
+		die "$dest is not writable; set THROCKEN_INSTALL_DIR to a directory you own"
 	fi
 
-	say "installed $("$dest/waggle" version) to $dest/waggle"
+	say "installed $("$dest/throcken" version) to $dest/throcken"
 	case ":${PATH:-}:" in
 	*":$dest:"*) ;;
 	*) say "$dest is not on your PATH; add it, e.g. export PATH=\"$dest:\$PATH\"" ;;

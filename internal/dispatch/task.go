@@ -9,21 +9,21 @@ import (
 	"strings"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
-	"github.com/waggle-sh/waggle/internal/config"
-	"github.com/waggle-sh/waggle/internal/layout"
+	"github.com/throcken-sh/throcken/internal/comb"
+	"github.com/throcken-sh/throcken/internal/config"
+	"github.com/throcken-sh/throcken/internal/layout"
 )
 
 // ClaimTaskRequest asks to claim directories for a task on behalf of a human or
-// an orchestrator (waggle claim). The claim is written with role builder, so a
-// later waggle dispatch of the task by the same owner renews it.
+// an orchestrator (throcken claim). The claim is written with role builder, so a
+// later throcken dispatch of the task by the same owner renews it.
 type ClaimTaskRequest struct {
 	RepoDir, GitBin, Ticket string
 	Dirs                    []string
 	Gate                    string        // light or full
 	Branches                []string      // PR branches the claim accepts; empty: t-<nnn> on a fresh claim, the stored list on a renewal
 	TTL                     time.Duration // 0: leases.default_ttl_minutes; else whole minutes in the config bounds
-	Owner                   string        // default keeper_id from .waggle/local.yaml
+	Owner                   string        // default keeper_id from .throcken/local.yaml
 	Base                    string        // revision whose config lists the protected paths; default as ResolveBase
 	Now                     func() time.Time
 	Backend                 ClaimBackend // nil: built from config
@@ -117,7 +117,7 @@ func ClaimTask(ctx context.Context, r ClaimTaskRequest) (res ClaimTaskResult, er
 	return res, nil
 }
 
-// basePolicy reads gate.protected_paths from .waggle/control/config.yaml at
+// basePolicy reads gate.protected_paths from .throcken/control/config.yaml at
 // baseOID, never from the working tree, the head branch or a merge-base. A
 // missing file is an empty policy; a file that is not a regular file, is over the
 // cap or does not parse is ExitEnv (fail closed).
@@ -145,7 +145,7 @@ func refuseProtected(p comb.TierPolicy, dirs []string) error {
 
 // refuseHardcoded is refuseDirs with an error that wraps comb.ErrTier3Path: it
 // refuses, before any fetch, a directory that equals, contains or sits inside a
-// Tier 3 path or .waggle/.
+// Tier 3 path or .throcken/.
 func refuseHardcoded(dirs []string) error {
 	for _, d := range dirs {
 		for _, p := range comb.HardcodedTier3Prefixes {
@@ -157,7 +157,7 @@ func refuseHardcoded(dirs []string) error {
 	return nil
 }
 
-// ErrorCode names err for the JSON output of waggle claim and waggle release:
+// ErrorCode names err for the JSON output of throcken claim and throcken release:
 // the first match in a fixed order, so every error has exactly one code.
 func ErrorCode(err error) string {
 	exit := ExitCode(err)

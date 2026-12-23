@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Package layout names every path Waggle owns in a host repository.
+// Package layout names every path Throcken owns in a host repository.
 //
-// Values are repo-relative and slash-separated. Waggle owns .waggle/ and,
+// Values are repo-relative and slash-separated. Throcken owns .throcken/ and,
 // outside it, only the gate workflow, one marked import block in CLAUDE.md or
 // AGENTS.md, one marked .gitignore block, and generated runtime shims.
-// Product packages that name a Waggle path take it from here. internal/comb
+// Product packages that name a Throcken path take it from here. internal/comb
 // keeps literal tier lists for auditability and checks them against these
 // values in its tests.
 package layout
 
 const (
-	// Root is the single folder Waggle owns.
-	Root = ".waggle"
+	// Root is the single folder Throcken owns.
+	Root = ".throcken"
 	// ControlDir holds the control plane. Tier 3.
 	ControlDir = Root + "/control"
 	// HiveDir holds the hive record. Tier 2 minimum.
@@ -20,19 +20,19 @@ const (
 	// Worktrees holds Cell worktrees. Runtime state, gitignored.
 	Worktrees = Root + "/worktrees"
 
-	// Config is the hive configuration, including waggle.pin. Seeded.
+	// Config is the hive configuration, including throcken.pin. Seeded.
 	Config = ControlDir + "/config.yaml"
 	// Roster lists the roles. Managed.
 	Roster = ControlDir + "/roster.json"
 	// RolesDir holds one prompt per role. Managed.
 	RolesDir = ControlDir + "/roles"
-	// WaggleMD is the hive architecture and boundary map. Seeded.
-	WaggleMD = ControlDir + "/WAGGLE.md"
+	// ThrockenMD is the hive architecture and boundary map. Seeded.
+	ThrockenMD = ControlDir + "/THROCKEN.md"
 	// Devcontainer is the Cell sandbox definition. Managed.
 	Devcontainer = ControlDir + "/devcontainer.json"
 	// Local holds per-Keeper preferences. Seeded, gitignored.
 	Local = ControlDir + "/local.yaml"
-	// Socket is the waggled control socket. Runtime state, gitignored.
+	// Socket is the throckend control socket. Runtime state, gitignored.
 	Socket = ControlDir + "/run.sock"
 	// Handoffs holds session handoff files (T-021 S5). Runtime state, gitignored.
 	Handoffs = ControlDir + "/handoffs/"
@@ -58,15 +58,15 @@ const (
 	SpecsDir = HiveDir + "/specs"
 
 	// GateWorkflow is the CI gate. Managed, Tier 3.
-	GateWorkflow = ".github/workflows/waggle-gate.yml"
+	GateWorkflow = ".github/workflows/throcken-gate.yml"
 	// ShimPrefix starts every generated Claude Code agent shim path.
-	ShimPrefix = ".claude/agents/waggle-"
+	ShimPrefix = ".claude/agents/throcken-"
 )
 
 // Managed lists files and directories that are pure template output.
-// waggle init --force rewrites them; hand edits are not allowed.
+// throcken init --force rewrites them; hand edits are not allowed.
 var Managed = []string{Roster, RolesDir, Devcontainer, GateWorkflow}
 
 // Seeded lists files rendered once and then owned by the hive.
-// waggle init --force never overwrites them.
-var Seeded = []string{Config, WaggleMD, Local}
+// throcken init --force never overwrites them.
+var Seeded = []string{Config, ThrockenMD, Local}

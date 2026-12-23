@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-const testNS = "refs/waggle/quorum/"
+const testNS = "refs/throcken/quorum/"
 
 func objFiles(s string) []ObjectFile {
 	return []ObjectFile{{Name: "a.json", Data: []byte(s)}, {Name: "a.sig", Data: []byte("sig-" + s)}}
@@ -113,11 +113,11 @@ func TestWriteObjectRefRefusals(t *testing.T) {
 		ClaimRefPrefix + "ticket-1",
 		ClaimRefPrefix + "x/y",
 		ForceReleaseAuditRef,
-		"refs/waggle/audit/other",
+		"refs/throcken/audit/other",
 		ReceiptRef,
 		"refs/heads/main",
-		"refs/waggle/quorum",
-		"refs/waggle/quorum/",
+		"refs/throcken/quorum",
+		"refs/throcken/quorum/",
 		testNS + "round-1/../claims",
 		testNS + "round-1/x.lock",
 		testNS + "round-1//x",
@@ -129,13 +129,13 @@ func TestWriteObjectRefRefusals(t *testing.T) {
 			t.Errorf("%q: err = %v, want ErrRefNamespace", ref, err)
 		}
 	}
-	if out := runGit(t, dir, "", nil, "for-each-ref", "refs/waggle"); out != "" {
+	if out := runGit(t, dir, "", nil, "for-each-ref", "refs/throcken"); out != "" {
 		t.Fatalf("refs written: %s", out)
 	}
 	if err := b.FetchObjectNamespace(ctx, ClaimRefPrefix); !errors.Is(err, ErrRefNamespace) {
 		t.Fatalf("fetch of claims namespace: %v", err)
 	}
-	if _, err := b.ListObjectRefs(ctx, "refs/waggle/audit/"); !errors.Is(err, ErrRefNamespace) {
+	if _, err := b.ListObjectRefs(ctx, "refs/throcken/audit/"); !errors.Is(err, ErrRefNamespace) {
 		t.Fatalf("list of audit namespace: %v", err)
 	}
 	bad := []ObjectFile{{Name: "../x", Data: nil}}

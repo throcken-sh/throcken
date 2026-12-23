@@ -7,14 +7,14 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 // This file is a copy of the gate's task binding: ticketSubject, ticketBranch,
-// branchTicket and trailerTickets in cmd/waggle/gate_commits.go and the
+// branchTicket and trailerTickets in cmd/throcken/gate_commits.go and the
 // candidate loop and maintainer rule of classify in the same file. It lives
 // here because that parser is in package main. It must never bind more than the
-// gate does; TestBindingParity in cmd/waggle runs both over one fixture table
+// gate does; TestBindingParity in cmd/throcken runs both over one fixture table
 // (testdata/binding.tsv).
 
 const (
@@ -26,7 +26,7 @@ const (
 
 var (
 	ticketSubject = regexp.MustCompile(`^(T-[0-9]{3,6}): `)
-	ticketBranch  = regexp.MustCompile(`^(?:waggle/T-|t-)([0-9]{3,6})(?:-.*)?$`)
+	ticketBranch  = regexp.MustCompile(`^(?:throcken/T-|t-)([0-9]{3,6})(?:-.*)?$`)
 )
 
 // BranchTask returns the task a branch name binds, or "".
@@ -69,7 +69,7 @@ func trailerTasks(raw string) (ids []string, ok bool) {
 }
 
 // Bind returns the task a commit binds to, or "" when it binds none: the gate's
-// order (subject prefix, Waggle-Ticket trailer, then branch), a source naming
+// order (subject prefix, Throcken-Ticket trailer, then branch), a source naming
 // another task is a conflict that binds none, and a "Head Keeper: " subject is a
 // maintainer commit that binds none. trailer is the comma-joined trailer field
 // as the gate reads it; branch is "" when there is none.

@@ -11,30 +11,30 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/claims"
-	"github.com/waggle-sh/waggle/internal/claims/store"
+	"github.com/throcken-sh/throcken/internal/claims"
+	"github.com/throcken-sh/throcken/internal/claims/store"
 )
 
 // M1: the trailer and Closes parse.
 func TestTaskOf(t *testing.T) {
-	long := strings.Repeat("x", 5000) + "\nWaggle-Task: bl-late-1\n"
+	long := strings.Repeat("x", 5000) + "\nThrocken-Task: bl-late-1\n"
 	for _, c := range []struct{ name, body, want string }{
-		{"typed key", "text\n\nWaggle-Task: bl-back-260\n", "bl-back-260"},
-		{"backlog id", "Waggle-Task: BACK-260", "bl-back-260"},
-		{"last trailer wins", "Waggle-Task: bl-a-1\nWaggle-Task: bl-b-2\n", "bl-b-2"},
-		{"crlf trailer", "text\r\n\r\nWaggle-Task: bl-back-260\r\nmore\r\n", "bl-back-260"},
-		{"crlf last line", "Waggle-Task: bl-a-1\r\nWaggle-Task: bl-b-2\r", "bl-b-2"},
+		{"typed key", "text\n\nThrocken-Task: bl-back-260\n", "bl-back-260"},
+		{"backlog id", "Throcken-Task: BACK-260", "bl-back-260"},
+		{"last trailer wins", "Throcken-Task: bl-a-1\nThrocken-Task: bl-b-2\n", "bl-b-2"},
+		{"crlf trailer", "text\r\n\r\nThrocken-Task: bl-back-260\r\nmore\r\n", "bl-back-260"},
+		{"crlf last line", "Throcken-Task: bl-a-1\r\nThrocken-Task: bl-b-2\r", "bl-b-2"},
 		{"closes", "Closes #123", "gh-123"},
 		{"closes lower case", "all done, closes #123.", "gh-123"},
 		{"first closes wins", "Closes #5 and closes #6", "gh-5"},
-		{"trailer beats closes", "Closes #5\nWaggle-Task: bl-a-1", "bl-a-1"},
-		{"bad trailer falls to closes", "Waggle-Task: 123\nCloses #7", "gh-7"},
+		{"trailer beats closes", "Closes #5\nThrocken-Task: bl-a-1", "bl-a-1"},
+		{"bad trailer falls to closes", "Throcken-Task: 123\nCloses #7", "gh-7"},
 		{"zero", "Closes #0", ""},
 		{"negative", "Closes #-1", ""},
 		{"trailing letters", "Closes #123abc", ""},
 		{"too many digits", "Closes #12345678901", ""},
-		{"hive trailer", "Waggle-Task: T-9", "ticket-9"},
-		{"mid-line trailer", "see Waggle-Task: bl-a-1 here", ""},
+		{"hive trailer", "Throcken-Task: T-9", "ticket-9"},
+		{"mid-line trailer", "see Throcken-Task: bl-a-1 here", ""},
 		{"past the 4096 cut", long[:4096], ""},
 		{"empty", "", ""},
 	} {

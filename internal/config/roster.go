@@ -11,8 +11,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/waggle-sh/waggle/internal/layout"
-	"github.com/waggle-sh/waggle/internal/runtime"
+	"github.com/throcken-sh/throcken/internal/layout"
+	"github.com/throcken-sh/throcken/internal/runtime"
 )
 
 // ErrInvalidRoster is wrapped by every roster validation error.
@@ -35,7 +35,7 @@ func readCapped(path string, sentinel error) ([]byte, error) {
 // LoadRoster reads the roster at path and returns each role's min_level by
 // role id. Keys are matched exactly and keys this package does not own are
 // ignored, including a leftover top-level "mode" (D-070). A missing or
-// unknown min_level, an empty or duplicate id, or a "waggled" role fails.
+// unknown min_level, an empty or duplicate id, or a "throckend" role fails.
 func LoadRoster(path string) (map[string]runtime.Level, error) {
 	data, err := readCapped(path, ErrInvalidRoster)
 	if err != nil {
@@ -69,8 +69,8 @@ func ParseRoster(data []byte) (map[string]runtime.Level, error) {
 		if _, dup := mins[id]; dup {
 			return nil, fmt.Errorf("%w: duplicate role id %q", ErrInvalidRoster, id)
 		}
-		if id == "waggled" {
-			return nil, fmt.Errorf("%w: %w: waggled is the daemon, not a roster role", ErrInvalidRoster, runtime.ErrNoModelRole)
+		if id == "throckend" {
+			return nil, fmt.Errorf("%w: %w: throckend is the daemon, not a roster role", ErrInvalidRoster, runtime.ErrNoModelRole)
 		}
 		_ = json.Unmarshal(r["min_level"], &word) // a missing or non-string value leaves word empty
 		if mins[id], err = runtime.ParseLevel(word); err != nil {

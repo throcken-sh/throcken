@@ -28,7 +28,7 @@ func TestRoundMustFixSkipsBriefs(t *testing.T) {
 		}
 		return n
 	}
-	put := func(name string) { write(t, dir, ".waggle/hive/reviews/"+name, round) }
+	put := func(name string) { write(t, dir, ".throcken/hive/reviews/"+name, round) }
 	put("T-023-opus.md")
 	if n := count("t-023"); n != 1 {
 		t.Fatalf("build review: %d, want 1", n)
@@ -55,9 +55,9 @@ func TestRoundMustFixBriefsUseNoSlot(t *testing.T) {
 	ctx := context.Background()
 	round := mk("must-fix") + "\n\nVerdict: must-fix\nbody\n"
 	for i := 0; i < maxReviews; i++ {
-		write(t, dir, ".waggle/hive/reviews/T-023-brief"+strings.Repeat("1", i)+"-a.md", round)
+		write(t, dir, ".throcken/hive/reviews/T-023-brief"+strings.Repeat("1", i)+"-a.md", round)
 	}
-	write(t, dir, ".waggle/hive/reviews/T-023-zzz.md", round)
+	write(t, dir, ".throcken/hive/reviews/T-023-zzz.md", round)
 	sh(t, dir, "add", "-A")
 	sh(t, dir, "commit", "-q", "-m", "reviews")
 	base, _ := ResolveBase(ctx, g, "", "")
@@ -102,7 +102,7 @@ func TestCheckReleaseBranchLength(t *testing.T) {
 		n      int
 		ok     bool
 	}{
-		{"waggle/T-023-", 100, true}, {"waggle/T-023-", 101, false}, {"waggle/T-023-", 107, false},
+		{"throcken/T-023-", 100, true}, {"throcken/T-023-", 101, false}, {"throcken/T-023-", 107, false},
 		{"t-023-", 100, true}, {"t-023-", 101, false},
 	} {
 		b := c.prefix + strings.Repeat("a", c.n-len(c.prefix))

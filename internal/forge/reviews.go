@@ -30,7 +30,7 @@ type Review struct {
 
 // PRReviews is every review of one pull request in ID order, and the time of
 // its last base branch change (zero when the base never changed). Comments
-// holds the conversation comments the gate read for waggle-approve lines; it
+// holds the conversation comments the gate read for throcken-approve lines; it
 // is empty when they could not be read (T-057).
 type PRReviews struct {
 	Reviews        []Review
@@ -231,7 +231,7 @@ type reviewBodyResponse struct {
 	} `json:"data"`
 }
 
-// ReviewApproves returns the commits named by the waggle-approve lines of the
+// ReviewApproves returns the commits named by the throcken-approve lines of the
 // body of the review with GraphQL ID id, written by login (T-120). A body last
 // edited by another account, or edited by an account GitHub no longer names,
 // approves nothing. The body is never kept or returned, and errors carry no

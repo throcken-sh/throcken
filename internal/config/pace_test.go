@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/waggle-sh/waggle/internal/layout"
-	"github.com/waggle-sh/waggle/internal/pace"
+	"github.com/throcken-sh/throcken/internal/layout"
+	"github.com/throcken-sh/throcken/internal/pace"
 )
 
 func TestParsePaceAbsent(t *testing.T) {

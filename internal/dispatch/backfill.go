@@ -11,11 +11,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
-	"github.com/waggle-sh/waggle/internal/config"
-	"github.com/waggle-sh/waggle/internal/decisions"
-	"github.com/waggle-sh/waggle/internal/forge"
-	"github.com/waggle-sh/waggle/internal/layout"
+	"github.com/throcken-sh/throcken/internal/comb"
+	"github.com/throcken-sh/throcken/internal/config"
+	"github.com/throcken-sh/throcken/internal/decisions"
+	"github.com/throcken-sh/throcken/internal/forge"
+	"github.com/throcken-sh/throcken/internal/layout"
 )
 
 // Backfill item states.
@@ -40,12 +40,12 @@ type BackfillBackend interface {
 	AppendReceipts(ctx context.Context, recs []comb.ReceiptAppend) ([]string, error)
 }
 
-// BackfillRequest is one `waggle nectar backfill` run.
+// BackfillRequest is one `throcken nectar backfill` run.
 type BackfillRequest struct {
 	RepoDir, GitBin string
 	Apply           bool
 	Owner           string          // keeper_id credited for a task only DECISIONS.md names; "" leaves those unattributed
-	ReleasedBy      string          // default keeper_id from .waggle/local.yaml (needed with Apply only)
+	ReleasedBy      string          // default keeper_id from .throcken/local.yaml (needed with Apply only)
 	Backend         BackfillBackend // nil: built from config
 	Forge           PRLookup        // read once per task with a claim; nil: built from config
 }

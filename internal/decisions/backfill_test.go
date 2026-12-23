@@ -16,7 +16,7 @@ import (
 
 // appendixA is the hive brief that holds the backfill source of truth. It is
 // hive-layer state, so the test skips when a checkout does not carry it.
-var appendixA = filepath.Join("..", "..", ".waggle", "hive", "tasks", "T-006-backfill.md")
+var appendixA = filepath.Join("..", "..", ".throcken", "hive", "tasks", "T-006-backfill.md")
 
 var (
 	itemHead  = regexp.MustCompile("^\\*\\*(D-[0-9]{3})\\*\\* \\| kind `([a-z]+)` \\| tickets (.*)$")

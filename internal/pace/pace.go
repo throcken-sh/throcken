@@ -118,7 +118,7 @@ func Printable(s string) string {
 	return strings.ToValidUTF8(s[:min(len(s), 100)], "")
 }
 
-// Line is the shared pace line of status, doctor and waggle pace.
+// Line is the shared pace line of status, doctor and throcken pace.
 func Line(owner Pace, s Settings) string {
 	return fmt.Sprintf("pace: %s (default %s, limit %s): %d runs, %d subagents, CPU target %d%%, memory floor %d MiB",
 		s.Profile, owner.Profile, owner.Limit, s.ParallelRuns, s.Subagents, s.CPUTargetPercent, s.MemoryFloorMiB)

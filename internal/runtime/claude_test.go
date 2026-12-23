@@ -30,7 +30,7 @@ func readFile(t *testing.T, path string) string {
 
 func TestMaterializeShims(t *testing.T) {
 	dir := t.TempDir()
-	roles := filepath.Join(dir, ".waggle", "control", "roles")
+	roles := filepath.Join(dir, ".throcken", "control", "roles")
 	writeFile(t, filepath.Join(roles, "builder.md"), "# Builder\n")
 	writeFile(t, filepath.Join(roles, "guard.md"), "# Guard\n")
 	writeFile(t, filepath.Join(roles, "notes.txt"), "ignored\n")
@@ -38,7 +38,7 @@ func TestMaterializeShims(t *testing.T) {
 	handBuilder := "---\nname: builder\n---\nmine\n"
 	writeFile(t, filepath.Join(agents, "builder.md"), handBuilder)
 	handGuard := "---\nname: guard\n---\nhand-written at a shim path\n"
-	writeFile(t, filepath.Join(agents, "waggle-guard.md"), handGuard)
+	writeFile(t, filepath.Join(agents, "throcken-guard.md"), handGuard)
 
 	a := NewClaudeAdapter(AdapterConfig{})
 	for i := 0; i < 2; i++ { // second run overwrites its own generated shim
@@ -47,12 +47,12 @@ func TestMaterializeShims(t *testing.T) {
 		}
 	}
 
-	got := readFile(t, filepath.Join(agents, "waggle-builder.md"))
-	want := "---\n# waggle:generated\nname: builder\n" +
-		"description: Waggle builder role, generated from .waggle/control/roles/builder.md; edit the source, not this file\n" +
+	got := readFile(t, filepath.Join(agents, "throcken-builder.md"))
+	want := "---\n# throcken:generated\nname: builder\n" +
+		"description: Throcken builder role, generated from .throcken/control/roles/builder.md; edit the source, not this file\n" +
 		"---\n\n# Builder\n"
 	if got != want {
-		t.Errorf("waggle-builder.md =\n%s\nwant\n%s", got, want)
+		t.Errorf("throcken-builder.md =\n%s\nwant\n%s", got, want)
 	}
 	if !IsGeneratedShim([]byte(got)) {
 		t.Error("generated shim not recognized")
@@ -63,10 +63,10 @@ func TestMaterializeShims(t *testing.T) {
 	if s := readFile(t, filepath.Join(agents, "builder.md")); s != handBuilder {
 		t.Errorf("hand-written builder.md changed: %q", s)
 	}
-	if s := readFile(t, filepath.Join(agents, "waggle-guard.md")); s != handGuard {
-		t.Errorf("unmarked waggle-guard.md overwritten: %q", s)
+	if s := readFile(t, filepath.Join(agents, "throcken-guard.md")); s != handGuard {
+		t.Errorf("unmarked throcken-guard.md overwritten: %q", s)
 	}
-	if _, err := os.Stat(filepath.Join(agents, "waggle-notes.txt")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(agents, "throcken-notes.txt")); !os.IsNotExist(err) {
 		t.Error("non-markdown role produced a shim")
 	}
 	if _, err := os.Stat(filepath.Join(dir, "CLAUDE.md")); !os.IsNotExist(err) {

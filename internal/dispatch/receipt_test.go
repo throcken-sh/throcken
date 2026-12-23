@@ -16,9 +16,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
-	"github.com/waggle-sh/waggle/internal/config"
-	"github.com/waggle-sh/waggle/internal/forge"
+	"github.com/throcken-sh/throcken/internal/comb"
+	"github.com/throcken-sh/throcken/internal/config"
+	"github.com/throcken-sh/throcken/internal/forge"
 )
 
 // fakeForge answers MergedPRByHead from a fixed answer, as the adapter would
@@ -38,7 +38,7 @@ func (f *fakeForge) MergedPRByHead(context.Context, []string) (MergedPR, bool, e
 // claimFor writes ticket 23's claim for keeper through the Comb, naming branches.
 func claimFor(t *testing.T, f *fixture, keeper string, branches ...string) *comb.GitBackend {
 	t.Helper()
-	cfg, err := config.Load(filepath.Join(f.real, ".waggle/control/config.yaml"))
+	cfg, err := config.Load(filepath.Join(f.real, ".throcken/control/config.yaml"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -58,7 +58,7 @@ func claimFor(t *testing.T, f *fixture, keeper string, branches ...string) *comb
 	return b
 }
 
-const receiptRef = "refs/waggle/receipts/main"
+const receiptRef = "refs/throcken/receipts/main"
 
 func hasReceipts(f *fixture) bool { return f.git("for-each-ref", receiptRef) != "" }
 
@@ -92,7 +92,7 @@ func str(p *string) string {
 func TestReceiptForgeMergeCommit(t *testing.T) {
 	f := newFixture(t, false, false)
 	claimFor(t, f, "alice", "t-023")
-	claimOID := f.git("rev-parse", "refs/waggle/claims/ticket-23")
+	claimOID := f.git("rev-parse", "refs/throcken/claims/ticket-23")
 	branchWith(f, "t-023", "internal/x/b.go")
 	f.git("merge", "-q", "--no-ff", "-m", "merge t-023", "t-023")
 	m := f.git("rev-parse", "HEAD")
@@ -146,7 +146,7 @@ func TestReceiptResolverSteps(t *testing.T) {
 		{"trailer binds", func(f *fixture) string {
 			write(f.t, f.real, "internal/x/s.go", "x\n")
 			f.git("add", "internal/x/s.go")
-			f.git("commit", "-q", "-m", "squash\n\nWaggle-Ticket: T-023")
+			f.git("commit", "-q", "-m", "squash\n\nThrocken-Ticket: T-023")
 			return f.git("rev-parse", "HEAD")
 		}, func(string) PRLookup { return nil }, unmerged, "binding", true, true},
 		{"a rebase run binds at its last commit", func(f *fixture) string {
@@ -161,7 +161,7 @@ func TestReceiptResolverSteps(t *testing.T) {
 		{"a conflicting subject and trailer bind none", func(f *fixture) string {
 			write(f.t, f.real, "internal/x/s.go", "x\n")
 			f.git("add", "internal/x/s.go")
-			f.git("commit", "-q", "-m", "T-023: squash\n\nWaggle-Ticket: T-024")
+			f.git("commit", "-q", "-m", "T-023: squash\n\nThrocken-Ticket: T-024")
 			return ""
 		}, func(string) PRLookup { return nil }, unmerged, "none", true, false},
 		{"a maintainer commit binds none", func(f *fixture) string { return squashOnMain(f, "internal/x/s.go", "Head Keeper: T-023: records") },
@@ -299,7 +299,7 @@ func TestReceiptRefusalsWriteNothing(t *testing.T) {
 	if _, err := doRelease(f, unmerged); !errors.Is(err, comb.ErrNotOwner) || hasReceipts(f) || !claimKept(t, f) {
 		t.Fatalf("not owner: err %v", err)
 	}
-	f.git("update-ref", "-d", "refs/waggle/claims/ticket-23")
+	f.git("update-ref", "-d", "refs/throcken/claims/ticket-23")
 	claimFor(t, f, "alice", "t-023")
 	if _, err := doRelease(f); code(err) != ExitClaim || hasReceipts(f) || !claimKept(t, f) {
 		t.Fatalf("not merged: err %v", err)
@@ -347,7 +347,7 @@ func TestReceiptRemoteRelease(t *testing.T) {
 	if _, err := doRelease(f, unmerged); err != nil {
 		t.Fatal(err)
 	}
-	if got := sh(t, f.origin, "for-each-ref", "--format=%(refname)", "refs/waggle/"); got != receiptRef {
+	if got := sh(t, f.origin, "for-each-ref", "--format=%(refname)", "refs/throcken/"); got != receiptRef {
 		t.Errorf("origin refs = %q; want only the receipt ref", got)
 	}
 	if r, _ := lastReceipt(t, f); r.MergeProof != "binding" {
@@ -355,7 +355,7 @@ func TestReceiptRemoteRelease(t *testing.T) {
 	}
 }
 
-// bindTask follows the gate's subject and trailer rules (cmd/waggle/gate_commits.go).
+// bindTask follows the gate's subject and trailer rules (cmd/throcken/gate_commits.go).
 func TestBindTask(t *testing.T) {
 	for _, c := range []struct{ subject, trailer, want string }{
 		{"T-023: work", "", "T-023"},

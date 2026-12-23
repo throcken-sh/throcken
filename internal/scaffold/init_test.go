@@ -110,8 +110,8 @@ func TestRoleTemplateSet(t *testing.T) {
 	o, _ := opts(dir, "claude-code")
 	mustInit(t, o)
 	for _, sub := range []struct{ dir, prefix, suffix string }{
-		{".waggle/control/roles", "", ".md"},
-		{".claude/agents", "waggle-", ".md"},
+		{".throcken/control/roles", "", ".md"},
+		{".claude/agents", "throcken-", ".md"},
 	} {
 		ents, err := os.ReadDir(filepath.Join(dir, filepath.FromSlash(sub.dir)))
 		if err != nil {
@@ -131,7 +131,7 @@ func TestRoleTemplateSet(t *testing.T) {
 	}
 	for _, r := range roleNames {
 		heading := "# Role: " + strings.ToUpper(r[:1]) + r[1:] + " ("
-		if body := get(t, dir, ".waggle/control/roles/"+r+".md"); !strings.Contains(body, heading) {
+		if body := get(t, dir, ".throcken/control/roles/"+r+".md"); !strings.Contains(body, heading) {
 			t.Errorf("%s.md lacks heading %q", r, heading)
 		}
 	}
@@ -147,7 +147,7 @@ func TestRosterRoleIDs(t *testing.T) {
 			ID string `json:"id"`
 		} `json:"roles"`
 	}
-	if err := json.Unmarshal([]byte(get(t, dir, ".waggle/control/roster.json")), &roster); err != nil {
+	if err := json.Unmarshal([]byte(get(t, dir, ".throcken/control/roster.json")), &roster); err != nil {
 		t.Fatal(err)
 	}
 	var ids []string
@@ -162,11 +162,11 @@ func TestRosterRoleIDs(t *testing.T) {
 	}
 }
 
-const wantGitignore = "# --- waggle:start ---\n" +
-	".waggle/control/local.yaml\n.waggle/control/run.sock\n.waggle/control/handoffs/\n.waggle/control/usage.jsonl\n.waggle/worktrees/\n.claude/agents/waggle-*.md\n" +
-	"# --- waggle:end ---\n"
+const wantGitignore = "# --- throcken:start ---\n" +
+	".throcken/control/local.yaml\n.throcken/control/run.sock\n.throcken/control/handoffs/\n.throcken/control/usage.jsonl\n.throcken/worktrees/\n.claude/agents/throcken-*.md\n" +
+	"# --- throcken:end ---\n"
 
-const wantClaudeBlock = "<!-- waggle:start -->\n@.waggle/control/WAGGLE.md\n<!-- waggle:end -->\n"
+const wantClaudeBlock = "<!-- throcken:start -->\n@.throcken/control/THROCKEN.md\n<!-- throcken:end -->\n"
 
 func TestInitFileSet(t *testing.T) {
 	dir := t.TempDir()
@@ -174,12 +174,12 @@ func TestInitFileSet(t *testing.T) {
 	mustInit(t, o)
 
 	want := []string{
-		".github/workflows/waggle-gate.yml", ".gitignore", ".waggle/control/WAGGLE.md",
-		".waggle/control/config.yaml", ".waggle/control/devcontainer.json", ".waggle/control/local.yaml",
-		".waggle/control/roster.json", ".waggle/hive/media/", ".waggle/hive/reviews/", ".waggle/hive/tasks/", "CLAUDE.md",
+		".github/workflows/throcken-gate.yml", ".gitignore", ".throcken/control/THROCKEN.md",
+		".throcken/control/config.yaml", ".throcken/control/devcontainer.json", ".throcken/control/local.yaml",
+		".throcken/control/roster.json", ".throcken/hive/media/", ".throcken/hive/reviews/", ".throcken/hive/tasks/", "CLAUDE.md",
 	}
 	for _, r := range roleNames {
-		want = append(want, ".claude/agents/waggle-"+r+".md", ".waggle/control/roles/"+r+".md")
+		want = append(want, ".claude/agents/throcken-"+r+".md", ".throcken/control/roles/"+r+".md")
 	}
 	sort.Strings(want)
 	if got := tree(t, dir); !reflect.DeepEqual(got, want) {
@@ -191,7 +191,7 @@ func TestInitFileSet(t *testing.T) {
 	if got := get(t, dir, "CLAUDE.md"); got != wantClaudeBlock {
 		t.Errorf("CLAUDE.md = %q", got)
 	}
-	if cfg := get(t, dir, ".waggle/control/config.yaml"); !strings.Contains(cfg, "\n  pin: "+testPin+" # ") {
+	if cfg := get(t, dir, ".throcken/control/config.yaml"); !strings.Contains(cfg, "\n  pin: "+testPin+" # ") {
 		t.Errorf("config.yaml missing pin:\n%s", cfg)
 	}
 	if !reflect.DeepEqual(tree(t, dir), want) {
@@ -219,21 +219,21 @@ func snapshot(t *testing.T, dir string) map[string]string {
 }
 
 const legacyGitignore = `
-# --- waggle:start ---
+# --- throcken:start ---
 # Local Keeper preferences & runtime daemon state
-.waggle/local.yaml
-.waggle/run.sock
-.waggle/worktrees/
+.throcken/local.yaml
+.throcken/run.sock
+.throcken/worktrees/
 .dashboard/
 
-# Materialized vendor/IDE shims (generated from .waggle/roles/ and WAGGLE.md)
+# Materialized vendor/IDE shims (generated from .throcken/roles/ and THROCKEN.md)
 .claude/
 CLAUDE.md
 AGENTS.md
 GEMINI.md
 .cursor/
 .aider*
-# --- waggle:end ---
+# --- throcken:end ---
 `
 
 func TestInitPreservesProjectFiles(t *testing.T) {
@@ -260,7 +260,7 @@ func TestInitPreservesProjectFiles(t *testing.T) {
 }
 
 func TestInitImportTarget(t *testing.T) {
-	agentsBlock := "<!-- waggle:start -->\nRead .waggle/control/WAGGLE.md before working in this repo.\n<!-- waggle:end -->\n"
+	agentsBlock := "<!-- throcken:start -->\nRead .throcken/control/THROCKEN.md before working in this repo.\n<!-- throcken:end -->\n"
 
 	dir := t.TempDir()
 	o, _ := opts(dir, "none")
@@ -293,30 +293,30 @@ func TestInitForce(t *testing.T) {
 	dir := t.TempDir()
 	o, _ := opts(dir, "none")
 	mustInit(t, o)
-	roster := get(t, dir, ".waggle/control/roster.json")
-	put(t, dir, ".waggle/control/roster.json", "hand edit\n")
-	put(t, dir, ".waggle/control/config.yaml", "hive owned\n")
-	put(t, dir, ".waggle/control/WAGGLE.md", "ours\n")
+	roster := get(t, dir, ".throcken/control/roster.json")
+	put(t, dir, ".throcken/control/roster.json", "hand edit\n")
+	put(t, dir, ".throcken/control/config.yaml", "hive owned\n")
+	put(t, dir, ".throcken/control/THROCKEN.md", "ours\n")
 
 	mustInit(t, o)
-	if got := get(t, dir, ".waggle/control/roster.json"); got != "hand edit\n" {
+	if got := get(t, dir, ".throcken/control/roster.json"); got != "hand edit\n" {
 		t.Error("managed file rewritten without --force")
 	}
 	o.Force = true
 	mustInit(t, o)
-	if got := get(t, dir, ".waggle/control/roster.json"); got != roster {
+	if got := get(t, dir, ".throcken/control/roster.json"); got != roster {
 		t.Error("--force did not rewrite managed roster.json")
 	}
-	if get(t, dir, ".waggle/control/config.yaml") != "hive owned\n" || get(t, dir, ".waggle/control/WAGGLE.md") != "ours\n" {
+	if get(t, dir, ".throcken/control/config.yaml") != "hive owned\n" || get(t, dir, ".throcken/control/THROCKEN.md") != "ours\n" {
 		t.Error("--force overwrote a seeded file")
 	}
 }
 
 func TestInitRefusesWithoutWriting(t *testing.T) {
 	setups := map[string]func(dir string){
-		"legacy config": func(dir string) { put(t, dir, ".waggle/config.yaml", "x\n") },
-		"legacy roles":  func(dir string) { put(t, dir, ".waggle/roles/queen.md", "x\n") },
-		"bad markers":   func(dir string) { put(t, dir, ".gitignore", "# --- waggle:start ---\nx\n") },
+		"legacy config": func(dir string) { put(t, dir, ".throcken/config.yaml", "x\n") },
+		"legacy roles":  func(dir string) { put(t, dir, ".throcken/roles/queen.md", "x\n") },
+		"bad markers":   func(dir string) { put(t, dir, ".gitignore", "# --- throcken:start ---\nx\n") },
 	}
 	for name, setup := range setups {
 		dir := t.TempDir()
@@ -372,10 +372,10 @@ func TestResolvePin(t *testing.T) {
 	o, out := opts(dir, "none")
 	o.BuildInfo = bi("(devel)")
 	mustInit(t, o)
-	if !strings.Contains(get(t, dir, ".waggle/control/config.yaml"), "pin: unpinned #") {
+	if !strings.Contains(get(t, dir, ".throcken/control/config.yaml"), "pin: unpinned #") {
 		t.Error("unpinned not rendered")
 	}
-	if !strings.Contains(out.String(), "[warn]   built from a modified or unstamped tree; set waggle.pin by hand") {
+	if !strings.Contains(out.String(), "[warn]   built from a modified or unstamped tree; set throcken.pin by hand") {
 		t.Errorf("missing warning in %q", out.String())
 	}
 }
@@ -395,8 +395,8 @@ func TestRenderedTemplatesClean(t *testing.T) {
 			t.Errorf("%s has an unrendered placeholder", rel)
 		}
 	}
-	gate := get(t, dir, ".github/workflows/waggle-gate.yml")
-	if lines := strings.SplitN(gate, "\n", 3); lines[1] != "# waggle:managed: installed by waggle init; removed by waggle uninstall. Do not edit by hand." {
+	gate := get(t, dir, ".github/workflows/throcken-gate.yml")
+	if lines := strings.SplitN(gate, "\n", 3); lines[1] != "# throcken:managed: installed by throcken init; removed by throcken uninstall. Do not edit by hand." {
 		t.Errorf("gate second line = %q", lines[1])
 	}
 	if strings.Contains(gate, "for file in") || strings.Contains(gate, "::notice file=") {
@@ -405,11 +405,11 @@ func TestRenderedTemplatesClean(t *testing.T) {
 	if strings.Contains(gate, "gate decisions") {
 		t.Error("gate has a decisions step")
 	}
-	if !strings.Contains(get(t, dir, ".waggle/control/devcontainer.json"), `"/workspace/.waggle/control/run.sock"`) {
+	if !strings.Contains(get(t, dir, ".throcken/control/devcontainer.json"), `"/workspace/.throcken/control/run.sock"`) {
 		t.Error("devcontainer socket path")
 	}
-	cfg := get(t, dir, ".waggle/control/config.yaml")
-	for _, s := range []string{"socket_path: .waggle/control/run.sock", "derived_workplan: .waggle/hive/WORKPLAN.md", "merge_strategy: up_to_date"} {
+	cfg := get(t, dir, ".throcken/control/config.yaml")
+	for _, s := range []string{"socket_path: .throcken/control/run.sock", "derived_workplan: .throcken/hive/WORKPLAN.md", "merge_strategy: up_to_date"} {
 		if !strings.Contains(cfg, s) {
 			t.Errorf("config.yaml missing %q", s)
 		}

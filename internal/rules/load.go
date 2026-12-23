@@ -11,7 +11,7 @@ import (
 )
 
 // Options lists layers in precedence order. EnvExtra holds the paths from
-// WAGGLE_RULES_EXTRA. A nil template disables clause checks.
+// THROCKEN_RULES_EXTRA. A nil template disables clause checks.
 type Options struct {
 	Builtin, Project      string
 	Drop, Extra, EnvExtra []string

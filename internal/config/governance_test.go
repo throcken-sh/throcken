@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/waggle-sh/waggle/internal/claims"
+	"github.com/throcken-sh/throcken/internal/claims"
 )
 
 func govParse(t *testing.T, block string) (*Config, error) {
@@ -151,20 +151,20 @@ func govWrite(t *testing.T, dir, rel, body string) {
 
 func TestG8Layout(t *testing.T) {
 	a, b := t.TempDir(), t.TempDir()
-	govWrite(t, a, "waggle.yml", "version: 1\n"+govBlock)
-	govWrite(t, b, ".waggle/control/config.yaml", "version: 1\n"+govBlock)
-	if f, l, err := FindFile(a); err != nil || f != "waggle.yml" || l != "claims-only" {
+	govWrite(t, a, "throcken.yml", "version: 1\n"+govBlock)
+	govWrite(t, b, ".throcken/control/config.yaml", "version: 1\n"+govBlock)
+	if f, l, err := FindFile(a); err != nil || f != "throcken.yml" || l != "claims-only" {
 		t.Fatalf("claims-only: %q %q %v", f, l, err)
 	}
-	if f, l, err := FindFile(b); err != nil || f != ".waggle/control/config.yaml" || l != "hive" {
+	if f, l, err := FindFile(b); err != nil || f != ".throcken/control/config.yaml" || l != "hive" {
 		t.Fatalf("hive: %q %q %v", f, l, err)
 	}
 	ga, fa, err := LoadGovernance(a)
-	if err != nil || fa != "waggle.yml" {
+	if err != nil || fa != "throcken.yml" {
 		t.Fatal(fa, err)
 	}
 	gb, fb, err := LoadGovernance(b)
-	if err != nil || fb != ".waggle/control/config.yaml" {
+	if err != nil || fb != ".throcken/control/config.yaml" {
 		t.Fatal(fb, err)
 	}
 	if !reflect.DeepEqual(ga, gb) || !reflect.DeepEqual(ga.Owners, []string{"alice", "bob"}) {
@@ -172,10 +172,10 @@ func TestG8Layout(t *testing.T) {
 	}
 
 	both := t.TempDir()
-	govWrite(t, both, "waggle.yml", "version: 1\n")
-	govWrite(t, both, ".waggle/control/config.yaml", "version: 1\n")
+	govWrite(t, both, "throcken.yml", "version: 1\n")
+	govWrite(t, both, ".throcken/control/config.yaml", "version: 1\n")
 	_, _, err = FindFile(both)
-	if !errors.Is(err, errBothConfigFiles) || !strings.Contains(err.Error(), "waggle.yml") || !strings.Contains(err.Error(), "config.yaml") {
+	if !errors.Is(err, errBothConfigFiles) || !strings.Contains(err.Error(), "throcken.yml") || !strings.Contains(err.Error(), "config.yaml") {
 		t.Fatalf("both: %v", err)
 	}
 	_, _, err = FindFile(t.TempDir())
@@ -185,9 +185,9 @@ func TestG8Layout(t *testing.T) {
 	if _, _, err := LoadGovernance(t.TempDir()); err == nil {
 		t.Fatal("LoadGovernance with no file must fail")
 	}
-	// version: 1 is required in waggle.yml (Q-T141-4).
+	// version: 1 is required in throcken.yml (Q-T141-4).
 	nv := t.TempDir()
-	govWrite(t, nv, "waggle.yml", govBlock)
+	govWrite(t, nv, "throcken.yml", govBlock)
 	if _, _, err := LoadGovernance(nv); !errors.Is(err, ErrInvalidConfig) {
 		t.Fatalf("missing version: %v", err)
 	}
@@ -215,7 +215,7 @@ func TestSpec(t *testing.T) {
 	if z := (GovernanceConfig{}).Spec(); z.Owners != nil || z.Reprioritizers != nil || z.Areas != nil || z.SteeringPaths != nil {
 		t.Fatalf("zero spec: %+v", z)
 	}
-	g, err := claims.NewGovernance(want, nil, "waggle.yml")
+	g, err := claims.NewGovernance(want, nil, "throcken.yml")
 	if err != nil || !g.IsOwner("ALICE") || !g.IsSteering("a/b") {
 		t.Fatal(g, err)
 	}

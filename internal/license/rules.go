@@ -52,7 +52,7 @@ type rule struct {
 var rules = []rule{
 	{[]string{"**/testdata/**"}, exempt, ""},
 	{[]string{"**/*.json", "internal/scaffold/templates/**/*.json.tmpl"}, exempt, ""},
-	{[]string{".waggle/control/allowed_signers", ".waggle/control/keepers"}, exempt, ""},
+	{[]string{".throcken/control/allowed_signers", ".throcken/control/keepers"}, exempt, ""},
 	{[]string{"LICENSE", "NOTICE", "LICENSES/**", "go.mod", "go.sum", ".gitignore", "CLAUDE.md"}, exempt, ""},
 	{[]string{
 		"site/public/**",
@@ -61,15 +61,15 @@ var rules = []rule{
 		"site/src/assets/brand/mark/**",
 	}, exempt, ""},
 	{[]string{"site/**"}, checked, "Apache-2.0"},
-	{[]string{".waggle/hive/**"}, notChecked, ""},
+	{[]string{".throcken/hive/**"}, notChecked, ""},
 	{[]string{"internal/scaffold/templates/**"}, checked, "MIT-0"},
 	{[]string{"cmd/**", "internal/**"}, checked, "Apache-2.0"},
 	{[]string{"docs/**", "README.md", "CONTRIBUTING.md", "SECURITY.md", "AGENTS.md", "INSTALL-AGENT.md", "install.sh", "scripts/**", "examples/**"}, checked, "Apache-2.0"},
 	{[]string{"CODE_OF_CONDUCT.md"}, checked, "CC-BY-4.0"},
-	{[]string{".github/workflows/waggle-gate.yml"}, checked, "MIT-0"},
+	{[]string{".github/workflows/throcken-gate.yml"}, checked, "MIT-0"},
 	{[]string{".github/**"}, checked, "Apache-2.0"},
 	{[]string{"gate/**"}, checked, "Apache-2.0"},
-	{[]string{".waggle/control/**"}, checked, "MIT-0"},
+	{[]string{".throcken/control/**"}, checked, "MIT-0"},
 	{[]string{".claude/hooks/*.sh"}, checked, "MIT-0"},
 }
 

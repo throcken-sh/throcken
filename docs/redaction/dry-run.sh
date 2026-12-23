@@ -41,7 +41,7 @@ literal:Signed-off-by: Paul Cleary <27632860+paulternate@users.noreply.github.co
 literal:27632860+paulternate@users.noreply.github.com==>27632860+paulternate@users.noreply.github.com
 literal:27632860+paulternate@users.noreply.github.com==>27632860+paulternate@users.noreply.github.com
 literal:27632860+paulternate@users.noreply.github.com==>27632860+paulternate@users.noreply.github.com
-literal:/private/tmp/claude-redactedredactedredacted/waggle-scratch==>/private/tmp/claude-redactedredactedredacted/waggle-scratch
+literal:/private/tmp/claude-redactedredactedredacted/throcken-scratch==>/private/tmp/claude-redactedredactedredacted/throcken-scratch
 literal:/tmp/claude-redactedredacted==>/tmp/claude-redactedredacted
 literal:/var/folders/xx/redacted==>/var/folders/xx/redacted
 literal:/Users/example==>/Users/example
@@ -142,7 +142,7 @@ needles = [
     "27632860+paulternate@users.noreply.github.com",
     "27632860+paulternate@users.noreply.github.com",
     "27632860+paulternate@users.noreply.github.com",
-    "/private/tmp/claude-redactedredactedredacted/waggle-scratch",
+    "/private/tmp/claude-redactedredactedredacted/throcken-scratch",
     "/tmp/claude-redactedredacted",
     "/var/folders/xx/redacted",
     "/Users/example",
@@ -211,8 +211,8 @@ Copy docs/redaction/ out of the repository first. Run the following only in a
 fresh mirror clone, after PR 201 and the working-tree scrub commits are merged,
 and do not push from this script:
 
-  git clone --mirror git@github.com:waggle-sh/waggle.git waggle-rewrite.git
-  cd waggle-rewrite.git
+  git clone --mirror git@github.com:throcken-sh/throcken.git throcken-rewrite.git
+  cd throcken-rewrite.git
   git filter-repo \
     --mailmap /ABSOLUTE/PATH/OUTSIDE/mailmap \
     --replace-text /ABSOLUTE/PATH/OUTSIDE/expressions.txt \

@@ -8,10 +8,10 @@ Claims are cooperative. A claim stops honest agents and people from colliding. I
 **GitHub issues, with only `gh`:**
 
 1. Read the issue first. Skip it if it shows a live claim (the `claimed` label, or a claim comment that has not expired) or an assignee.
-2. To claim: assign yourself (`gh issue edit <n> --add-assignee @me`), add the label (`gh issue edit <n> --add-label claimed`), and post one comment that starts with `<!-- waggle:claim v1 key=gh-<n> -->` and lists holder, lead, paths, expires and last checked.
+2. To claim: assign yourself (`gh issue edit <n> --add-assignee @me`), add the label (`gh issue edit <n> --add-label claimed`), and post one comment that starts with `<!-- throcken:claim v1 key=gh-<n> -->` and lists holder, lead, paths, expires and last checked.
 3. Keep it current while you work: edit that same comment, never add a second one. Renew the expiry before it passes.
 4. When the work is merged, abandoned or handed off, remove all three: the assignee, the label and the comment.
 
-**Backlog.md tasks:** read `backlog/tasks/` to choose work. The Backlog.md form needs the Waggle CLI: claim through it (`waggle claim <id>`), which shows the claim on the issue. Never edit another lead's task file.
+**Backlog.md tasks:** read `backlog/tasks/` to choose work. The Backlog.md form needs the Throcken CLI: claim through it (`throcken claim <id>`), which shows the claim on the issue. Never edit another lead's task file.
 
-**Governance:** vision and roadmap are human-owned. Owners (by default the repo's admins; T-141 makes the list configurable) merge steering files (`VISION.md`, `ROADMAP.md` and the Waggle config). Agents propose by PR or issue and never merge them. An owner approves a steering-file PR at its exact head.
+**Governance:** vision and roadmap are human-owned. Owners (by default the repo's admins; T-141 makes the list configurable) merge steering files (`VISION.md`, `ROADMAP.md` and the Throcken config). Agents propose by PR or issue and never merge them. An owner approves a steering-file PR at its exact head.

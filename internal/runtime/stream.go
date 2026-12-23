@@ -19,7 +19,7 @@ const MaxStreamLine = 4 << 20
 // MaxFinal caps RunResult.Final; longer text is cut and ends with finalCutMarker.
 const MaxFinal = 256 << 10
 
-const finalCutMarker = "\n[waggle: final message truncated at 262144 bytes]\n"
+const finalCutMarker = "\n[throcken: final message truncated at 262144 bytes]\n"
 
 // Session end reasons Collect reports in RunResult.End.
 const (

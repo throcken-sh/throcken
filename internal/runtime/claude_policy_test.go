@@ -13,7 +13,7 @@ func rolesDir(t *testing.T, roles ...string) string {
 	t.Helper()
 	dir := t.TempDir()
 	for _, r := range roles {
-		writeFile(t, filepath.Join(dir, ".waggle", "control", "roles", r+".md"), "# "+r+"\n")
+		writeFile(t, filepath.Join(dir, ".throcken", "control", "roles", r+".md"), "# "+r+"\n")
 	}
 	return dir
 }
@@ -25,10 +25,10 @@ func TestMaterializeWritesModelLines(t *testing.T) {
 	}
 	want := map[string]string{"scout": "opus", "queen": "opus", "builder": "sonnet", "guard": "opus", "forager": "haiku"}
 	for role, model := range want {
-		got := readFile(t, filepath.Join(dir, ".claude", "agents", "waggle-"+role+".md"))
+		got := readFile(t, filepath.Join(dir, ".claude", "agents", "throcken-"+role+".md"))
 		head := "---\n" + GeneratedMarker + "\nname: " + role + "\nmodel: " + model + "\ndescription: "
 		if !strings.HasPrefix(got, head) {
-			t.Errorf("waggle-%s.md starts %q; want %q", role, got[:min(len(got), len(head))], head)
+			t.Errorf("throcken-%s.md starts %q; want %q", role, got[:min(len(got), len(head))], head)
 		}
 	}
 }

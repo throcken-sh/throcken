@@ -16,11 +16,11 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/waggle-sh/waggle/internal/config"
-	"github.com/waggle-sh/waggle/internal/layout"
+	"github.com/throcken-sh/throcken/internal/config"
+	"github.com/throcken-sh/throcken/internal/layout"
 )
 
-const showUsage = "Usage: waggle telemetry show [--repo <dir>]"
+const showUsage = "Usage: throcken telemetry show [--repo <dir>]"
 
 // Exit codes of RunShow.
 const (
@@ -29,7 +29,7 @@ const (
 	exitFailed  = 3 // includes not a git repository
 )
 
-// RunShow implements `waggle telemetry <args>`. Only show exists today; send
+// RunShow implements `throcken telemetry <args>`. Only show exists today; send
 // ships with T-108. repoDir is the default for --repo. It prints the payload
 // JSON on stdout and notes on stderr, and returns the exit code: 0 done,
 // 1 refused (bad config), 2 usage, 3 failed (including not a git repository).
@@ -59,27 +59,27 @@ func RunShow(args []string, repoDir, version string, stdout, stderr io.Writer) i
 	root, notRepo, err := topLevel(*repo)
 	if err != nil {
 		if notRepo {
-			fmt.Fprintln(stderr, "waggle telemetry: "+cleanLine(err.Error()))
+			fmt.Fprintln(stderr, "throcken telemetry: "+cleanLine(err.Error()))
 		} else {
-			fmt.Fprintf(stderr, "waggle telemetry failed: %v\n", err)
+			fmt.Fprintf(stderr, "throcken telemetry failed: %v\n", err)
 		}
 		return exitFailed
 	}
 	cfg, err := config.Load(filepath.Join(root, layout.Config))
 	if err != nil {
-		fmt.Fprintf(stderr, "waggle telemetry refused: %v\n", err)
+		fmt.Fprintf(stderr, "throcken telemetry refused: %v\n", err)
 		return exitRefused
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	p, notes, err := Collect(ctx, root, cfg, version, time.Now())
 	if err != nil {
-		fmt.Fprintf(stderr, "waggle telemetry failed: %v\n", err)
+		fmt.Fprintf(stderr, "throcken telemetry failed: %v\n", err)
 		return exitFailed
 	}
 	out, err := p.JSON()
 	if err != nil {
-		fmt.Fprintf(stderr, "waggle telemetry failed: %v\n", err)
+		fmt.Fprintf(stderr, "throcken telemetry failed: %v\n", err)
 		return exitFailed
 	}
 	stdout.Write(out)

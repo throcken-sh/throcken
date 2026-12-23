@@ -10,7 +10,7 @@
       "workspace": "main",
       "purpose": "Single conversational interface for the Keeper; surfaces AskUserQuestion decision cards.",
       "owns": [],
-      "never": ["wait on workers", "write feature code or specs", "edit .waggle/hive/DECISIONS.md", "lower a gate"]
+      "never": ["wait on workers", "write feature code or specs", "edit .throcken/hive/DECISIONS.md", "lower a gate"]
     },
     {
       "id": "scout",
@@ -18,7 +18,7 @@
       "runs": "worker",
       "workspace": "main",
       "purpose": "Breaks down goals into <400-line task briefs with directory leases and Light/Full gate tags.",
-      "owns": [".waggle/hive/ROADMAP.md", ".waggle/hive/specs/**", ".waggle/hive/tasks/**"],
+      "owns": [".throcken/hive/ROADMAP.md", ".throcken/hive/specs/**", ".throcken/hive/tasks/**"],
       "never": ["write feature implementation code", "talk directly to the Keeper"]
     },
     {
@@ -37,9 +37,9 @@
       "runs": "worker",
       "workspace": "cell-rw-lease",
       "allow_unattended": false,
-      "purpose": "Implements one task from its brief (.waggle/hive/tasks/T-<id>.md) inside leased directories.",
+      "purpose": "Implements one task from its brief (.throcken/hive/tasks/T-<id>.md) inside leased directories.",
       "owns": ["<leased-directories>"],
-      "never": ["touch files outside lease", "read full .waggle/hive/WORKPLAN.md or backlog", "hold host credentials"]
+      "never": ["touch files outside lease", "read full .throcken/hive/WORKPLAN.md or backlog", "hold host credentials"]
     },
     {
       "id": "guard",

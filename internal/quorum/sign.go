@@ -16,9 +16,9 @@ import (
 
 // Signature namespaces (RFC-0006 6.3, 8).
 const (
-	NamespaceBallot = "waggle-quorum-ballot"
-	NamespaceRound  = "waggle-quorum-round"
-	NamespaceVeto   = "waggle-quorum-veto"
+	NamespaceBallot = "throcken-quorum-ballot"
+	NamespaceRound  = "throcken-quorum-round"
+	NamespaceVeto   = "throcken-quorum-veto"
 )
 
 // MaxRegistryBytes caps the Keeper registry, as config.MaxFileSize caps the
@@ -195,7 +195,7 @@ func keyTypeOK(kt string) bool {
 // registry line and an armored signature whose body is not an SSHSIG. A
 // working ssh-keygen -Y verify rejects the signature with exit 255.
 const (
-	probeRegistry = `probe namespaces="waggle-quorum-ballot" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKTIPVNqqpW6QWB2ACIYw5UgiK1bIngoGnoZUOfscAwj` + "\n"
+	probeRegistry = `probe namespaces="throcken-quorum-ballot" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKTIPVNqqpW6QWB2ACIYw5UgiK1bIngoGnoZUOfscAwj` + "\n"
 	probeSig      = "-----BEGIN SSH SIGNATURE-----\nAAAA\n-----END SSH SIGNATURE-----\n"
 )
 
@@ -214,7 +214,7 @@ var probeUnsupported = []string{"usage: ssh-keygen", "unknown option", "illegal 
 // it is missing or lacks -Y, and another error when it could not run. The
 // result never depends on a stored signature.
 func probeKeygen(ctx context.Context, bin string) error {
-	dir, err := os.MkdirTemp("", "waggle-quorum-probe-")
+	dir, err := os.MkdirTemp("", "throcken-quorum-probe-")
 	if err != nil {
 		return err
 	}
@@ -228,7 +228,7 @@ func probeKeygen(ctx context.Context, bin string) error {
 		return err
 	}
 	cmd := exec.CommandContext(ctx, bin, "-Y", "verify", "-f", regPath, "-I", "probe", "-n", NamespaceBallot, "-s", sigPath)
-	cmd.Stdin = strings.NewReader("waggle quorum probe\n")
+	cmd.Stdin = strings.NewReader("throcken quorum probe\n")
 	var errb bytes.Buffer
 	cmd.Stderr = &errb
 	err = cmd.Run()
@@ -319,7 +319,7 @@ func (v *Verifier) Verify(ctx context.Context, namespace, keeperID string, data,
 	if err != nil {
 		return err
 	}
-	dir, err := os.MkdirTemp("", "waggle-quorum-")
+	dir, err := os.MkdirTemp("", "throcken-quorum-")
 	if err != nil {
 		return err
 	}

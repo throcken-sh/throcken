@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/claims"
+	"github.com/throcken-sh/throcken/internal/claims"
 )
 
 var t0 = time.Date(2026, 11, 20, 12, 0, 0, 0, time.UTC)
@@ -171,7 +171,7 @@ func TestPreflight(t *testing.T) {
 		}
 	}
 	bad := c
-	bad.Ref = "refs/waggle/claims/other"
+	bad.Ref = "refs/throcken/claims/other"
 	if preflightRelease(bad, "alice", "released", t0) == nil {
 		t.Error("a Claim whose Ref is not its key's ref must be refused")
 	}
@@ -353,8 +353,8 @@ func TestNothingElseWritten(t *testing.T) {
 	isolate(t)
 	remote := newRemote(t)
 	sent := plant(t, remote, "refs/heads/sentinel", "f", []byte("x"), "")
-	hive := plant(t, remote, "refs/waggle/claims/ticket-9", "f", []byte("x"), "")
-	other := plant(t, remote, "refs/waggle/other/x", "f", []byte("x"), "")
+	hive := plant(t, remote, "refs/throcken/claims/ticket-9", "f", []byte("x"), "")
+	other := plant(t, remote, "refs/throcken/other/x", "f", []byte("x"), "")
 	s := newStore(t, remote, t0)
 	ctx := context.Background()
 	c1, _ := s.Create(ctx, recFor("one", "alice", t0))
@@ -376,11 +376,11 @@ func TestNothingElseWritten(t *testing.T) {
 			if oid != sent {
 				t.Error("sentinel branch moved")
 			}
-		case "refs/waggle/claims/ticket-9":
+		case "refs/throcken/claims/ticket-9":
 			if oid != hive {
 				t.Error("hive ref moved")
 			}
-		case "refs/waggle/other/x":
+		case "refs/throcken/other/x":
 			if oid != other {
 				t.Error("unrelated ref moved")
 			}
@@ -389,7 +389,7 @@ func TestNothingElseWritten(t *testing.T) {
 			t.Errorf("unexpected ref %s", ref)
 		}
 	}
-	if out := g(t, s.repoDir, "", "for-each-ref", "refs/waggle/claims/"); out != "" {
+	if out := g(t, s.repoDir, "", "for-each-ref", "refs/throcken/claims/"); out != "" {
 		t.Fatalf("the local clone has claim refs:\n%s", out)
 	}
 }
@@ -438,7 +438,7 @@ func TestImportAllowList(t *testing.T) {
 			first, _, _ := strings.Cut(p, "/")
 			std := !strings.Contains(first, ".")
 			if p == "net" || strings.HasPrefix(p, "net/") || p == "syscall" ||
-				(!std && p != "github.com/waggle-sh/waggle/internal/claims") {
+				(!std && p != "github.com/throcken-sh/throcken/internal/claims") {
 				t.Errorf("%s imports %s", f, p)
 			}
 		}

@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
-	"github.com/waggle-sh/waggle/internal/dispatch"
+	"github.com/throcken-sh/throcken/internal/comb"
+	"github.com/throcken-sh/throcken/internal/dispatch"
 )
 
 // This file is the commit-binding parser of T-051 section 3 step 2, copied from
@@ -21,7 +21,7 @@ import (
 var bindSubject = regexp.MustCompile(`^(T-[0-9]{3,6}): `)
 
 // bindTask is the task one commit binds to by the gate's rules for a subject
-// prefix and a Waggle-Ticket trailer: a "Head Keeper: " subject binds none, a
+// prefix and a Throcken-Ticket trailer: a "Head Keeper: " subject binds none, a
 // bad trailer binds none, and a subject and trailer that name different tasks
 // bind none. The ticket-branch form needs a PR branch, which main history does
 // not hold, so it is not read here.
@@ -50,7 +50,7 @@ func bindTask(subject, trailer string) string {
 	return id
 }
 
-const bindLogFormat = "--format=%H%x1f%P%x1f%ct%x1f%s%x1f%(trailers:key=Waggle-Ticket,valueonly,unfold,separator=%x2C)%x1e"
+const bindLogFormat = "--format=%H%x1f%P%x1f%ct%x1f%s%x1f%(trailers:key=Throcken-Ticket,key=Waggle-Ticket,valueonly,unfold,separator=%x2C)%x1e"
 
 type logCommit struct {
 	oid     string

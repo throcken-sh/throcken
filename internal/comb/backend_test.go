@@ -11,14 +11,14 @@ import (
 
 func TestParseTicketID(t *testing.T) {
 	valid := []struct{ in, canon, ref string }{
-		{"1", "T-001", "refs/waggle/claims/ticket-1"},
-		{"001", "T-001", "refs/waggle/claims/ticket-1"},
-		{"T-1", "T-001", "refs/waggle/claims/ticket-1"},
-		{"T-001", "T-001", "refs/waggle/claims/ticket-1"},
-		{"T-002", "T-002", "refs/waggle/claims/ticket-2"},
-		{"T-1234", "T-1234", "refs/waggle/claims/ticket-1234"},
-		{"999999", "T-999999", "refs/waggle/claims/ticket-999999"},
-		{"T-000010", "T-010", "refs/waggle/claims/ticket-10"},
+		{"1", "T-001", "refs/throcken/claims/ticket-1"},
+		{"001", "T-001", "refs/throcken/claims/ticket-1"},
+		{"T-1", "T-001", "refs/throcken/claims/ticket-1"},
+		{"T-001", "T-001", "refs/throcken/claims/ticket-1"},
+		{"T-002", "T-002", "refs/throcken/claims/ticket-2"},
+		{"T-1234", "T-1234", "refs/throcken/claims/ticket-1234"},
+		{"999999", "T-999999", "refs/throcken/claims/ticket-999999"},
+		{"T-000010", "T-010", "refs/throcken/claims/ticket-10"},
 	}
 	for _, tc := range valid {
 		got, err := ParseTicketID(tc.in)
@@ -48,13 +48,13 @@ func TestParseTicketID(t *testing.T) {
 
 func TestParseClaimRef(t *testing.T) {
 	cases := map[string]int{
-		"refs/waggle/claims/ticket-1":      1,
-		"refs/waggle/claims/ticket-999999": 999999,
-		"refs/waggle/claims/ticket-007":    0,
-		"refs/waggle/claims/ticket-0":      0,
-		"refs/waggle/claims/T-001":         0,
-		"refs/waggle/claims/ticket-1/x":    0,
-		"refs/heads/ticket-1":              0,
+		"refs/throcken/claims/ticket-1":      1,
+		"refs/throcken/claims/ticket-999999": 999999,
+		"refs/throcken/claims/ticket-007":    0,
+		"refs/throcken/claims/ticket-0":      0,
+		"refs/throcken/claims/T-001":         0,
+		"refs/throcken/claims/ticket-1/x":    0,
+		"refs/heads/ticket-1":                0,
 	}
 	for ref, want := range cases {
 		n, ok := parseClaimRef(ref)
@@ -75,7 +75,7 @@ func TestNormalizeDirectories(t *testing.T) {
 		{[]string{"internal/comb/"}, []string{"internal/comb"}},
 		{[]string{"./internal//comb"}, []string{"internal/comb"}},
 		{[]string{"internal/comb", "internal/comb/", "./internal/comb"}, []string{"internal/comb"}},
-		{[]string{"z", "cmd/waggle", "a/b/../c"}, []string{"a/c", "cmd/waggle", "z"}},
+		{[]string{"z", "cmd/throcken", "a/b/../c"}, []string{"a/c", "cmd/throcken", "z"}},
 		{[]string{".github/ISSUE_TEMPLATE"}, []string{".github/ISSUE_TEMPLATE"}},
 		{[]string{".gitignore-dir"}, []string{".gitignore-dir"}},
 		// Duplicates do not count against the limit.
@@ -124,10 +124,10 @@ func TestNormalizeDirectories(t *testing.T) {
 		{[]string{"good", ""}, ErrInvalidLease},
 		{[]string{"a", "b", "c", "d", "e", "f"}, ErrInvalidLease},
 		// F1: trailing dots are stripped by Windows.
-		{[]string{".waggle."}, ErrInvalidLease},
+		{[]string{".throcken."}, ErrInvalidLease},
 		{[]string{".git."}, ErrInvalidLease},
 		{[]string{".github./workflows"}, ErrInvalidLease},
-		{[]string{"WAGGLE.md."}, ErrInvalidLease},
+		{[]string{"THROCKEN.md."}, ErrInvalidLease},
 		{[]string{"internal/comb."}, ErrInvalidLease},
 		// F2: allow-list [A-Za-z0-9._/-].
 		{[]string{"internal/comb /x"}, ErrInvalidLease},
@@ -139,7 +139,7 @@ func TestNormalizeDirectories(t *testing.T) {
 		{[]string{"C:x"}, ErrInvalidLease},
 		{[]string{"x:stream"}, ErrInvalidLease},
 		{[]string{"GIT~1"}, ErrInvalidLease},
-		{[]string{"WAGGLE~1/x"}, ErrInvalidLease},
+		{[]string{"THROCKEN~1/x"}, ErrInvalidLease},
 		{[]string{"café"}, ErrInvalidLease},
 		{[]string{"a$b"}, ErrInvalidLease},
 		{[]string{`a"b`}, ErrInvalidLease},
@@ -170,7 +170,7 @@ func TestNormalizeDirectories(t *testing.T) {
 	canonical := map[string]bool{
 		"internal/comb": true, "a.b/c-d_e": true, ".github/ISSUE_TEMPLATE": true, "x/nulls": true,
 		"internal/comb/": false, "./internal/comb": false, "internal//comb": false, "": false,
-		".": false, "..": false, ".waggle.": false, "a b": false, "x`y": false, "nul": false, "-x": false,
+		".": false, "..": false, ".throcken.": false, "a b": false, "x`y": false, "nul": false, "-x": false,
 	}
 	for d, want := range canonical {
 		if got := isCanonicalDir(d); got != want {
@@ -271,15 +271,15 @@ func TestClaimRoles(t *testing.T) {
 
 func TestTier3Detection(t *testing.T) {
 	tier3 := []string{
-		".waggle", ".waggle/roles", ".devcontainer", ".github", ".github/workflows",
-		".github/workflows/x", ".gitlab-ci.yml", ".WAGGLE", ".GitHub/Workflows", ".DevContainer/x",
+		".throcken", ".throcken/roles", ".devcontainer", ".github", ".github/workflows",
+		".github/workflows/x", ".gitlab-ci.yml", ".THROCKEN", ".GitHub/Workflows", ".DevContainer/x",
 	}
 	for _, d := range tier3 {
 		if !isTier3Dir(d) {
 			t.Errorf("isTier3Dir(%q) = false; want true", d)
 		}
 	}
-	allowed := []string{".github/ISSUE_TEMPLATE", "internal/comb", ".githubx", ".devcontainerx", "docs", "waggle"}
+	allowed := []string{".github/ISSUE_TEMPLATE", "internal/comb", ".githubx", ".devcontainerx", "docs", "throcken"}
 	for _, d := range allowed {
 		if isTier3Dir(d) {
 			t.Errorf("isTier3Dir(%q) = true; want false", d)
@@ -288,7 +288,7 @@ func TestTier3Detection(t *testing.T) {
 }
 
 func TestMalformedClaimsError(t *testing.T) {
-	var err error = &MalformedClaimsError{Claims: []MalformedClaim{{Ref: "refs/waggle/claims/x", Reason: "bad"}}}
+	var err error = &MalformedClaimsError{Claims: []MalformedClaim{{Ref: "refs/throcken/claims/x", Reason: "bad"}}}
 	if !errors.Is(err, ErrMalformedClaim) {
 		t.Error("errors.Is(MalformedClaimsError, ErrMalformedClaim) = false")
 	}
@@ -336,12 +336,12 @@ func TestNewGitBackendOptions(t *testing.T) {
 func TestRequiredMinTierCaseInsensitive(t *testing.T) {
 	cases := map[string]RiskTier{
 		".GITHUB/workflows/ci.yml": Tier3ControlPlane,
-		".WAGGLE/control/x":        Tier3ControlPlane,
-		".waggle/HIVE/tasks/a":     Tier3ControlPlane,
-		".Waggle/hive/tasks/a":     Tier3ControlPlane,
+		".THROCKEN/control/x":      Tier3ControlPlane,
+		".throcken/HIVE/tasks/a":   Tier3ControlPlane,
+		".Throcken/hive/tasks/a":   Tier3ControlPlane,
 		".GITLAB-CI.YML":           Tier3ControlPlane,
 		".DevContainer/x":          Tier3ControlPlane,
-		".waggle/hive/tasks/a":     Tier2Logic,
+		".throcken/hive/tasks/a":   Tier2Logic,
 		"claude.MD":                Tier2Logic,
 		"Agents.md":                Tier2Logic,
 		"README.md":                Tier0Trivial,

@@ -12,19 +12,19 @@ Read [what every recipe assumes](README.md) first. Not run end to end by Throcke
 
 ## How commits bind
 
-Copilot's branch names do not bind: the gate binds only `waggle/T-<id>` and `t-<id>` branches (`cmd/waggle/gate_commits.go:36`). So binding depends on commit subjects or trailers, which you ask for in the repository instructions. That depends on Copilot following an instruction. A commit that names no task fails closed (`cmd/waggle/gate_commits.go:304-307`).
+Copilot's branch names do not bind: the gate binds only `throcken/T-<id>` and `t-<id>` branches (`cmd/throcken/gate_commits.go:36`). So binding depends on commit subjects or trailers, which you ask for in the repository instructions. That depends on Copilot following an instruction. A commit that names no task fails closed (`cmd/throcken/gate_commits.go:304-307`).
 
 ## Who claims, and when
 
 The coordinator writes the claim first, then renews it once the PR opens and its branch name is known:
 
 ```
-waggle claim T-<id> --dirs <a,b> --gate full --owner <your GitHub login> --branch copilot/<slug>
+throcken claim T-<id> --dirs <a,b> --gate full --owner <your GitHub login> --branch copilot/<slug>
 ```
 
-Add `--branch t-<nnn>` too if work also lands there. Until the claim names the PR's branch the gate fails the PR, which fails closed (`cmd/waggle/gate_commits.go:359-368`). A claim write does not trigger the workflow, so after the renewal re-run the failed check, or let the next push run it. A review alone does not clear a failed run ([approvers](../gate.md#6-approvers)). Workflows on Copilot's pushes wait for "Approve and run workflows", so the check stays pending until a person approves the run.
+Add `--branch t-<nnn>` too if work also lands there. Until the claim names the PR's branch the gate fails the PR, which fails closed (`cmd/throcken/gate_commits.go:359-368`). A claim write does not trigger the workflow, so after the renewal re-run the failed check, or let the next push run it. A review alone does not clear a failed run ([approvers](../gate.md#6-approvers)). Workflows on Copilot's pushes wait for "Approve and run workflows", so the check stays pending until a person approves the run.
 
-A re-claim after the claim expired drops `copilot/<slug>`: repeat every `--branch` (`internal/dispatch/claim.go:58-60`). Copilot PRs are often squash-merged; release with `waggle release T-<id> --unmerged`.
+A re-claim after the claim expired drops `copilot/<slug>`: repeat every `--branch` (`internal/dispatch/claim.go:58-60`). Copilot PRs are often squash-merged; release with `throcken release T-<id> --unmerged`.
 
 ## What to put in the instructions
 
@@ -33,12 +33,12 @@ In `.github/copilot-instructions.md`, text such as:
 ```
 Start every commit subject with the id of your task and a colon and a space, for example "T-<id>: fix the parser".
 Change only files under the directories named in the task: <a,b>.
-Do not edit .github/workflows/ or .waggle/.
+Do not edit .github/workflows/ or .throcken/.
 ```
 
 ## When Copilot strays
 
-The gate fails the PR with a line such as `T-123: path is outside the claim directories` against the stray path (`internal/comb/changecheck.go:85`, `cmd/waggle/gate_commits.go:233`).
+The gate fails the PR with a line such as `T-123: path is outside the claim directories` against the stray path (`internal/comb/changecheck.go:85`, `cmd/throcken/gate_commits.go:233`).
 
 ## Limit
 

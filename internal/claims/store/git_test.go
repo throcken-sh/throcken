@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 var (
@@ -21,21 +21,21 @@ func lsLine(oid, ref string) string { return oid + "\t" + ref + "\n" }
 
 func TestParseLsRemote(t *testing.T) {
 	hashKey := "h-" + strings.Repeat("0123456789", 2)
-	in := lsLine(oidA, "refs/waggle/claims/bl-a") +
-		lsLine(oidA, "refs/waggle/claims/gh-9") +
-		lsLine(oidB, "refs/waggle/claims/"+hashKey) +
-		lsLine(oidA, "refs/waggle/claims/ticket-124") +
-		lsLine(oidA, "refs/waggle/claims/bl-a/b") +
-		lsLine(oidA, "refs/waggle/claims/BL-A") +
-		lsLine(oidA, "refs/waggle/claims/a..b") +
+	in := lsLine(oidA, "refs/throcken/claims/bl-a") +
+		lsLine(oidA, "refs/throcken/claims/gh-9") +
+		lsLine(oidB, "refs/throcken/claims/"+hashKey) +
+		lsLine(oidA, "refs/throcken/claims/ticket-124") +
+		lsLine(oidA, "refs/throcken/claims/bl-a/b") +
+		lsLine(oidA, "refs/throcken/claims/BL-A") +
+		lsLine(oidA, "refs/throcken/claims/a..b") +
 		lsLine(oidA, "refs/heads/main") +
-		lsLine("abc123", "refs/waggle/claims/bl-short") +
-		lsLine(strings.Repeat("A", 40), "refs/waggle/claims/bl-upper") +
-		oidA + " refs/waggle/claims/bl-notab\n" +
-		oidA + "\trefs/waggle/claims/bl-two\textra\n" +
+		lsLine("abc123", "refs/throcken/claims/bl-short") +
+		lsLine(strings.Repeat("A", 40), "refs/throcken/claims/bl-upper") +
+		oidA + " refs/throcken/claims/bl-notab\n" +
+		oidA + "\trefs/throcken/claims/bl-two\textra\n" +
 		lsLine(oidB, LogRef) +
-		lsLine(oidA, "refs/waggle/claims/bl-dup") +
-		lsLine(oidB, "refs/waggle/claims/bl-dup")
+		lsLine(oidA, "refs/throcken/claims/bl-dup") +
+		lsLine(oidB, "refs/throcken/claims/bl-dup")
 	res, err := parseLsRemote([]byte(in))
 	if err != nil {
 		t.Fatal(err)
@@ -48,7 +48,7 @@ func TestParseLsRemote(t *testing.T) {
 		t.Fatalf("hive %d log %q", res.Hive, res.LogOID)
 	}
 	sha256oid := strings.Repeat("c", 64)
-	if r, _ := parseLsRemote([]byte(lsLine(sha256oid, "refs/waggle/claims/bl-x"))); r.Refs["bl-x"] != sha256oid {
+	if r, _ := parseLsRemote([]byte(lsLine(sha256oid, "refs/throcken/claims/bl-x"))); r.Refs["bl-x"] != sha256oid {
 		t.Fatal("a 64 hex oid is valid")
 	}
 }
@@ -56,12 +56,12 @@ func TestParseLsRemote(t *testing.T) {
 func TestParseLsRemoteCaps(t *testing.T) {
 	var b strings.Builder
 	for i := 0; i < MaxListed; i++ {
-		b.WriteString(lsLine(oidA, fmt.Sprintf("refs/waggle/claims/bl-%d", i)))
+		b.WriteString(lsLine(oidA, fmt.Sprintf("refs/throcken/claims/bl-%d", i)))
 	}
 	if r, err := parseLsRemote([]byte(b.String())); err != nil || len(r.Refs) != MaxListed {
 		t.Fatalf("%d refs: %v", len(r.Refs), err)
 	}
-	b.WriteString(lsLine(oidA, "refs/waggle/claims/bl-over"))
+	b.WriteString(lsLine(oidA, "refs/throcken/claims/bl-over"))
 	if _, err := parseLsRemote([]byte(b.String())); !errors.Is(err, ErrTooMany) {
 		t.Fatalf("1001 refs: %v", err)
 	}
@@ -71,7 +71,7 @@ func TestParseLsRemoteCaps(t *testing.T) {
 }
 
 func TestPushArgv(t *testing.T) {
-	const ref = "refs/waggle/claims/bl-a"
+	const ref = "refs/throcken/claims/bl-a"
 	tests := []struct {
 		name string
 		ws   []refWrite
@@ -129,15 +129,15 @@ func TestPushArgv(t *testing.T) {
 }
 
 func TestPushArgvRefuses(t *testing.T) {
-	const ref = "refs/waggle/claims/bl-a"
+	const ref = "refs/throcken/claims/bl-a"
 	for name, c := range map[string]struct {
 		remote string
 		ws     []refWrite
 	}{
-		"hive key":        {"origin", []refWrite{{"refs/waggle/claims/ticket-124", oidA, ""}}},
+		"hive key":        {"origin", []refWrite{{"refs/throcken/claims/ticket-124", oidA, ""}}},
 		"nested name":     {"origin", []refWrite{{ref + "/b", oidA, ""}}},
 		"outside the set": {"origin", []refWrite{{"refs/heads/main", oidA, ""}}},
-		"sweep ref":       {"origin", []refWrite{{"refs/waggle/sweep-state", oidA, ""}}},
+		"sweep ref":       {"origin", []refWrite{{"refs/throcken/sweep-state", oidA, ""}}},
 		"seen mirror":     {"origin", []refWrite{{seenPrefix + "bl-a", oidA, ""}}},
 		"dash remote":     {"-x", []refWrite{{ref, oidA, ""}}},
 		"remote with sp":  {"a b", []refWrite{{ref, oidA, ""}}},
@@ -155,14 +155,14 @@ func TestPushArgvRefuses(t *testing.T) {
 }
 
 func TestParsePorcelain(t *testing.T) {
-	ok := "To origin\n*\trefs/x:refs/waggle/claims/bl-a\t[new reference]\nDone\n"
-	stale := "To origin\n!\t" + oidA + ":refs/waggle/claims/bl-a\t[rejected] (stale info)\n" +
-		"!\t" + oidB + ":refs/waggle/claim-log\t[rejected] (atomic push failed)\nDone\n"
+	ok := "To origin\n*\trefs/x:refs/throcken/claims/bl-a\t[new reference]\nDone\n"
+	stale := "To origin\n!\t" + oidA + ":refs/throcken/claims/bl-a\t[rejected] (stale info)\n" +
+		"!\t" + oidB + ":refs/throcken/claim-log\t[rejected] (atomic push failed)\nDone\n"
 	if got := parsePorcelain([]byte(ok)); len(got) != 0 {
 		t.Errorf("success: %v", got)
 	}
 	got := parsePorcelain([]byte(stale))
-	if !slices.Equal(got, []string{"refs/waggle/claims/bl-a", LogRef}) {
+	if !slices.Equal(got, []string{"refs/throcken/claims/bl-a", LogRef}) {
 		t.Errorf("rejected = %v", got)
 	}
 	if got := parsePorcelain([]byte("fatal: unable to access\n")); len(got) != 0 {

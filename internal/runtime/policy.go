@@ -9,17 +9,17 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 // Role ids the policy treats specially; every other role is governed only by
 // its roster minimum and a recorded override.
-const roleBuilder, roleGuard, roleDaemon = "builder", "guard", "waggled"
+const roleBuilder, roleGuard, roleDaemon = "builder", "guard", "throckend"
 
 var (
 	// ErrUnknownRole reports a role id missing from the roster minimums.
 	ErrUnknownRole = errors.New("unknown role")
-	// ErrNoModelRole reports a model lookup for waggled, which is a daemon, not an agent.
+	// ErrNoModelRole reports a model lookup for throckend, which is a daemon, not an agent.
 	ErrNoModelRole = errors.New("role has no model")
 	// ErrLevelUnmapped reports a level with no primary model in config.
 	ErrLevelUnmapped = errors.New("level has no model mapped")
@@ -55,7 +55,7 @@ type Policy struct {
 }
 
 // Override requests a level for one role on one task. It applies only when
-// DecisionID names a decision recorded with `waggle decide`.
+// DecisionID names a decision recorded with `throcken decide`.
 type Override struct {
 	Level      Level
 	DecisionID int
@@ -91,7 +91,7 @@ type Selection struct {
 
 // Validate checks the policy is complete: every minimum is a valid level, all
 // three primaries are mapped, no alternate equals its own primary, and the
-// builder and guard roles are present. waggled may not appear in the roster.
+// builder and guard roles are present. throckend may not appear in the roster.
 func (p Policy) Validate() error {
 	for role, l := range p.Minimums {
 		if role == roleDaemon {

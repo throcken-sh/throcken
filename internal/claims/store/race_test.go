@@ -63,19 +63,19 @@ func TestRaceLocal(t *testing.T) {
 	}
 	for _, task := range []string{"race-a", "race-b", "race-c"} {
 		oid, _ := raceOnce(t, stores, task)
-		if got := refOID(t, remote, "refs/waggle/claims/bl-"+task); got != oid {
+		if got := refOID(t, remote, "refs/throcken/claims/bl-"+task); got != oid {
 			t.Fatalf("%s: remote %s, winner %s", task, got, oid)
 		}
 	}
 }
 
 // TestRaceAgainstRemote runs the same race against a throwaway repository the
-// Head Keeper names. It is skipped unless WAGGLE_CLAIMS_RACE_REMOTE is set, and
+// Head Keeper names. It is skipped unless THROCKEN_CLAIMS_RACE_REMOTE is set, and
 // no dispatched run sets it.
 func TestRaceAgainstRemote(t *testing.T) {
-	url := os.Getenv("WAGGLE_CLAIMS_RACE_REMOTE")
+	url := os.Getenv("THROCKEN_CLAIMS_RACE_REMOTE")
 	if url == "" {
-		t.Skip("WAGGLE_CLAIMS_RACE_REMOTE is not set")
+		t.Skip("THROCKEN_CLAIMS_RACE_REMOTE is not set")
 	}
 	isolate(t)
 	stores := make([]*Store, 50)

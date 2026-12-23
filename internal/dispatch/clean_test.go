@@ -20,9 +20,9 @@ import (
 func cleanRepo(t *testing.T, link bool) (f *fixture, wt string) {
 	t.Helper()
 	f = newFixture(t, false, link)
-	wt = filepath.Join(f.real, ".waggle/worktrees/T-023-builder")
+	wt = filepath.Join(f.real, ".throcken/worktrees/T-023-builder")
 	f.git("worktree", "add", "-q", "-b", "t-023", wt, "main")
-	f.git("update-ref", "refs/waggle/claims/ticket-23", "HEAD")
+	f.git("update-ref", "refs/throcken/claims/ticket-23", "HEAD")
 	return f, wt
 }
 
@@ -51,7 +51,7 @@ func TestCleanRefusesLiveLocks(t *testing.T) {
 		t.Fatalf("run lock: err %v, worktree kept %v", err, exists(wt))
 	}
 	os.Remove(wt + ".lock")
-	lock := filepath.Join(f.real, ".waggle/worktrees/dispatch.lock")
+	lock := filepath.Join(f.real, ".throcken/worktrees/dispatch.lock")
 	writeLock(t, lock, os.Getpid())
 	if _, err := doClean(f, "", false); code(err) != ExitEnv || !strings.Contains(err.Error(), "dispatch run is in progress") || !exists(wt) {
 		t.Fatalf("dispatch.lock: err %v, worktree kept %v", err, exists(wt))
@@ -73,11 +73,11 @@ func TestCleanTakesOverDeadLock(t *testing.T) {
 func TestCleanRemovesWorktreeAndMarkers(t *testing.T) {
 	eachRepoSpelling(t, func(t *testing.T, link bool) {
 		f, wt := cleanRepo(t, link)
-		branch, claim := f.git("rev-parse", "t-023"), f.git("rev-parse", "refs/waggle/claims/ticket-23")
-		record := filepath.Join(f.real, ".waggle/worktrees", hostRecordName)
-		write(t, f.real, ".waggle/worktrees/"+hostRecordName, `{"run":"r","files":{}}`)
-		write(t, f.real, ".waggle/worktrees/T-023-builder.tainted", "run-1\x1b[31m\n\x00"+strings.Repeat("x", 300))
-		write(t, f.real, ".waggle/worktrees/T-023-builder.lock.takeover", "")
+		branch, claim := f.git("rev-parse", "t-023"), f.git("rev-parse", "refs/throcken/claims/ticket-23")
+		record := filepath.Join(f.real, ".throcken/worktrees", hostRecordName)
+		write(t, f.real, ".throcken/worktrees/"+hostRecordName, `{"run":"r","files":{}}`)
+		write(t, f.real, ".throcken/worktrees/T-023-builder.tainted", "run-1\x1b[31m\n\x00"+strings.Repeat("x", 300))
+		write(t, f.real, ".throcken/worktrees/T-023-builder.lock.takeover", "")
 		out, err := doClean(f, "", false)
 		if err != nil || exists(wt) || exists(wt+".tainted") || exists(wt+".lock.takeover") || exists(wt+".lock") {
 			t.Fatalf("out %q err %v", out, err)
@@ -88,7 +88,7 @@ func TestCleanRemovesWorktreeAndMarkers(t *testing.T) {
 		if got := f.git("worktree", "list", "--porcelain"); strings.Contains(got, "T-023-builder") {
 			t.Fatalf("still registered: %s", got)
 		}
-		if f.git("rev-parse", "t-023") != branch || f.git("rev-parse", "refs/waggle/claims/ticket-23") != claim {
+		if f.git("rev-parse", "t-023") != branch || f.git("rev-parse", "refs/throcken/claims/ticket-23") != claim {
 			t.Fatal("the branch or the claim ref moved")
 		}
 		if b, _ := os.ReadFile(record); string(b) != `{"run":"r","files":{}}` {
@@ -102,7 +102,7 @@ func TestCleanRemovesWorktreeAndMarkers(t *testing.T) {
 
 func TestCleanRunsOnlyMatching(t *testing.T) {
 	f, _ := cleanRepo(t, false)
-	runs := filepath.Join(f.real, ".waggle/worktrees/runs")
+	runs := filepath.Join(f.real, ".throcken/worktrees/runs")
 	names := []string{"T-023-builder-1", "T-023-builder-12", "T-023-guard-2", "T-024-builder-1", "T-023-builder-x", "T-0230-builder-1"}
 	for _, n := range names {
 		write(t, runs, n+"/result.json", "{}")
@@ -181,7 +181,7 @@ func TestCleanRefusesAmbiguousEntries(t *testing.T) {
 func TestCleanLeavesPlantedEntriesAlone(t *testing.T) {
 	for _, mode := range []string{"copy", "case", "GIT", "upper", "parent", "relative"} {
 		f, wt := cleanRepo(t, false)
-		other := filepath.Join(f.real, ".waggle/worktrees/T-024-builder")
+		other := filepath.Join(f.real, ".throcken/worktrees/T-024-builder")
 		f.git("worktree", "add", "-q", "-b", "t-024", other, "main")
 		b, _ := os.ReadFile(filepath.Join(f.common(), "worktrees/T-024-builder/gitdir"))
 		g := strings.TrimSpace(string(b))
@@ -220,7 +220,7 @@ func TestCleanLeavesPlantedEntriesAlone(t *testing.T) {
 func TestCleanMissingWorktreeRemovesOwnEntry(t *testing.T) {
 	eachRepoSpelling(t, func(t *testing.T, link bool) {
 		f, wt := cleanRepo(t, link)
-		other, gone := filepath.Join(f.real, ".waggle/worktrees/T-024-builder"), filepath.Join(f.real, ".waggle/worktrees/T-025-builder")
+		other, gone := filepath.Join(f.real, ".throcken/worktrees/T-024-builder"), filepath.Join(f.real, ".throcken/worktrees/T-025-builder")
 		f.git("worktree", "add", "-q", "-b", "t-024", other, "main")
 		f.git("worktree", "add", "-q", "-b", "t-025", gone, "main")
 		if os.RemoveAll(gone) != nil || os.RemoveAll(wt) != nil {
@@ -239,7 +239,7 @@ func TestCleanMissingWorktreeRemovesOwnEntry(t *testing.T) {
 func TestCleanKeepsOtherTicketsPrunableEntry(t *testing.T) {
 	f, wt := cleanRepo(t, false)
 	f.git("config", "worktree.useRelativePaths", "true")
-	other, gone := filepath.Join(f.real, ".waggle/worktrees/T-024-builder"), filepath.Join(f.real, ".waggle/worktrees/T-025-builder")
+	other, gone := filepath.Join(f.real, ".throcken/worktrees/T-024-builder"), filepath.Join(f.real, ".throcken/worktrees/T-025-builder")
 	f.git("worktree", "add", "-q", "-b", "t-024", other, "main")
 	f.git("worktree", "add", "-q", "-b", "t-025", gone, "main")
 	if err := os.RemoveAll(gone); err != nil {
@@ -255,10 +255,10 @@ func TestCleanKeepsOtherTicketsPrunableEntry(t *testing.T) {
 func TestCleanDropsMissingWorktreeEntryWithRelativeGitdir(t *testing.T) {
 	f := newFixture(t, false, false)
 	f.git("config", "worktree.useRelativePaths", "true")
-	wt, other := filepath.Join(f.real, ".waggle/worktrees/T-023-builder"), filepath.Join(f.real, ".waggle/worktrees/T-024-builder")
+	wt, other := filepath.Join(f.real, ".throcken/worktrees/T-023-builder"), filepath.Join(f.real, ".throcken/worktrees/T-024-builder")
 	f.git("worktree", "add", "-q", "-b", "t-023", wt, "main")
 	f.git("worktree", "add", "-q", "-b", "t-024", other, "main")
-	f.git("update-ref", "refs/waggle/claims/ticket-23", "HEAD")
+	f.git("update-ref", "refs/throcken/claims/ticket-23", "HEAD")
 	if err := os.RemoveAll(wt); err != nil {
 		t.Fatal(err)
 	}
@@ -298,11 +298,11 @@ func TestCleanSkipsStrayAdminEntries(t *testing.T) {
 	}
 }
 
-// Outside a repository clean exits 3 and leaves no .waggle/worktrees behind.
+// Outside a repository clean exits 3 and leaves no .throcken/worktrees behind.
 func TestCleanOutsideRepoCreatesNothing(t *testing.T) {
 	dir := t.TempDir()
 	err := Clean(context.Background(), CleanRequest{RepoDir: dir, Ticket: "23"}, &bytes.Buffer{})
-	if code(err) != ExitEnv || exists(filepath.Join(dir, ".waggle")) {
+	if code(err) != ExitEnv || exists(filepath.Join(dir, ".throcken")) {
 		t.Fatalf("err %v", err)
 	}
 }
@@ -311,9 +311,9 @@ func TestCleanOutsideRepoCreatesNothing(t *testing.T) {
 // exit 3, directory and tainted marker kept.
 func TestCleanRefusesUnregisteredDirectory(t *testing.T) {
 	f := newFixture(t, false, false)
-	wt := filepath.Join(f.real, ".waggle/worktrees/T-023-builder")
+	wt := filepath.Join(f.real, ".throcken/worktrees/T-023-builder")
 	write(t, wt, "keep.txt", "x")
-	write(t, f.real, ".waggle/worktrees/T-023-builder.tainted", "run-1")
+	write(t, f.real, ".throcken/worktrees/T-023-builder.tainted", "run-1")
 	out, err := doClean(f, "", false)
 	if code(err) != ExitEnv || err == nil || !strings.Contains(err.Error(), "not a registered worktree") || !exists(wt+"/keep.txt") || !exists(wt+".tainted") || strings.Contains(out, "removed") {
 		t.Fatalf("out %q err %v", out, err)
@@ -323,9 +323,9 @@ func TestCleanRefusesUnregisteredDirectory(t *testing.T) {
 // D2b-T6: a gone directory with no entry says so before the markers go.
 func TestCleanSaysWhenNoEntryNamesTheDirectory(t *testing.T) {
 	f := newFixture(t, false, false)
-	write(t, f.real, ".waggle/worktrees/T-023-builder.tainted", "run-1")
+	write(t, f.real, ".throcken/worktrees/T-023-builder.tainted", "run-1")
 	out, err := doClean(f, "", false)
-	if err != nil || !strings.Contains(out, "no worktree entry for .waggle/worktrees/T-023-builder") || exists(filepath.Join(f.real, ".waggle/worktrees/T-023-builder.tainted")) {
+	if err != nil || !strings.Contains(out, "no worktree entry for .throcken/worktrees/T-023-builder") || exists(filepath.Join(f.real, ".throcken/worktrees/T-023-builder.tainted")) {
 		t.Fatalf("out %q err %v", out, err)
 	}
 }

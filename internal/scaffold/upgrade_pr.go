@@ -82,7 +82,7 @@ func upgradeBranch(pin string) string {
 	if commitHash.MatchString(pin) {
 		pin = pin[:12]
 	}
-	return "waggle/upgrade-" + pin
+	return "throcken/upgrade-" + pin
 }
 
 // openUpgradePR runs after a successful apply. It commits what apply changed
@@ -106,7 +106,7 @@ func openUpgradePR(opts UpgradeOptions, root string, out io.Writer, pin, decisio
 		return nil
 	}
 	branch := upgradeBranch(pin)
-	title := "Upgrade the Waggle pin to " + pin
+	title := "Upgrade the Throcken pin to " + pin
 	// The gate treats this subject prefix as a maintainer commit (admin bypass).
 	subject := maintainerPrefix + title
 	message := subject + "\n\n" + "Signed-off-by: " + id.name + " <" + id.email + ">" + "\n"
@@ -128,7 +128,7 @@ func openUpgradePR(opts UpgradeOptions, root string, out io.Writer, pin, decisio
 			return err
 		}
 	}
-	body := "Moves waggle.pin to " + pin + " and re-renders the managed files from the waggle build that ran the upgrade.\n\n" + decision
+	body := "Moves throcken.pin to " + pin + " and re-renders the managed files from the throcken build that ran the upgrade.\n\n" + decision
 	url, err := run(root, nil, "gh", "pr", "create", "--head", branch, "--title", title, "--body", body)
 	if err != nil {
 		return err

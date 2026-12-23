@@ -11,12 +11,12 @@ import (
 
 func TestParseGitHubURL(t *testing.T) {
 	for _, raw := range []string{
-		"https://github.com/waggle-sh/waggle", "https://github.com/waggle-sh/waggle.git",
-		"git@github.com:waggle-sh/waggle", "git@github.com:waggle-sh/waggle.git",
-		"ssh://git@github.com/waggle-sh/waggle", "ssh://git@github.com/waggle-sh/waggle.git",
+		"https://github.com/throcken-sh/throcken", "https://github.com/throcken-sh/throcken.git",
+		"git@github.com:throcken-sh/throcken", "git@github.com:throcken-sh/throcken.git",
+		"ssh://git@github.com/throcken-sh/throcken", "ssh://git@github.com/throcken-sh/throcken.git",
 	} {
 		o, r, err := parseGitHubURL(raw)
-		if err != nil || o != "waggle-sh" || r != "waggle" {
+		if err != nil || o != "throcken-sh" || r != "throcken" {
 			t.Errorf("%s: got %q %q %v", raw, o, r, err)
 		}
 	}
@@ -45,10 +45,10 @@ func TestParseGitHubURL(t *testing.T) {
 func TestGitHubRepoFromRemote(t *testing.T) {
 	requireGit(t)
 	dir := newRepo(t, false)
-	runGit(t, dir, "remote", "add", "origin", "git@github.com:waggle-sh/waggle.git")
+	runGit(t, dir, "remote", "add", "origin", "git@github.com:throcken-sh/throcken.git")
 	runGit(t, dir, "remote", "add", "lab", "https://gitlab.com/o/r")
 	ctx := context.Background()
-	if o, r, err := githubRepo(ctx, dir, "origin"); err != nil || o != "waggle-sh" || r != "waggle" {
+	if o, r, err := githubRepo(ctx, dir, "origin"); err != nil || o != "throcken-sh" || r != "throcken" {
 		t.Errorf("origin: %q %q %v", o, r, err)
 	}
 	for remote, want := range map[string]string{"": "set forge.remote", "lab": "gitlab.com", "nope": "remote nope"} {

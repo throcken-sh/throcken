@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/config"
+	"github.com/throcken-sh/throcken/internal/config"
 )
 
 var fixtureNow = time.Date(2026, 11, 26, 12, 0, 0, 0, time.UTC)
@@ -58,14 +58,14 @@ func newFixture(t *testing.T, withID bool) (dir string, cfg *config.Config) {
 	dir = t.TempDir()
 	git(t, dir, "", iso(fixtureNow), "init", "-q", "-b", "main")
 	commit(t, dir, "old@example.com", fixtureNow.AddDate(0, 0, -200), "outside the window")
-	taskDir := filepath.Join(dir, ".waggle/hive/tasks")
+	taskDir := filepath.Join(dir, ".throcken/hive/tasks")
 	if err := os.MkdirAll(taskDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(taskDir, "T-900.md"), []byte("secret ticket text\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	git(t, dir, "", iso(fixtureNow), "add", ".waggle/hive/tasks/T-900.md")
+	git(t, dir, "", iso(fixtureNow), "add", ".throcken/hive/tasks/T-900.md")
 	commit(t, dir, "one@example.com", fixtureNow.Add(-100*time.Hour), "T-900: add task")
 	commit(t, dir, "Two@example.com", fixtureNow.Add(-50*time.Hour), "second author")
 	commit(t, dir, "two@example.com", fixtureNow.Add(-49*time.Hour), "same author, other case")
@@ -96,10 +96,10 @@ func newFixture(t *testing.T, withID bool) (dir string, cfg *config.Config) {
 		tree := git(t, dir, "100644 blob "+blob+"\treceipt.json\n", date, "mktree")
 		prev = git(t, dir, "", date, "commit-tree", "-p", prev, "-m", "receipt", tree)
 	}
-	git(t, dir, "", date, "update-ref", "refs/waggle/receipts/main", prev)
+	git(t, dir, "", date, "update-ref", "refs/throcken/receipts/main", prev)
 
 	if withID {
-		p := filepath.Join(dir, ".git/waggle")
+		p := filepath.Join(dir, ".git/throcken")
 		if err := os.MkdirAll(p, 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -135,7 +135,7 @@ func TestCollectValues(t *testing.T) {
 		t.Errorf("notes %v", notes)
 	}
 	want := Payload{
-		Schema: 1, Week: "2026-W48", WaggleVersion: "0.1", GateMode: "hold",
+		Schema: 1, Week: "2026-W48", ThrockenVersion: "0.1", GateMode: "hold",
 		Contributors: "2-5", Keepers: "2-5", PRsMerged: "1-5", ReleasesNinety: 1, InstallID: fixtureID,
 		ClaimRate:         intp(50),
 		ReceiptRate:       intp(50),
@@ -182,10 +182,10 @@ func TestSchemaWithoutInstallID(t *testing.T) {
 
 func TestBadInstallIDIsOmitted(t *testing.T) {
 	dir, cfg := newFixture(t, false)
-	if err := os.MkdirAll(filepath.Join(dir, ".git/waggle"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(dir, ".git/throcken"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, ".git/waggle/install-id"), []byte("NOT-HEX\n"), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, ".git/throcken/install-id"), []byte("NOT-HEX\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	p, notes, err := Collect(context.Background(), dir, cfg, "0.1.0", fixtureNow)
@@ -197,15 +197,15 @@ func TestBadInstallIDIsOmitted(t *testing.T) {
 	}
 }
 
-// show is read-only: no file appears under .git/waggle, and refs are the same.
+// show is read-only: no file appears under .git/throcken, and refs are the same.
 func TestCollectWritesNothing(t *testing.T) {
 	dir, cfg := newFixture(t, false)
 	before := git(t, dir, "", iso(fixtureNow), "for-each-ref")
 	if _, _, err := Collect(context.Background(), dir, cfg, "0.1.0", fixtureNow); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Stat(filepath.Join(dir, ".git/waggle")); !os.IsNotExist(err) {
-		t.Errorf("Collect created .git/waggle: %v", err)
+	if _, err := os.Stat(filepath.Join(dir, ".git/throcken")); !os.IsNotExist(err) {
+		t.Errorf("Collect created .git/throcken: %v", err)
 	}
 	if after := git(t, dir, "", iso(fixtureNow), "for-each-ref"); after != before {
 		t.Error("refs changed")
@@ -219,7 +219,7 @@ func TestNoPrivateText(t *testing.T) {
 		t.Fatal(err)
 	}
 	out := string(b)
-	for _, s := range []string{"example.com", "somebody", "k1", "alice", "bob", "T-900", "t-900", "secret", ".waggle", "/", "http", "aaaaaaaa", "main"} {
+	for _, s := range []string{"example.com", "somebody", "k1", "alice", "bob", "T-900", "t-900", "secret", ".throcken", "/", "http", "aaaaaaaa", "main"} {
 		if strings.Contains(out, s) {
 			t.Errorf("payload contains %q:\n%s", s, out)
 		}

@@ -9,15 +9,15 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/waggle-sh/waggle/internal/config"
-	"github.com/waggle-sh/waggle/internal/layout"
+	"github.com/throcken-sh/throcken/internal/config"
+	"github.com/throcken-sh/throcken/internal/layout"
 )
 
 const (
-	claimsConfig = "waggle.yml"
+	claimsConfig = "throcken.yml"
 	claimsAgents = "AGENTS.md"
-	claimsStart  = "<!-- waggle:claims:start -->"
-	claimsEnd    = "<!-- waggle:claims:end -->"
+	claimsStart  = "<!-- throcken:claims:start -->"
+	claimsEnd    = "<!-- throcken:claims:end -->"
 	claimsBlock  = "claims:\n  sources: backlog, github\n  max_per_holder: 5\n"
 )
 
@@ -28,8 +28,8 @@ type ClaimsOptions struct {
 	Out io.Writer
 }
 
-// ClaimsResult says what InitClaims did with waggle.yml. Hive is true when the
-// repo has .waggle/control/config.yaml, so no waggle.yml was written.
+// ClaimsResult says what InitClaims did with throcken.yml. Hive is true when the
+// repo has .throcken/control/config.yaml, so no throcken.yml was written.
 type ClaimsResult struct {
 	Hive          bool
 	ConfigWritten bool
@@ -50,7 +50,7 @@ func claimsSection() (string, error) {
 }
 
 // InitClaims writes the claims-only footprint into opts.TargetDir: a seeded
-// waggle.yml (not in a hive repo) and one marked block in AGENTS.md. It makes no
+// throcken.yml (not in a hive repo) and one marked block in AGENTS.md. It makes no
 // network call, commits nothing and writes nothing else. Every refusal (legacy
 // layout, a symlink, malformed markers) comes before the first write.
 func InitClaims(opts ClaimsOptions) (ClaimsResult, error) {
@@ -75,9 +75,9 @@ func InitClaims(opts ClaimsOptions) (ClaimsResult, error) {
 	if err != nil {
 		return ClaimsResult{}, err
 	}
-	raw, err := templateFS.ReadFile("templates/waggle.yml.tmpl")
+	raw, err := templateFS.ReadFile("templates/throcken.yml.tmpl")
 	if err != nil {
-		return ClaimsResult{}, fmt.Errorf("reading embedded template waggle.yml.tmpl: %w", err)
+		return ClaimsResult{}, fmt.Errorf("reading embedded template throcken.yml.tmpl: %w", err)
 	}
 
 	res := ClaimsResult{Hive: exists(root, layout.Config)}
@@ -102,7 +102,7 @@ func InitClaims(opts ClaimsOptions) (ClaimsResult, error) {
 
 	switch {
 	case edit.existed && edit.new == edit.old:
-		fmt.Fprintf(out, "  [skip]   %s (waggle block up to date)\n", claimsAgents)
+		fmt.Fprintf(out, "  [skip]   %s (throcken block up to date)\n", claimsAgents)
 	default:
 		if err := os.WriteFile(filepath.Join(root, claimsAgents), []byte(edit.new), 0o644); err != nil {
 			return res, fmt.Errorf("writing %s: %w", claimsAgents, err)
@@ -111,7 +111,7 @@ func InitClaims(opts ClaimsOptions) (ClaimsResult, error) {
 		if edit.existed {
 			verb = "edit  "
 		}
-		fmt.Fprintf(out, "  [%s] %s (waggle block)\n", verb, claimsAgents)
+		fmt.Fprintf(out, "  [%s] %s (throcken block)\n", verb, claimsAgents)
 	}
 	if exists(root, "CLAUDE.md") {
 		fmt.Fprintf(out, "  [note]   Claude Code reads CLAUDE.md, not %s; the claims section is in %s\n", claimsAgents, claimsAgents)

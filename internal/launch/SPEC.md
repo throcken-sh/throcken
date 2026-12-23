@@ -1,13 +1,13 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Launch template and lint, version 1
 
-Spec for row T-186 of the Throcken Harness package (`docs/rfc-notes/harness-package.md` section 6). It fixes the launch template shape that `internal/rules` already reads for class b (`id` and `rule`) and the findings `waggle launch lint` reports.
+Spec for row T-186 of the Throcken Harness package (`docs/rfc-notes/harness-package.md` section 6). It fixes the launch template shape that `internal/rules` already reads for class b (`id` and `rule`) and the findings `throcken launch lint` reports.
 
 The format is the one l19-hq `ops/launch-template.json` uses, validated by the lint in `bin/launch.py` at the same revision as the rules registry. A version 1 l19-hq file loads unchanged. Policy text, hosts, blocked repo names and account names stay in the project file. This package ships the loader and the lint, not a filled-in operator template.
 
 ## 1. File
 
-One JSON object. Default path `.waggle/control/launch-template.json`.
+One JSON object. Default path `.throcken/control/launch-template.json`.
 
 | Key | Type | Required | Meaning |
 |---|---|---|---|
@@ -34,7 +34,7 @@ Unknown keys are kept and ignored.
 | `repos` | array of strings | no | Clause applies when the repo name contains one of these substrings. |
 | `review` | boolean | no | When true, the clause applies only to review kinds. |
 
-The registry and the template validate each other: every class b rule names a clause, and every clause names a class b rule. That check stays in `waggle rules check`.
+The registry and the template validate each other: every class b rule names a clause, and every clause names a class b rule. That check stays in `throcken rules check`.
 
 ## 2. Brief shape
 
@@ -53,7 +53,7 @@ The last `Standing rules:` marker wins, so a task cannot forge the clause sectio
 
 ## 3. Lint findings
 
-`waggle launch lint` prints one finding per line and exits 1 when any error exists. Warnings do not fail the command. Exit 2 means the command could not run (usage, missing brief, missing or unreadable template).
+`throcken launch lint` prints one finding per line and exits 1 when any error exists. Warnings do not fail the command. Exit 2 means the command could not run (usage, missing brief, missing or unreadable template).
 
 Errors, with the same text the Python lint uses:
 
@@ -94,6 +94,6 @@ A kind is a review when it is `review`, starts with `review-`, or routes to one 
 ## 6. What this row does not do
 
 - Routing, worker start, and the launch log stay in l19-hq until later rows.
-- `waggle dispatch` calling the lint is T-187.
+- `throcken dispatch` calling the lint is T-187.
 - Scaffolding the template into a new hive is a later row. T-181 holds `internal/scaffold`.
 - User-facing command listing and the Harness guide are T-196.

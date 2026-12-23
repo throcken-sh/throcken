@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 // Fix round for the first guard review of #246 (B6, B7, B11).
@@ -107,7 +107,7 @@ func TestRevertScope(t *testing.T) {
 		f := newFx(t)
 		chore := f.commit("chore: unbound", map[string]string{"src/chore.txt": lines(5, "c")})
 		f.tick(day)
-		sha := f.commit("T-009: undo\n\nThis reverts commit "+chore+".\n\nWaggle-Ticket: T-009", map[string]string{"src/chore.txt": del})
+		sha := f.commit("T-009: undo\n\nThis reverts commit "+chore+".\n\nThrocken-Ticket: T-009", map[string]string{"src/chore.txt": del})
 		f.addReceipt(f.receipt("T-009", "bob", sha), "")
 		rep := f.score(f.clock.Add(40 * day))
 		n := 0

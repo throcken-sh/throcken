@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 // MergedPR is what the forge says about the merged pull request of a task
@@ -52,7 +52,7 @@ type mergeFacts struct {
 var bindSubject = regexp.MustCompile(`^(T-[0-9]{3,6}): `)
 
 // bindTask is the task one commit binds to by the gate's rules for a subject
-// prefix and a Waggle-Ticket trailer (cmd/waggle/gate_commits.go: ticketSubject,
+// prefix and a Throcken-Ticket trailer (cmd/throcken/gate_commits.go: ticketSubject,
 // trailerTickets, classify): a "Head Keeper: " subject binds none, a bad
 // trailer binds none, and a subject and trailer that name different tasks bind
 // none. The gate's copy is in package main and cannot be imported; keep the two
@@ -86,7 +86,7 @@ func bindTask(subject, trailer string) string {
 }
 
 // bindLogFormat reads hash, parents, committer time, subject and the trailer field.
-const bindLogFormat = "--format=%H%x1f%P%x1f%ct%x1f%s%x1f%(trailers:key=Waggle-Ticket,valueonly,unfold,separator=%x2C)%x1e"
+const bindLogFormat = "--format=%H%x1f%P%x1f%ct%x1f%s%x1f%(trailers:key=Throcken-Ticket,key=Waggle-Ticket,valueonly,unfold,separator=%x2C)%x1e"
 
 type logCommit struct {
 	oid     string

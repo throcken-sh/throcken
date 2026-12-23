@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Hives: a read-only view and advisory plans across your hives
 
-> **Roadmap feature, phases 1 and 2 of 4.** These are the first steps of the multi-repo queen in [RFC-0004](RFC-0004-multi-repo-queen.md): the read-only view (`waggle hives status`) and cross-repo planning (`waggle hives plan`). Coordinated work (phase 3) does not exist. **Nothing here writes to a hive.**
+> **Roadmap feature, phases 1 and 2 of 4.** These are the first steps of the multi-repo queen in [RFC-0004](RFC-0004-multi-repo-queen.md): the read-only view (`throcken hives status`) and cross-repo planning (`throcken hives plan`). Coordinated work (phase 3) does not exist. **Nothing here writes to a hive.**
 
-If you keep several hives, one per repository, `waggle hives status` answers "what is open, claimed, blocked or waiting on me?" across all of them, with one merged list of decision cards. `waggle hives plan` keeps an ordered plan for a change that spans several of them.
+If you keep several hives, one per repository, `throcken hives status` answers "what is open, claimed, blocked or waiting on me?" across all of them, with one merged list of decision cards. `throcken hives plan` keeps an ordered plan for a change that spans several of them.
 
 ## What it never does
 
@@ -17,7 +17,7 @@ This holds for both `hives status` and `hives plan`.
 
 ## The registry
 
-The registry is a file you own, outside every hive. A repository cannot add itself to it, and a pull request cannot widen what the view reads. Its default place is `waggle/hives.json` in your user config directory (on Linux, `~/.config/waggle/hives.json`). Override it with `--registry <file>` or the `WAGGLE_HIVES_REGISTRY` environment variable.
+The registry is a file you own, outside every hive. A repository cannot add itself to it, and a pull request cannot widen what the view reads. Its default place is `throcken/hives.json` in your user config directory (on Linux, `~/.config/throcken/hives.json`). Override it with `--registry <file>` or the `THROCKEN_HIVES_REGISTRY` environment variable.
 
 ```json
 {
@@ -39,12 +39,12 @@ A file that is not valid JSON, has an unknown field, repeats a name or holds a r
 ## Running the view
 
 ```
-waggle hives status [--registry <file>] [--json]
+throcken hives status [--registry <file>] [--json]
 ```
 
 For each hive, in registry order:
 
-- **claimed:** the active claims, as `waggle status` lists them. The view reads them with the same code, so the two agree. Under them, one `warning:` line for each pair of claims whose directories differ only in letter case, worded as `waggle status` words it. In `--json` these pairs are `case_collisions` (`ticket_a`, `dir_a`, `ticket_b`, `dir_b`), an empty list when there are none.
+- **claimed:** the active claims, as `throcken status` lists them. The view reads them with the same code, so the two agree. Under them, one `warning:` line for each pair of claims whose directories differ only in letter case, worded as `throcken status` words it. In `--json` these pairs are `case_collisions` (`ticket_a`, `dir_a`, `ticket_b`, `dir_b`), an empty list when there are none.
 - **open:** tasks in the hive's task briefs that are not finished, not claimed and not waiting on another task.
 - **blocked:** tasks that depend on another task of the same hive that is not finished.
 
@@ -67,7 +67,7 @@ A plan is an ordered list of per-hive tasks with the dependencies between them, 
 
 ### Where plans live
 
-One JSON file per plan, `<plans dir>/<plan-name>.json`, mode 0600, written atomically. The plans directory is, in order: `--plans-dir <dir>`, the `WAGGLE_HIVES_PLANS` environment variable, else `plans/` next to the registry (on Linux, `~/.config/waggle/plans/`). It must be an absolute path. Every `plan` command, reads included, refuses a plans directory that is inside any registered hive or any git work tree (symlinks are resolved on the nearest existing parent, so a path that does not exist yet cannot hide one), so a repository cannot ship a plan the hub then loads. This covers `--plans-dir`, `WAGGLE_HIVES_PLANS`, and the default `plans/` next to a `--registry` that sits inside a repo. It also refuses a plans directory that is a symlink, and an existing one that group or others can access (use mode 0700; the command creates it that way). The registry is resolved as in the view (`--registry`, `WAGGLE_HIVES_REGISTRY`).
+One JSON file per plan, `<plans dir>/<plan-name>.json`, mode 0600, written atomically. The plans directory is, in order: `--plans-dir <dir>`, the `THROCKEN_HIVES_PLANS` environment variable, else `plans/` next to the registry (on Linux, `~/.config/throcken/plans/`). It must be an absolute path. Every `plan` command, reads included, refuses a plans directory that is inside any registered hive or any git work tree (symlinks are resolved on the nearest existing parent, so a path that does not exist yet cannot hide one), so a repository cannot ship a plan the hub then loads. This covers `--plans-dir`, `THROCKEN_HIVES_PLANS`, and the default `plans/` next to a `--registry` that sits inside a repo. It also refuses a plans directory that is a symlink, and an existing one that group or others can access (use mode 0700; the command creates it that way). The registry is resolved as in the view (`--registry`, `THROCKEN_HIVES_REGISTRY`).
 
 ```json
 {
@@ -87,13 +87,13 @@ One JSON file per plan, `<plans dir>/<plan-name>.json`, mode 0600, written atomi
 ### Commands
 
 ```
-waggle hives plan new   <plan>
-waggle hives plan add   <plan> --hive <name> [--task T-nnn] [--title <text>] [--depends-on s1,s2]
-waggle hives plan show  <plan> [--json]
-waggle hives plan list
-waggle hives plan check <plan> [--json]
-waggle hives plan brief <plan> <step> [--out <file>]
-waggle hives plan rm    <plan> [--step <id>]
+throcken hives plan new   <plan>
+throcken hives plan add   <plan> --hive <name> [--task T-nnn] [--title <text>] [--depends-on s1,s2]
+throcken hives plan show  <plan> [--json]
+throcken hives plan list
+throcken hives plan check <plan> [--json]
+throcken hives plan brief <plan> <step> [--out <file>]
+throcken hives plan rm    <plan> [--step <id>]
 ```
 
 Every command also takes `--registry` and `--plans-dir`.
@@ -112,15 +112,15 @@ Hive text is data here too: titles shown by `check` are flattened to one line an
 You are changing a library (`lib`, at `plan`) and its caller (`cli`, at `work`):
 
 ```
-$ waggle hives plan new feat
-$ waggle hives plan add feat --hive lib --task T-020
-$ waggle hives plan add feat --hive cli --title "use the new API" --depends-on s1
-$ waggle hives plan check feat
+$ throcken hives plan new feat
+$ throcken hives plan add feat --hive lib --task T-020
+$ throcken hives plan add feat --hive cli --title "use the new API" --depends-on s1
+$ throcken hives plan check feat
 Plan feat, checked at 2026-11-20T09:00:00Z. Read only: nothing is written to any hive; ordering is reported, not enforced.
   s1  lib  T-020  library change  [open]
   s2  cli  (no task yet)  use the new API  [draft]  (waiting on s1)
 Ordering violations (0):
-$ waggle hives plan brief feat s2 --out ~/briefs/cli-new-api.md
+$ throcken hives plan brief feat s2 --out ~/briefs/cli-new-api.md
 ```
 
 You then land that brief in `cli` as an ordinary task, and the library change through its own pull request. Each goes through its own gate. If a `cli` task is claimed before `lib`'s T-020 is done, `check` says so.

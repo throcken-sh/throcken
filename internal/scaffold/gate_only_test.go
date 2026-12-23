@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/waggle-sh/waggle/internal/config"
-	"github.com/waggle-sh/waggle/internal/decisions"
-	"github.com/waggle-sh/waggle/internal/layout"
+	"github.com/throcken-sh/throcken/internal/config"
+	"github.com/throcken-sh/throcken/internal/decisions"
+	"github.com/throcken-sh/throcken/internal/layout"
 )
 
 // tagRevBuild stamps a build with a release tag and a clean revision.
@@ -30,7 +30,7 @@ func dirtyBuild() (*debug.BuildInfo, bool) {
 	}}, true
 }
 
-const gateWorkflowRel = ".github/workflows/waggle-gate.yml"
+const gateWorkflowRel = ".github/workflows/throcken-gate.yml"
 
 func gateOpts(dir string, build func() (*debug.BuildInfo, bool)) InitOptions {
 	o, _ := opts(dir, "claude-code")
@@ -46,9 +46,9 @@ func TestGateRefTable(t *testing.T) {
 		uses  string
 		warn  bool
 	}{
-		{"clean revision", commitBuild(pinA), "gate@" + pinA + " # waggle.pin " + pinA, false},
-		{"tag and revision", tagRevBuild("v1.2.3", pinB), "gate@" + pinB + " # waggle.pin v1.2.3", false},
-		{"tag only", fixedBuild, "gate@v1.2.3 # waggle.pin v1.2.3", true},
+		{"clean revision", commitBuild(pinA), "gate@" + pinA + " # throcken.pin " + pinA, false},
+		{"tag and revision", tagRevBuild("v1.2.3", pinB), "gate@" + pinB + " # throcken.pin v1.2.3", false},
+		{"tag only", fixedBuild, "gate@v1.2.3 # throcken.pin v1.2.3", true},
 	}
 	for _, c := range cases {
 		for _, gateOnly := range []bool{false, true} {
@@ -56,7 +56,7 @@ func TestGateRefTable(t *testing.T) {
 			o, out := opts(dir, "none")
 			o.BuildInfo, o.GateOnly = c.build, gateOnly
 			mustInit(t, o)
-			if got := get(t, dir, gateWorkflowRel); !strings.Contains(got, "uses: waggle-sh/waggle/"+c.uses+"\n") {
+			if got := get(t, dir, gateWorkflowRel); !strings.Contains(got, "uses: throcken-sh/throcken/"+c.uses+"\n") {
 				t.Errorf("%s gateOnly=%v: workflow lacks %q:\n%s", c.name, gateOnly, c.uses, got)
 			}
 			if strings.Contains(out.String(), tagWarn) != c.warn {
@@ -69,7 +69,7 @@ func TestGateRefTable(t *testing.T) {
 	dir := hive(t, "none", commitBuild(pinA), nil)
 	o, _ := upgradeOpts(dir, "none", tagRevBuild("v1.2.3", pinB), true)
 	upgrade(t, o)
-	if got := get(t, dir, gateWorkflowRel); !strings.Contains(got, "gate@"+pinB+" # waggle.pin v1.2.3\n") {
+	if got := get(t, dir, gateWorkflowRel); !strings.Contains(got, "gate@"+pinB+" # throcken.pin v1.2.3\n") {
 		t.Errorf("upgrade did not move the ref:\n%s", got)
 	}
 	commitAll(t, dir, "upgrade")
@@ -79,7 +79,7 @@ func TestGateRefTable(t *testing.T) {
 	if !strings.Contains(out, tagWarn) || !strings.HasSuffix(out, upgradeLastLine+"\n") {
 		t.Errorf("tag-only upgrade output:\n%s", out)
 	}
-	if !strings.Contains(get(t, dir, gateWorkflowRel), "gate@v1.2.3 # waggle.pin v1.2.3\n") {
+	if !strings.Contains(get(t, dir, gateWorkflowRel), "gate@v1.2.3 # throcken.pin v1.2.3\n") {
 		t.Error("tag-only upgrade did not write the tag ref")
 	}
 
@@ -119,7 +119,7 @@ func TestInitGateOnly(t *testing.T) {
 	o := gateOpts(dir, commitBuild(pinA))
 	mustInit(t, o)
 
-	want := []string{".gitignore", ".github/workflows/waggle-gate.yml", ".waggle/control/config.yaml", ".waggle/hive/DECISIONS.md", "AGENTS.md", "CLAUDE.md"}
+	want := []string{".gitignore", ".github/workflows/throcken-gate.yml", ".throcken/control/config.yaml", ".throcken/hive/DECISIONS.md", "AGENTS.md", "CLAUDE.md"}
 	sort.Strings(want)
 	if got := tree(t, dir); !reflect.DeepEqual(got, want) {
 		t.Errorf("file set:\n got %v\nwant %v", got, want)
@@ -205,7 +205,7 @@ func TestFullInitOverGateOnly(t *testing.T) {
 
 	o, _ := opts(dir, "claude-code")
 	err := InitRepo(o)
-	if err == nil || !strings.Contains(err.Error(), ".waggle/control/config.yaml has no runtimes: block (a gate-only config); add the runtimes: block a full init writes, or rerun with --runtime none") {
+	if err == nil || !strings.Contains(err.Error(), ".throcken/control/config.yaml has no runtimes: block (a gate-only config); add the runtimes: block a full init writes, or rerun with --runtime none") {
 		t.Fatalf("err = %v", err)
 	}
 	if !reflect.DeepEqual(before, snapshot(t, dir)) {
@@ -232,7 +232,7 @@ func gateOnlyRepo(t *testing.T, rev string) string {
 	t.Helper()
 	dir := newRepo(t)
 	mustInit(t, gateOpts(dir, commitBuild(rev)))
-	commitAll(t, dir, "waggle init --gate-only")
+	commitAll(t, dir, "throcken init --gate-only")
 	return dir
 }
 
@@ -242,7 +242,7 @@ func TestUpgradeGateOnly(t *testing.T) {
 		before := project(t, dir)
 		o, _ := upgradeOpts(dir, rt, commitBuild(pinB), false)
 		out := upgrade(t, o)
-		wantLines(t, out, "[note]    gate-only repo: only waggle.pin and the gate workflow are upgraded",
+		wantLines(t, out, "[note]    gate-only repo: only throcken.pin and the gate workflow are upgraded",
 			"[pin]     "+pinA+" -> "+pinB, "[rewrite] "+layout.GateWorkflow, "[skip]    "+layout.Config+" (seeded)")
 		for _, bad := range []string{"[create]", "[edit]", "[shims]", "[remove]", "lacks top-level key", "model policy"} {
 			if strings.Contains(out, bad) {
@@ -285,7 +285,7 @@ func TestUninstallGateOnly(t *testing.T) {
 	dir := newRepo(t)
 	put(t, dir, "README.md", "project\n")
 	mustInit(t, gateOpts(dir, fixedBuild))
-	commitAll(t, dir, "waggle init --gate-only")
+	commitAll(t, dir, "throcken init --gate-only")
 	before, state := project(t, dir), repoState(t, dir)
 
 	if _, err := uninstall(t, dir, false); err != nil {

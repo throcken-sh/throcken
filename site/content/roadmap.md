@@ -17,14 +17,14 @@ Start at the [quick start](/docs/quick-start/).
 - **The merge gate.** A required GitHub check reads every commit in a pull request and fails it if one leaves the claim. It runs on the pull requests of the Throcken repository, and ran on a second repository of ours until that project was paused.
 - **Protected paths.** You choose who can approve changes to the paths that steer the project. A claim alone cannot authorize one.
 - **A decisions log.** An append-only file of what the team decided, checked by the gate.
-- **The next task.** `waggle next` picks the top unclaimed task from Backlog.md or GitHub issues. Our own worker queue uses it to take tickets for one project.
-- **Reputation.** `waggle nectar` scores merged work that is still on `main` after 30 days, and takes the credit back if the work is reverted. It scores the Throcken repository's own history today.
-- **One view across repositories.** `waggle hives status` lists the claims, open tasks and blocked tasks of every checkout in a registry file you keep. It only reads.
-- **One worker per task.** `waggle dispatch` claims a task, runs Claude Code in its own worktree and checks the result against the claim. Claude Code is the only tool it runs.
+- **The next task.** `throcken next` picks the top unclaimed task from Backlog.md or GitHub issues. Our own worker queue uses it to take tickets for one project.
+- **Reputation.** `throcken nectar` scores merged work that is still on `main` after 30 days, and takes the credit back if the work is reverted. It scores the Throcken repository's own history today.
+- **One view across repositories.** `throcken hives status` lists the claims, open tasks and blocked tasks of every checkout in a registry file you keep. It only reads.
+- **One worker per task.** `throcken dispatch` claims a task, runs Claude Code in its own worktree and checks the result against the claim. Claude Code is the only tool it runs.
 
 ### Rules that block a repeated mistake (you can install the commands)
 
-A mistake that happens twice becomes an entry in a registry and, where a check can catch it, a check that blocks it. `waggle rules`, `waggle hook`, `waggle launch lint` and `waggle newrepo check` are in the CLI. The [guide](/docs/using-the-harness/) starts from an empty repository. We run the private version of the same registry and launch check on our own projects.
+A mistake that happens twice becomes an entry in a registry and, where a check can catch it, a check that blocks it. `throcken rules`, `throcken hook`, `throcken launch lint` and `throcken newrepo check` are in the CLI. The [guide](/docs/using-the-harness/) starts from an empty repository. We run the private version of the same registry and launch check on our own projects.
 
 ### Using every plan you pay for (across all our repositories, not installable)
 
@@ -43,7 +43,7 @@ A mistake that happens twice becomes an entry in a registry and, where a check c
 ## Planned
 
 - **Claims and the gate in more of our own repositories.** Two of ours have the gate workflow today. The others use the launch check and the merge rules without per-task claims.
-- **The router in the CLI.** It exists only in our private setup. A `waggle route` command and a subscription registry are designed, not built.
+- **The router in the CLI.** It exists only in our private setup. A `throcken route` command and a subscription registry are designed, not built.
 - **Failover.** When a plan returns a limit, an auth error or a failed start, the run moves to the next eligible plan. It is written and tested, and it has not had to fire on a real outage yet. We will move it up this page after it has.
 - **Hitting the target.** The goal is to use each plan almost fully in the last minutes before it resets. Scoring exists. The first reset it recorded ran out days early, so this is still in progress.
 - **A timeline that re-ranks itself.** Today the order of milestones is set by a person. Planned: the order moves when work lands, stalls or is blocked, and a task that has stalled is flagged.
@@ -51,4 +51,4 @@ A mistake that happens twice becomes an entry in a registry and, where a check c
 - **Priority voting.** Quorum rounds are built into the CLI. We have not run one on our own projects yet.
 - **Picking up an interrupted task on another machine**, after rechecking the claim and the current head.
 - **Contributors without push access can claim a task for themselves.** Today a maintainer writes the claim.
-- **More tools in `waggle dispatch`**, beyond Claude Code.
+- **More tools in `throcken dispatch`**, beyond Claude Code.

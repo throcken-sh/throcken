@@ -2,7 +2,7 @@
 
 // Package sweep is the order of one reconcile run: expire claims nobody
 // renewed, re-render every issue from the refs, tell a holder when a claim
-// vanished, and remember what it saw in refs/waggle/sweep-state. It decides
+// vanished, and remember what it saw in refs/throcken/sweep-state. It decides
 // nothing about who holds what (internal/claims) and writes no claim except
 // through the store. The mirror is a consumer-side interface here, so the
 // package builds and tests against fakes.
@@ -17,11 +17,11 @@ import (
 	"regexp"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/claims"
+	"github.com/throcken-sh/throcken/internal/claims"
 )
 
 // StateRef is the one ref the sweep writes besides claim refs and the log.
-const StateRef = "refs/waggle/sweep-state"
+const StateRef = "refs/throcken/sweep-state"
 
 // Caps (brief sections 5.2 and 5.3).
 const (

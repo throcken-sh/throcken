@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/waggle-sh/waggle/internal/layout"
+	"github.com/throcken-sh/throcken/internal/layout"
 )
 
 // keeperRepo writes layout.Config and, when local is not nil, layout.Local.

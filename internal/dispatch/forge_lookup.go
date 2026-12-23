@@ -7,7 +7,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/forge"
+	"github.com/throcken-sh/throcken/internal/forge"
 )
 
 // forgeLookup is the PRLookup a release builds from config. The forge is built

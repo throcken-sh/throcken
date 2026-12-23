@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Rules registry file format, version 1
 
-Spec for row T-178 of the Throcken Harness package (`docs/rfc-notes/harness-package.md`). It fixes the file format that `internal/rules` (T-179) loads and `waggle rules check` (T-180) validates. It ports no code.
+Spec for row T-178 of the Throcken Harness package (`docs/rfc-notes/harness-package.md`). It fixes the file format that `internal/rules` (T-179) loads and `throcken rules check` (T-180) validates. It ports no code.
 
 The format is the one the l19-hq registry (`ops/rules.json`, validated by `bin/rules.py check`) uses at l19-hq PR 294, merge `87cc1011`, plus four additions named in section 3. A version 1 l19-hq file loads unchanged.
 
@@ -9,7 +9,7 @@ Machine-readable shape: `internal/rules/rules.schema.json`. Fixtures and their e
 
 ## 1. File
 
-One JSON object. Default path `.waggle/control/rules.json`.
+One JSON object. Default path `.throcken/control/rules.json`.
 
 | Key | Type | Required | Meaning |
 |---|---|---|---|
@@ -25,7 +25,7 @@ Unknown keys, at the top level and inside any object, are kept and ignored, and 
 
 ### 1.1 `sources` entries
 
-`path` (string, required) and `status` (`mapped` or `unread`, required). `note` is optional. An `unread` source is a place rules still need to be mapped from; `waggle rules summary` lists it and `rules check` does not fail on it.
+`path` (string, required) and `status` (`mapped` or `unread`, required). `note` is optional. An `unread` source is a place rules still need to be mapped from; `throcken rules summary` lists it and `rules check` does not fail on it.
 
 ### 1.2 `checks` entries
 
@@ -61,7 +61,7 @@ Per class:
 
 ## 2. The launch template, for class b
 
-Class b rules point at clauses in a launch template file (default `.waggle/control/launch-template.json`, shape fixed by T-186). For validation this spec needs only each clause's `id` and `rule`. The registry and the template validate each other: every b rule names a clause, and every clause names a b rule.
+Class b rules point at clauses in a launch template file (default `.throcken/control/launch-template.json`, shape fixed by T-186). For validation this spec needs only each clause's `id` and `rule`. The registry and the template validate each other: every b rule names a clause, and every clause names a b rule.
 
 ## 3. Changes from the l19-hq version 1 file
 
@@ -74,15 +74,15 @@ Nothing l19-hq writes is rejected by these changes.
 
 ## 4. What the file never holds
 
-The registry holds mechanism and generic rules. Hosts, account names, role names, and personal rules go in an overlay file the project loads from outside the repo (section 5, layer 3). The loader does not know the difference, so the line is kept by review and by `.waggle/control/scripts/scan-hive.sh`, which every PR that adds a fixture runs.
+The registry holds mechanism and generic rules. Hosts, account names, role names, and personal rules go in an overlay file the project loads from outside the repo (section 5, layer 3). The loader does not know the difference, so the line is kept by review and by `.throcken/control/scripts/scan-hive.sh`, which every PR that adds a fixture runs.
 
 ## 5. Layers
 
 Up to three files merge in order, each later layer applied on top of the earlier merged result:
 
 1. Built-in pack, compiled into the CLI. A project can drop a built-in rule by id in config. T-179 or a later row adds the pack.
-2. Project file, `.waggle/control/rules.json`, committed.
-3. Extra files, listed under `rules.extra:` in `.waggle/control/config.yaml` or in the `WAGGLE_RULES_EXTRA` environment variable, never committed to the repo.
+2. Project file, `.throcken/control/rules.json`, committed.
+3. Extra files, listed under `rules.extra:` in `.throcken/control/config.yaml` or in the `THROCKEN_RULES_EXTRA` environment variable, never committed to the repo.
 
 Merge rules, applied per rule id and per check name:
 
@@ -103,7 +103,7 @@ The merged result is validated as one registry, so a rule in layer 3 that points
 
 ## 6. Validation
 
-`waggle rules check` runs every rule below on the merged registry and prints one line per problem as `<code> <id>: <message>`, then exits 1 if any problem exists. Codes are stable so other tools can match them. V03 also names the missing key after the id. V00, V14 and V15 name no rule. Loader errors (6.1) use E01 and E02. Problem lines for rules l19-hq's `bin/rules.py` also checks are marked with the message it prints, which is the mapping T-192's parity comparison uses.
+`throcken rules check` runs every rule below on the merged registry and prints one line per problem as `<code> <id>: <message>`, then exits 1 if any problem exists. Codes are stable so other tools can match them. V03 also names the missing key after the id. V00, V14 and V15 name no rule. Loader errors (6.1) use E01 and E02. Problem lines for rules l19-hq's `bin/rules.py` also checks are marked with the message it prints, which is the mapping T-192's parity comparison uses.
 
 | Code | Condition | l19-hq message |
 |---|---|---|

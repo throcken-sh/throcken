@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/waggle-sh/waggle/internal/comb"
-	"github.com/waggle-sh/waggle/internal/runtime"
+	"github.com/throcken-sh/throcken/internal/comb"
+	"github.com/throcken-sh/throcken/internal/runtime"
 )
 
 // rec writes runs/<name>/result.json for ticket T-034, branch t-034 unless set.

@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
-	"github.com/waggle-sh/waggle/internal/decisions"
-	"github.com/waggle-sh/waggle/internal/layout"
+	"github.com/throcken-sh/throcken/internal/comb"
+	"github.com/throcken-sh/throcken/internal/decisions"
+	"github.com/throcken-sh/throcken/internal/layout"
 )
 
 const roadmapText = `# Roadmap
@@ -823,7 +823,7 @@ func TestLifecycleNoQuorumWrites(t *testing.T) {
 	t.Parallel()
 	f := newFixture(t)
 	f.open("T-101")
-	if refs := git(t, f.dir, "", nil, "for-each-ref", "refs/waggle/claims/"); refs != "" {
+	if refs := git(t, f.dir, "", nil, "for-each-ref", "refs/throcken/claims/"); refs != "" {
 		t.Fatalf("claim refs written: %s", refs)
 	}
 }

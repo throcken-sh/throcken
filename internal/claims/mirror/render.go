@@ -8,13 +8,13 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/waggle-sh/waggle/internal/claims"
+	"github.com/throcken-sh/throcken/internal/claims"
 )
 
 // The labels the mirror writes. They are constants: no config key names them.
 const (
 	ClaimedLabel = "claimed"
-	WindowLabel  = "waggle-task"
+	WindowLabel  = "throcken-task"
 )
 
 const (
@@ -34,10 +34,10 @@ func safeKey(key string) string {
 }
 
 // Marker is line 1 of a sticky comment.
-func Marker(key string) string { return "<!-- waggle:claim v1 key=" + safeKey(key) + " -->" }
+func Marker(key string) string { return "<!-- throcken:claim v1 key=" + safeKey(key) + " -->" }
 
 // WindowMarker is the marker line of a window issue.
-func WindowMarker(key string) string { return "<!-- waggle:task key=" + safeKey(key) + " -->" }
+func WindowMarker(key string) string { return "<!-- throcken:task key=" + safeKey(key) + " -->" }
 
 // Shown is what the mirror wrote last, in its own hidden line: the login it set
 // as assignee ("" for none) and the expiry the comment shows (zero for none).
@@ -46,7 +46,7 @@ type Shown struct {
 	Expires  time.Time
 }
 
-var shownLine = regexp.MustCompile(`^<!-- waggle:mirror assigned=(-|[A-Za-z0-9][A-Za-z0-9-]{0,38}(?:\[bot\])?) expires=(-|[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z) -->$`)
+var shownLine = regexp.MustCompile(`^<!-- throcken:mirror assigned=(-|[A-Za-z0-9][A-Za-z0-9-]{0,38}(?:\[bot\])?) expires=(-|[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z) -->$`)
 
 var oidShort = regexp.MustCompile(`^[0-9a-f]{7}`)
 
@@ -58,7 +58,7 @@ func (s Shown) line() string {
 	if !s.Expires.IsZero() {
 		e = s.Expires.UTC().Format(timeLayout)
 	}
-	return "<!-- waggle:mirror assigned=" + a + " expires=" + e + " -->"
+	return "<!-- throcken:mirror assigned=" + a + " expires=" + e + " -->"
 }
 
 // ParseShown reads the hidden state line, which is line 2 of a sticky comment.
@@ -133,13 +133,13 @@ var statusText = map[Kind]string{Claimed: "claimed", Scoped: "scope changed", Re
 // and the time. oid is 40 or 64 lower-case hex.
 func renderVanished(key, oid string, s Shown, now time.Time) string {
 	return strings.Join([]string{Marker(key), s.line(),
-		"**Waggle claim: claim vanished without a release (last seen " + plain(oid[:7], 7) + ")**",
+		"**Throcken claim: claim vanished without a release (last seen " + plain(oid[:7], 7) + ")**",
 		"As of " + plain(now.UTC().Format(timeLayout), 20) + "."}, "\n")
 }
 
 // RenderComment is the sticky comment: the full current state, never a delta.
 // Line 1 is Marker, line 2 is s as the hidden state line. It is pure and holds
-// no mention, no control byte and no line that starts with a waggle marker
+// no mention, no control byte and no line that starts with a throcken marker
 // other than its own two.
 func RenderComment(ev Event, s Shown) string {
 	r := ev.Rec
@@ -149,7 +149,7 @@ func RenderComment(ev Event, s Shown) string {
 	} else if r.StateAt(ev.Now) == claims.StateGrace {
 		status += " (in grace)"
 	}
-	lines := []string{Marker(r.Key), s.line(), "**Waggle claim: " + status + "**", "Holder: " + plain(r.Holder, 64), "Lead: " + plain(r.Lead, claims.MaxLeadBytes)}
+	lines := []string{Marker(r.Key), s.line(), "**Throcken claim: " + status + "**", "Holder: " + plain(r.Holder, 64), "Lead: " + plain(r.Lead, claims.MaxLeadBytes)}
 	if r.Title != "" {
 		lines = append(lines, "Task: "+plain(r.Title, claims.MaxTitleBytes))
 	}

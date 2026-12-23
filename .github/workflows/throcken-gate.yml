@@ -1,0 +1,126 @@
+# SPDX-License-Identifier: MIT-0
+# throcken:managed: installed by throcken init; removed by throcken uninstall. Do not edit by hand.
+name: Throcken Gatekeeper
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, edited]
+  pull_request_review:
+    types: [submitted, dismissed]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-leases-and-tiers:
+    if: github.event_name == 'pull_request' || github.event_name == 'pull_request_review'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    concurrency:
+      group: throcken-gate-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: Fetch claim refs
+        run: |
+          git fetch origin 'refs/throcken/claims/*:refs/throcken/claims/*'
+          # A checker built from a base before the rename reads the old namespace.
+          git fetch origin 'refs/waggle/claims/*:refs/waggle/claims/*'
+
+      - name: Find gate source on base
+        id: src
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            echo "::error::base $BASE_SHA is not in the clone"
+            exit 1
+          fi
+          if git cat-file -e "$BASE_SHA:cmd/throcken/gate.go" 2>/dev/null; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+            echo "pkg=./cmd/throcken" >> "$GITHUB_OUTPUT"
+          elif git cat-file -e "$BASE_SHA:cmd/waggle/gate.go" 2>/dev/null; then
+            # A base from before the rename still holds the checker under its old path.
+            echo "present=true" >> "$GITHUB_OUTPUT"
+            echo "pkg=./cmd/waggle" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::throcken gate source not on base; running the pinned gate Action"
+          fi
+
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        if: steps.src.outputs.present == 'true'
+        with:
+          go-version-file: go.mod
+
+      - name: Throcken gate
+        if: steps.src.outputs.present == 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GATE_PKG: ${{ steps.src.outputs.pkg }}
+        run: |
+          # The checker is built from the base revision, never from the PR head.
+          # Repos without the gate source on base run the pinned gate Action instead.
+          git worktree add --detach "$RUNNER_TEMP/gate-src" "$BASE_SHA"
+          (cd "$RUNNER_TEMP/gate-src" && go build -o "$RUNNER_TEMP/throcken" "$GATE_PKG")
+          # A base older than T-107 has no --counts flag and would exit 2 on it.
+          counts=()
+          help=$("$RUNNER_TEMP/throcken" gate verify --help 2>&1 || true)
+          case "$help" in
+            *-counts*) counts=(--counts "$RUNNER_TEMP/throcken-gate-counts.json") ;;
+          esac
+          "$RUNNER_TEMP/throcken" gate verify --base "$BASE_SHA" --head "$HEAD_SHA" "${counts[@]}"
+
+      - name: Throcken gate (Action)
+        if: steps.src.outputs.present == 'false'
+        uses: throcken-sh/throcken/gate@f7052a46525ed6da1159e71c445d73a085b6b0cf # throcken.pin f7052a46525ed6da1159e71c445d73a085b6b0cf
+        with:
+          base-sha: ${{ github.event.pull_request.base.sha }}
+          head-sha: ${{ github.event.pull_request.head.sha }}
+          token: ${{ github.token }}
+
+      - name: Upload gate counts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: throcken-gate-counts
+          path: ${{ runner.temp }}/throcken-gate-counts.json
+          if-no-files-found: ignore
+          retention-days: 7
+          overwrite: true
+
+  # Optional. Writes a gate-run release record for each task that lands on the
+  # default branch with a live claim and no record. It needs push rights to
+  # refs/throcken/receipts/*. Delete this job and the push trigger to skip it;
+  # the verify-leases-and-tiers check does not depend on it.
+  gate-receipt:
+    if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+    concurrency:
+      group: throcken-gate-receipt
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Throcken gate receipt
+        uses: throcken-sh/throcken/gate@f7052a46525ed6da1159e71c445d73a085b6b0cf # throcken.pin f7052a46525ed6da1159e71c445d73a085b6b0cf
+        with:
+          mode: gate-receipt
+          before: ${{ github.event.before }}
+          after: ${{ github.event.after }}
+          token: ${{ github.token }}

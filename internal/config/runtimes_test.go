@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/waggle-sh/waggle/internal/runtime"
+	"github.com/throcken-sh/throcken/internal/runtime"
 )
 
 const runtimesBase = `version: 1

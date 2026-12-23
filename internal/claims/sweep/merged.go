@@ -9,16 +9,16 @@ import (
 	"strings"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/claims"
-	"github.com/waggle-sh/waggle/internal/claims/store"
+	"github.com/throcken-sh/throcken/internal/claims"
+	"github.com/throcken-sh/throcken/internal/claims/store"
 )
 
 var (
-	trailerPat = regexp.MustCompile(`(?im)^Waggle-Task:[ \t]*(\S+)[ \t]*\r?$`)
+	trailerPat = regexp.MustCompile(`(?im)^Throcken-Task:[ \t]*(\S+)[ \t]*\r?$`)
 	closesPat  = regexp.MustCompile(`(?i)\bcloses[ \t]+#([0-9]{1,9})\b`)
 )
 
-// TaskOf is the task key a pull request body names: the last Waggle-Task
+// TaskOf is the task key a pull request body names: the last Throcken-Task
 // trailer, resolved by claims.ParseTyped, else gh-<n> from the first Closes #<n>.
 // It is "" when the body names none.
 func TaskOf(body string) string {

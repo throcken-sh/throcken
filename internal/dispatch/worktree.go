@@ -19,7 +19,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/layout"
+	"github.com/throcken-sh/throcken/internal/layout"
 )
 
 // Git runs git on the host. Bin defaults to "git"; Dir is the main checkout;
@@ -106,7 +106,7 @@ func pinnedEnv(env []string) []string {
 
 // Worktree is one provisioned worktree and the run lock that guards it.
 type Worktree struct {
-	Path      string // <repo>/.waggle/worktrees/T-<nnn>-<role>
+	Path      string // <repo>/.throcken/worktrees/T-<nnn>-<role>
 	Admin     string // <common>/worktrees/<id>, pinned at provision
 	LockPath  string // Path + ".lock"
 	Branch    string
@@ -190,7 +190,7 @@ func (w *Worktree) taintedErr() error {
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil
 	}
-	return failf(ExitEnv, "host state was changed by run %s; inspect, restore and run waggle dispatch clean", strings.TrimSpace(string(by)))
+	return failf(ExitEnv, "host state was changed by run %s; inspect, restore and run throcken dispatch clean", strings.TrimSpace(string(by)))
 }
 
 // branchRev names the ref of an existing branch: the local branch, else the
@@ -233,7 +233,7 @@ func (w *Worktree) provision(ctx context.Context, g *Git) error {
 	if err != nil && errors.Is(serr, fs.ErrNotExist) { // git refuses a stale entry for the path; the prune is not dispatch's to run (D-202)
 		name := filepath.Base(w.Path)
 		ticket, role, _ := strings.Cut(name[len("T-"):], "-")
-		err = fmt.Errorf("%w; if a stale entry for %s remains, run waggle dispatch clean T-%s --role %s (not git worktree prune)", err, name, ticket, role)
+		err = fmt.Errorf("%w; if a stale entry for %s remains, run throcken dispatch clean T-%s --role %s (not git worktree prune)", err, name, ticket, role)
 	}
 	if err != nil {
 		return err
@@ -521,7 +521,7 @@ func takeLock(path string, now time.Time) (warns []string, err error) {
 }
 
 // NewRunDir creates the next run record directory,
-// <repo>/.waggle/worktrees/runs/T-<nnn>-<role>-<seq>, mode 0700. Run records
+// <repo>/.throcken/worktrees/runs/T-<nnn>-<role>-<seq>, mode 0700. Run records
 // live outside the worktree, so a reset or clean inside it cannot clobber them. Without a Cell the agent can still write them (section 8).
 func NewRunDir(repoDir, ticket, role string) (string, error) {
 	repo, err := filepath.Abs(repoDir)

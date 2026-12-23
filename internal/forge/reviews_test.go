@@ -246,20 +246,20 @@ func TestReviewApproves(t *testing.T) {
 		want        []string
 		err         bool
 	}{
-		{"names head", bodyReply("Looks good.\n  waggle-approve "+headA+"  \n", "alice", ""), []string{headA}, false},
-		{"case-folded author", bodyReply("waggle-approve "+headA, "ALICE", ""), []string{headA}, false},
-		{"self edit", bodyReply("waggle-approve "+headA, "alice", "Alice"), []string{headA}, false},
-		{"two lines", bodyReply("waggle-approve "+headA+"\nwaggle-approve "+headB, "alice", ""), []string{headA, headB}, false},
+		{"names head", bodyReply("Looks good.\n  throcken-approve "+headA+"  \n", "alice", ""), []string{headA}, false},
+		{"case-folded author", bodyReply("throcken-approve "+headA, "ALICE", ""), []string{headA}, false},
+		{"self edit", bodyReply("throcken-approve "+headA, "alice", "Alice"), []string{headA}, false},
+		{"two lines", bodyReply("throcken-approve "+headA+"\nthrocken-approve "+headB, "alice", ""), []string{headA, headB}, false},
 		{"no line", bodyReply("LGTM", "alice", ""), nil, false},
-		{"short sha", bodyReply("waggle-approve "+headA[:12], "alice", ""), nil, false},
-		{"quoted", bodyReply("> waggle-approve "+headA, "alice", ""), nil, false},
-		{"edited by another account", bodyReply("waggle-approve "+headA, "alice", "mallory"), nil, false},
-		{"edited, editor gone", strings.Replace(bodyReply("waggle-approve "+headA, "alice", ""), `"editor":null`, `"editor":null,"lastEditedAt":"2026-11-25T10:00:00Z"`, 1), nil, false},
-		{"self edit with time", strings.Replace(bodyReply("waggle-approve "+headA, "alice", "alice"), `"editor"`, `"lastEditedAt":"2026-11-25T10:00:00Z","editor"`, 1), []string{headA}, false},
-		{"other author", bodyReply("waggle-approve "+headA, "mallory", ""), nil, true},
+		{"short sha", bodyReply("throcken-approve "+headA[:12], "alice", ""), nil, false},
+		{"quoted", bodyReply("> throcken-approve "+headA, "alice", ""), nil, false},
+		{"edited by another account", bodyReply("throcken-approve "+headA, "alice", "mallory"), nil, false},
+		{"edited, editor gone", strings.Replace(bodyReply("throcken-approve "+headA, "alice", ""), `"editor":null`, `"editor":null,"lastEditedAt":"2026-11-25T10:00:00Z"`, 1), nil, false},
+		{"self edit with time", strings.Replace(bodyReply("throcken-approve "+headA, "alice", "alice"), `"editor"`, `"lastEditedAt":"2026-11-25T10:00:00Z","editor"`, 1), []string{headA}, false},
+		{"other author", bodyReply("throcken-approve "+headA, "mallory", ""), nil, true},
 		{"no node", `{"data":{"node":null}}`, nil, true},
 		{"no body", `{"data":{"node":{"author":{"login":"alice"}}}}`, nil, true},
-		{"no author", `{"data":{"node":{"body":"waggle-approve ` + headA + `","author":null}}}`, nil, true},
+		{"no author", `{"data":{"node":{"body":"throcken-approve ` + headA + `","author":null}}}`, nil, true},
 		{"graphql errors", `{"errors":[{"message":"x"}],"data":null}`, nil, true},
 		{"malformed", `{`, nil, true},
 	}
@@ -273,7 +273,7 @@ func TestReviewApproves(t *testing.T) {
 			t.Errorf("%s: requests = %q", tc.name, *reqs)
 		}
 	}
-	rr, reqs := reviewServer(t, 200, bodyReply("waggle-approve "+headA, "alice", ""))
+	rr, reqs := reviewServer(t, 200, bodyReply("throcken-approve "+headA, "alice", ""))
 	for _, id := range []string{"", "bad id", strings.Repeat("a", 129)} {
 		if _, err := rr.ReviewApproves(context.Background(), id, "alice"); err == nil {
 			t.Errorf("id %.12q: want an error", id)

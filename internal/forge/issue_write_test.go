@@ -206,26 +206,26 @@ func TestIssueWriterConstruction(t *testing.T) {
 
 func TestFindIssue(t *testing.T) {
 	ctx := context.Background()
-	marker := "<!-- waggle:task key=bl-1 -->"
+	marker := "<!-- throcken:task key=bl-1 -->"
 	body := func(b string) string {
 		j, _ := json.Marshal(b)
 		return `{"number":9,"state":"closed","body":` + string(j) + `,"user":{"login":"bot"}}`
 	}
 	w, log := writeServer(t, answer(200, `[{"number":8,"body":"x `+marker+`"},{"number":7,"pull_request":{},"body":"`+marker+`"},`+body("t\n"+marker+"\nmore")+`]`))
-	in, found, err := w.FindIssue(ctx, "waggle-task", marker, "BOT")
+	in, found, err := w.FindIssue(ctx, "throcken-task", marker, "BOT")
 	if err != nil || !found || in.Number != 9 || in.Open || in.Author != "bot" {
 		t.Fatalf("got %+v %v %v", in, found, err)
 	}
-	if (*log)[0].uri != "/repos/o/r/issues?labels=waggle-task&state=all&per_page=100&page=1" {
+	if (*log)[0].uri != "/repos/o/r/issues?labels=throcken-task&state=all&per_page=100&page=1" {
 		t.Fatalf("uri %s", (*log)[0].uri)
 	}
 
 	// Note 1: a foreign issue with the marker is skipped and the search goes on.
 	w, _ = writeServer(t, answer(200, `[{"number":3,"body":"`+marker+`","user":{"login":"mallory"}},`+body(marker)+`]`))
-	if in, found, err := w.FindIssue(ctx, "waggle-task", marker, "bot"); err != nil || !found || in.Number != 9 {
+	if in, found, err := w.FindIssue(ctx, "throcken-task", marker, "bot"); err != nil || !found || in.Number != 9 {
 		t.Fatalf("foreign issue shadowed the own one: %+v %v %v", in, found, err)
 	}
-	if _, found, _ := w.FindIssue(ctx, "waggle-task", marker, "nobody"); found {
+	if _, found, _ := w.FindIssue(ctx, "throcken-task", marker, "nobody"); found {
 		t.Fatal("found an issue by another author")
 	}
 }
@@ -234,16 +234,16 @@ func TestFindIssue(t *testing.T) {
 // ten pages.
 func TestWindowCalls(t *testing.T) {
 	ctx := context.Background()
-	w, log := writeServer(t, answer(201, `{"number":12,"state":"open","user":{"login":"bot"},"labels":[{"name":"waggle-task"}]}`))
-	in, err := w.CreateIssue(ctx, "[BACK-1] t", "body", []string{"waggle-task"})
-	if err != nil || in.Number != 12 || !in.Open || in.Labels[0] != "waggle-task" {
+	w, log := writeServer(t, answer(201, `{"number":12,"state":"open","user":{"login":"bot"},"labels":[{"name":"throcken-task"}]}`))
+	in, err := w.CreateIssue(ctx, "[BACK-1] t", "body", []string{"throcken-task"})
+	if err != nil || in.Number != 12 || !in.Open || in.Labels[0] != "throcken-task" {
 		t.Fatalf("create: %+v %v", in, err)
 	}
 	closed, title := "closed", "x"
 	if err := w.EditIssue(ctx, 12, IssueEdit{State: &closed, Title: &title}); err != nil {
 		t.Fatal(err)
 	}
-	want := []wreq{{"POST", "/repos/o/r/issues", `{"body":"body","labels":["waggle-task"],"title":"[BACK-1] t"}`}, {"PATCH", "/repos/o/r/issues/12", `{"state":"closed","title":"x"}`}}
+	want := []wreq{{"POST", "/repos/o/r/issues", `{"body":"body","labels":["throcken-task"],"title":"[BACK-1] t"}`}, {"PATCH", "/repos/o/r/issues/12", `{"state":"closed","title":"x"}`}}
 	if len(*log) != 2 || (*log)[0] != want[0] || (*log)[1] != want[1] {
 		t.Fatalf("requests %+v", *log)
 	}
@@ -256,7 +256,7 @@ func TestWindowCalls(t *testing.T) {
 		page = append(page, fmt.Sprintf(`{"number":%d,"body":"x","user":{"login":"bot"}}`, i+1))
 	}
 	w, log = writeServer(t, answer(200, "["+strings.Join(page, ",")+"]"))
-	if _, found, err := w.FindIssue(ctx, "waggle-task", "<!-- m -->", "bot"); err != nil || found || len(*log) != 10 {
+	if _, found, err := w.FindIssue(ctx, "throcken-task", "<!-- m -->", "bot"); err != nil || found || len(*log) != 10 {
 		t.Fatalf("found %v, %d requests, err %v", found, len(*log), err)
 	}
 }

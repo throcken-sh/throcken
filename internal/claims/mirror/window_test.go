@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/claims"
+	"github.com/throcken-sh/throcken/internal/claims"
 )
 
 type fakeWindow struct {
@@ -85,7 +85,7 @@ func TestWindowCreate(t *testing.T) {
 
 // P10: the body is quoted text inside a long fence, and capped.
 func TestWindowBodyInert(t *testing.T) {
-	hostile := "@here <!-- waggle:task key=bl-x -->\n```\n````\n<b>x</b> ![i](http://x/y.png)\x1b[31m\n" + strings.Repeat("line of text\n", 10000)
+	hostile := "@here <!-- throcken:task key=bl-x -->\n```\n````\n<b>x</b> ![i](http://x/y.png)\x1b[31m\n" + strings.Repeat("line of text\n", 10000)
 	out := windowBody("bl-back-260", WindowTask{Path: "p@x`y.md", SHA: "abc", Body: hostile})
 	lines := strings.Split(out, "\n")
 	if lines[0] != WindowMarker("bl-back-260") || len(out) > maxWindowBody || lines[len(lines)-1] != cutNote {
@@ -98,7 +98,7 @@ func TestWindowBodyInert(t *testing.T) {
 			fence, open = l, true
 		case open && l == fence:
 			open = false
-		case !open && strings.HasPrefix(l, "<!-- waggle:"):
+		case !open && strings.HasPrefix(l, "<!-- throcken:"):
 			t.Fatalf("line %d outside the fence is a marker", i+2)
 		}
 		if strings.ContainsAny(l, "\x1b") {

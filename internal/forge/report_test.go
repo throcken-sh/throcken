@@ -18,19 +18,19 @@ var update = flag.Bool("update", false, "rewrite golden files")
 func githubFindings(gateOK bool) []Finding {
 	gate := Finding{ID: "required-gate", Status: StatusMissing, Required: true,
 		Summary:     "No rule on main requires the verify-leases-and-tiers check.",
-		NotEnforced: "a pull request can merge with a failing or missing Waggle gate.",
+		NotEnforced: "a pull request can merge with a failing or missing Throcken gate.",
 		Fix:         "add a branch ruleset on main that requires verify-leases-and-tiers."}
 	bypass := Finding{ID: "bypass", Status: StatusUnknown,
 		Summary:     "Ruleset bypass list is not readable with this login.",
 		NotEnforced: "cannot confirm only the Head Keeper can merge Tier 3 changes.",
-		Fix:         "rerun waggle doctor as a repo admin."}
+		Fix:         "rerun throcken doctor as a repo admin."}
 	if gateOK {
 		gate = Finding{ID: "required-gate", Status: StatusOK, Required: true,
 			Summary: "A rule on main requires the verify-leases-and-tiers check."}
 		bypass = Finding{ID: "bypass", Status: StatusOK, Summary: "Only the Head Keeper can bypass rulesets."}
 	}
 	return []Finding{
-		{ID: "custom-refs", Status: StatusOK, Required: true, Summary: "refs/waggle/* can be pushed and deleted."},
+		{ID: "custom-refs", Status: StatusOK, Required: true, Summary: "refs/throcken/* can be pushed and deleted."},
 		{ID: "atomic-push", Status: StatusOK, Required: true, Summary: "The remote accepts atomic multi-ref pushes."},
 		gate,
 		{ID: "up-to-date", Status: StatusOK, Required: true, Summary: "Branches must be up to date before merging."},
@@ -70,8 +70,8 @@ func golden(t *testing.T, name string, r Report) string {
 }
 
 func TestRenderGithubAdvisory(t *testing.T) {
-	out := golden(t, "github_advisory", Report{Provider: "github", Repo: "waggle-sh/waggle", Remote: "origin",
-		Auth: "gh CLI as paulternate (admin)", Claims: "refs/waggle/claims/* on origin",
+	out := golden(t, "github_advisory", Report{Provider: "github", Repo: "throcken-sh/throcken", Remote: "origin",
+		Auth: "gh CLI as paulternate (admin)", Claims: "refs/throcken/claims/* on origin",
 		MergeStrategy: "up_to_date", Findings: githubFindings(false)})
 	for _, want := range []string{"Enforcement: advisory (required-gate is missing)",
 		"\n  missing   required-gate   No rule on main", "\n                            Not enforced: a pull request",
@@ -84,8 +84,8 @@ func TestRenderGithubAdvisory(t *testing.T) {
 }
 
 func TestRenderGithubEnforced(t *testing.T) {
-	out := golden(t, "github_enforced", Report{Provider: "github", Repo: "waggle-sh/waggle", Remote: "origin",
-		Auth: "GITHUB_TOKEN as paulternate (admin)", Claims: "refs/waggle/claims/* on origin",
+	out := golden(t, "github_enforced", Report{Provider: "github", Repo: "throcken-sh/throcken", Remote: "origin",
+		Auth: "GITHUB_TOKEN as paulternate (admin)", Claims: "refs/throcken/claims/* on origin",
 		MergeStrategy: "up_to_date", Findings: githubFindings(true)})
 	if !strings.Contains(out, "Enforcement: enforced\n") || strings.Contains(out, "Not enforced") {
 		t.Errorf("enforced report wrong:\n%s", out)
@@ -101,7 +101,7 @@ func TestRenderNone(t *testing.T) {
 		out := golden(t, name, r)
 		if !strings.Contains(out, "Enforcement: advisory (required-gate is not checked)") ||
 			!strings.Contains(out, "\n  missing   code-host       No code host.\n") ||
-			!strings.Contains(out, "Not enforced: nothing outside Waggle") {
+			!strings.Contains(out, "Not enforced: nothing outside Throcken") {
 			t.Errorf("%s: unexpected report:\n%s", name, out)
 		}
 	}

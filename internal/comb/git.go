@@ -46,7 +46,7 @@ var (
 )
 
 // Options configures a GitBackend. Callers populate it explicitly; this package
-// does not read .waggle/config.yaml.
+// does not read .throcken/config.yaml.
 type Options struct {
 	RepoDir                string           // required; absolute or relative path to a git work tree or bare repo
 	Remote                 string           // "" = local-only; otherwise remote name, e.g. "origin"
@@ -71,20 +71,20 @@ type Options struct {
 }
 
 // GitBackend is the single Comb codepath of RFC-0003 section 3.1. Each ticket
-// claim lives at refs/waggle/claims/ticket-<n> and points to a commit whose tree
+// claim lives at refs/throcken/claims/ticket-<n> and points to a commit whose tree
 // holds exactly one file, lease.json. Renewals and takeovers chain to the
 // previous claim commit; release deletes the ref.
 //
 // With Options.Remote empty the backend writes the local repository with
 // git update-ref CAS (Scale = 1). With a remote set, the remote is
-// authoritative: every operation fetches refs/waggle/claims/* first and writes
+// authoritative: every operation fetches refs/throcken/claims/* first and writes
 // with git push --atomic --force-with-lease (Scale = 500+). Local claim refs are
 // then only a mirror.
 //
 // CONCURRENCY INVARIANT: ref CAS is atomic per ticket, not per directory. Two
 // Keepers claiming different tickets with overlapping directories can both pass
 // the claim-time overlap check. Directory leases are therefore optimistic at
-// claim time and authoritative at merge time (waggle-gate.yml). This backend
+// claim time and authoritative at merge time (throcken-gate.yml). This backend
 // does not try to close that TOCTOU window.
 //
 // A GitBackend is safe for concurrent use by multiple goroutines.
@@ -291,7 +291,7 @@ func (b *GitBackend) sync(ctx context.Context) error {
 	return err
 }
 
-// refEntry is one ref under refs/waggle/claims/.
+// refEntry is one ref under refs/throcken/claims/.
 type refEntry struct {
 	ref, oid, objType string
 }
@@ -524,7 +524,7 @@ func isActive(l Lease, now time.Time) bool { return l.ExpiresAt.After(now) }
 //
 // The directory overlap check is optimistic: CAS is atomic per ticket only, so
 // two different tickets with overlapping directories can both be claimed in a
-// race. The merge gate (waggle-gate.yml) is authoritative. Malformed claim refs
+// race. The merge gate (throcken-gate.yml) is authoritative. Malformed claim refs
 // for other tickets are ignored by the overlap check; a malformed ref for the
 // target ticket returns ErrMalformedClaim. Losing a race returns ErrAlreadyClaimed.
 //
@@ -593,7 +593,7 @@ func (b *GitBackend) AcquireLeaseWithTrailers(ctx context.Context, lease Lease, 
 		return err
 	}
 
-	msg := fmt.Sprintf("waggle: %s %s by %s (%s, %s)", verb, l.TicketID, l.KeeperID, l.Role, l.Gate)
+	msg := fmt.Sprintf("throcken: %s %s by %s (%s, %s)", verb, l.TicketID, l.KeeperID, l.Role, l.Gate)
 	newOID, err := b.buildCommit(ctx, l, parent, msg+suffix, now)
 	if err != nil {
 		return err
@@ -710,7 +710,7 @@ func (b *GitBackend) buildCommit(ctx context.Context, l Lease, parent, msg strin
 
 // commitTree is the signing seam (T-005 section 2.1, D-068): the only place
 // that creates a commit object, for claim and audit commits alike. Identity
-// is fixed (waggle <waggle@localhost>), both dates come from now (Options.Now)
+// is fixed (throcken <throcken@localhost>), both dates come from now (Options.Now)
 // and the commit is unsigned. Team mode replaces --no-gpg-sign with -S plus
 // the bot's SSH signing config here; tree, parents, message, identity and
 // dates never depend on whether the commit is signed.
@@ -722,8 +722,8 @@ func (b *GitBackend) commitTree(ctx context.Context, tree string, parents []stri
 	args = append(args, "-m", msg)
 	date := fmt.Sprintf("@%d +0000", now.Unix())
 	env := []string{
-		"GIT_AUTHOR_NAME=waggle", "GIT_AUTHOR_EMAIL=waggle@localhost", "GIT_AUTHOR_DATE=" + date,
-		"GIT_COMMITTER_NAME=waggle", "GIT_COMMITTER_EMAIL=waggle@localhost", "GIT_COMMITTER_DATE=" + date,
+		"GIT_AUTHOR_NAME=throcken", "GIT_AUTHOR_EMAIL=throcken@localhost", "GIT_AUTHOR_DATE=" + date,
+		"GIT_COMMITTER_NAME=throcken", "GIT_COMMITTER_EMAIL=throcken@localhost", "GIT_COMMITTER_DATE=" + date,
 	}
 	return b.gitOID(ctx, nil, env, args...)
 }

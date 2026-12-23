@@ -42,7 +42,7 @@ var digestLine = regexp.MustCompile(`(?m)^digest ([0-9a-f]{16})$`)
 func listedDigest(t *testing.T, out string) string {
 	t.Helper()
 	m := digestLine.FindStringSubmatch(out)
-	if m == nil || !strings.Contains(out, "waggle dispatch clean --host-record --accept "+m[1]) {
+	if m == nil || !strings.Contains(out, "throcken dispatch clean --host-record --accept "+m[1]) {
 		t.Fatalf("no digest in %q", out)
 	}
 	return m[1]
@@ -152,7 +152,7 @@ func TestHostRecordUnreadableLockedAndNonRepo(t *testing.T) {
 		t.Errorf("held lock: %v", err)
 	}
 	dir := t.TempDir()
-	if err := HostRecord(context.Background(), HostRecordRequest{RepoDir: dir}, &bytes.Buffer{}); code(err) != ExitEnv || exists(filepath.Join(dir, ".waggle")) {
+	if err := HostRecord(context.Background(), HostRecordRequest{RepoDir: dir}, &bytes.Buffer{}); code(err) != ExitEnv || exists(filepath.Join(dir, ".throcken")) {
 		t.Errorf("non-repo: %v", err)
 	}
 }
@@ -227,7 +227,7 @@ func TestCheckHostRecordNamesTheCommand(t *testing.T) {
 	os.WriteFile(record, []byte("{"), 0o600)
 	err2 := checkHostRecord(context.Background(), pg, filepath.Dir(record), f.common())
 	for _, e := range []error{err, err2} {
-		if e == nil || !strings.Contains(e.Error(), "waggle dispatch clean --host-record") || strings.Contains(e.Error(), "delete") {
+		if e == nil || !strings.Contains(e.Error(), "throcken dispatch clean --host-record") || strings.Contains(e.Error(), "delete") {
 			t.Errorf("message %v", e)
 		}
 	}

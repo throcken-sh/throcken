@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 // dispatchReq is a validated builder request on branch, flagged as a dispatch run.
@@ -136,7 +136,7 @@ func TestRunRenewalAddsBranch(t *testing.T) {
 	}
 }
 
-// T-044 AC5: waggle claim with no branch keeps the stored list (D-292).
+// T-044 AC5: throcken claim with no branch keeps the stored list (D-292).
 func TestClaimTaskRenewalKeepsList(t *testing.T) {
 	f := newFixture(t, false, false)
 	b, now := claimEnv(t, f.real)

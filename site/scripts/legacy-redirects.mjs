@@ -50,8 +50,16 @@ if (!existsSync(dist)) {
   process.exit(1);
 }
 
-for (const oldPath of oldPaths) {
-  const target = '/docs/' + oldPath + '/';
+// Pages that changed their own path, old path to new target. The page that
+// explains the project took the project's new name.
+const movedPaths = { 'docs/why-waggle': '/docs/why-throcken/' };
+
+const redirects = [
+  ...oldPaths.map((oldPath) => [oldPath, '/docs/' + oldPath + '/']),
+  ...Object.entries(movedPaths),
+];
+
+for (const [oldPath, target] of redirects) {
   const out = join(dist, oldPath, 'index.html');
   if (existsSync(out)) {
     console.error(`legacy-redirects: ${oldPath}/index.html already exists; not overwriting`);
@@ -60,4 +68,4 @@ for (const oldPath of oldPaths) {
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, refreshPage(target));
 }
-console.log(`legacy-redirects: wrote ${oldPaths.length} root refresh pages`);
+console.log(`legacy-redirects: wrote ${redirects.length} refresh pages`);

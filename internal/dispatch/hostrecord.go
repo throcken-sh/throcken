@@ -28,7 +28,7 @@ type HostRecordRequest struct {
 
 var digestRe = regexp.MustCompile("^[0-9a-f]{16}$")
 
-// HostRecord is `waggle dispatch clean --host-record`. Without Accepting it
+// HostRecord is `throcken dispatch clean --host-record`. Without Accepting it
 // writes nothing. The digest covers the record's file state and every current
 // value, so a rewritten record or any later change invalidates the listing.
 func HostRecord(ctx context.Context, r HostRecordRequest, out io.Writer) error {
@@ -80,7 +80,7 @@ func HostRecord(ctx context.Context, r HostRecordRequest, out io.Writer) error {
 		for _, k := range keys {
 			fmt.Fprintf(out, "%s: recorded %s current %s\n", printable(k), shortState(rec.Files, k), shortState(cur, k))
 		}
-		fmt.Fprintf(out, "digest %s\nwaggle dispatch clean --host-record --accept %s\n", digest, digest)
+		fmt.Fprintf(out, "digest %s\nthrocken dispatch clean --host-record --accept %s\n", digest, digest)
 	}
 	return nil
 }

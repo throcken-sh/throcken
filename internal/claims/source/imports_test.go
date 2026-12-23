@@ -36,8 +36,8 @@ func TestImportAllowList(t *testing.T) { // A1
 				}
 			case strings.Contains(first, "."):
 				switch p {
-				case "github.com/waggle-sh/waggle/internal/claims", "github.com/waggle-sh/waggle/internal/layout",
-					"github.com/waggle-sh/waggle/internal/forge":
+				case "github.com/throcken-sh/throcken/internal/claims", "github.com/throcken-sh/throcken/internal/layout",
+					"github.com/throcken-sh/throcken/internal/forge":
 				default:
 					t.Errorf("%s imports %s", f, p)
 				}

@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
-# Release build for the waggle repo (T-036 2.10 and 2.11 item 3, D-274, D-275).
+# Release build for the throcken repo (T-036 2.10 and 2.11 item 3, D-274, D-275).
 # Head Keeper control file. Not scaffolded into other hives.
 #
-# A pushed vX.Y.Z tag builds waggle from a clean checkout of that tag, refuses
+# A pushed vX.Y.Z tag builds throcken from a clean checkout of that tag, refuses
 # any binary whose VCS stamp is dirty or names another commit, and opens a
 # DRAFT release with the archives and SHA256SUMS. The Head Keeper publishes
 # the draft by hand. Every output lives under $RUNNER_TEMP, never inside the
@@ -12,8 +12,8 @@
 # The smoke-published job (T-155) installs the published release from its real URL before consumer bumps.
 #
 # When the Head Keeper publishes a release, the upgrade-consumers job (T-102)
-# walks docs/consumers/hives.yml and runs `waggle upgrade --apply --pr` in each
-# listed consumer hive, using the repository secret WAGGLE_UPGRADE_TOKEN (see
+# walks docs/consumers/hives.yml and runs `throcken upgrade --apply --pr` in each
+# listed consumer hive, using the repository secret THROCKEN_UPGRADE_TOKEN (see
 # docs/consumers/README.md). It only opens bump PRs; it never merges.
 name: Release
 
@@ -111,7 +111,7 @@ jobs:
         run: |
           set -euo pipefail
           version="${TAG#v}"
-          out="$RUNNER_TEMP/waggle-release"
+          out="$RUNNER_TEMP/throcken-release"
           bin="$out/bin"
           stage="$out/stage"
           dist="$out/dist"
@@ -121,14 +121,14 @@ jobs:
           for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64; do
             goos="${target%/*}"
             goarch="${target#*/}"
-            exe="waggle"
-            if [ "$goos" = "windows" ]; then exe="waggle.exe"; fi
-            name="waggle_${version}_${goos}_${goarch}"
+            exe="throcken"
+            if [ "$goos" = "windows" ]; then exe="throcken.exe"; fi
+            name="throcken_${version}_${goos}_${goarch}"
             binary="$bin/$name/$exe"
 
             GOOS="$goos" GOARCH="$goarch" go build -trimpath \
               -ldflags "-s -w -X main.version=$version" \
-              -o "$binary" ./cmd/waggle
+              -o "$binary" ./cmd/throcken
 
             info="$(go version -m "$binary")"
             stamp() { printf '%s\n' "$info" | awk -v k="$1" '$1 == "build" && index($2, k "=") == 1 { print substr($2, length(k) + 2) }'; }
@@ -147,8 +147,8 @@ jobs:
 
             if [ "$target" = "linux/amd64" ]; then
               got="$("$binary" version)"
-              if [ "$got" != "waggle v$version" ]; then
-                echo "::error::version prints '$got', want 'waggle v$version'"; exit 1
+              if [ "$got" != "throcken v$version" ]; then
+                echo "::error::version prints '$got', want 'throcken v$version'"; exit 1
               fi
             fi
 
@@ -174,15 +174,15 @@ jobs:
         id: sums
         run: |
           set -euo pipefail
-          cd "$RUNNER_TEMP/waggle-release/dist"
+          cd "$RUNNER_TEMP/throcken-release/dist"
           LC_ALL=C ls -1 | grep -v '^SHA256SUMS$' | LC_ALL=C sort | xargs sha256sum > SHA256SUMS
           cat SHA256SUMS
           echo "sha256=$(sha256sum SHA256SUMS | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: waggle-release
-          path: ${{ runner.temp }}/waggle-release/dist/
+          name: throcken-release
+          path: ${{ runner.temp }}/throcken-release/dist/
           if-no-files-found: error
           retention-days: 3
 
@@ -232,7 +232,7 @@ jobs:
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: waggle-release
+          name: throcken-release
           path: ${{ runner.temp }}/dist
 
       - name: Verify the artifact
@@ -249,10 +249,10 @@ jobs:
       - name: Install through install.sh
         run: |
           set -euo pipefail
-          WAGGLE_BASE_URL="file://$RUNNER_TEMP/dist" WAGGLE_VERSION="${TAG#v}" \
-            WAGGLE_INSTALL_DIR="$RUNNER_TEMP/bin" sh install.sh
-          if [ ! -x "$RUNNER_TEMP/bin/waggle" ]; then
-            echo "::error::install.sh left no executable waggle in $RUNNER_TEMP/bin"
+          THROCKEN_BASE_URL="file://$RUNNER_TEMP/dist" THROCKEN_VERSION="${TAG#v}" \
+            THROCKEN_INSTALL_DIR="$RUNNER_TEMP/bin" sh install.sh
+          if [ ! -x "$RUNNER_TEMP/bin/throcken" ]; then
+            echo "::error::install.sh left no executable throcken in $RUNNER_TEMP/bin"
             exit 1
           fi
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
@@ -260,9 +260,9 @@ jobs:
       - name: Check the version
         run: |
           set -euo pipefail
-          got="$(waggle version)"
-          if [ "$got" != "waggle v${TAG#v}" ]; then
-            echo "::error::installed CLI prints '$got', want 'waggle v${TAG#v}'"
+          got="$(throcken version)"
+          if [ "$got" != "throcken v${TAG#v}" ]; then
+            echo "::error::installed CLI prints '$got', want 'throcken v${TAG#v}'"
             exit 1
           fi
 
@@ -275,25 +275,25 @@ jobs:
           git init -q
           git commit -q --allow-empty -m "fixture root"
           rc=0
-          out="$(waggle init --gate-only 2>&1)" || rc=$?
+          out="$(throcken init --gate-only 2>&1)" || rc=$?
           printf '%s\n' "$out"
           if [ "$rc" != 0 ]; then
-            echo "::error::waggle init --gate-only exited $rc; the build has no usable gate pin"
+            echo "::error::throcken init --gate-only exited $rc; the build has no usable gate pin"
             exit 1
           fi
           if printf '%s\n' "$out" | grep -q '\[warn\]'; then
-            echo "::error::waggle init printed a [warn] line"
+            echo "::error::throcken init printed a [warn] line"
             exit 1
           fi
-          wf=.github/workflows/waggle-gate.yml
-          refs="$(grep -o 'waggle-sh/waggle/gate@[^ ]*' "$wf" | LC_ALL=C sort -u || true)"
-          if [ "$refs" != "waggle-sh/waggle/gate@$TAG_SHA" ]; then
-            echo "::error::gate workflow pins '$refs', want waggle-sh/waggle/gate@$TAG_SHA"
+          wf=.github/workflows/throcken-gate.yml
+          refs="$(grep -o 'throcken-sh/throcken/gate@[^ ]*' "$wf" | LC_ALL=C sort -u || true)"
+          if [ "$refs" != "throcken-sh/throcken/gate@$TAG_SHA" ]; then
+            echo "::error::gate workflow pins '$refs', want throcken-sh/throcken/gate@$TAG_SHA"
             exit 1
           fi
-          pins="$(sed -n 's/.*# waggle\.pin //p' "$wf" | LC_ALL=C sort -u)"
+          pins="$(sed -n 's/.*# throcken\.pin //p' "$wf" | LC_ALL=C sort -u)"
           if [ "$pins" != "$TAG" ] && [ "$pins" != "$TAG_SHA" ]; then
-            echo "::error::waggle.pin comment is '$pins', want $TAG or $TAG_SHA"
+            echo "::error::throcken.pin comment is '$pins', want $TAG or $TAG_SHA"
             exit 1
           fi
 
@@ -327,23 +327,23 @@ jobs:
           git add notes.txt
           git commit -q -m "fixture: ordinary file"
           c2="$(git rev-parse HEAD)"
-          mkdir -p .waggle/control
-          echo "# changed" >> .waggle/control/config.yaml
-          git add .waggle/control/config.yaml
+          mkdir -p .throcken/control
+          echo "# changed" >> .throcken/control/config.yaml
+          git add .throcken/control/config.yaml
           git commit -q -m "fixture: control file"
           c3="$(git rev-parse HEAD)"
-          expect 0 waggle gate tiers --base "$c1" --head "$c2"
-          expect 1 waggle gate tiers --base "$c2" --head "$c3"
-          expect 0 waggle gate decisions --base "$c1" --head "$c2"
+          expect 0 throcken gate tiers --base "$c1" --head "$c2"
+          expect 1 throcken gate tiers --base "$c2" --head "$c3"
+          expect 0 throcken gate decisions --base "$c1" --head "$c2"
 
       - name: Check the Harness commands (T-201)
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/fixture"
-          help="$(waggle -h 2>&1)"
+          help="$(throcken -h 2>&1)"
           for cmd in rules hook launch newrepo; do
             if ! printf '%s\n' "$help" | grep -Eq "^  $cmd +"; then
-              echo "::error::waggle -h does not list $cmd"
+              echo "::error::throcken -h does not list $cmd"
               exit 1
             fi
           done
@@ -357,22 +357,22 @@ jobs:
               exit 1
             fi
           }
-          mkdir -p .waggle/control
-          printf '{"version":1,"rules":[]}\n' > .waggle/control/rules.json
-          expect 0 waggle rules check
-          expect 0 waggle rules list
-          printf '{"version":1,"hosts":["laptop"],"clauses":[]}\n' > .waggle/control/launch-template.json
+          mkdir -p .throcken/control
+          printf '{"version":1,"rules":[]}\n' > .throcken/control/rules.json
+          expect 0 throcken rules check
+          expect 0 throcken rules list
+          printf '{"version":1,"hosts":["laptop"],"clauses":[]}\n' > .throcken/control/launch-template.json
           printf 'Item 1. Repo acme/site. Worktree current. Host laptop. Kind build.\n\nAdd a contact page. Check that the page tests pass.\n\nStanding rules:\n' > brief.md
-          expect 0 waggle launch lint --kind build --brief brief.md
+          expect 0 throcken launch lint --kind build --brief brief.md
           rc=0
-          out="$(printf '%s' '{"tool_name":"Bash","tool_input":{"command":"gh pr update-branch 5"}}' | waggle hook pretooluse)" || rc=$?
+          out="$(printf '%s' '{"tool_name":"Bash","tool_input":{"command":"gh pr update-branch 5"}}' | throcken hook pretooluse)" || rc=$?
           if [ "$rc" != 0 ] || ! printf '%s\n' "$out" | grep -q '"permissionDecision":"deny"'; then
-            echo "::error::waggle hook pretooluse did not deny gh pr update-branch (exit $rc)"
+            echo "::error::throcken hook pretooluse did not deny gh pr update-branch (exit $rc)"
             exit 1
           fi
           # The fixture has no gate entry of its own, so the new-repo gate check
           # fails with exit 1. Exit 2 or an unknown command means the build lacks it.
-          expect 1 waggle newrepo check
+          expect 1 throcken newrepo check
 
   release:
     name: release
@@ -385,15 +385,15 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: waggle-release
-          path: ${{ runner.temp }}/waggle-release/dist
+          name: throcken-release
+          path: ${{ runner.temp }}/throcken-release/dist
 
       - name: Verify the artifact
         env:
           WANT_SUMS_SHA256: ${{ needs.build.outputs.sums-sha256 }}
         run: |
           set -euo pipefail
-          cd "$RUNNER_TEMP/waggle-release/dist"
+          cd "$RUNNER_TEMP/throcken-release/dist"
           got="$(sha256sum SHA256SUMS | cut -d' ' -f1)"
           if [ -z "$WANT_SUMS_SHA256" ] || [ "$got" != "$WANT_SUMS_SHA256" ]; then
             echo "::error::SHA256SUMS digest $got does not match the build job's $WANT_SUMS_SHA256"
@@ -414,7 +414,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          cd "$RUNNER_TEMP/waggle-release/dist"
+          cd "$RUNNER_TEMP/throcken-release/dist"
           files=()
           while IFS= read -r f; do files+=("$f"); done < <(LC_ALL=C ls -1 | LC_ALL=C sort)
           gh release create "$TAG" \
@@ -450,10 +450,10 @@ jobs:
             exit 1
           fi
           version="${TAG#v}"
-          WAGGLE_VERSION="$version" WAGGLE_INSTALL_DIR="$RUNNER_TEMP/bin" sh install.sh
-          got="$("$RUNNER_TEMP/bin/waggle" version)"
-          if [ "$got" != "waggle v$version" ]; then
-            echo "::error::installed CLI prints '$got', want 'waggle v$version'"
+          THROCKEN_VERSION="$version" THROCKEN_INSTALL_DIR="$RUNNER_TEMP/bin" sh install.sh
+          got="$("$RUNNER_TEMP/bin/throcken" version)"
+          if [ "$got" != "throcken v$version" ]; then
+            echo "::error::installed CLI prints '$got', want 'throcken v$version'"
             exit 1
           fi
 
@@ -468,19 +468,19 @@ jobs:
     env:
       TAG: ${{ github.event.release.tag_name }}
       REPO: ${{ github.repository }}
-      UPGRADE_TOKEN: ${{ secrets.WAGGLE_UPGRADE_TOKEN }}
-      WAGGLE_UPGRADE_GIT_NAME: ${{ vars.WAGGLE_UPGRADE_GIT_NAME }}
-      WAGGLE_UPGRADE_GIT_EMAIL: ${{ vars.WAGGLE_UPGRADE_GIT_EMAIL }}
+      UPGRADE_TOKEN: ${{ secrets.THROCKEN_UPGRADE_TOKEN }}
+      THROCKEN_UPGRADE_GIT_NAME: ${{ vars.THROCKEN_UPGRADE_GIT_NAME }}
+      THROCKEN_UPGRADE_GIT_EMAIL: ${{ vars.THROCKEN_UPGRADE_GIT_EMAIL }}
     steps:
       - name: Check the token
         id: token
         run: |
           set -euo pipefail
           if [ -z "$UPGRADE_TOKEN" ]; then
-            echo "::warning::secret WAGGLE_UPGRADE_TOKEN is not set; skipping consumer upgrades for $TAG. See docs/consumers/README.md."
+            echo "::warning::secret THROCKEN_UPGRADE_TOKEN is not set; skipping consumer upgrades for $TAG. See docs/consumers/README.md."
             echo "present=false" >> "$GITHUB_OUTPUT"
-          elif [ -z "$WAGGLE_UPGRADE_GIT_NAME" ] || [ -z "$WAGGLE_UPGRADE_GIT_EMAIL" ]; then
-            echo "::warning::repository variable WAGGLE_UPGRADE_GIT_NAME or WAGGLE_UPGRADE_GIT_EMAIL is not set; skipping consumer upgrades for $TAG. See docs/consumers/README.md."
+          elif [ -z "$THROCKEN_UPGRADE_GIT_NAME" ] || [ -z "$THROCKEN_UPGRADE_GIT_EMAIL" ]; then
+            echo "::warning::repository variable THROCKEN_UPGRADE_GIT_NAME or THROCKEN_UPGRADE_GIT_EMAIL is not set; skipping consumer upgrades for $TAG. See docs/consumers/README.md."
             echo "present=false" >> "$GITHUB_OUTPUT"
           else
             echo "present=true" >> "$GITHUB_OUTPUT"
@@ -503,30 +503,30 @@ jobs:
             exit 1
           fi
           version="${TAG#v}"
-          dl="$RUNNER_TEMP/waggle-cli"
+          dl="$RUNNER_TEMP/throcken-cli"
           mkdir -p "$dl/bin"
-          name="waggle_${version}_linux_amd64"
+          name="throcken_${version}_linux_amd64"
           gh release download "$TAG" --repo "$REPO" --dir "$dl" \
             --pattern "$name.tar.gz" --pattern SHA256SUMS
           (cd "$dl" && grep -F " $name.tar.gz" SHA256SUMS | sha256sum --strict -c -)
           tar -C "$dl" -xzf "$dl/$name.tar.gz"
-          cp "$dl/$name/waggle" "$dl/bin/waggle"
+          cp "$dl/$name/throcken" "$dl/bin/throcken"
           echo "$dl/bin" >> "$GITHUB_PATH"
-          echo "WAGGLE_VERSION=$version" >> "$GITHUB_ENV"
+          echo "THROCKEN_VERSION=$version" >> "$GITHUB_ENV"
 
       - name: Open bump PRs in the registered consumers
         if: steps.token.outputs.present == 'true'
         env:
-          GH_TOKEN: ${{ secrets.WAGGLE_UPGRADE_TOKEN }}
+          GH_TOKEN: ${{ secrets.THROCKEN_UPGRADE_TOKEN }}
         run: |
           set -euo pipefail
-          got="$(waggle version)"
-          if [ "$got" != "waggle v$WAGGLE_VERSION" ]; then
-            echo "::error::installed CLI prints '$got', want 'waggle v$WAGGLE_VERSION'"
+          got="$(throcken version)"
+          if [ "$got" != "throcken v$THROCKEN_VERSION" ]; then
+            echo "::error::installed CLI prints '$got', want 'throcken v$THROCKEN_VERSION'"
             exit 1
           fi
-          git config --global user.name "waggle-upgrade[bot]"
-          git config --global user.email "waggle-upgrade@users.noreply.github.com"
+          git config --global user.name "throcken-upgrade[bot]"
+          git config --global user.email "throcken-upgrade@users.noreply.github.com"
           gh auth setup-git
           failed=0
           count=0
@@ -542,7 +542,7 @@ jobs:
             count=$((count + 1))
             echo "::group::$line"
             dir="$RUNNER_TEMP/consumers/$line"
-            if gh repo clone "$line" "$dir" && (cd "$dir" && git config user.name "$WAGGLE_UPGRADE_GIT_NAME" && git config user.email "$WAGGLE_UPGRADE_GIT_EMAIL" && waggle upgrade --apply --pr); then
+            if gh repo clone "$line" "$dir" && (cd "$dir" && git config user.name "$THROCKEN_UPGRADE_GIT_NAME" && git config user.email "$THROCKEN_UPGRADE_GIT_EMAIL" && throcken upgrade --apply --pr); then
               echo "upgrade ok: $line"
             else
               echo "::error::upgrade failed for $line"

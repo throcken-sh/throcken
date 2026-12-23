@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 // The cache (RFC-0005 7) holds facts derived from main's history alone: a
@@ -62,7 +62,7 @@ func loadCache(ctx context.Context, g repo, in Input) *nectarCache {
 	if !filepath.IsAbs(dir) {
 		dir = filepath.Join(g.dir, dir)
 	}
-	c.path = filepath.Join(dir, "waggle", "nectar", strconv.Itoa(in.RulesVersion)+".json")
+	c.path = filepath.Join(dir, "throcken", "nectar", strconv.Itoa(in.RulesVersion)+".json")
 	c.write = true
 	if in.Recompute {
 		return c

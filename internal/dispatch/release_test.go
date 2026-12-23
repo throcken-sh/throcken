@@ -13,15 +13,15 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/waggle-sh/waggle/internal/comb"
-	"github.com/waggle-sh/waggle/internal/config"
+	"github.com/throcken-sh/throcken/internal/comb"
+	"github.com/throcken-sh/throcken/internal/config"
 )
 
 // releaseClaim writes ticket 23's claim for keeper through the Comb and returns
 // the backend.
 func releaseClaim(t *testing.T, f *fixture, keeper string) *comb.GitBackend {
 	t.Helper()
-	cfg, err := config.Load(filepath.Join(f.real, ".waggle/control/config.yaml"))
+	cfg, err := config.Load(filepath.Join(f.real, ".throcken/control/config.yaml"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -69,7 +69,7 @@ func unmerged(r *ReleaseRequest) { r.Unmerged = true }
 
 func claimKept(t *testing.T, f *fixture) bool {
 	t.Helper()
-	return f.git("for-each-ref", "refs/waggle/claims/ticket-23") != ""
+	return f.git("for-each-ref", "refs/throcken/claims/ticket-23") != ""
 }
 
 // AC3: an owned claim whose branch merged is deleted, and an overlapping ticket can claim at once.
@@ -93,7 +93,7 @@ func TestReleaseClaimMerged(t *testing.T) {
 
 // AC4: every refusal is exit 4 (3 for a held lock) and leaves the claim.
 func TestReleaseClaimRefusals(t *testing.T) {
-	wtDir := ".waggle/worktrees/"
+	wtDir := ".throcken/worktrees/"
 	cases := []struct {
 		name  string
 		setup func(f *fixture)
@@ -175,8 +175,8 @@ func TestReleaseClaimNoneAndMalformed(t *testing.T) {
 	if out, err := doRelease(f); err != nil || out != "no claim for T-023\n" {
 		t.Fatalf("out %q err %v", out, err)
 	}
-	f.git("update-ref", "refs/waggle/claims/ticket-23", "HEAD") // a commit that is no lease
-	if _, err := doRelease(f, unmerged); code(err) != ExitClaim || !strings.Contains(err.Error(), "waggle force-release --ref refs/waggle/claims/ticket-23, or delete the ref by hand") || !claimKept(t, f) {
+	f.git("update-ref", "refs/throcken/claims/ticket-23", "HEAD") // a commit that is no lease
+	if _, err := doRelease(f, unmerged); code(err) != ExitClaim || !strings.Contains(err.Error(), "throcken force-release --ref refs/throcken/claims/ticket-23, or delete the ref by hand") || !claimKept(t, f) {
 		t.Fatalf("err %v, claim kept %v", err, claimKept(t, f))
 	}
 }
@@ -213,7 +213,7 @@ func TestReleaseClaimBackendErrors(t *testing.T) {
 func TestReleaseClaimRemote(t *testing.T) {
 	f := newFixture(t, true, false)
 	releaseClaim(t, f, "alice")
-	remoteClaim := func() string { return sh(t, f.origin, "for-each-ref", "refs/waggle/claims/ticket-23") }
+	remoteClaim := func() string { return sh(t, f.origin, "for-each-ref", "refs/throcken/claims/ticket-23") }
 	branchWith(f, "t-023", "internal/x/b.go")
 	f.git("push", "-q", "origin", "t-023")
 	if _, err := doRelease(f); code(err) != ExitClaim || remoteClaim() == "" {

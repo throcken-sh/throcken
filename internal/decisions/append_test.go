@@ -135,7 +135,7 @@ func TestLock(t *testing.T) {
 	if !errors.Is(err, ErrLocked) {
 		t.Fatalf("got %v, want ErrLocked", err)
 	}
-	for _, want := range []string{path + ".lock", "safe", "waggle decide"} {
+	for _, want := range []string{path + ".lock", "safe", "throcken decide"} {
 		if !bytes.Contains([]byte(err.Error()), []byte(want)) {
 			t.Errorf("lock error %q lacks %q", err, want)
 		}

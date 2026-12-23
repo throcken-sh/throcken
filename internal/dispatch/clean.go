@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 // CleanRequest asks to recover one ticket: Role empty means every claim role.
@@ -62,7 +62,7 @@ func Clean(ctx context.Context, r CleanRequest, out io.Writer) error {
 }
 
 // lockRepo resolves the repo and takes dispatch.lock, after the pinned
-// rev-parse so a non-repo gains no .waggle/worktrees. Held: exit 3.
+// rev-parse so a non-repo gains no .throcken/worktrees. Held: exit 3.
 func lockRepo(ctx context.Context, repoDir, gitBin string, out io.Writer) (repo string, pg *Git, common, dir string, release func(), err error) {
 	if repo, err = filepath.Abs(repoDir); err != nil {
 		return "", nil, "", "", nil, failf(ExitEnv, "%w", err)

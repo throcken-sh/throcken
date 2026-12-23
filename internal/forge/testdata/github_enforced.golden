@@ -1,10 +1,10 @@
-Waggle setup check: github waggle-sh/waggle (remote origin)
+Throcken setup check: github throcken-sh/throcken (remote origin)
 Auth: GITHUB_TOKEN as paulternate (admin)
-Claims: refs/waggle/claims/* on origin
+Claims: refs/throcken/claims/* on origin
 Merge strategy: up_to_date
 Enforcement: enforced
 
-  ok        custom-refs     refs/waggle/* can be pushed and deleted.
+  ok        custom-refs     refs/throcken/* can be pushed and deleted.
   ok        atomic-push     The remote accepts atomic multi-ref pushes.
   ok        required-gate   A rule on main requires the verify-leases-and-tiers check.
   ok        up-to-date      Branches must be up to date before merging.

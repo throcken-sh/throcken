@@ -57,7 +57,7 @@ func okScript() *gitScript {
 	}}
 }
 
-var probeRef = regexp.MustCompile(`^refs/waggle/probe/[0-9a-f]{16}-[ab]$`)
+var probeRef = regexp.MustCompile(`^refs/throcken/probe/[0-9a-f]{16}-[ab]$`)
 
 func runClaimProbe(t *testing.T, s *gitScript, write bool) (Finding, string) {
 	t.Helper()
@@ -73,7 +73,7 @@ func TestProbeClaimRefsOK(t *testing.T) {
 	if f.Status != StatusOK || !f.Required || f.ID != "claim-refs" {
 		t.Fatalf("got %+v", f)
 	}
-	if !strings.HasPrefix(notice, "Testing pushes to origin with two temporary refs under refs/waggle/probe/") {
+	if !strings.HasPrefix(notice, "Testing pushes to origin with two temporary refs under refs/throcken/probe/") {
 		t.Errorf("notice %q", notice)
 	}
 	if len(s.log) != 4 {

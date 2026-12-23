@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 var update = flag.Bool("update", false, "rewrite the golden files")
@@ -99,7 +99,7 @@ func checkNumbers(t *testing.T, raw []byte) {
 func reportFixture(t *testing.T) Report {
 	f := newFx(t)
 	a := f.squash("T-001", nil)
-	b := f.pr("t-002-x", "T-002: m", map[string]string{"m.txt": lines(120, "m"), ".waggle/hive/n.md": lines(4, "n")})
+	b := f.pr("t-002-x", "T-002: m", map[string]string{"m.txt": lines(120, "m"), ".throcken/hive/n.md": lines(4, "n")})
 	f.tick(40 * day)
 	c := f.squash("T-003", map[string]string{"c.txt": lines(1, "c")})
 	f.addReceipt(f.receipt("T-001", "alice", a), "")

@@ -7,7 +7,7 @@ Throcken is our Harness for teams of coding agents. It is named after the throck
 
 Throcken runs a team of coding agents across many repositories. It keeps them out of each other's way, puts the plans you pay for to work, and keeps the timeline up to date as work lands.
 
-Claims, the gate and the rules install today. The other two parts run our own projects and come next. Docs, the quick start and the roadmap are at [throcken.dev](https://throcken.dev). The command is called `waggle`.
+Claims, the gate and the rules install today. The other two parts run our own projects and come next. Docs, the quick start and the roadmap are at [throcken.dev](https://throcken.dev). The command is called `throcken`.
 
 Start with cooperative claims for Backlog.md or GitHub issues. For enforcement, use ticket leases and require the GitHub gate. A guard can review the implementation separately. [Follow a checkout fix from claim to review](docs/direction.md).
 
@@ -28,9 +28,9 @@ Claims are cooperative. A claim stops honest agents and people from colliding. I
 | --- | --- |
 | The Level 0 convention (`gh` only, above) | Ships today |
 | The gate: a required GitHub check that fails a PR whose commits change paths outside the claim of the task they name | Ships today; see the [quick start](#quick-start) |
-| `waggle claim` and `waggle release` for task ids such as `T-001` | Ships today; see [Writing a claim](#writing-a-claim) |
+| `throcken claim` and `throcken release` for task ids such as `T-001` | Ships today; see [Writing a claim](#writing-a-claim) |
 | Backlog.md and GitHub issue claims, including `scope`, `renew`, `release`, `claims`, `next` and `sweep` | Available in the published CLI. [Try a local example](examples/claims/README.md). |
-| `waggle init --claims` and GitHub repository inference from the remote for `next` | Shipped in v0.1.10. |
+| `throcken init --claims` and GitHub repository inference from the remote for `next` | Shipped in v0.1.10. |
 
 The gate is a required check named `verify-leases-and-tiers`. It works with any agent that pushes a branch and opens a PR. Each person runs their own agents on their own plan, so nobody shares agent credentials.
 
@@ -50,29 +50,29 @@ Start at [throcken.dev](https://throcken.dev) and its [docs](https://throcken.de
 
 ## Quick start
 
-Install the `waggle` CLI (macOS or Linux, amd64 or arm64):
+Install the `throcken` CLI (macOS or Linux, amd64 or arm64):
 
 ```sh
 curl -fsSL https://throcken.dev/install.sh -o install.sh
 less install.sh
 sh install.sh
-waggle version
+throcken version
 ```
 
-The script downloads the latest release archive for your OS and CPU, checks it against the release's `SHA256SUMS`, and installs `waggle` to `~/.local/bin` (or `/usr/local/bin` when that is not writable). Set `WAGGLE_VERSION` to a release number to pin it or `WAGGLE_INSTALL_DIR` to choose the directory. With Go installed, `go install github.com/waggle-sh/waggle/cmd/waggle@latest` works too; that build prints a `-dev` version, since only release builds stamp it. On Windows, download the `.zip` from the [releases page](https://github.com/throcken-sh/throcken/releases).
+The script downloads the latest release archive for your OS and CPU, checks it against the release's `SHA256SUMS`, and installs `throcken` to `~/.local/bin` (or `/usr/local/bin` when that is not writable). Set `THROCKEN_VERSION` to a release number to pin it or `THROCKEN_INSTALL_DIR` to choose the directory. With Go installed, `go install github.com/throcken-sh/throcken/cmd/throcken@latest` works too; that build prints a `-dev` version, since only release builds stamp it. On Windows, download the `.zip` from the [releases page](https://github.com/throcken-sh/throcken/releases).
 
 Then gate your own GitHub repo:
 
 ```sh
 cd your-repo
-waggle init --gate-only --mode guard     # writes the gate workflow, a small config and DECISIONS.md
-git add .github .waggle && git commit -m "Add Waggle gate" && git push
+throcken init --gate-only --mode guard     # writes the gate workflow, a small config and DECISIONS.md
+git add .github .throcken && git commit -m "Add Throcken gate" && git push
 # on GitHub: require the check verify-leases-and-tiers, and PRs, on your default branch
-waggle doctor               # checks claim refs can be pushed and the check is required
-waggle claim T-001 --dirs src --gate light --branch t-001 --owner <your-github-login>
+throcken doctor               # checks claim refs can be pushed and the check is required
+throcken claim T-001 --dirs src --gate light --branch t-001 --owner <your-github-login>
 ```
 
-Now a PR from branch `t-001` whose commits start with `T-001: ` passes while they change only `src/`, and fails once one touches anything else. The install commit changes `.github/workflows/` and `.waggle/`, which the gate always protects, so if you push it as a PR coordinate installation with the repository owner before requiring the check. [Install](#install) has the details, and [Writing a claim](#writing-a-claim) covers the flags.
+Now a PR from branch `t-001` whose commits start with `T-001: ` passes while they change only `src/`, and fails once one touches anything else. The install commit changes `.github/workflows/` and `.throcken/`, which the gate always protects, so if you push it as a PR coordinate installation with the repository owner before requiring the check. [Install](#install) has the details, and [Writing a claim](#writing-a-claim) covers the flags.
 
 ## Status
 
@@ -80,16 +80,16 @@ Now a PR from branch `t-001` whose commits start with `T-001: ` passes while the
 
 | Piece | Status |
 | --- | --- |
-| Claims and path leases, the merge gate, approvers and the Head Keeper, the decisions log (`waggle decide`), role templates | Built |
-| `waggle dispatch` (claims a task, runs a worker in its own worktree, checks its changes against the claim) | Built, runs Claude Code today |
-| Release records (`waggle release` records who held each task, and `--co` shares the credit) and `waggle nectar backfill` | Built |
+| Claims and path leases, the merge gate, approvers and the Head Keeper, the decisions log (`throcken decide`), role templates | Built |
+| `throcken dispatch` (claims a task, runs a worker in its own worktree, checks its changes against the claim) | Built, runs Claude Code today |
+| Release records (`throcken release` records who held each task, and `--co` shares the credit) and `throcken nectar backfill` | Built |
 | Guidance for many keepers on one repo | Built: the [multi-keeper guide](docs/multi-keeper.md) covers identity, contention, stale claims and review between keepers |
-| `waggle force-release` (the Head Keeper clears a stuck or malformed claim, with an audit record) | Built |
+| `throcken force-release` (the Head Keeper clears a stuck or malformed claim, with an audit record) | Built |
 | Signed Head Keeper approval (an SSH signature on the PR head commit passes Tier 3 paths) | Built |
-| Claim overlap compared with letter case folded, and a `waggle status` warning for older claims that differ only in case | Built |
-| Nectar scoring: [`waggle nectar`](docs/nectar.md), `nectar explain`, and receipts written after a merge by `nectar gate-receipt` | Built |
-| Quorum: [`waggle vote` and `waggle quorum`](docs/quorum.md) | Built |
-| Master Keeper veto | Built, as `waggle quorum veto`, held by the Head Keeper |
+| Claim overlap compared with letter case folded, and a `throcken status` warning for older claims that differ only in case | Built |
+| Nectar scoring: [`throcken nectar`](docs/nectar.md), `nectar explain`, and receipts written after a merge by `nectar gate-receipt` | Built |
+| Quorum: [`throcken vote` and `throcken quorum`](docs/quorum.md) | Built |
+| Master Keeper veto | Built, as `throcken quorum veto`, held by the Head Keeper |
 | Contributors without push access claiming for themselves | Roadmap. Today a maintainer writes the claim for a fork |
 | Queens opening issues from keeper conversations | Roadmap. Today a queen can use the GitHub tools she already has |
 
@@ -99,11 +99,11 @@ The [gate spec](docs/gate.md) describes what the gate code does today. The recip
 
 Each check links the [gate spec](docs/gate.md) section that cites the code behind it.
 
-1. **Each commit names its task, and the task's claim names this PR's branch.** A commit names its task by a `T-<id>: ` subject, a `Waggle-Ticket:` trailer, or a `waggle/T-<id>` or `t-<id>` branch; a commit naming none, or two different tasks, fails. The task is chosen by the commit's author, so the claim's branch list is what ties it to the PR: a commit fails unless its task's claim lists the PR's head branch, and a claim that names no branch fails every commit that names its task whenever the PR's head branch is known ([binding](docs/gate.md#2-binding-a-commit-to-a-task), [branch check](docs/gate.md#3-the-claims-branch-check)).
+1. **Each commit names its task, and the task's claim names this PR's branch.** A commit names its task by a `T-<id>: ` subject, a `Throcken-Ticket:` trailer, or a `throcken/T-<id>` or `t-<id>` branch; a commit naming none, or two different tasks, fails. The task is chosen by the commit's author, so the claim's branch list is what ties it to the PR: a commit fails unless its task's claim lists the PR's head branch, and a claim that names no branch fails every commit that names its task whenever the PR's head branch is known ([binding](docs/gate.md#2-binding-a-commit-to-a-task), [branch check](docs/gate.md#3-the-claims-branch-check)).
 2. **Each commit stays inside its task's lease.** The lease is the directory list in the task's claim. Every commit is checked, not only the final diff, with exact case and no new symlink or submodule; only a merge from the base branch is accepted ([lease check](docs/gate.md#4-the-per-commit-lease-check)). The gate does not check who wrote a claim or when, so a person or the orchestrator writes it, with its branch list, before the work, never from the agent's credentials.
-3. **Protected paths.** Control paths (`.github/workflows/`, `.gitlab-ci.yml`, `.devcontainer/`, `.waggle/`, `go.mod`, `go.sum`, `go.work`, `go.work.sum` and `vendor/`) fail whatever the claim says. An approval does not pass them, except that the Head Keeper (the first entry of `gate.approvers`) can approve a change under `.waggle/hive/`; an admin can bypass the check. In v0.1.9, the Head Keeper's SSH signature on the PR head commit also passes every Tier 3 path, once `.waggle/control/allowed_signers` on the base branch holds the Head Keeper's key ([signed approval](docs/gate.md#signed-head-keeper-approval)). Paths your repo lists in `gate.protected_paths` fail too, unless a listed approver approved the PR at its exact head commit (a review or comment that includes the line `waggle-approve <sha>`; a plain Approve no longer counts since v0.1.3) and someone with Write re-ran the failed check ([approvers](docs/gate.md#6-approvers)), or an admin bypasses ([protected paths](docs/gate.md#5-risk-tiers-and-protected-paths)). A forged check can also merge them ([limits](#what-the-gate-does-not-do)).
-4. **Intent Packet trailers.** `Waggle-Ticket`, `Waggle-Risk-Tier` and `Waggle-Verdict` in the last paragraph of the PR description are compared with the commits and changed paths, as warnings only. They never fail the gate ([trailers](docs/gate.md#7-trailers)).
-5. **Decisions log.** `.waggle/hive/DECISIONS.md` accepts only appended, well-formed entries, judged on the PR's net change. No claim can lease `.waggle/`, so an append also needs the Head Keeper's approval at the PR's exact head commit and a re-run of the failed check, or an admin merge, unless the check is forged. The approval never passes an edit to an existing entry ([limits](#what-the-gate-does-not-do); [decisions log](docs/gate.md#8-the-decisions-log)).
+3. **Protected paths.** Control paths (`.github/workflows/`, `.gitlab-ci.yml`, `.devcontainer/`, `.throcken/`, `go.mod`, `go.sum`, `go.work`, `go.work.sum` and `vendor/`) fail whatever the claim says. An approval does not pass them, except that the Head Keeper (the first entry of `gate.approvers`) can approve a change under `.throcken/hive/`; an admin can bypass the check. In v0.1.9, the Head Keeper's SSH signature on the PR head commit also passes every Tier 3 path, once `.throcken/control/allowed_signers` on the base branch holds the Head Keeper's key ([signed approval](docs/gate.md#signed-head-keeper-approval)). Paths your repo lists in `gate.protected_paths` fail too, unless a listed approver approved the PR at its exact head commit (a review or comment that includes the line `throcken-approve <sha>`; a plain Approve no longer counts since v0.1.3) and someone with Write re-ran the failed check ([approvers](docs/gate.md#6-approvers)), or an admin bypasses ([protected paths](docs/gate.md#5-risk-tiers-and-protected-paths)). A forged check can also merge them ([limits](#what-the-gate-does-not-do)).
+4. **Intent Packet trailers.** `Throcken-Ticket`, `Throcken-Risk-Tier` and `Throcken-Verdict` in the last paragraph of the PR description are compared with the commits and changed paths, as warnings only. They never fail the gate ([trailers](docs/gate.md#7-trailers)).
+5. **Decisions log.** `.throcken/hive/DECISIONS.md` accepts only appended, well-formed entries, judged on the PR's net change. No claim can lease `.throcken/`, so an append also needs the Head Keeper's approval at the PR's exact head commit and a re-run of the failed check, or an admin merge, unless the check is forged. The approval never passes an edit to an existing entry ([limits](#what-the-gate-does-not-do); [decisions log](docs/gate.md#8-the-decisions-log)).
 
 ## What the gate does not do
 
@@ -119,37 +119,37 @@ It does not schedule or run agents, and it is not a sandbox. The limits below ar
 
 ## Install
 
-1. Get `waggle`. The [Quick start](#quick-start) script installs a release: tagged releases carry `waggle_<version>_<os>_<arch>` archives and a `SHA256SUMS` file, and the script checks the download against its `SHA256SUMS` line. To build from source instead, use a clean clone of a pushed commit, checked out at `<commit-sha>`: `go build -o <path outside the clone>/waggle ./cmd/waggle`. Run `init` and `upgrade` from that build. `waggle version` prints the version you have.
-2. In your repo, run `waggle init --gate-only`. It writes `.github/workflows/waggle-gate.yml`, `.waggle/control/config.yaml` and `.waggle/hive/DECISIONS.md`, and refuses a forge other than GitHub. On a terminal it asks whether this is a solo repo, where you are the only one who merges: yes seeds `gate.mode: open`, which reports gate findings as warnings and lets the merge go ahead; no (the default) seeds `guard`, which fails the check on them. `--mode guard|open|hold` answers without the question, and with no terminal it writes `guard`.
-3. Commit those files. The install PR changes the workflow and `.waggle/`, so it fails its own gate. If a rule already requires the check, stop and coordinate installation with the repository owner.
+1. Get `throcken`. The [Quick start](#quick-start) script installs a release: tagged releases carry `throcken_<version>_<os>_<arch>` archives and a `SHA256SUMS` file, and the script checks the download against its `SHA256SUMS` line. To build from source instead, use a clean clone of a pushed commit, checked out at `<commit-sha>`: `go build -o <path outside the clone>/throcken ./cmd/throcken`. Run `init` and `upgrade` from that build. `throcken version` prints the version you have.
+2. In your repo, run `throcken init --gate-only`. It writes `.github/workflows/throcken-gate.yml`, `.throcken/control/config.yaml` and `.throcken/hive/DECISIONS.md`, and refuses a forge other than GitHub. On a terminal it asks whether this is a solo repo, where you are the only one who merges: yes seeds `gate.mode: open`, which reports gate findings as warnings and lets the merge go ahead; no (the default) seeds `guard`, which fails the check on them. `--mode guard|open|hold` answers without the question, and with no terminal it writes `guard`.
+3. Commit those files. The install PR changes the workflow and `.throcken/`, so it fails its own gate. If a rule already requires the check, stop and coordinate installation with the repository owner.
 4. Require the check `verify-leases-and-tiers`, and PRs, on your default branch.
-5. Run `waggle doctor`. It checks that this clone can push claim refs and that a rule requires the check with up-to-date branches. It does not check that PRs are required, required reviews, code-owner review, or which app may post the check, and the required check can still be forged ([L11](docs/gate.md#10-limits-and-known-bypasses)).
+5. Run `throcken doctor`. It checks that this clone can push claim refs and that a rule requires the check with up-to-date branches. It does not check that PRs are required, required reviews, code-owner review, or which app may post the check, and the required check can still be forged ([L11](docs/gate.md#10-limits-and-known-bypasses)).
 
 The full workflow is in the [gate spec](docs/gate.md#13-the-calling-workflow). A pin is written `<commit-sha>`; for a release tag, read the commit with `git rev-parse vX.Y.Z^{commit}`.
 
 ## Writing a claim
 
 ```
-Usage: waggle claim <task> --dirs <a,b> --gate light|full [--branch <name>]... [--ttl <duration>] [--owner <id>] [--base <rev>] [--repo <dir>] [--json]
-Usage: waggle release <task> [--branch <name>] [--unmerged] [--co <id>]... [--owner <id>] [--repo <dir>] [--json]
-Usage: waggle force-release <task> | --ref <ref> [--oid <id> --reason <text>] [--owner <id>] [--repo <dir>] [--json]
+Usage: throcken claim <task> --dirs <a,b> --gate light|full [--branch <name>]... [--ttl <duration>] [--owner <id>] [--base <rev>] [--repo <dir>] [--json]
+Usage: throcken release <task> [--branch <name>] [--unmerged] [--co <id>]... [--owner <id>] [--repo <dir>] [--json]
+Usage: throcken force-release <task> | --ref <ref> [--oid <id> --reason <text>] [--owner <id>] [--repo <dir>] [--json]
 ```
 
-These are the usage lines `waggle claim -h`, `waggle release -h` and `waggle force-release -h` print (`cmd/waggle/claim.go:201, 275`, `cmd/waggle/force.go:40`).
+These are the usage lines `throcken claim -h`, `throcken release -h` and `throcken force-release -h` print (`cmd/throcken/claim.go:201, 275`, `cmd/throcken/force.go:40`).
 
-- `--owner` is required in a repo that has only the gate installed. Its help reads `claim owner, usually your GitHub login; required without .waggle/local.yaml, else defaults to its keeper_id`; the file Waggle reads is `.waggle/control/local.yaml`.
+- `--owner` is required in a repo that has only the gate installed. Its help reads `claim owner, usually your GitHub login; required without .throcken/local.yaml, else defaults to its keeper_id`; the file Throcken reads is `.throcken/control/local.yaml`.
 - `--branch` names a PR branch the claim accepts; repeat it, up to 4. With none, a new claim records `t-<nnn>`. Given flags replace the stored list, and a same-owner renewal without flags keeps it. A re-claim after the claim expired starts a new list, so repeat every `--branch`.
 - A claim write does not trigger the workflow: after the list changes, re-run the failed check.
-- A claim with no branch fails with `<id>: claim names no branch; renew it with waggle claim --branch`. Renew it with `--branch` and re-run the check.
-- A claim is refused when its directories overlap another active claim. In v0.1.9, that comparison folds ASCII letter case, so `Internal/Comb` overlaps `internal/comb`, as it does on a macOS or Windows checkout, and `waggle status` warns about two older claims that differ only in case. `waggle status` syncs claims once per run, and the claims table and the case warning read that one sync.
-- In v0.1.9, a claim for a Backlog.md task on a github.com remote also opens a window issue titled `[<id>] <title>` (label `waggle-task`). Its body is the task file read at the default branch head, not your working tree, under the banner `Mirrored from <file> at <sha>. Edit the file. Edits made here are overwritten.` and shown as quoted text, cut at 60000 bytes. A later claim, scope or takeover reopens a closed window and re-renders it when the file changed; a release closes it once the task reaches its last status or leaves `tasks/`. If the task's `references` name exactly one issue of this repo, that issue is the window and its body is never edited. If the file cannot be read or the issue cannot be written, the claim still succeeds and prints a warning ([spec](docs/claims.md#6-the-issue-mirror)).
-- `waggle release` deletes the claim and records who held the task, which Nectar reads. `--co <id>` names another keeper who shares the credit, up to 4.
-- `waggle force-release` clears a stuck or malformed claim. Only the first login in `gate.approvers`, read from main on the remote, can run it. The first run only prints what it would delete and the exact second command; the second, with `--oid` and `--reason`, deletes the ref if it has not moved and records who cleared it and why in `refs/waggle/audit/force-releases` ([multi-keeper guide](docs/multi-keeper.md#4-stale-claims-and-expiry)).
-- A `light` claim fails on Tier 2 paths (`CLAUDE.md`, `AGENTS.md`, `.waggle/hive/`); use `full` for those ([gate spec](docs/gate.md#5-risk-tiers-and-protected-paths)). Claims must stay until the PR merges. After a squash or rebase merge, run `waggle release T-<id> --unmerged`.
+- A claim with no branch fails with `<id>: claim names no branch; renew it with throcken claim --branch`. Renew it with `--branch` and re-run the check.
+- A claim is refused when its directories overlap another active claim. In v0.1.9, that comparison folds ASCII letter case, so `Internal/Comb` overlaps `internal/comb`, as it does on a macOS or Windows checkout, and `throcken status` warns about two older claims that differ only in case. `throcken status` syncs claims once per run, and the claims table and the case warning read that one sync.
+- In v0.1.9, a claim for a Backlog.md task on a github.com remote also opens a window issue titled `[<id>] <title>` (label `throcken-task`). Its body is the task file read at the default branch head, not your working tree, under the banner `Mirrored from <file> at <sha>. Edit the file. Edits made here are overwritten.` and shown as quoted text, cut at 60000 bytes. A later claim, scope or takeover reopens a closed window and re-renders it when the file changed; a release closes it once the task reaches its last status or leaves `tasks/`. If the task's `references` name exactly one issue of this repo, that issue is the window and its body is never edited. If the file cannot be read or the issue cannot be written, the claim still succeeds and prints a warning ([spec](docs/claims.md#6-the-issue-mirror)).
+- `throcken release` deletes the claim and records who held the task, which Nectar reads. `--co <id>` names another keeper who shares the credit, up to 4.
+- `throcken force-release` clears a stuck or malformed claim. Only the first login in `gate.approvers`, read from main on the remote, can run it. The first run only prints what it would delete and the exact second command; the second, with `--oid` and `--reason`, deletes the ref if it has not moved and records who cleared it and why in `refs/throcken/audit/force-releases` ([multi-keeper guide](docs/multi-keeper.md#4-stale-claims-and-expiry)).
+- A `light` claim fails on Tier 2 paths (`CLAUDE.md`, `AGENTS.md`, `.throcken/hive/`); use `full` for those ([gate spec](docs/gate.md#5-risk-tiers-and-protected-paths)). Claims must stay until the PR merges. After a squash or rebase merge, run `throcken release T-<id> --unmerged`.
 
 ## Recipes
 
 How to run the gate under the agent you already use, in [docs/recipes](docs/recipes/README.md): [Claude Code agent teams](docs/recipes/claude-code-agent-teams.md), [GitHub Copilot cloud agent](docs/recipes/copilot-cloud-agent.md), and [gate-run receipts after a merge](docs/recipes/gate-run-receipts.md).
 
 ## License
-The Throcken CLI (`waggle`) is licensed under the Apache License 2.0 (`LICENSE`, `NOTICE`). The templates `waggle init` writes into your repository (everything from `internal/scaffold/templates/`: your `.waggle/` files and `.github/workflows/waggle-gate.yml`) are licensed under MIT-0 (`LICENSES/MIT-0.txt`): use, change and relicense them with no attribution. Copyright 2026 Level 19 Ventures, LLC. Contributions are accepted under the Developer Certificate of Origin (see `CONTRIBUTING.md`).
+The Throcken CLI (`throcken`) is licensed under the Apache License 2.0 (`LICENSE`, `NOTICE`). The templates `throcken init` writes into your repository (everything from `internal/scaffold/templates/`: your `.throcken/` files and `.github/workflows/throcken-gate.yml`) are licensed under MIT-0 (`LICENSES/MIT-0.txt`): use, change and relicense them with no attribution. Copyright 2026 Level 19 Ventures, LLC. Contributions are accepted under the Developer Certificate of Origin (see `CONTRIBUTING.md`).

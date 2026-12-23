@@ -17,7 +17,7 @@ func TestScratchLifecycle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if filepath.Dir(dir) != parent || !strings.HasPrefix(filepath.Base(dir), "waggle-T-9-builder-") {
+	if filepath.Dir(dir) != parent || !strings.HasPrefix(filepath.Base(dir), "throcken-T-9-builder-") {
 		t.Errorf("scratch dir = %s", dir)
 	}
 	if fi, err := os.Stat(dir); err != nil || fi.Mode().Perm() != 0o700 {

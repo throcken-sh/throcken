@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-const workplanHeader = "<!-- GENERATED FILE: derived from refs/waggle/claims/* by waggled. Do not edit by hand. -->\n" +
+const workplanHeader = "<!-- GENERATED FILE: derived from refs/throcken/claims/* by throckend. Do not edit by hand. -->\n" +
 	"# WORKPLAN\n" +
 	"\n" +
 	"> Derived view of active Comb claims. Edits here are overwritten and never change a claim.\n" +

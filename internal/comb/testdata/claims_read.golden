@@ -275,7 +275,7 @@ collisions err: <nil>
 collisions: null
 
 == malformed/local
-leases err: comb: malformed claim ref: 1 malformed: refs/waggle/claims/ticket-2 (unsupported lease version 0)
+leases err: comb: malformed claim ref: 1 malformed: refs/throcken/claims/ticket-2 (unsupported lease version 0)
 leases: [
   {
     "version": 2,
@@ -315,7 +315,7 @@ collisions: [
 ]
 
 == malformed/remote
-leases err: comb: malformed claim ref: 1 malformed: refs/waggle/claims/ticket-2 (unsupported lease version 0)
+leases err: comb: malformed claim ref: 1 malformed: refs/throcken/claims/ticket-2 (unsupported lease version 0)
 leases: [
   {
     "version": 2,

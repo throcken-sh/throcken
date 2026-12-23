@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: MIT-0
-# Waggle Hive Configuration (RFC-0003 v0.1)
-# Protected Tier 3 paths (.waggle/** except .waggle/hive/**, .github/workflows/**,
+# Throcken Hive Configuration (RFC-0003 v0.1)
+# Protected Tier 3 paths (.throcken/** except .throcken/hive/**, .github/workflows/**,
 # .gitlab-ci.yml, .devcontainer/**) and Tier 2 minimum steering paths
-# (.waggle/hive/**, CLAUDE.md, AGENTS.md) are hardcoded.
+# (.throcken/hive/**, CLAUDE.md, AGENTS.md) are hardcoded.
 version: 1
 
-waggle:
-  pin: {{PIN}} # the Waggle build this hive runs: a release tag or a 40-hex commit. Change only through a logged upgrade.
+throcken:
+  pin: {{PIN}} # the Throcken build this hive runs: a release tag or a 40-hex commit. Change only through a logged upgrade.
 
 hive:
   profile: {{PROFILE}}
@@ -18,8 +18,8 @@ forge:
   merge_strategy: up_to_date # "up_to_date" (branch must be current with main before merge) | "native_queue" (opt in where the plan supports a merge queue)
 
 daemon:
-  socket_path: .waggle/control/run.sock
-  derived_workplan: .waggle/hive/WORKPLAN.md
+  socket_path: .throcken/control/run.sock
+  derived_workplan: .throcken/hive/WORKPLAN.md
 
 runtimes:
   default: claude-code
@@ -38,7 +38,7 @@ runtimes:
 context:
   profile: balanced # lean | balanced | thorough
 
-# Agent pace (D-321 to D-323). Keepers pick a profile in .waggle/control/local.yaml.
+# Agent pace (D-321 to D-323). Keepers pick a profile in .throcken/control/local.yaml.
 # pace:
 #   profile: steady   # default for a keeper who picks none: serial | steady | max
 #   limit: max        # the fastest profile a keeper may pick

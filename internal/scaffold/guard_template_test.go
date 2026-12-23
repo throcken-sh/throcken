@@ -13,8 +13,8 @@ func TestGuardTemplateWritesNothing(t *testing.T) {
 	dir := t.TempDir()
 	o, _ := opts(dir, "claude-code")
 	mustInit(t, o)
-	guard := get(t, dir, ".waggle/control/roles/guard.md")
-	for _, s := range []string{".waggle/hive/reviews/", ".waggle/hive/media/"} {
+	guard := get(t, dir, ".throcken/control/roles/guard.md")
+	for _, s := range []string{".throcken/hive/reviews/", ".throcken/hive/media/"} {
 		if strings.Contains(guard, s) {
 			t.Errorf("guard.md contains %q", s)
 		}
@@ -22,13 +22,13 @@ func TestGuardTemplateWritesNothing(t *testing.T) {
 	if !strings.Contains(guard, "final message") {
 		t.Error("guard.md does not name the final message as the review")
 	}
-	roster := get(t, dir, ".waggle/control/roster.json")
+	roster := get(t, dir, ".throcken/control/roster.json")
 	i := strings.Index(roster, `"id": "guard"`)
 	if i < 0 || !strings.Contains(roster[i:], `"owns": []`) {
 		t.Error(`roster guard entry lacks "owns": []`)
 	}
 	for rel, content := range snapshot(t, dir) {
-		if strings.Contains(content, "hive/reviews/T-<id>.md") && strings.Contains(rel, ".waggle/control/") {
+		if strings.Contains(content, "hive/reviews/T-<id>.md") && strings.Contains(rel, ".throcken/control/") {
 			t.Errorf("%s names a review file path", rel)
 		}
 	}
@@ -38,7 +38,7 @@ func TestGateTemplateBaseBuilt(t *testing.T) {
 	dir := t.TempDir()
 	o, _ := opts(dir, "claude-code")
 	mustInit(t, o)
-	gate := get(t, dir, ".github/workflows/waggle-gate.yml")
+	gate := get(t, dir, ".github/workflows/throcken-gate.yml")
 	if !strings.HasPrefix(gate[strings.Index(gate, "\npermissions:"):], "\npermissions:\n  contents: read\n\njobs:") {
 		t.Error("workflow-level permissions are not contents: read only")
 	}
@@ -54,13 +54,13 @@ func TestGateTemplateBaseBuilt(t *testing.T) {
 		t.Error("verify job lacks job-level contents: read")
 	}
 	// Only the --counts flag probe may swallow an exit (help text capture).
-	probe := `help=$("$RUNNER_TEMP/waggle-gate/waggle" gate verify --help 2>&1 || true)`
+	probe := `help=$("$RUNNER_TEMP/throcken-gate/throcken" gate verify --help 2>&1 || true)`
 	if strings.Contains(strings.ReplaceAll(gate, probe, ""), "|| true") {
 		t.Error("claim fetch swallows its exit")
 	}
 	for _, s := range []string{
 		`gate verify --base "$BASE_SHA" --head "$HEAD_SHA"`,
-		`$BASE_SHA:cmd/waggle/gate.go`,
+		`$BASE_SHA:cmd/throcken/gate.go`,
 		"id: src",
 		"        env:\n          BASE_SHA: ${{ github.event.pull_request.base.sha }}\n        run: |\n          if ! git cat-file",
 	} {

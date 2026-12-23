@@ -50,7 +50,7 @@ func auditChain(t *testing.T, dir string) []string {
 	if ps := parents(t, dir, root); len(ps) != 0 || runGit(t, dir, "", nil, "ls-tree", root) != "" {
 		t.Fatalf("audit root %s: parents %v, tree %q", root, ps, runGit(t, dir, "", nil, "ls-tree", root))
 	}
-	if msg := runGit(t, dir, "", nil, "log", "-1", "--format=%s", root); msg != "waggle: audit root" {
+	if msg := runGit(t, dir, "", nil, "log", "-1", "--format=%s", root); msg != "throcken: audit root" {
 		t.Fatalf("audit root subject = %q", msg)
 	}
 	for _, c := range chain[:len(chain)-1] {
@@ -111,7 +111,7 @@ func TestForceReleaseFailClosed(t *testing.T) {
 	if err := newBackend(t, dir, "", clock).AcquireLease(ctx, mkLease("T-001", "alice", "pkg")); err != nil {
 		t.Fatal(err)
 	}
-	ref := "refs/waggle/claims/ticket-1"
+	ref := "refs/throcken/claims/ticket-1"
 	oid := refOID(t, dir, ref)
 
 	cases := []struct {
@@ -152,7 +152,7 @@ func (f authorizerFunc) AuthorizeHeadKeeper(ctx context.Context, id string) erro
 // Test 2: request validation, pure part.
 func TestValidateForceRelease(t *testing.T) {
 	oid := strings.Repeat("a", 40)
-	good := ForceRelease{Ref: "refs/waggle/claims/ticket-7", ExpectedOID: oid, HeadKeeperID: headKeeper, Reason: "why"}
+	good := ForceRelease{Ref: "refs/throcken/claims/ticket-7", ExpectedOID: oid, HeadKeeperID: headKeeper, Reason: "why"}
 	if err := validateForceRelease(good, 40); err != nil {
 		t.Fatalf("good request rejected: %v", err)
 	}
@@ -160,14 +160,14 @@ func TestValidateForceRelease(t *testing.T) {
 	cases := map[string]ForceRelease{
 		"empty ref":          with(func(r *ForceRelease) { r.Ref = "" }),
 		"heads ref":          with(func(r *ForceRelease) { r.Ref = "refs/heads/main" }),
-		"prefix only":        with(func(r *ForceRelease) { r.Ref = "refs/waggle/claims/" }),
-		"traversal":          with(func(r *ForceRelease) { r.Ref = "refs/waggle/claims/../heads/x" }),
-		"dotdot":             with(func(r *ForceRelease) { r.Ref = "refs/waggle/claims/a..b" }),
-		"dash":               with(func(r *ForceRelease) { r.Ref = "refs/waggle/claims/-x" }),
-		"lock":               with(func(r *ForceRelease) { r.Ref = "refs/waggle/claims/ticket-1.lock" }),
-		"trailing dot":       with(func(r *ForceRelease) { r.Ref = "refs/waggle/claims/ticket-1." }),
-		"nested":             with(func(r *ForceRelease) { r.Ref = "refs/waggle/claims/a/b" }),
-		"space":              with(func(r *ForceRelease) { r.Ref = "refs/waggle/claims/a b" }),
+		"prefix only":        with(func(r *ForceRelease) { r.Ref = "refs/throcken/claims/" }),
+		"traversal":          with(func(r *ForceRelease) { r.Ref = "refs/throcken/claims/../heads/x" }),
+		"dotdot":             with(func(r *ForceRelease) { r.Ref = "refs/throcken/claims/a..b" }),
+		"dash":               with(func(r *ForceRelease) { r.Ref = "refs/throcken/claims/-x" }),
+		"lock":               with(func(r *ForceRelease) { r.Ref = "refs/throcken/claims/ticket-1.lock" }),
+		"trailing dot":       with(func(r *ForceRelease) { r.Ref = "refs/throcken/claims/ticket-1." }),
+		"nested":             with(func(r *ForceRelease) { r.Ref = "refs/throcken/claims/a/b" }),
+		"space":              with(func(r *ForceRelease) { r.Ref = "refs/throcken/claims/a b" }),
 		"long suffix":        with(func(r *ForceRelease) { r.Ref = ClaimRefPrefix + strings.Repeat("x", 65) }),
 		"audit ref":          with(func(r *ForceRelease) { r.Ref = ForceReleaseAuditRef }),
 		"empty oid":          with(func(r *ForceRelease) { r.ExpectedOID = "" }),
@@ -217,9 +217,9 @@ func TestForceReleaseValidationGit(t *testing.T) {
 	if err := newBackend(t, dir, "", clock).AcquireLease(ctx, mkLease("T-001", "alice", "pkg")); err != nil {
 		t.Fatal(err)
 	}
-	oid := refOID(t, dir, "refs/waggle/claims/ticket-1")
+	oid := refOID(t, dir, "refs/throcken/claims/ticket-1")
 	b := hkBackend(t, dir, "", clock) // nil authorizer: a validation failure must win
-	for _, ref := range []string{"refs/waggle/claims/.hidden", "refs/waggle/claims/ticket-1.lock", "refs/heads/main", ""} {
+	for _, ref := range []string{"refs/throcken/claims/.hidden", "refs/throcken/claims/ticket-1.lock", "refs/heads/main", ""} {
 		if err := b.ForceRelease(ctx, forceReq(ref, oid)); !errors.Is(err, ErrInvalidForceRelease) {
 			t.Errorf("ref %q: got %v; want ErrInvalidForceRelease", ref, err)
 		}
@@ -227,11 +227,11 @@ func TestForceReleaseValidationGit(t *testing.T) {
 			t.Errorf("RefOID(%q): got %v; want ErrInvalidForceRelease", ref, err)
 		}
 	}
-	bad := forceReq("refs/waggle/claims/ticket-1", "")
+	bad := forceReq("refs/throcken/claims/ticket-1", "")
 	if err := b.ForceRelease(ctx, bad); !errors.Is(err, ErrInvalidForceRelease) {
 		t.Errorf("empty oid: got %v", err)
 	}
-	if got := refOID(t, dir, "refs/waggle/claims/ticket-1"); got != oid || hasRef(t, dir, ForceReleaseAuditRef) {
+	if got := refOID(t, dir, "refs/throcken/claims/ticket-1"); got != oid || hasRef(t, dir, ForceReleaseAuditRef) {
 		t.Errorf("refs touched: claim=%s audit=%v", got, hasRef(t, dir, ForceReleaseAuditRef))
 	}
 }
@@ -288,8 +288,8 @@ func TestForceReleaseActiveLocal(t *testing.T) {
 		t.Errorf("audit tree = %q", tree)
 	}
 	commit := runGit(t, dir, "", nil, "cat-file", "-p", chain[0])
-	if !strings.Contains(commit, "author waggle <waggle@localhost> 1792245660 +0000") ||
-		!strings.HasSuffix(commit, "waggle: force-release "+ref+" by "+headKeeper+"\n\nkeeper unreachable since 2026-10-12") {
+	if !strings.Contains(commit, "author throcken <throcken@localhost> 1792245660 +0000") ||
+		!strings.HasSuffix(commit, "throcken: force-release "+ref+" by "+headKeeper+"\n\nkeeper unreachable since 2026-10-12") {
 		t.Errorf("unexpected commit:\n%s", commit)
 	}
 	if after := runGit(t, dir, "", nil, "status", "--porcelain"); after != statusBefore {
@@ -317,18 +317,18 @@ func TestForceReleaseExpiredChain(t *testing.T) {
 	if err := alice.AcquireLease(ctx, mkLease("T-002", "alice", "pkg")); err != nil {
 		t.Fatal(err)
 	}
-	first := refOID(t, dir, "refs/waggle/claims/ticket-2")
+	first := refOID(t, dir, "refs/throcken/claims/ticket-2")
 	clock.Advance(time.Hour)
 	if err := alice.AcquireLease(ctx, mkLease("T-002", "alice", "pkg")); err != nil {
 		t.Fatal(err)
 	}
-	second := refOID(t, dir, "refs/waggle/claims/ticket-2")
+	second := refOID(t, dir, "refs/throcken/claims/ticket-2")
 	clock.Advance(3 * time.Hour)
 	if leases, err := alice.ListActiveLeases(ctx); err != nil || len(leases) != 0 {
 		t.Fatalf("claim should be expired: %v, %v", leases, err)
 	}
 	b := hkBackend(t, dir, "", clock, headKeeper)
-	if err := b.ForceRelease(ctx, forceReq("refs/waggle/claims/ticket-2", second)); err != nil {
+	if err := b.ForceRelease(ctx, forceReq("refs/throcken/claims/ticket-2", second)); err != nil {
 		t.Fatal(err)
 	}
 	reach := strings.Fields(runGit(t, dir, "", nil, "rev-list", ForceReleaseAuditRef))
@@ -371,11 +371,11 @@ func TestForceReleaseMalformed(t *testing.T) {
 	}
 	set := func(ref, oid string) { runGit(t, dir, "", nil, "update-ref", ref, oid) }
 	rawBlob := blobOf("raw claim content")
-	set("refs/waggle/claims/ticket-1", rawBlob)
-	set("refs/waggle/claims/ticket-2", commitWith("lease.json", "{not json"))
-	set("refs/waggle/claims/ticket-3", commitWith("other.txt", "hi"))
-	set("refs/waggle/claims/ticket-4", commitWith("lease.json", leaseJSON(good("T-005"))))
-	set("refs/waggle/claims/ticket-007", commitWith("lease.json", leaseJSON(good("T-007"))))
+	set("refs/throcken/claims/ticket-1", rawBlob)
+	set("refs/throcken/claims/ticket-2", commitWith("lease.json", "{not json"))
+	set("refs/throcken/claims/ticket-3", commitWith("other.txt", "hi"))
+	set("refs/throcken/claims/ticket-4", commitWith("lease.json", leaseJSON(good("T-005"))))
+	set("refs/throcken/claims/ticket-007", commitWith("lease.json", leaseJSON(good("T-007"))))
 
 	b := hkBackend(t, dir, "", clock, headKeeper)
 	if _, err := b.ListActiveLeases(ctx); !errors.Is(err, ErrMalformedClaim) {
@@ -384,11 +384,11 @@ func TestForceReleaseMalformed(t *testing.T) {
 	cases := []struct {
 		ref, typ, reason string
 	}{
-		{"refs/waggle/claims/ticket-1", "blob", "points to a blob, not a commit"},
-		{"refs/waggle/claims/ticket-2", "commit", "lease.json is not valid JSON"},
-		{"refs/waggle/claims/ticket-3", "commit", "tree has no lease.json"},
-		{"refs/waggle/claims/ticket-4", "commit", `lease ticket_id "T-005" does not match ref`},
-		{"refs/waggle/claims/ticket-007", "commit", "ref name is not canonical ticket-<n>"},
+		{"refs/throcken/claims/ticket-1", "blob", "points to a blob, not a commit"},
+		{"refs/throcken/claims/ticket-2", "commit", "lease.json is not valid JSON"},
+		{"refs/throcken/claims/ticket-3", "commit", "tree has no lease.json"},
+		{"refs/throcken/claims/ticket-4", "commit", `lease ticket_id "T-005" does not match ref`},
+		{"refs/throcken/claims/ticket-007", "commit", "ref name is not canonical ticket-<n>"},
 	}
 	for i, c := range cases {
 		oid, err := b.RefOID(ctx, c.ref)
@@ -452,14 +452,14 @@ func TestForceReleaseCAS(t *testing.T) {
 	if err := alice.AcquireLease(ctx, mkLease("T-003", "alice", "pkg")); err != nil {
 		t.Fatal(err)
 	}
-	ref := "refs/waggle/claims/ticket-3"
+	ref := "refs/throcken/claims/ticket-3"
 	oid := refOID(t, dir, ref)
 	b := hkBackend(t, dir, "", clock, headKeeper)
 	wrong := strings.Repeat("1", len(oid))
 	if err := b.ForceRelease(ctx, forceReq(ref, wrong)); !errors.Is(err, ErrConcurrentUpdate) {
 		t.Errorf("wrong oid: got %v; want ErrConcurrentUpdate", err)
 	}
-	if err := b.ForceRelease(ctx, forceReq("refs/waggle/claims/ticket-4", oid)); !errors.Is(err, ErrNotFound) {
+	if err := b.ForceRelease(ctx, forceReq("refs/throcken/claims/ticket-4", oid)); !errors.Is(err, ErrNotFound) {
 		t.Errorf("missing ref: got %v; want ErrNotFound", err)
 	}
 	if got := refOID(t, dir, ref); got != oid || hasRef(t, dir, ForceReleaseAuditRef) {
@@ -542,7 +542,7 @@ func auditBehindBack(t *testing.T, dir string) string {
 		parent = refOID(t, dir, ForceReleaseAuditRef)
 	} else {
 		empty := runGit(t, dir, "", nil, "mktree")
-		parent = runGit(t, dir, "", idEnv, "commit-tree", empty, "-m", "waggle: audit root")
+		parent = runGit(t, dir, "", idEnv, "commit-tree", empty, "-m", "throcken: audit root")
 	}
 	oid := runGit(t, dir, "", idEnv, "commit-tree", tree, "-p", parent, "-m", "foreign")
 	runGit(t, dir, "", nil, "update-ref", ForceReleaseAuditRef, oid)
@@ -574,14 +574,14 @@ func TestForceReleaseLocalAtomicity(t *testing.T) {
 		}
 	}
 	b.hookBeforeRetry = func(int) { retries++ }
-	oid1 := refOID(t, dir, "refs/waggle/claims/ticket-1")
-	if err := b.ForceRelease(ctx, forceReq("refs/waggle/claims/ticket-1", oid1)); err != nil {
+	oid1 := refOID(t, dir, "refs/throcken/claims/ticket-1")
+	if err := b.ForceRelease(ctx, forceReq("refs/throcken/claims/ticket-1", oid1)); err != nil {
 		t.Fatalf("ForceRelease: %v", err)
 	}
 	if writes != 2 || retries != 1 {
 		t.Errorf("writes=%d retries=%d; want 2 and 1", writes, retries)
 	}
-	if hasRef(t, dir, "refs/waggle/claims/ticket-1") {
+	if hasRef(t, dir, "refs/throcken/claims/ticket-1") {
 		t.Error("claim remains after successful retry")
 	}
 	chain := auditChain(t, dir)
@@ -598,15 +598,15 @@ func TestForceReleaseLocalAtomicity(t *testing.T) {
 	writes, retries = 0, 0
 	c.hookBeforeWrite = func() { writes++; auditBehindBack(t, dir) }
 	c.hookBeforeRetry = func(int) { retries++ }
-	oid2 := refOID(t, dir, "refs/waggle/claims/ticket-2")
-	err := c.ForceRelease(ctx, forceReq("refs/waggle/claims/ticket-2", oid2))
+	oid2 := refOID(t, dir, "refs/throcken/claims/ticket-2")
+	err := c.ForceRelease(ctx, forceReq("refs/throcken/claims/ticket-2", oid2))
 	if !errors.Is(err, ErrConcurrentUpdate) {
 		t.Fatalf("got %v; want ErrConcurrentUpdate", err)
 	}
 	if writes != maxCASRetries+1 || retries != maxCASRetries {
 		t.Errorf("writes=%d retries=%d", writes, retries)
 	}
-	if got := refOID(t, dir, "refs/waggle/claims/ticket-2"); got != oid2 {
+	if got := refOID(t, dir, "refs/throcken/claims/ticket-2"); got != oid2 {
 		t.Errorf("claim moved to %s", got)
 	}
 	for _, c := range auditChain(t, dir) {
@@ -648,12 +648,12 @@ func TestForceReleaseLocalLockContention(t *testing.T) {
 			panic(err)
 		}
 	}
-	oid := refOID(t, dir, "refs/waggle/claims/ticket-1")
-	if err := b.ForceRelease(ctx, forceReq("refs/waggle/claims/ticket-1", oid)); err != nil {
+	oid := refOID(t, dir, "refs/throcken/claims/ticket-1")
+	if err := b.ForceRelease(ctx, forceReq("refs/throcken/claims/ticket-1", oid)); err != nil {
 		t.Fatalf("ForceRelease: %v", err)
 	}
-	if retries != 1 || hasRef(t, dir, "refs/waggle/claims/ticket-1") || len(auditChain(t, dir)) != 1 {
-		t.Errorf("retries=%d claim=%v chain=%v", retries, hasRef(t, dir, "refs/waggle/claims/ticket-1"), auditChain(t, dir))
+	if retries != 1 || hasRef(t, dir, "refs/throcken/claims/ticket-1") || len(auditChain(t, dir)) != 1 {
+		t.Errorf("retries=%d claim=%v chain=%v", retries, hasRef(t, dir, "refs/throcken/claims/ticket-1"), auditChain(t, dir))
 	}
 }
 
@@ -668,7 +668,7 @@ func TestForceReleaseRemote(t *testing.T) {
 	if err := ba.AcquireLease(ctx, mkLease("T-020", "alice", "pkg")); err != nil {
 		t.Fatal(err)
 	}
-	ref := "refs/waggle/claims/ticket-20"
+	ref := "refs/throcken/claims/ticket-20"
 	claimOID := refOID(t, origin, ref)
 	oid, err := bb.RefOID(ctx, ref)
 	if err != nil || oid != claimOID {
@@ -776,7 +776,7 @@ func TestForceReleaseRemoteConcurrentAudit(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	refA, refB := "refs/waggle/claims/ticket-50", "refs/waggle/claims/ticket-51"
+	refA, refB := "refs/throcken/claims/ticket-50", "refs/throcken/claims/ticket-51"
 	oidA, oidB := refOID(t, origin, refA), refOID(t, origin, refB)
 	if _, err := bb.RefOID(ctx, refB); err != nil {
 		t.Fatal(err)
@@ -821,7 +821,7 @@ func TestForceReleaseRemoteRejectedUnchanged(t *testing.T) {
 	if err := newBackend(t, dirA, "origin", clock).AcquireLease(ctx, mkLease("T-001", "alice", "pkg")); err != nil {
 		t.Fatal(err)
 	}
-	ref := "refs/waggle/claims/ticket-1"
+	ref := "refs/throcken/claims/ticket-1"
 	oid := refOID(t, origin, ref)
 	bb := hkBackend(t, dirB, "origin", clock, headKeeper)
 	retries := rejectHooks(t, bb, origin, false)

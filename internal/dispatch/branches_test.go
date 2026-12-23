@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 // T-039 AC5: AcquireClaim records the given list, keeps it on a renewal and
@@ -59,14 +59,14 @@ func TestClaimTaskBranches(t *testing.T) {
 	if err != nil || !slices.Equal(res.Lease.Branches, []string{"t-033"}) {
 		t.Fatalf("default: %+v %v", res, err)
 	}
-	before := f.git("for-each-ref", "refs/waggle/claims/")
+	before := f.git("for-each-ref", "refs/throcken/claims/")
 	_, err = ClaimTask(ctx, taskReq(f, func(r *ClaimTaskRequest) {
 		r.Ticket, r.Dirs, r.Branches = "34", []string{"docs/b"}, []string{"a..b"}
 	}))
 	if code(err) != ExitUsage || ErrorCode(err) != "usage" || !errors.Is(err, comb.ErrInvalidLease) {
 		t.Fatalf("bad list: %v", err)
 	}
-	if got := f.git("for-each-ref", "refs/waggle/claims/"); got != before {
+	if got := f.git("for-each-ref", "refs/throcken/claims/"); got != before {
 		t.Fatalf("a refused list wrote a ref:\n%s", got)
 	}
 }

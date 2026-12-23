@@ -15,8 +15,8 @@ import (
 // builder run and no claim. Local mode, nothing is pushed.
 func TestKeeperCommitGuards(t *testing.T) {
 	f := newFixture(t, false, false)
-	cfg, _ := os.ReadFile(filepath.Join(f.real, ".waggle/control/config.yaml"))
-	write(t, f.real, ".waggle/control/config.yaml", strings.Replace(string(cfg), "        fast: haiku\n", "        fast: haiku\n      alternates:\n        standard: haiku\n", 1))
+	cfg, _ := os.ReadFile(filepath.Join(f.real, ".throcken/control/config.yaml"))
+	write(t, f.real, ".throcken/control/config.yaml", strings.Replace(string(cfg), "        fast: haiku\n", "        fast: haiku\n      alternates:\n        standard: haiku\n", 1))
 	f.git("commit", "-q", "-am", "config")
 	f.git("branch", "t-023k")
 	keeper := func(second bool) func(*Request, *Deps) {

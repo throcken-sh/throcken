@@ -106,7 +106,7 @@ func installed(t *testing.T, dir, rt string) {
 	t.Helper()
 	o, _ := opts(dir, rt)
 	mustInit(t, o)
-	commitAll(t, dir, "waggle init")
+	commitAll(t, dir, "throcken init")
 }
 
 func TestUninstallDryRunChangesNothing(t *testing.T) {
@@ -125,16 +125,16 @@ func TestUninstallDryRunChangesNothing(t *testing.T) {
 		t.Errorf("dry run changed the repository:\n got %s\nwant %s", got, state)
 	}
 	for _, want := range []string{
-		"[remove] .waggle/ (",
-		"[remove] .github/workflows/waggle-gate.yml\n",
+		"[remove] .throcken/ (",
+		"[remove] .github/workflows/throcken-gate.yml\n",
 		"[remove] .github/workflows/ (empty after uninstall)",
 		"[remove] .github/ (empty after uninstall)",
-		"[remove] .gitignore (holds only the waggle block)",
-		"[remove] CLAUDE.md (holds only the waggle block)",
-		"[remove] .claude/agents/waggle-forager.md\n",
+		"[remove] .gitignore (holds only the throcken block)",
+		"[remove] CLAUDE.md (holds only the throcken block)",
+		"[remove] .claude/agents/throcken-forager.md\n",
 		"[remove] .claude/agents/ (empty after uninstall)",
 		"[remove] .claude/ (empty after uninstall)",
-		"[keep]   refs/waggle/* (list with: git for-each-ref --format='%(refname)' refs/waggle/)",
+		"[keep]   refs/throcken/* (list with: git for-each-ref --format='%(refname)' refs/throcken/)",
 		"Dry run: nothing changed. Rerun with --apply to execute the plan above.\n",
 	} {
 		if !strings.Contains(out, want) {
@@ -149,8 +149,8 @@ func TestUninstallDryRunChangesNothing(t *testing.T) {
 func TestUninstallApplyFreshRepo(t *testing.T) {
 	dir := newRepo(t)
 	installed(t, dir, "claude-code")
-	put(t, dir, ".waggle/hive/tasks/T-1.md", "brief\n")
-	put(t, dir, ".waggle/hive/DECISIONS.md", "log\n")
+	put(t, dir, ".throcken/hive/tasks/T-1.md", "brief\n")
+	put(t, dir, ".throcken/hive/DECISIONS.md", "log\n")
 	commitAll(t, dir, "hive record")
 
 	out, err := uninstall(t, dir, true)
@@ -160,7 +160,7 @@ func TestUninstallApplyFreshRepo(t *testing.T) {
 	if got := project(t, dir); len(got) != 0 {
 		t.Errorf("files left after uninstall: %v", got)
 	}
-	if !strings.Contains(out, ", 2 of them under .waggle/hive/)") {
+	if !strings.Contains(out, ", 2 of them under .throcken/hive/)") {
 		t.Errorf("hive file count missing:\n%s", out)
 	}
 	if !strings.HasSuffix(out, uninstallLastLine+"\n") {
@@ -189,15 +189,15 @@ func TestUninstallApplyRestoresProjectFiles(t *testing.T) {
 	preInit := git(t, dir, "rev-parse", "HEAD")
 
 	installed(t, dir, "claude-code")
-	put(t, dir, ".waggle/hive/tasks/T-1.md", "brief\n")
+	put(t, dir, ".throcken/hive/tasks/T-1.md", "brief\n")
 	commitAll(t, dir, "hive record")
-	git(t, dir, "update-ref", "refs/waggle/claims/T-1", "HEAD")
+	git(t, dir, "update-ref", "refs/throcken/claims/T-1", "HEAD")
 
 	out, err := uninstall(t, dir, true)
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Waggle only ever appends to a terminated .gitignore, so the one rerun of
+	// Throcken only ever appends to a terminated .gitignore, so the one rerun of
 	// init replaced the legacy block and uninstall drops it entirely.
 	before[".gitignore"] = "node_modules/\ndist/\n"
 	if after := project(t, dir); !reflect.DeepEqual(before, after) {
@@ -215,10 +215,10 @@ func TestUninstallApplyRestoresProjectFiles(t *testing.T) {
 		t.Error("uninstall committed")
 	}
 	for _, want := range []string{
-		"[edit]   CLAUDE.md (waggle block removed)",
-		"[edit]   .gitignore (waggle block removed)",
-		"[remove] .github/workflows/waggle-gate.yml\n",
-		"[remove] .claude/agents/waggle-queen.md\n",
+		"[edit]   CLAUDE.md (throcken block removed)",
+		"[edit]   .gitignore (throcken block removed)",
+		"[remove] .github/workflows/throcken-gate.yml\n",
+		"[remove] .claude/agents/throcken-queen.md\n",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("plan lacks %q:\n%s", want, out)
@@ -229,8 +229,8 @@ func TestUninstallApplyRestoresProjectFiles(t *testing.T) {
 			t.Errorf("plan removes a project directory %q:\n%s", unwanted, out)
 		}
 	}
-	if refs := git(t, dir, "for-each-ref", "--format=%(refname)", "refs/waggle/"); refs != "refs/waggle/claims/T-1" {
-		t.Errorf("refs/waggle/* touched: %q", refs)
+	if refs := git(t, dir, "for-each-ref", "--format=%(refname)", "refs/throcken/"); refs != "refs/throcken/claims/T-1" {
+		t.Errorf("refs/throcken/* touched: %q", refs)
 	}
 }
 
@@ -253,17 +253,17 @@ func TestUninstallKeepsUnmarkedWorkflow(t *testing.T) {
 	dir := newRepo(t)
 	installed(t, dir, "none")
 	custom := "name: gate\non: [pull_request]\njobs: {}\n"
-	put(t, dir, ".github/workflows/waggle-gate.yml", custom)
+	put(t, dir, ".github/workflows/throcken-gate.yml", custom)
 	commitAll(t, dir, "hand-written gate")
 
 	out, err := uninstall(t, dir, true)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := get(t, dir, ".github/workflows/waggle-gate.yml"); got != custom {
+	if got := get(t, dir, ".github/workflows/throcken-gate.yml"); got != custom {
 		t.Errorf("unmarked workflow changed: %q", got)
 	}
-	if !strings.Contains(out, "[skip]   .github/workflows/waggle-gate.yml (warning: no \"# waggle:managed\" line") {
+	if !strings.Contains(out, "[skip]   .github/workflows/throcken-gate.yml (warning: no \"# throcken:managed\" line") {
 		t.Errorf("missing skip warning:\n%s", out)
 	}
 	if strings.Contains(out, "[remove] .github") {
@@ -298,7 +298,7 @@ func TestUninstallRefusesWithoutWriting(t *testing.T) {
 			return dir
 		}, wantMsg: "first dirty path: CLAUDE.md"},
 		"legacy layout": {setup: func(t *testing.T, dir string) string {
-			put(t, dir, ".waggle/config.yaml", "x\n")
+			put(t, dir, ".throcken/config.yaml", "x\n")
 			commitAll(t, dir, "legacy")
 			return dir
 		}, wantErr: ErrLegacyLayout},
@@ -308,12 +308,12 @@ func TestUninstallRefusesWithoutWriting(t *testing.T) {
 		}, wantMsg: "nothing to uninstall"},
 		"socket present": {setup: func(t *testing.T, dir string) string {
 			fresh(t, dir)
-			put(t, dir, ".waggle/control/run.sock", "")
+			put(t, dir, ".throcken/control/run.sock", "")
 			return dir
-		}, wantMsg: "stop waggled first"},
+		}, wantMsg: "stop throckend first"},
 		"bad markers": {setup: func(t *testing.T, dir string) string {
 			fresh(t, dir)
-			put(t, dir, "CLAUDE.md", "<!-- waggle:start -->\nx\n")
+			put(t, dir, "CLAUDE.md", "<!-- throcken:start -->\nx\n")
 			commitAll(t, dir, "broken markers")
 			return dir
 		}, wantErr: ErrMarkers},

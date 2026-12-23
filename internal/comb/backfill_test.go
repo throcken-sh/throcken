@@ -27,7 +27,7 @@ func TestAppendReceiptsLocal(t *testing.T) {
 	if err := b.AcquireLease(ctx, mkLease("T-008", "alice", "pkg")); err != nil {
 		t.Fatal(err)
 	}
-	claim := refOID(t, dir, "refs/waggle/claims/ticket-8")
+	claim := refOID(t, dir, "refs/throcken/claims/ticket-8")
 	got, err := b.AppendReceipts(ctx, []ReceiptAppend{
 		{Receipt: backfillRec("T-008", "alice"), ClaimOID: claim},
 		{Receipt: backfillRec("T-009", "bob")},
@@ -105,7 +105,7 @@ func TestReadClaimRecords(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	c9 := refOID(t, dir, "refs/waggle/claims/ticket-9")
+	c9 := refOID(t, dir, "refs/throcken/claims/ticket-9")
 	if _, err := b.ReleaseWithReceipt(ctx, "T-008", "alice", unmergedRec("alice")); err != nil {
 		t.Fatal(err)
 	}

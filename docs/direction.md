@@ -5,11 +5,11 @@ A shopper taps Pay twice on a slow connection. Alex wants to prevent duplicate o
 
 ## Available in v0.1.9
 
-Alex claims issue 123 for `src/checkout`. Sam sees the claim with `waggle claims` and picks up a separate test fixture. These cooperative records tell the team who holds a task, where they plan to edit and when to check again. They depend on trusted writers.
+Alex claims issue 123 for `src/checkout`. Sam sees the claim with `throcken claims` and picks up a separate test fixture. These cooperative records tell the team who holds a task, where they plan to edit and when to check again. They depend on trusted writers.
 
 For a gated change, the coordinator uses a ticket such as `T-123` and leases the directories to the PR branch. An issue claim alone cannot pass this check. The [gate](gate.md) checks the branch and each commit against the ticket, including changes that disappear from the final diff. Use guard mode and require the check and pull requests in GitHub to enforce it.
 
-A guard reviews the implementation against the brief. Did the builder test two fast taps and a failed payment followed by a retry? A passing path check cannot answer that. The team can use `waggle dispatch` with Claude Code for a builder or guard (`--role guard`), record the decision with `waggle decide` and link the test results in the review. Today the team connects that evidence to the release and checks duplicate orders separately.
+A guard reviews the implementation against the brief. Did the builder test two fast taps and a failed payment followed by a retry? A passing path check cannot answer that. The team can use `throcken dispatch` with Claude Code for a builder or guard (`--role guard`), record the decision with `throcken decide` and link the test results in the review. Today the team connects that evidence to the release and checks duplicate orders separately.
 
 ## Planned project graph
 

@@ -15,7 +15,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 // Rules of the post-run check that the Comb's CheckChanges does not name.

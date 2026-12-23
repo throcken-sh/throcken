@@ -140,7 +140,7 @@ func FuzzParse(f *testing.F) {
 			"{{FORGE}}", "github", "{{COMB_MODE}}", "direct", "{{RUNTIME}}", "claude-code", "{{GATE_MODE}}", "guard")
 		f.Add([]byte(r.Replace(string(raw))))
 	}
-	if raw, err := os.ReadFile("../../.waggle/control/config.yaml"); err == nil {
+	if raw, err := os.ReadFile("../../.throcken/control/config.yaml"); err == nil {
 		f.Add(raw)
 	}
 	f.Add([]byte("version: 1\n"))

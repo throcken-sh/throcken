@@ -5,8 +5,8 @@ package config
 import (
 	"path/filepath"
 
-	"github.com/waggle-sh/waggle/internal/layout"
-	"github.com/waggle-sh/waggle/internal/runtime"
+	"github.com/throcken-sh/throcken/internal/layout"
+	"github.com/throcken-sh/throcken/internal/runtime"
 )
 
 // LoadContext reads layout.Config and layout.Roster under repoDir and returns
@@ -27,7 +27,7 @@ func LoadContext(repoDir string) (runtime.ContextPolicy, error) {
 // ParseContext parses the optional context: section of config bytes. It is
 // pure. An absent section means balanced with no overrides. roles is the
 // roster (ParseRoster); a context.roles key that is not one of its ids, or is
-// waggled, fails. Unknown keys and bad profile words wrap ErrInvalidConfig
+// throckend, fails. Unknown keys and bad profile words wrap ErrInvalidConfig
 // with key path and line.
 func ParseContext(data []byte, roles map[string]runtime.Level) (runtime.ContextPolicy, error) {
 	p := runtime.ContextPolicy{Default: runtime.ProfileBalanced, Roles: map[string]runtime.Profile{}}
@@ -60,15 +60,15 @@ func ParseContext(data []byte, roles map[string]runtime.Level) (runtime.ContextP
 }
 
 // roleProfiles fills out from the context.roles mapping n, accepting only
-// roster ids other than waggled.
+// roster ids other than throckend.
 func roleProfiles(path string, n *node, roles map[string]runtime.Level, out map[string]runtime.Profile) error {
 	if !n.isMapping() {
 		return invalid(n.line, path, "must be a mapping of roster role id to profile")
 	}
 	for _, id := range sortedKeys(n.children) {
 		c, cp := n.children[id], path+"."+id
-		if id == "waggled" {
-			return invalid(c.line, cp, "waggled is the daemon, not a roster role")
+		if id == "throckend" {
+			return invalid(c.line, cp, "throckend is the daemon, not a roster role")
 		}
 		if _, ok := roles[id]; !ok {
 			return invalid(c.line, cp, "unknown role; keys must be roster role ids")

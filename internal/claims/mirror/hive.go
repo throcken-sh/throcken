@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/claims"
+	"github.com/throcken-sh/throcken/internal/claims"
 )
 
 var fullOID = regexp.MustCompile(`^(?:[0-9a-f]{40}|[0-9a-f]{64})$`)
@@ -91,7 +91,7 @@ func (m *Mirror) RenderHive(ctx context.Context, c claims.Claim, _ time.Time) Re
 // Vanished shows "claim vanished without a release" for key, whose ref is gone
 // with no log entry; lastOID is the last claim commit seen (40 or 64 lower-case
 // hex). A gh- key gets its own sticky rewritten, the claimed label removed and
-// the assignee removed when the sticky says Waggle set it, as a release does. No
+// the assignee removed when the sticky says Throcken set it, as a release does. No
 // sticky means no write. A bl- key is left alone: its window shows the task
 // file, not claim state. A hive key, a key that is not valid or a bad oid is a
 // warning and no call.

@@ -1,15 +1,15 @@
-Waggle setup check: none (local-only, no remote)
-Claims: refs/waggle/claims/* in this repository only
+Throcken setup check: none (local-only, no remote)
+Claims: refs/throcken/claims/* in this repository only
 Merge strategy: up_to_date
 Enforcement: advisory (required-gate is not checked)
 
   missing   code-host       No code host.
-                            Not enforced: nothing outside Waggle runs the gate or blocks a merge;
+                            Not enforced: nothing outside Throcken runs the gate or blocks a merge;
                             anyone with git access to main can merge anything.
                             Fix: none needed for a solo local hive; use provider github to get
                             enforced checks.
 
 Not enforced on this repo (1):
-  - Nothing outside Waggle runs the gate or blocks a merge; anyone with git access to main can
+  - Nothing outside Throcken runs the gate or blocks a merge; anyone with git access to main can
     merge anything.
-Waggle runs here, but it cannot stop the merges listed above.
+Throcken runs here, but it cannot stop the merges listed above.

@@ -20,7 +20,7 @@ import (
 var ErrRefLost = errors.New("comb: ref changed under the writer")
 
 // ErrRefNamespace reports a ref the object-ref writer and reader refuse: not
-// under refs/waggle/<namespace>/, a claim ref, the force-release audit ref or
+// under refs/throcken/<namespace>/, a claim ref, the force-release audit ref or
 // the receipts ref, or not a safe ref name.
 var ErrRefNamespace = errors.New("comb: ref is not writable through the object-ref writer")
 
@@ -46,9 +46,9 @@ type ObjectCommit struct {
 	Files   map[string][]byte
 }
 
-// objRefPattern bounds a writable ref: refs/waggle/<namespace>/<rest>, with a
+// objRefPattern bounds a writable ref: refs/throcken/<namespace>/<rest>, with a
 // conservative character set. Further structure rules are checked in code.
-var objRefPattern = regexp.MustCompile(`^refs/waggle/[a-z][a-z0-9-]*/[A-Za-z0-9._/-]+$`)
+var objRefPattern = regexp.MustCompile(`^refs/throcken/[a-z][a-z0-9-]*/[A-Za-z0-9._/-]+$`)
 
 // objFileNamePattern bounds a tree entry name written or read.
 var objFileNamePattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`)
@@ -57,14 +57,14 @@ var objFileNamePattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`)
 const maxObjectFiles = 16
 
 // objRefOK reports whether ref may be written through this seam. It never
-// allows a claim ref, anything under refs/waggle/audit/ (which holds
+// allows a claim ref, anything under refs/throcken/audit/ (which holds
 // ForceReleaseAuditRef) or ReceiptRef.
 func objRefOK(ref string) bool {
 	if !objRefPattern.MatchString(ref) {
 		return false
 	}
-	if strings.HasPrefix(ref, ClaimRefPrefix) || strings.HasPrefix(ref, "refs/waggle/audit/") ||
-		ref == ForceReleaseAuditRef || strings.HasPrefix(ref, "refs/waggle/receipts/") || ref == ReceiptRef {
+	if strings.HasPrefix(ref, ClaimRefPrefix) || strings.HasPrefix(ref, "refs/throcken/audit/") ||
+		ref == ForceReleaseAuditRef || strings.HasPrefix(ref, "refs/throcken/receipts/") || ref == ReceiptRef {
 		return false
 	}
 	for _, part := range strings.Split(ref, "/") {
@@ -77,7 +77,7 @@ func objRefOK(ref string) bool {
 }
 
 // objPrefixOK reports whether prefix is a namespace directory this seam may
-// fetch and list: refs/waggle/<namespace>/ or deeper, ending in "/".
+// fetch and list: refs/throcken/<namespace>/ or deeper, ending in "/".
 func objPrefixOK(prefix string) bool {
 	if !strings.HasSuffix(prefix, "/") {
 		return false
@@ -85,7 +85,7 @@ func objPrefixOK(prefix string) bool {
 	return objRefOK(prefix + "x")
 }
 
-// objNamespace returns refs/waggle/<namespace>/ for a writable ref.
+// objNamespace returns refs/throcken/<namespace>/ for a writable ref.
 func objNamespace(ref string) string {
 	parts := strings.SplitN(ref, "/", 4)
 	return strings.Join(parts[:3], "/") + "/"
@@ -177,7 +177,7 @@ func (b *GitBackend) WriteObjectRef(ctx context.Context, ref string, files []Obj
 }
 
 // FetchObjectNamespace mirrors the remote refs under prefix (for example
-// refs/waggle/quorum/) into the local repository. The fetch is forced and
+// refs/throcken/quorum/) into the local repository. The fetch is forced and
 // pruned, so a ref deleted on the remote disappears locally rather than
 // leaving a stale copy (Q-T054-6). With no remote it does nothing.
 func (b *GitBackend) FetchObjectNamespace(ctx context.Context, prefix string) error {

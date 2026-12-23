@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/waggle-sh/waggle/internal/layout"
+	"github.com/throcken-sh/throcken/internal/layout"
 )
 
 func TestUpgradeToSelectsPin(t *testing.T) {
@@ -23,7 +23,7 @@ func TestUpgradeToSelectsPin(t *testing.T) {
 		t.Errorf("pin = %q", got)
 	}
 	wf := get(t, dir, layout.GateWorkflow)
-	if !strings.Contains(wf, "waggle-sh/waggle/gate@v0.1.1 # waggle.pin v0.1.1") || strings.Contains(wf, pinB) {
+	if !strings.Contains(wf, "throcken-sh/throcken/gate@v0.1.1 # throcken.pin v0.1.1") || strings.Contains(wf, pinB) {
 		t.Errorf("workflow not pinned to --to:\n%s", wf)
 	}
 
@@ -31,7 +31,7 @@ func TestUpgradeToSelectsPin(t *testing.T) {
 	o, _ = upgradeOpts(dir, "none", commitBuild(pinB), true)
 	o.To = pinA
 	upgrade(t, o)
-	if !strings.Contains(get(t, dir, layout.GateWorkflow), "waggle-sh/waggle/gate@"+pinA+" # waggle.pin "+pinA) {
+	if !strings.Contains(get(t, dir, layout.GateWorkflow), "throcken-sh/throcken/gate@"+pinA+" # throcken.pin "+pinA) {
 		t.Error("workflow not pinned to the 40-hex --to")
 	}
 }
@@ -115,7 +115,7 @@ func TestUpgradePROpensBumpPR(t *testing.T) {
 	if want := []string{"git config", "git config", "git status", "git checkout", "git add", "git commit", "git push", "gh pr"}; !reflect.DeepEqual(verbs, want) {
 		t.Fatalf("calls = %v; want %v", verbs, want)
 	}
-	if got := calls[3].args; !reflect.DeepEqual(got, []string{"checkout", "-b", "waggle/upgrade-v0.1.1"}) {
+	if got := calls[3].args; !reflect.DeepEqual(got, []string{"checkout", "-b", "throcken/upgrade-v0.1.1"}) {
 		t.Errorf("checkout = %v", got)
 	}
 	for _, a := range calls[6].args {
@@ -132,16 +132,16 @@ func TestUpgradePROpensBumpPR(t *testing.T) {
 		}
 	}
 	msg := commit.args[len(commit.args)-1]
-	want := "Head Keeper: Upgrade the Waggle pin to v0.1.1\n\nSigned-off-by: Cfg User <cfg@example.com>\n"
+	want := "Head Keeper: Upgrade the Throcken pin to v0.1.1\n\nSigned-off-by: Cfg User <cfg@example.com>\n"
 	if msg != want {
 		t.Errorf("message = %q; want %q", msg, want)
 	}
-	// U3: the gate's classify (cmd/waggle, package main) is not importable from
+	// U3: the gate's classify (cmd/throcken, package main) is not importable from
 	// here without a lease change, so assert the exact prefix it checks.
 	if !strings.HasPrefix(msg, "Head Keeper: ") {
 		t.Errorf("subject lacks the maintainer prefix the gate checks: %q", msg)
 	}
-	if gh := calls[7].args; !contains(gh, "Upgrade the Waggle pin to v0.1.1") {
+	if gh := calls[7].args; !contains(gh, "Upgrade the Throcken pin to v0.1.1") {
 		t.Errorf("PR title is not the plain title: %v", gh)
 	}
 	add := calls[4].args
@@ -158,7 +158,7 @@ func TestUpgradePROpensBumpPR(t *testing.T) {
 	}
 	gh := calls[7].args
 	body := gh[len(gh)-1]
-	if gh[len(gh)-2] != "--body" || !strings.Contains(body, "--- waggle decide input") || !strings.Contains(body, "Move the pin from "+pinA+" to v0.1.1") || strings.Contains(body, "—") {
+	if gh[len(gh)-2] != "--body" || !strings.Contains(body, "--- throcken decide input") || !strings.Contains(body, "Move the pin from "+pinA+" to v0.1.1") || strings.Contains(body, "—") {
 		t.Errorf("gh args %v", gh)
 	}
 	for _, a := range gh {
@@ -175,16 +175,16 @@ func TestUpgradePRBodyDecideLine(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(gate, old) || !strings.HasSuffix(gate, "The decide entry is not in this PR. After the merge, run: waggle decide --file upgrade-decision.json\n") {
+	if strings.Contains(gate, old) || !strings.HasSuffix(gate, "The decide entry is not in this PR. After the merge, run: throcken decide --file upgrade-decision.json\n") {
 		t.Errorf("gate-only --pr body:\n%s", gate)
 	}
 	plain, _ := decisionText(pinA, pinB, true, false)
-	if !strings.HasSuffix(plain, "Run: waggle decide --file upgrade-decision.json and commit the entry in the same PR.\n") {
+	if !strings.HasSuffix(plain, "Run: throcken decide --file upgrade-decision.json and commit the entry in the same PR.\n") {
 		t.Errorf("plain gate-only text changed:\n%s", plain)
 	}
 	full, _ := decisionText(pinA, pinB, false, true)
 	fullPlain, _ := decisionText(pinA, pinB, false, false)
-	if full != fullPlain || !strings.HasSuffix(full, "Run: waggle decide --file upgrade-decision.json (same hive PR, Head Keeper or queen after an explicit Keeper answer, T-006 section 8).\n") {
+	if full != fullPlain || !strings.HasSuffix(full, "Run: throcken decide --file upgrade-decision.json (same hive PR, Head Keeper or queen after an explicit Keeper answer, T-006 section 8).\n") {
 		t.Errorf("full-hive text changed:\n%s", full)
 	}
 }

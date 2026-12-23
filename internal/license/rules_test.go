@@ -25,18 +25,18 @@ func TestWantRows(t *testing.T) {
 		{"go.mod", "", 0, false},
 		{".gitignore", "", 0, false},
 		{"CLAUDE.md", "", 0, false},
-		{".waggle/hive/tasks/T-025.md", "", 0, false},
+		{".throcken/hive/tasks/T-025.md", "", 0, false},
 		{"internal/scaffold/templates/local.yaml.tmpl", "MIT-0", Hash, true},
-		{"internal/scaffold/templates/WAGGLE.md.tmpl", "MIT-0", HTML, true},
+		{"internal/scaffold/templates/THROCKEN.md.tmpl", "MIT-0", HTML, true},
 		{"internal/scaffold/templates/roles/guard.md", "MIT-0", HTML, true},
-		{"cmd/waggle/main.go", "Apache-2.0", Slash, true},
+		{"cmd/throcken/main.go", "Apache-2.0", Slash, true},
 		{"internal/license/rules.go", "Apache-2.0", Slash, true},
 		{"docs/gate.md", "Apache-2.0", HTML, true},
 		{"scripts/check.sh", "Apache-2.0", Hash, true},
 		{"examples/gate-walkthrough/run.sh", "Apache-2.0", Hash, true},
 		{"examples/gate-walkthrough/README.md", "Apache-2.0", HTML, true},
-		{"examples/sweep/waggle-sweep.service", "Apache-2.0", Hash, true},
-		{"examples/sweep/waggle-sweep.timer", "Apache-2.0", Hash, true},
+		{"examples/sweep/throcken-sweep.service", "Apache-2.0", Hash, true},
+		{"examples/sweep/throcken-sweep.timer", "Apache-2.0", Hash, true},
 		{"README.md", "Apache-2.0", HTML, true},
 		{"CONTRIBUTING.md", "Apache-2.0", HTML, true},
 		{"SECURITY.md", "Apache-2.0", HTML, true},
@@ -44,15 +44,15 @@ func TestWantRows(t *testing.T) {
 		{"LICENSES/CC-BY-4.0.txt", "", 0, false},
 		{".github/PULL_REQUEST_TEMPLATE.md", "Apache-2.0", HTML, true},
 		{".github/ISSUE_TEMPLATE/bug_report.md", "Apache-2.0", Hash, true},
-		{".github/workflows/waggle-gate.yml", "MIT-0", Hash, true},
+		{".github/workflows/throcken-gate.yml", "MIT-0", Hash, true},
 		{".github/workflows/ci.yml", "Apache-2.0", Hash, true},
 		{".github/CODEOWNERS", "Apache-2.0", Hash, true},
 		{"gate/action.yml", "Apache-2.0", Hash, true},
-		{".waggle/control/config.yaml", "MIT-0", Hash, true},
-		{".waggle/control/WAGGLE.md", "MIT-0", HTML, true},
-		{".waggle/control/scripts/scan-hive.sh", "MIT-0", Hash, true},
-		{".waggle/control/allowed_signers", "", 0, false},
-		{".waggle/control/keepers", "", 0, false},
+		{".throcken/control/config.yaml", "MIT-0", Hash, true},
+		{".throcken/control/THROCKEN.md", "MIT-0", HTML, true},
+		{".throcken/control/scripts/scan-hive.sh", "MIT-0", Hash, true},
+		{".throcken/control/allowed_signers", "", 0, false},
+		{".throcken/control/keepers", "", 0, false},
 		{".claude/hooks/session-start.sh", "MIT-0", Hash, true},
 		{"site/package.json", "", 0, false},
 		{"site/package-lock.json", "", 0, false},
@@ -60,7 +60,7 @@ func TestWantRows(t *testing.T) {
 		{"site/public/favicon.svg", "", 0, false},
 		{"site/src/assets/brand/tokens.css", "", 0, false},
 		{"site/src/assets/brand/diagrams/gate-hero.svg", "", 0, false},
-		{"site/src/assets/brand/mark/waggle-lockup-outlined-mono.svg", "", 0, false},
+		{"site/src/assets/brand/mark/throcken-lockup-outlined-mono.svg", "", 0, false},
 		{"site/src/assets/brand/SOURCE.md", "Apache-2.0", HTML, true},
 		{"site/src/lib/sources.ts", "Apache-2.0", Slash, true},
 		{"site/scripts/check-dist.mjs", "Apache-2.0", Slash, true},
@@ -86,7 +86,7 @@ func TestWantErrors(t *testing.T) {
 	for path, want := range map[string]string{
 		"newdir/file.go":                 "unknown path",
 		".claude/other.md":               "unknown path",
-		".waggle/other/a.md":             "unknown path",
+		".throcken/other/a.md":           "unknown path",
 		"internal/comb/notes.txt":        "unknown extension",
 		"internal/scaffold/templates/x":  "unknown extension",
 		"internal/scaffold/templates/.a": "unknown extension",
@@ -111,7 +111,7 @@ func TestMatchSegs(t *testing.T) {
 		{"a/**/b", "a/b", true},
 		{"a/**/b", "a/x/y/b", true},
 		{"a/*/b", "a/x/y/b", false},
-		{"cmd/**", "cmd/waggle/main.go", true},
+		{"cmd/**", "cmd/throcken/main.go", true},
 		{"cmd/**", "cmdx/a.go", false},
 		{"Cmd/**", "cmd/a.go", false},
 	} {
@@ -145,7 +145,7 @@ func TestCheck(t *testing.T) {
 		{"md ok", "README.md", "<!-- SPDX-License-Identifier: Apache-2.0 -->\n# T\n", ""},
 		{"md wrong form", "README.md", "// SPDX-License-Identifier: Apache-2.0\n", "wrong SPDX header"},
 		{"exempt", "go.mod", "module x\n", ""},
-		{"unchecked", ".waggle/hive/a.md", "plain\n", ""},
+		{"unchecked", ".throcken/hive/a.md", "plain\n", ""},
 		{"unknown path", "newdir/a.go", goOK, "unknown path"},
 		{"css ok", "site/a.css", "/* SPDX-License-Identifier: Apache-2.0 */\nbody {}\n", ""},
 		{"css wrong form", "site/a.css", "// SPDX-License-Identifier: Apache-2.0\nbody {}\n", "wrong SPDX header"},
@@ -171,8 +171,8 @@ func TestCheck(t *testing.T) {
 }
 
 func TestCheckNamesOffender(t *testing.T) {
-	err := Check("cmd/waggle/doctor.go", []byte("package main\n"))
-	want := `missing SPDX header: cmd/waggle/doctor.go: want line 1 "// SPDX-License-Identifier: Apache-2.0"`
+	err := Check("cmd/throcken/doctor.go", []byte("package main\n"))
+	want := `missing SPDX header: cmd/throcken/doctor.go: want line 1 "// SPDX-License-Identifier: Apache-2.0"`
 	if err == nil || err.Error() != want {
 		t.Errorf("got %v, want %s", err, want)
 	}

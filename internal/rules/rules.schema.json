@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/throcken-sh/throcken/main/internal/rules/rules.schema.json",
-  "title": "Waggle rules registry, version 1",
+  "title": "Throcken rules registry, version 1",
   "description": "Structural shape only. Cross-reference checks (check and clause links, source line numbers, prose cap, moved ranks) are in internal/rules/SPEC.md section 6 and are not expressible here. The loader does not run this schema; it is for editors, and coded problems are what rules check reports.",
   "type": "object",
   "required": ["version", "rules"],

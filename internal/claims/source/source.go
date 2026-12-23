@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Package source reads the tasks `waggle next` may offer, always from a commit
+// Package source reads the tasks `throcken next` may offer, always from a commit
 // of the remote default branch and never from a working tree, and puts them in
 // the bucketed order of the claims layer. It writes nothing and makes no claim
 // decision: a caller drops what a live claim holds or overlaps.
@@ -11,7 +11,7 @@ import (
 	"errors"
 	"slices"
 
-	"github.com/waggle-sh/waggle/internal/claims"
+	"github.com/throcken-sh/throcken/internal/claims"
 )
 
 // Caps on what one source reads.

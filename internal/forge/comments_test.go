@@ -34,17 +34,17 @@ func cnode(id, login, editor, body string) string {
 func TestApproveSHAs(t *testing.T) {
 	other := strings.Repeat("b", 40)
 	cases := map[string][]string{
-		"waggle-approve " + headA:                                {headA},
-		"looks good\r\n  waggle-approve " + headA + "\r\n":       {headA},
-		"waggle-approve\t" + headA + "\nwaggle-approve " + other: {headA, other},
-		"please waggle-approve " + headA:                         nil,
-		"> waggle-approve " + headA:                              nil,
-		"waggle-approve " + headA + " thanks":                    nil,
-		"waggle-approve " + strings.ToUpper(headA):               nil,
-		"waggle-approve " + headA[:39]:                           nil,
-		"waggle-approve " + headA + "0":                          nil,
-		"Waggle-Approve " + headA:                                nil,
-		"":                                                       nil,
+		"throcken-approve " + headA:                                  {headA},
+		"looks good\r\n  throcken-approve " + headA + "\r\n":         {headA},
+		"throcken-approve\t" + headA + "\nthrocken-approve " + other: {headA, other},
+		"please throcken-approve " + headA:                           nil,
+		"> throcken-approve " + headA:                                nil,
+		"throcken-approve " + headA + " thanks":                      nil,
+		"throcken-approve " + strings.ToUpper(headA):                 nil,
+		"throcken-approve " + headA[:39]:                             nil,
+		"throcken-approve " + headA + "0":                            nil,
+		"Throcken-Approve " + headA:                                  nil,
+		"":                                                           nil,
 	}
 	for body, want := range cases {
 		if got := ApproveSHAs(body); !reflect.DeepEqual(got, want) {
@@ -55,11 +55,11 @@ func TestApproveSHAs(t *testing.T) {
 
 func TestCommentsDecode(t *testing.T) {
 	rr, reqs := reviewServer(t, 200, cpage([]string{
-		cnode("9000000000", "alice", "", "ok\nwaggle-approve "+headA),
-		cnode("2", "alice", "ALICE", "waggle-approve "+headA),
-		cnode("3", "alice", "mallory", "waggle-approve "+headA),
-		cnode("4", "bad login", "", "waggle-approve "+headA),
-		cnode("x", "bob", "", "waggle-approve "+headA),
+		cnode("9000000000", "alice", "", "ok\nthrocken-approve "+headA),
+		cnode("2", "alice", "ALICE", "throcken-approve "+headA),
+		cnode("3", "alice", "mallory", "throcken-approve "+headA),
+		cnode("4", "bad login", "", "throcken-approve "+headA),
+		cnode("x", "bob", "", "throcken-approve "+headA),
 		`{"fullDatabaseId":"5","createdAt":null,"body":"hi","author":null,"editor":null}`,
 		`{"fullDatabaseId":"6","createdAt":"not a time","body":"hi","author":{"login":"carol"},"editor":null}`,
 	}, ""))

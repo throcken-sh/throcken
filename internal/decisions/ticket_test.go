@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 func TestParseTicketAgreesWithComb(t *testing.T) {

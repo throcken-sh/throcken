@@ -61,7 +61,7 @@ var rulesV1 = rules{
 	docsFactor:   500,
 	window:       30 * 24 * time.Hour,
 	docsSuffixes: []string{".md", ".mdx"},
-	docsPrefixes: []string{".waggle/hive/"},
+	docsPrefixes: []string{".throcken/hive/"},
 	lockfiles: []string{
 		"go.sum", "go.work.sum", "package-lock.json", "npm-shrinkwrap.json", "yarn.lock",
 		"pnpm-lock.yaml", "Cargo.lock", "Gemfile.lock", "poetry.lock", "Pipfile.lock",

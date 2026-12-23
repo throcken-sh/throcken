@@ -2,7 +2,7 @@
 
 // Package usage reads and writes the per-machine token and cost ledger
 // (layout.Usage, T-021 section 8) and renders the usage section of
-// waggle status. The launcher (T-023) appends with Append; status reads with
+// throcken status. The launcher (T-023) appends with Append; status reads with
 // Read, Summarize and Render. The ledger is one JSON object per line.
 package usage
 

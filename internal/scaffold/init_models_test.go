@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/waggle-sh/waggle/internal/layout"
+	"github.com/throcken-sh/throcken/internal/layout"
 )
 
 var modelLine = regexp.MustCompile(`(?m)^model: (\S+)$`)
@@ -20,7 +20,7 @@ func shimModel(t *testing.T, dir, role string) string {
 	t.Helper()
 	m := modelLine.FindStringSubmatch(get(t, dir, layout.ShimPrefix+role+".md"))
 	if m == nil {
-		t.Fatalf("waggle-%s.md has no model: line", role)
+		t.Fatalf("throcken-%s.md has no model: line", role)
 	}
 	return m[1]
 }
@@ -62,7 +62,7 @@ func TestPlaceholdersEscapeJSON(t *testing.T) {
 	if doc["profile"] != evil || len(doc) != 1 {
 		t.Errorf("decoded %v; want profile %q only", doc, evil)
 	}
-	if got := placeholders(layout.WaggleMD, kv).Replace("{{PROFILE}}"); got != evil {
+	if got := placeholders(layout.ThrockenMD, kv).Replace("{{PROFILE}}"); got != evil {
 		t.Errorf("non-JSON destination escaped: %q", got)
 	}
 	if kv[1] != evil {

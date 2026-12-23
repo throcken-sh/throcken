@@ -9,7 +9,7 @@ import (
 )
 
 func TestG9Defaults(t *testing.T) {
-	for _, file := range []string{"waggle.yml", ".waggle/control/config.yaml"} {
+	for _, file := range []string{"throcken.yml", ".throcken/control/config.yaml"} {
 		g, err := NewGovernance(GovernanceSpec{}, []string{"Root"}, file)
 		if err != nil {
 			t.Fatal(err)
@@ -23,19 +23,19 @@ func TestG9Defaults(t *testing.T) {
 			}
 		}
 	}
-	if _, err := NewGovernance(GovernanceSpec{}, nil, "waggle.yml"); err == nil {
+	if _, err := NewGovernance(GovernanceSpec{}, nil, "throcken.yml"); err == nil {
 		t.Error("no admins and no owners must fail")
 	}
-	if _, err := NewGovernance(GovernanceSpec{Owners: []string{}}, []string{"root"}, "waggle.yml"); err == nil {
+	if _, err := NewGovernance(GovernanceSpec{Owners: []string{}}, []string{"root"}, "throcken.yml"); err == nil {
 		t.Error("empty owners must fail")
 	}
-	if _, err := NewGovernance(GovernanceSpec{SteeringPaths: []string{}}, []string{"root"}, "waggle.yml"); err == nil {
+	if _, err := NewGovernance(GovernanceSpec{SteeringPaths: []string{}}, []string{"root"}, "throcken.yml"); err == nil {
 		t.Error("empty steering must fail")
 	}
 	if _, err := NewGovernance(GovernanceSpec{}, []string{"root"}, ""); err == nil {
 		t.Error("no config file must fail")
 	}
-	if _, err := NewGovernance(GovernanceSpec{Reprioritizers: map[string][]string{"ui": {"c"}}}, []string{"root"}, "waggle.yml"); err == nil {
+	if _, err := NewGovernance(GovernanceSpec{Reprioritizers: map[string][]string{"ui": {"c"}}}, []string{"root"}, "throcken.yml"); err == nil {
 		t.Error("area without areas entry must fail")
 	}
 }
@@ -56,7 +56,7 @@ func TestG9EmptyLogins(t *testing.T) {
 		{"empty admin with no owners", GovernanceSpec{}, []string{"root", ""}, "admins"},
 	}
 	for _, c := range cases {
-		g, err := NewGovernance(c.spec, c.admins, "waggle.yml")
+		g, err := NewGovernance(c.spec, c.admins, "throcken.yml")
 		if err == nil || g != nil {
 			t.Errorf("%s: want error and nil Governance, got %v %v", c.name, g, err)
 			continue
@@ -65,7 +65,7 @@ func TestG9EmptyLogins(t *testing.T) {
 			t.Errorf("%s: error %q does not name %q", c.name, err, c.want)
 		}
 	}
-	g, err := NewGovernance(GovernanceSpec{}, []string{"root"}, "waggle.yml")
+	g, err := NewGovernance(GovernanceSpec{}, []string{"root"}, "throcken.yml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -75,7 +75,7 @@ func TestG9EmptyLogins(t *testing.T) {
 }
 
 func TestG10Steering(t *testing.T) {
-	g, err := NewGovernance(GovernanceSpec{SteeringPaths: []string{"VISION.md", "docs/steering/"}}, []string{"root"}, "waggle.yml")
+	g, err := NewGovernance(GovernanceSpec{SteeringPaths: []string{"VISION.md", "docs/steering/"}}, []string{"root"}, "throcken.yml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -85,8 +85,8 @@ func TestG10Steering(t *testing.T) {
 		"docs/steering/x.md":   true,
 		"docs/steeringx":       false,
 		"docs/steering":        false,
-		"waggle.yml":           true, // omitted from the list, still steering
-		"src/waggle.yml":       false,
+		"throcken.yml":         true, // omitted from the list, still steering
+		"src/throcken.yml":     false,
 		"ROADMAP.md":           false, // an explicit list replaces the defaults
 		"sub/VISION.md":        false,
 		"docs/steering/a/b.md": true,
@@ -102,7 +102,7 @@ func TestG11Reprioritizer(t *testing.T) {
 		Owners:         []string{"alice"},
 		Reprioritizers: map[string][]string{"ui": {"Carol"}, "core": {"dave"}, "ops": {"erin"}},
 		Areas:          map[string]string{"ui": "label:UI", "core": "path:internal/claims/", "ops": "label:ops"},
-	}, nil, "waggle.yml")
+	}, nil, "throcken.yml")
 	if err != nil {
 		t.Fatal(err)
 	}

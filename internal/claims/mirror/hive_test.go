@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/waggle-sh/waggle/internal/claims"
+	"github.com/throcken-sh/throcken/internal/claims"
 )
 
 const hiveKey = "ticket-7"
@@ -19,7 +19,7 @@ func hiveClaim() claims.Claim {
 }
 
 func hiveFile() WindowTask {
-	return WindowTask{Path: ".waggle/hive/tasks/T-7.md", SHA: "abc123", Body: "# T-7: The title\n", Title: "The title"}
+	return WindowTask{Path: ".throcken/hive/tasks/T-7.md", SHA: "abc123", Body: "# T-7: The title\n", Title: "The title"}
 }
 
 func ownHive(t WindowTask, open bool) Issue {
@@ -46,7 +46,7 @@ func TestRenderHive(t *testing.T) {
 	c := f.created[0]
 	lines := strings.Split(c.Body, "\n")
 	if c.Title != "[T-7] The title" || !slices.Equal(c.Labels, []string{WindowLabel}) || lines[0] != WindowMarker(hiveKey) ||
-		lines[1] != "Mirrored from `.waggle/hive/tasks/T-7.md` at `abc123`. Edit the file. Edits made here are overwritten." {
+		lines[1] != "Mirrored from `.throcken/hive/tasks/T-7.md` at `abc123`. Edit the file. Edits made here are overwritten." {
 		t.Fatalf("created %+v", c)
 	}
 	if !slices.Equal(f.names(), []string{"login", "find", "create-issue"}) {
@@ -239,7 +239,7 @@ func TestVanished(t *testing.T) {
 		t.Fatalf("calls %v res %+v body %q", f.calls, res, f.bodies[7])
 	}
 
-	// No assignee set by Waggle: the label goes and the assignee is untouched.
+	// No assignee set by Throcken: the label goes and the assignee is untouched.
 	f = newFake()
 	f.comments = sticky("bot", Shown{})
 	New(f, Options{}).Vanished(ctx, "gh-123", vanishedOID, t0)

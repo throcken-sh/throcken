@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
-name: Waggle gate
-description: Build waggle from this Action's own pinned tree, then run waggle gate verify on a pull request (mode verify) or write gate-run receipts after a push to the default branch (mode gate-receipt).
+name: Throcken gate
+description: Build throcken from this Action's own pinned tree, then run throcken gate verify on a pull request (mode verify) or write gate-run receipts after a push to the default branch (mode gate-receipt).
 
 inputs:
   mode:
-    description: "verify runs waggle gate verify on a pull request. gate-receipt runs waggle nectar gate-receipt on a push to the default branch."
+    description: "verify runs throcken gate verify on a pull request. gate-receipt runs throcken nectar gate-receipt on a push to the default branch."
     default: verify
   base-sha:
     description: Base commit of the pull request.
@@ -41,13 +41,13 @@ runs:
       run: |
         set -euo pipefail
         cd "$GITHUB_ACTION_PATH/.."
-        go build -o "$RUNNER_TEMP/waggle-gate/waggle" ./cmd/waggle
+        go build -o "$RUNNER_TEMP/throcken-gate/throcken" ./cmd/throcken
 
     - name: Fetch claim refs
       shell: bash
       run: |
         set -euo pipefail
-        git fetch --prune origin '+refs/waggle/claims/*:refs/waggle/claims/*'
+        git fetch --prune origin '+refs/throcken/claims/*:refs/throcken/claims/*'
 
     - name: Run the gate
       shell: bash
@@ -62,10 +62,10 @@ runs:
         set -euo pipefail
         case "$MODE" in
           verify)
-            "$RUNNER_TEMP/waggle-gate/waggle" gate verify --base "$BASE_SHA" --head "$HEAD_SHA" --counts "$RUNNER_TEMP/waggle-gate-counts.json"
+            "$RUNNER_TEMP/throcken-gate/throcken" gate verify --base "$BASE_SHA" --head "$HEAD_SHA" --counts "$RUNNER_TEMP/throcken-gate-counts.json"
             ;;
           gate-receipt)
-            "$RUNNER_TEMP/waggle-gate/waggle" nectar gate-receipt --before "$BEFORE_SHA" --after "$AFTER_SHA" --actor "$GITHUB_ACTOR"
+            "$RUNNER_TEMP/throcken-gate/throcken" nectar gate-receipt --before "$BEFORE_SHA" --after "$AFTER_SHA" --actor "$GITHUB_ACTOR"
             ;;
           *)
             echo "::error::unknown mode '$MODE'; use verify or gate-receipt"

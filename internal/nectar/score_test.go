@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 const w10 = Milli(1485) // 10 added code lines at tier 0: 1 + log2(1.4)
@@ -82,7 +82,7 @@ func TestUnits(t *testing.T) {
 		f := newFx(t)
 		f.commit("fix typo", map[string]string{"a.txt": "a\n"})
 		f.commit("Head Keeper: T-004: pin", map[string]string{"b.txt": "b\n"})
-		f.commit("T-005: x\n\nWaggle-Ticket: T-006", map[string]string{"c.txt": "c\n"})
+		f.commit("T-005: x\n\nThrocken-Ticket: T-006", map[string]string{"c.txt": "c\n"})
 		rep := f.score(late)
 		if rep.Counts.Unbound != 3 || len(rep.Units) != 3 {
 			t.Fatalf("%+v", rep.Counts)
@@ -184,8 +184,8 @@ func TestAttribution(t *testing.T) {
 		}
 		// Three shares of exactly 1.000: a unit of weight 3.000 (tier 1 path at size 1).
 		g := newFx(t)
-		g.commit("Head Keeper: seed", map[string]string{".waggle/hive/x.md": "x\n"})
-		sha = g.commit("T-001: hive", map[string]string{".waggle/hive/x.md": del})
+		g.commit("Head Keeper: seed", map[string]string{".throcken/hive/x.md": "x\n"})
+		sha = g.commit("T-001: hive", map[string]string{".throcken/hive/x.md": del})
 		g.addReceipt(g.receipt("T-001", "alice", sha, func(r *comb.Receipt) { r.CoKeepers = []string{"bob", "carol"} }), "")
 		rep = g.score(late)
 		if u := unitFor(t, rep, "T-001"); u.Weight != 3000 || u.KeeperShare != 1000 || u.CoKeepers[0].Share != 1000 || u.CoKeepers[1].Share != 1000 {
@@ -194,14 +194,14 @@ func TestAttribution(t *testing.T) {
 	})
 	t.Run("third party, maintainer, relay and fork mismatch signals", func(t *testing.T) {
 		f := newFx(t)
-		f.commit("base", map[string]string{".waggle/control/config.yaml": "version: 1\ngate:\n  approvers: maint\n"})
+		f.commit("base", map[string]string{".throcken/control/config.yaml": "version: 1\ngate:\n  approvers: maint\n"})
 		a := f.squash("T-001", nil)
 		b := f.squash("T-002", nil)
 		c := f.squash("T-003", nil)
 		d := f.squash("T-004", nil)
 		f.addReceipt(f.receipt("T-001", "fork-dev", a, func(r *comb.Receipt) { r.ReleasedBy = "maint" }), "")
 		f.addReceiptAs("someone", f.receipt("T-002", "bob", b), "")
-		claim := f.commit("claim\n\nWaggle-Relay-Requester: ext\nWaggle-Relay-Approved-By: maint", nil)
+		claim := f.commit("claim\n\nThrocken-Relay-Requester: ext\nThrocken-Relay-Approved-By: maint", nil)
 		f.addReceipt(f.receipt("T-003", "carol", c), claim)
 		f.addReceipt(f.receipt("T-004", "dave", d, func(r *comb.Receipt) { x := "someone-else"; r.PRAuthor = &x }), "")
 		rep := f.score(late)
@@ -241,16 +241,16 @@ func TestAttribution(t *testing.T) {
 	})
 	t.Run("the config is read from Main, not the worktree", func(t *testing.T) {
 		f := newFx(t)
-		a := f.commit("T-001: x", map[string]string{"s.txt": lines(10, "s"), ".waggle/control/config.yaml": "version: 1\ngate:\n  approvers: maint\n"})
+		a := f.commit("T-001: x", map[string]string{"s.txt": lines(10, "s"), ".throcken/control/config.yaml": "version: 1\ngate:\n  approvers: maint\n"})
 		f.addReceipt(f.receipt("T-001", "alice", a, func(r *comb.Receipt) { r.ReleasedBy = "maint" }), "")
-		f.write(map[string]string{".waggle/control/config.yaml": "version: 1\n"})
+		f.write(map[string]string{".throcken/control/config.yaml": "version: 1\n"})
 		if u := unitFor(t, f.score(late), "T-001"); !u.Maintainer {
 			t.Fatal("the worktree config was read")
 		}
 	})
 	t.Run("a bad config at Main is an error", func(t *testing.T) {
 		f := newFx(t)
-		f.commit("base", map[string]string{".waggle/control/config.yaml": "version: 1\ngate:\n  nope: 1\n"})
+		f.commit("base", map[string]string{".throcken/control/config.yaml": "version: 1\ngate:\n  nope: 1\n"})
 		if _, err := Score(context.Background(), f.in(late)); err == nil {
 			t.Fatal("want an error")
 		}
@@ -275,7 +275,7 @@ func TestWeight(t *testing.T) {
 		if u.Factors.CodeLines != 100 || u.Factors.DocsLines != 100 || u.Factors.ChangedLines != 150000 || u.Factors.Size != 3807 {
 			t.Fatalf("%+v", u.Factors)
 		}
-		h := score1(t, newFx(t), map[string]string{".waggle/hive/n.md": lines(100, "h")})
+		h := score1(t, newFx(t), map[string]string{".throcken/hive/n.md": lines(100, "h")})
 		if h.Factors.ChangedLines != 50000 || h.Factors.Tier != 2 || h.Weight != mulMilli(3000, 2585) {
 			t.Fatalf("%+v weight %d", h.Factors, h.Weight)
 		}
@@ -307,10 +307,10 @@ func TestWeight(t *testing.T) {
 	})
 	t.Run("tier comes from the config at the unit's base", func(t *testing.T) {
 		f := newFx(t)
-		f.commit("base", map[string]string{".waggle/control/config.yaml": "version: 1\n"})
+		f.commit("base", map[string]string{".throcken/control/config.yaml": "version: 1\n"})
 		old := f.squash("T-001", map[string]string{"secure/a.txt": lines(10, "a")})
 		f.addReceipt(f.receipt("T-001", "alice", old), "")
-		f.commit("cfg", map[string]string{".waggle/control/config.yaml": "version: 1\ngate:\n  protected_paths: secure/\n"})
+		f.commit("cfg", map[string]string{".throcken/control/config.yaml": "version: 1\ngate:\n  protected_paths: secure/\n"})
 		neu := f.squash("T-002", map[string]string{"secure/b.txt": lines(10, "b")})
 		f.addReceipt(f.receipt("T-002", "alice", neu), "")
 		rep := f.score(late)

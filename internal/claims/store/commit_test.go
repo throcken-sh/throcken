@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/claims"
+	"github.com/throcken-sh/throcken/internal/claims"
 )
 
 func TestBuildFiles(t *testing.T) {
@@ -38,8 +38,8 @@ func TestCommitArgs(t *testing.T) {
 	if !slices.Contains(args, "--no-gpg-sign") || !slices.Contains(args, "-p") || args[len(args)-1] != "claim bl-a" {
 		t.Fatalf("args %v", args)
 	}
-	for _, kv := range []string{"GIT_AUTHOR_NAME=waggle", "GIT_AUTHOR_EMAIL=waggle@localhost",
-		"GIT_COMMITTER_NAME=waggle", "GIT_COMMITTER_EMAIL=waggle@localhost",
+	for _, kv := range []string{"GIT_AUTHOR_NAME=throcken", "GIT_AUTHOR_EMAIL=throcken@localhost",
+		"GIT_COMMITTER_NAME=throcken", "GIT_COMMITTER_EMAIL=throcken@localhost",
 		"GIT_AUTHOR_DATE=@1700000000 +0000", "GIT_COMMITTER_DATE=@1700000000 +0000"} {
 		if !slices.Contains(env, kv) {
 			t.Errorf("env lacks %s", kv)
@@ -62,7 +62,7 @@ func TestCreateCommitShape(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := g(t, remote, "", "for-each-ref", "--format=%(refname)", "refs/waggle/claims/"); got != "refs/waggle/claims/bl-a" {
+	if got := g(t, remote, "", "for-each-ref", "--format=%(refname)", "refs/throcken/claims/"); got != "refs/throcken/claims/bl-a" {
 		t.Fatalf("refs: %q", got)
 	}
 	if got := refOID(t, remote, c.Ref); got != c.OID {
@@ -78,7 +78,7 @@ func TestCreateCommitShape(t *testing.T) {
 	if got := g(t, remote, "", "cat-file", "blob", c.OID+":claim.json"); got+"\n" != string(want) {
 		t.Fatalf("claim.json:\n%s", got)
 	}
-	if got := g(t, remote, "", "log", "-1", "--format=%an <%ae>|%cn <%ce>|%at|%ct|%s|%G?", c.OID); got != "waggle <waggle@localhost>|waggle <waggle@localhost>|1795176000|1795176000|claim bl-a|N" {
+	if got := g(t, remote, "", "log", "-1", "--format=%an <%ae>|%cn <%ce>|%at|%ct|%s|%G?", c.OID); got != "throcken <throcken@localhost>|throcken <throcken@localhost>|1795176000|1795176000|claim bl-a|N" {
 		t.Fatalf("commit: %q", got)
 	}
 }

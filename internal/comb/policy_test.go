@@ -12,18 +12,18 @@ import (
 )
 
 func TestTierPolicyIsRaiseOnly(t *testing.T) {
-	p := TierPolicy{ExtraTier3: []string{"deploy", "Infra", ".waggle/hive/tasks/", ".github/workflows/"}}
+	p := TierPolicy{ExtraTier3: []string{"deploy", "Infra", ".throcken/hive/tasks/", ".github/workflows/"}}
 	for path, want := range map[string]RiskTier{
-		"deploy/x":                  Tier3ControlPlane,
-		"DEPLOY":                    Tier3ControlPlane,
-		"deployment.yaml":           Tier3ControlPlane,
-		"infra/y":                   Tier3ControlPlane,
-		".waggle/hive/tasks/T-1.md": Tier3ControlPlane,
-		".waggle/hive/DECISIONS.md": Tier2Logic,
-		"docs/a.md":                 Tier0Trivial,
-		".github/workflows/x.yml":   Tier3ControlPlane,
-		".waggle/control/x":         Tier3ControlPlane,
-		"go.mod":                    Tier3ControlPlane,
+		"deploy/x":                    Tier3ControlPlane,
+		"DEPLOY":                      Tier3ControlPlane,
+		"deployment.yaml":             Tier3ControlPlane,
+		"infra/y":                     Tier3ControlPlane,
+		".throcken/hive/tasks/T-1.md": Tier3ControlPlane,
+		".throcken/hive/DECISIONS.md": Tier2Logic,
+		"docs/a.md":                   Tier0Trivial,
+		".github/workflows/x.yml":     Tier3ControlPlane,
+		".throcken/control/x":         Tier3ControlPlane,
+		"go.mod":                      Tier3ControlPlane,
 	} {
 		if got := p.RequiredMinTier(path); got != want {
 			t.Errorf("%q = tier %d; want %d", path, got, want)
@@ -38,7 +38,7 @@ func TestCheckChangesPolicyMessages(t *testing.T) {
 	p := TierPolicy{ExtraTier3: []string{"deploy/", ".github/"}}
 	l := Lease{Directories: []string{"deploy", ".github"}}
 	vs := CheckChangesPolicy(l, []Change{{Path: "deploy/x"}, {Path: ".github/workflows/a.yml"}}, p)
-	if len(vs) != 2 || vs[0].Rule != RuleTier3 || !strings.Contains(vs[0].Detail, "protected path (listed in .waggle/control/config.yaml); needs an admin bypass to merge") {
+	if len(vs) != 2 || vs[0].Rule != RuleTier3 || !strings.Contains(vs[0].Detail, "protected path (listed in .throcken/control/config.yaml); needs an admin bypass to merge") {
 		t.Fatalf("repo hit: %+v", vs)
 	}
 	if vs[1].Detail != "Tier 3 path; only an admin bypass merges it, approval does not" {

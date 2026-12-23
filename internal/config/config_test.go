@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/comb"
+	"github.com/throcken-sh/throcken/internal/comb"
 )
 
 const templatePath = "../scaffold/templates/config.yaml.tmpl"
@@ -74,7 +74,7 @@ func TestRealTemplate(t *testing.T) {
 }
 
 func TestRepoConfig(t *testing.T) {
-	const path = "../../.waggle/control/config.yaml"
+	const path = "../../.throcken/control/config.yaml"
 	if _, err := os.Stat(path); err != nil {
 		t.Skipf("hive config not mounted at %s: %v", path, err)
 	}
@@ -221,12 +221,12 @@ func TestRejections(t *testing.T) {
 
 func TestErrorText(t *testing.T) {
 	_, err := Parse([]byte("version: 1\nleases:\n  default_ttl_minutes: 0\n"))
-	want := "config: invalid .waggle/control/config.yaml: line 3: leases.default_ttl_minutes: must be an integer in 1..10080, got 0"
+	want := "config: invalid .throcken/control/config.yaml: line 3: leases.default_ttl_minutes: must be an integer in 1..10080, got 0"
 	if err == nil || err.Error() != want {
 		t.Fatalf("got %q, want %q", err, want)
 	}
 	_, err = Parse([]byte("forge:\n  comb_mode: direct\n"))
-	want = "config: invalid .waggle/control/config.yaml: version: missing; must be 1"
+	want = "config: invalid .throcken/control/config.yaml: version: missing; must be 1"
 	if err == nil || err.Error() != want {
 		t.Fatalf("got %q, want %q", err, want)
 	}
@@ -259,7 +259,7 @@ func TestLoad(t *testing.T) {
 }
 
 func TestUnknownTopLevelSection(t *testing.T) {
-	c := mustParse(t, "version: 1\nfuture_feature:\n  nested: 1\n  deeper:\n    key: value\nwaggle:\n  pin: "+strings.Repeat("0", 40)+"\nscalar_section: hello\n")
+	c := mustParse(t, "version: 1\nfuture_feature:\n  nested: 1\n  deeper:\n    key: value\nthrocken:\n  pin: "+strings.Repeat("0", 40)+"\nscalar_section: hello\n")
 	if c.Leases.DefaultTTLMinutes != 120 {
 		t.Fatalf("unexpected config %+v", *c)
 	}

@@ -37,7 +37,7 @@ func IsTierRule(rule string) bool { return rule == RuleTier3 || rule == RuleTier
 
 // CheckChanges applies the lease and tier rules of T-014 section 4.3 (checks 3
 // to 6) to the changes of one commit made under lease l. It is the single check
-// waggle gate verify and waggle dispatch share (D-114). It is pure: the caller
+// throcken gate verify and throcken dispatch share (D-114). It is pure: the caller
 // supplies every path, including deletions and both sides of a rename. A path
 // is inside the lease only when it equals a directory or sits below it with
 // exact case. Tier rules use RequiredMinTier, which is case-insensitive; the
@@ -95,7 +95,7 @@ func CheckChangesPolicy(l Lease, changes []Change, p TierPolicy) []Violation {
 		case tier == Tier3ControlPlane:
 			add(RuleTier3, c.Path, "Tier 3 path; only an admin bypass merges it, approval does not")
 		case p.listed(c.Path):
-			add(RuleTier3, c.Path, "protected path (listed in .waggle/control/config.yaml); needs an admin bypass to merge")
+			add(RuleTier3, c.Path, "protected path (listed in .throcken/control/config.yaml); needs an admin bypass to merge")
 		case tier == Tier2Logic:
 			if l.Gate == "light" {
 				add(RuleTier2Light, c.Path, "Tier 2 path under a light claim")

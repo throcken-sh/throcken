@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/waggle-sh/waggle/internal/scaffold"
+	"github.com/throcken-sh/throcken/internal/scaffold"
 )
 
 // Every place YAML allows the header of a block scalar (see blockScalarParent).
@@ -156,12 +156,12 @@ func scaffoldedGateRepo(t *testing.T) string {
 	return root
 }
 
-// The gate workflow that waggle init --gate-only writes gets past the alias test and
+// The gate workflow that throcken init --gate-only writes gets past the alias test and
 // the check does not fail once the repo has a gate entry. Before the block scalar fix its shell case pattern
 // read as a YAML alias and failed every such repo.
 func TestScaffoldedGateWorkflowIsNotAnAlias(t *testing.T) {
 	root := scaffoldedGateRepo(t)
-	wf, err := os.ReadFile(filepath.Join(root, ".github/workflows/waggle-gate.yml"))
+	wf, err := os.ReadFile(filepath.Join(root, ".github/workflows/throcken-gate.yml"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -195,7 +195,7 @@ func TestScaffoldedGateWorkflowIsNotAnAlias(t *testing.T) {
 	if anchored == string(wf) {
 		t.Fatal("no runs-on line to anchor")
 	}
-	write(t, root, ".github/workflows/waggle-gate.yml", anchored)
+	write(t, root, ".github/workflows/throcken-gate.yml", anchored)
 	got = gateStatus(t, root, false, DefaultConfig())
 	if got.Status != "FAIL" || !strings.Contains(got.Detail, "YAML anchors or aliases") {
 		t.Fatalf("a real anchor must still fail: %+v", got)

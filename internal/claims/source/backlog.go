@@ -10,7 +10,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/waggle-sh/waggle/internal/claims"
+	"github.com/throcken-sh/throcken/internal/claims"
 )
 
 // BacklogConfig is the folder in use and the settings Backlog.md keeps in its
@@ -40,7 +40,7 @@ func validBacklogDir(d string) bool {
 		return false
 	}
 	for _, s := range segs {
-		if s == "" || s == "." || s == ".." || asciiLower(s) == ".git" || asciiLower(s) == ".waggle" {
+		if s == "" || s == "." || s == ".." || asciiLower(s) == ".git" || asciiLower(s) == ".throcken" {
 			return false
 		}
 		for i := 0; i < len(s); i++ {

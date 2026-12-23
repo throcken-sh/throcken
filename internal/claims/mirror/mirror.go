@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/waggle-sh/waggle/internal/claims"
+	"github.com/throcken-sh/throcken/internal/claims"
 )
 
 // Kind is what happened to a claim.
@@ -207,7 +207,7 @@ func (m *Mirror) stickies(all []Comment, key string) []Comment {
 }
 
 // hold writes a claim that is held: the sticky first, then the label, then the
-// assignee. Waggle assigns only on a first sticky or a new holder, and records
+// assignee. Throcken assigns only on a first sticky or a new holder, and records
 // the login only when GitHub says it assigned it and it was not assigned before.
 func (m *Mirror) hold(ctx context.Context, n int, ev Event, sticky *Comment, warn func(string)) {
 	rec := ev.Rec
@@ -254,7 +254,7 @@ func (m *Mirror) hold(ctx context.Context, n int, ev Event, sticky *Comment, war
 		return
 	}
 	if slices.ContainsFunc(info.Assignees, func(a string) bool { return fold(a, rec.Holder) }) {
-		return // Waggle did not set it, so Waggle never removes it
+		return // Throcken did not set it, so Throcken never removes it
 	}
 	ok, err := m.api.AddAssignee(ctx, n, rec.Holder)
 	switch {
@@ -269,7 +269,7 @@ func (m *Mirror) hold(ctx context.Context, n int, ev Event, sticky *Comment, war
 }
 
 // release rewrites the sticky as released, removes the label and removes the
-// assignee only when the sticky says Waggle set it. It never creates a sticky.
+// assignee only when the sticky says Throcken set it. It never creates a sticky.
 // render is the text of the sticky for a hidden state line.
 func (m *Mirror) release(ctx context.Context, n int, render func(Shown) string, sticky Comment, warn func(string)) {
 	sh, _ := ParseShown(sticky.Body)
