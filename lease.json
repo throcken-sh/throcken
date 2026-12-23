@@ -5,11 +5,13 @@
   "role": "builder",
   "gate": "light",
   "directories": [
+    "cmd/waggle/docs_harness_test.go",
     "docs/claims.md",
+    "docs/harness.md",
     "docs/multi-keeper.md"
   ],
-  "claimed_at": "2026-12-23T04:10:44Z",
-  "expires_at": "2026-12-23T12:10:44Z",
+  "claimed_at": "2026-12-23T04:32:16Z",
+  "expires_at": "2026-12-23T12:32:16Z",
   "branches": [
     "t-214-docs-wording"
   ]
