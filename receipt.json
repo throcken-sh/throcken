@@ -1,18 +1,18 @@
 {
   "version": 1,
   "source": "release",
-  "ticket_id": "T-208",
+  "ticket_id": "T-200",
   "keeper_id": "paulternate",
   "co_keepers": [],
   "role": "builder",
   "gate": "full",
-  "claimed_at": "2026-12-23T02:22:55Z",
+  "claimed_at": "2026-12-23T00:59:09Z",
   "branches": [
-    "t-208-bridge-hero"
+    "t-200-flip2"
   ],
-  "base_sha": "00194bd03bab82289b3c0905b8fca31abe7ab4d2",
-  "merged_sha": "d54f836db1cf550400b5647aef5fc4835c9849d5",
-  "merged_at": "2026-12-23T03:47:50Z",
+  "base_sha": "3b1e7fc8f71c6328b8f3f5cfddf63fec3733355a",
+  "merged_sha": "c56aafb205e8c2bd66d09aed5e1c809ccf086c53",
+  "merged_at": "2026-12-23T02:10:31Z",
   "pr_number": null,
   "pr_author": null,
   "head_branch": null,
@@ -20,5 +20,5 @@
   "released_by": "paulternate",
   "status": "merged",
   "incomplete": false,
-  "merge_proof": "binding"
+  "merge_proof": "merged_tip"
 }
