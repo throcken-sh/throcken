@@ -5,8 +5,8 @@
 // closer one for phones. It is the largest thing on the first screen, so the
 // browser is told to fetch it first. The CSS in landing.css reserves its box.
 import { getImage } from 'astro:assets';
-import phone from '../assets/brand/mark/rose-phone.webp';
-import wide from '../assets/brand/mark/rose-wide.webp';
+import phone from '../assets/brand/mark/bridge-phone.webp';
+import wide from '../assets/brand/mark/bridge-wide.webp';
 
 const crops = [
   { src: phone, widths: [480, 780, 1170], media: '(max-width: 40em)', sizes: '100vw' },
@@ -42,6 +42,6 @@ const fallback = await getImage({ src: wide, format: 'jpg', quality: 80, width: 
     loading="eager"
     fetchpriority="high"
     decoding="async"
-    alt="A gray animal, part fox and part raccoon, sits on a rocky ledge at night beside a single red rose. Behind it a big pale moon goes down over mountains, pine woods and a lake."
+    alt="A gray animal with a dark eye mask and a ringed tail, like a raccoon, sits on a rock beside a red rose by a lake under a big pale moon. Behind it a broken bridge stands in the water."
   />
 </picture>

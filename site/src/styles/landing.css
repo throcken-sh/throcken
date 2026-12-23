@@ -155,6 +155,7 @@ body.lp {
   position: absolute;
   inset: 0 -1px -1px;
   background:
+    radial-gradient(ellipse 66% 54% at 0% 50%, #091728f0 0%, #091728e0 55%, #09172800 100%),
     linear-gradient(90deg, var(--wg-page) 2px, #09172800 40%),
     linear-gradient(var(--wg-page) 2px, #09172800 20%),
     linear-gradient(0deg, var(--wg-page) 2px, #09172800 16%);
@@ -181,6 +182,13 @@ body.lp {
   .lp-scene {
     position: relative;
     aspect-ratio: auto;
+  }
+  /* The copy is above the picture here, so the picture needs no shade for it. */
+  .lp-scene::after {
+    background:
+      linear-gradient(90deg, var(--wg-page) 2px, #09172800 40%),
+      linear-gradient(var(--wg-page) 2px, #09172800 20%),
+      linear-gradient(0deg, var(--wg-page) 2px, #09172800 16%);
   }
 }
 /* The phone crop: the same scene, closer, under the copy. */
