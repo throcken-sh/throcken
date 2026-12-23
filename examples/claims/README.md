@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Try a checkout claim in a temporary repository
 
-Use Git and Waggle v0.1.9 on macOS or Linux. This models GitHub issue 123 using a local remote. It needs no GitHub credentials. Run the block in a shell with `waggle` on PATH.
+Use Git and Throcken on macOS or Linux. This models GitHub issue 123 using a local remote. It needs no GitHub credentials. Run the block in a shell with `waggle` on PATH.
 
 ```sh
 (

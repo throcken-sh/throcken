@@ -8486,3 +8486,93 @@
 **Keeper choice:** Option 1, answered by the Head Keeper in Home chat on Orca item 350 (event e20149, about 10:00 PM Pacific Time on 2026-12-20), choosing the option labeled "Skip the trial wait", whose text was "Tag v0.1.10 as soon as it's green and drop the Dec 23 trial gate."
 
 **Rationale:** This supersedes D-433's release timing only. v0.1.10 shipped on this basis: main c54378f held T-161 (#463) and T-135 (#464) with Product CI, the gate and the site green; the annotated tag v0.1.10 on c54378f passed release run 50740598475 (build, both smokes, draft), the release was published at 2026-12-21T06:12:03Z (release API publishedAt), and smoke-published in run 50741023324 passed at 2026-12-21T06:12:29Z (job completedAt). Consumer bump PRs did not open; that gap is tracked separately.
+
+## D-438: Item 11: T-119: do it now
+
+- **Date:** 2026-12-23
+- **Kind:** scope
+- **Tickets:** T-119
+- **Supersedes:** none
+
+**Question:** Should T-119 go ahead: faster checks for Throcken itself?
+
+**Options considered:**
+1. Faster checks for Throcken itself (do it)
+
+**Hive recommendation:** Do it.
+
+**Keeper choice:** Option 1, answered by the Head Keeper on Orca item 11 (event e21746) to the question "Go with the five recommendations?" with the answer "Yes, all five (Recommended)". The recommendation he saw for this ticket: Faster checks for Throcken itself (do it).
+
+**Rationale:** The Head Keeper approved the five recommendations as listed on item 11 (event e21746).
+
+## D-439: Item 11: T-121: drop it
+
+- **Date:** 2026-12-23
+- **Kind:** scope
+- **Tickets:** T-121
+- **Supersedes:** none
+
+**Question:** Should T-121 be dropped: stricter credit for reviewers?
+
+**Options considered:**
+1. Stricter credit for reviewers (drop it)
+
+**Hive recommendation:** Drop it.
+
+**Keeper choice:** Option 1, answered by the Head Keeper on Orca item 11 (event e21746) to the question "Go with the five recommendations?" with the answer "Yes, all five (Recommended)". The recommendation he saw for this ticket: Stricter credit for reviewers (drop it).
+
+**Rationale:** The Head Keeper approved the five recommendations as listed on item 11 (event e21746). Context from the record, not part of this answer: the branch `receipts-approval-head` was already recorded as kept in D-414.
+
+## D-440: Item 11: T-143: later, and only after claims do their basic job
+
+- **Date:** 2026-12-23
+- **Kind:** scope
+- **Tickets:** T-143
+- **Supersedes:** none
+
+**Question:** Should T-143 go ahead: the warning about agents raising their own priority?
+
+**Options considered:**
+1. The warning about agents raising their own priority (later, and only after claims do their basic job)
+
+**Hive recommendation:** Later, and only after claims do their basic job.
+
+**Keeper choice:** Option 1, answered by the Head Keeper on Orca item 11 (event e21746) to the question "Go with the five recommendations?" with the answer "Yes, all five (Recommended)". The recommendation he saw for this ticket: The warning about agents raising their own priority (later, and only after claims do their basic job).
+
+**Rationale:** The Head Keeper approved the five recommendations as listed on item 11 (event e21746).
+
+## D-441: Item 11: T-129: later
+
+- **Date:** 2026-12-23
+- **Kind:** scope
+- **Tickets:** T-129
+- **Supersedes:** none
+
+**Question:** Should T-129 go ahead: claims in Linear?
+
+**Options considered:**
+1. Claims in Linear (later)
+
+**Hive recommendation:** Later.
+
+**Keeper choice:** Option 1, answered by the Head Keeper on Orca item 11 (event e21746) to the question "Go with the five recommendations?" with the answer "Yes, all five (Recommended)". The recommendation he saw for this ticket: Claims in Linear (later).
+
+**Rationale:** The Head Keeper approved the five recommendations as listed on item 11 (event e21746).
+
+## D-442: Item 11: T-156: later
+
+- **Date:** 2026-12-23
+- **Kind:** scope
+- **Tickets:** T-156
+- **Supersedes:** none
+
+**Question:** Should T-156 go ahead: version updates without your override?
+
+**Options considered:**
+1. Version updates without your override (later)
+
+**Hive recommendation:** Later.
+
+**Keeper choice:** Option 1, answered by the Head Keeper on Orca item 11 (event e21746) to the question "Go with the five recommendations?" with the answer "Yes, all five (Recommended)". The recommendation he saw for this ticket: Version updates without your override (later).
+
+**Rationale:** The Head Keeper approved the five recommendations as listed on item 11 (event e21746). Sequencing note by the coordinator, not the Head Keeper's words: T-156 is planned before T-175.

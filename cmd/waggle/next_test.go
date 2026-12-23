@@ -25,6 +25,7 @@ import (
 	"github.com/waggle-sh/waggle/internal/claims/store"
 	"github.com/waggle-sh/waggle/internal/comb"
 	"github.com/waggle-sh/waggle/internal/forge"
+	"github.com/waggle-sh/waggle/internal/layout"
 )
 
 // nxLister answers OpenIssues from a fixed list.
@@ -1004,5 +1005,37 @@ func TestNextTriedHolder(t *testing.T) {
 	}
 	if got := triedLine(rec[2]); got != "waggle next: tried bl-3: overlap" {
 		t.Errorf("plain line %q", got)
+	}
+}
+
+// T-215: a cooperative key is not a T-<id> claim, so the merge gate cannot use it.
+func TestNextClaimSaysWhenTheGateCannotUseIt(t *testing.T) {
+	f := nxFixture(t, nxBacklog(1))
+	v := nxVerb(nil)
+	plain := f.clone(t)
+	exit, j, errb := nxJ(t, v, "--claim", "--owner", "alice", "--repo", plain)
+	if exit != 0 || j.Claimed == nil || strings.Contains(errb, "gate") {
+		t.Fatalf("no gate installed: %d %+v %q", exit, j, errb)
+	}
+	f = nxFixture(t, nxBacklog(1))
+	gated := f.clone(t)
+	wf := filepath.Join(gated, filepath.FromSlash(layout.GateWorkflow))
+	if err := os.MkdirAll(filepath.Dir(wf), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(wf, []byte("name: gate\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	exit, j, errb = nxJ(t, v, "--claim", "--owner", "alice", "--repo", gated)
+	if exit != 0 || j.Claimed == nil {
+		t.Fatalf("gated: %d %+v %q", exit, j, errb)
+	}
+	for _, want := range []string{"cooperative", "merge gate", "waggle claim T-"} {
+		if !strings.Contains(errb, want) {
+			t.Errorf("stderr lacks %q: %q", want, errb)
+		}
+	}
+	if len(j.Warnings) == 0 {
+		t.Errorf("json warnings empty")
 	}
 }

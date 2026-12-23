@@ -1,0 +1,16 @@
+line 1: fail 0 missing input claims
+line 2: fail 0 missing input chat
+line 3: fail 18 expired while open, at most 3
+line 4: fail 0 missing input claims
+line 5: fail 0 missing input claims
+line 6: fail 0 missing input chat
+line 7: fail 0 missing input chat
+line 8: fail 0 missing input claims
+bar: fail
+
+repo: l19-ltd/Expo
+window: 2026-12-09 to 2026-12-22 (end inclusive)
+inputs: 0 claim records, 31 log entries, 27 issues, 0 timelines, 317 pull requests, 0 chat lines, 0 mail lines, 0 tasks
+skipped over 64 KiB: map[]; refused names: 0; unparsed lines: 24
+line 7 counts one person's two queens, so it proves less than a second human would
+failing keys, line 3: bl-expo-102, bl-expo-103, bl-expo-106, bl-expo-107, bl-expo-108, bl-expo-109, bl-expo-111, bl-expo-112, bl-expo-119, bl-expo-121, bl-expo-122, bl-expo-123, bl-expo-128, bl-expo-129, bl-expo-140, bl-expo-141, bl-expo-38, bl-expo-41

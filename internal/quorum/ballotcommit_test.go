@@ -16,6 +16,7 @@ import (
 // The receipt is a pure function of ballot.json, ballot.sig and the parent:
 // not of Store.Now or the wall clock. Message and dates come from the round.
 func TestBallotCommitDeterministic(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	castIn := func(now func() time.Time, mutate func(*Round)) (string, string, string) {
 		dir, base := newRepoWith(t, twoKeeperRegistry())
@@ -60,6 +61,7 @@ func TestBallotCommitDeterministic(t *testing.T) {
 
 // A missing or unusable opens_at fails before any write.
 func TestBallotCommitNeedsOpensAt(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	dir, base := newRepoWith(t, twoKeeperRegistry())
 	g := backend(t, dir, "", "")
@@ -78,6 +80,7 @@ func TestBallotCommitNeedsOpensAt(t *testing.T) {
 
 // SignBallot builds without writing; WriteBallot is compare-and-swap.
 func TestSignThenWrite(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	dir, base := newRepoWith(t, twoKeeperRegistry())
 	g := backend(t, dir, "", "")
@@ -104,6 +107,7 @@ func TestSignThenWrite(t *testing.T) {
 // A signed prev that differs from the commit parent, or a second parent, is
 // malformed with prev_mismatch; honest ballots written by Cast still count.
 func TestLoadPrevMismatch(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	dir, base := newRepoWith(t, twoKeeperRegistry())
 	g := backend(t, dir, "", "")
