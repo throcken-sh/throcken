@@ -9,7 +9,7 @@ cd throcken
 go build -o waggle ./cmd/waggle
 ```
 
-Put the `waggle` binary on your `PATH`. Everything below was run with the v0.1.11 release binary, in an empty repository, in the order shown.
+Put the `waggle` binary on your `PATH`. Everything below was run with a binary built the way releases are built, in an empty repository, in the order shown.
 
 ## What the Harness is
 
@@ -283,6 +283,15 @@ waggle newrepo check || echo "exit $?"
 ```
 
 The demo has no gate entry (a `scripts/gate/run.*` file or an npm `gate` script) for the check to find, so `gate` prints `FAIL` and the command exits 1. The other three print `NA` because the demo has no auth dependency, no web UI and no text input. With `enforce: false` the command prints findings as advice and exits 0.
+
+Add a gate entry and run it again:
+
+```sh
+mkdir -p scripts/gate && printf '#!/bin/sh\nexit 0\n' > scripts/gate/run.sh
+waggle newrepo check || echo "exit $?"
+```
+
+`gate` now prints `UNKNOWN`: it found the entry, and the demo has no deploy job for the gate to protect, so there is nothing to confirm. The command exits 0. Run it with `--release` and an `UNKNOWN` fails too.
 
 ### Desktop apps and source folders
 
