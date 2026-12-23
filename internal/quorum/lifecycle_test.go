@@ -276,8 +276,9 @@ func (f *fixture) open(items ...string) openRound {
 // reason without one; all rejects the round; another approver cannot sign it.
 func TestC2Veto(t *testing.T) {
 	t.Parallel()
-	// Each case has its own repository so the cases run in parallel; each
-	// opens round 1 of its own.
+	// Each case has its own repository so the cases run in parallel. A case
+	// that ran after others in one repository now opens the same round number
+	// (2 to 5) after closing the rounds before it.
 	ctx := context.Background()
 
 	t.Run("applied", func(t *testing.T) {
@@ -307,12 +308,12 @@ func TestC2Veto(t *testing.T) {
 		t.Parallel()
 		f := newFixture(t)
 		alice := f.actor("alice", "keyalice")
-		o := f.open("T-101", "T-102")
+		o := f.openAt(2, "T-101", "T-102")
 		f.cast(o.l, o.round, "alice", "keyalice", "T-101", 5)
-		if _, err := o.l.Veto(ctx, 1, "T-101", "D-002", alice); err != nil {
+		if _, err := o.l.Veto(ctx, 2, "T-101", "D-002", alice); err != nil {
 			t.Fatalf("a veto without a decision is written and judged at close: %v", err)
 		}
-		tl, _, err := o.l.Close(ctx, 1, f.base, alice)
+		tl, _, err := o.l.Close(ctx, 2, f.base, alice)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -327,11 +328,11 @@ func TestC2Veto(t *testing.T) {
 		t.Parallel()
 		f := newFixture(t)
 		alice := f.actor("alice", "keyalice")
-		o := f.open("T-101", "T-102")
-		if _, err := o.l.Veto(ctx, 1, VetoAll, "D-001", alice); err != nil {
+		o := f.openAt(3, "T-101", "T-102")
+		if _, err := o.l.Veto(ctx, 3, VetoAll, "D-001", alice); err != nil {
 			t.Fatal(err)
 		}
-		tl, _, err := o.l.Close(ctx, 1, f.base, alice)
+		tl, _, err := o.l.Close(ctx, 3, f.base, alice)
 		if err != nil || !tl.Rejected || len(tl.Order) != 0 || len(tl.Items) != 2 {
 			t.Fatalf("all: %+v, %v", tl, err)
 		}
@@ -343,18 +344,18 @@ func TestC2Veto(t *testing.T) {
 		t.Parallel()
 		f := newFixture(t)
 		alice := f.actor("alice", "keyalice")
-		o := f.open("T-101", "T-102")
-		if _, err := o.l.Veto(ctx, 1, "T-101", "D-001", f.actor("bob", "keybob")); !errors.Is(err, ErrNotHeadKeeper) {
+		o := f.openAt(4, "T-101", "T-102")
+		if _, err := o.l.Veto(ctx, 4, "T-101", "D-001", f.actor("bob", "keybob")); !errors.Is(err, ErrNotHeadKeeper) {
 			t.Fatalf("bob veto: %v", err)
 		}
-		if _, err := o.l.Veto(ctx, 1, "T-101", "D-001", f.actor("alice", "keybob")); !errors.Is(err, ErrKeyNotRegistered) {
+		if _, err := o.l.Veto(ctx, 4, "T-101", "D-001", f.actor("alice", "keybob")); !errors.Is(err, ErrKeyNotRegistered) {
 			t.Fatalf("wrong key: %v", err)
 		}
-		if _, err := o.l.Veto(ctx, 1, "T-999", "D-001", alice); err == nil {
+		if _, err := o.l.Veto(ctx, 4, "T-999", "D-001", alice); err == nil {
 			t.Fatal("veto of an item outside the round written")
 		}
-		forgeVeto(t, ctx, f, o.l, 1, Veto{Version: 1, Round: 1, Item: "T-101", Decision: "D-001"}, "bob", "keybob")
-		tl, _, err := o.l.Close(ctx, 1, f.base, alice)
+		forgeVeto(t, ctx, f, o.l, 4, Veto{Version: 1, Round: 4, Item: "T-101", Decision: "D-001"}, "bob", "keybob")
+		tl, _, err := o.l.Close(ctx, 4, f.base, alice)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -369,9 +370,9 @@ func TestC2Veto(t *testing.T) {
 		t.Parallel()
 		f := newFixture(t)
 		alice := f.actor("alice", "keyalice")
-		o := f.open("T-101")
-		forgeVetoSig(t, ctx, f, o.l, 1)
-		tl, _, err := o.l.Close(ctx, 1, f.base, alice)
+		o := f.openAt(5, "T-101")
+		forgeVetoSig(t, ctx, f, o.l, 5)
+		tl, _, err := o.l.Close(ctx, 5, f.base, alice)
 		if err != nil || len(tl.Ignored) != 1 || tl.Ignored[0].Reason != ReasonVetoSignature || len(tl.Order) != 1 {
 			t.Fatalf("bad signature: %+v, %v", tl, err)
 		}
@@ -482,11 +483,44 @@ func TestC3Determinism(t *testing.T) {
 	check(la, "closing clone")
 }
 
-// closedRound runs a round to a stored tally for the tamper tests.
+// precede opens and closes rounds 1 to n-1, so the round a test then opens is
+// round n. A round number other than 1 keeps the tests honest about code that
+// writes the number into a record (a veto, a ballot, a tally).
+func (f *fixture) precede(n int) {
+	f.t.Helper()
+	for i := 1; i < n; i++ {
+		o := f.open("T-101")
+		if o.round.Round != i {
+			f.t.Fatalf("preliminary round = %d, want %d", o.round.Round, i)
+		}
+		if _, _, err := o.l.Close(context.Background(), i, f.base, f.actor("alice", "keyalice")); err != nil {
+			f.t.Fatal(err)
+		}
+	}
+}
+
+// openAt opens round n after closing the n-1 rounds before it.
+func (f *fixture) openAt(n int, items ...string) openRound {
+	f.t.Helper()
+	f.precede(n)
+	o := f.open(items...)
+	if o.round.Round != n {
+		f.t.Fatalf("round = %d, want %d", o.round.Round, n)
+	}
+	return o
+}
+
+// closedRound runs round 1 to a stored tally for the tamper tests.
 func (f *fixture) closedRound(t *testing.T, veto bool) (openRound, TallyRecord, int) {
 	t.Helper()
+	return f.closedRoundAt(t, veto, 1)
+}
+
+// closedRoundAt does the same for round n, after n-1 closed rounds.
+func (f *fixture) closedRoundAt(t *testing.T, veto bool, n int) (openRound, TallyRecord, int) {
+	t.Helper()
 	ctx := context.Background()
-	o := f.open("T-101", "T-102", "T-103")
+	o := f.openAt(n, "T-101", "T-102", "T-103")
 	f.cast(o.l, o.round, "alice", "keyalice", "T-101", 5, "T-102", 2)
 	f.cast(o.l, o.round, "bob", "keybob", "T-102", 6)
 	if veto {
@@ -568,7 +602,7 @@ func TestC4VerifyFails(t *testing.T) {
 	t.Run("dropped ballot", func(t *testing.T) {
 		t.Parallel()
 		f := newFixture(t)
-		o, tl, n := f.closedRound(t, false)
+		o, tl, n := f.closedRoundAt(t, false, 2)
 		drop := tl
 		drop.Counted = tl.Counted[1:]
 		replaceTally(t, f, o, n, Encode(drop), nil, "alice")
@@ -581,7 +615,7 @@ func TestC4VerifyFails(t *testing.T) {
 	t.Run("restored veto", func(t *testing.T) {
 		t.Parallel()
 		f := newFixture(t)
-		o, tl, n := f.closedRound(t, true)
+		o, tl, n := f.closedRoundAt(t, true, 3)
 		if tl.Order[0] == "T-101" || len(tl.Vetoes) != 1 {
 			t.Fatalf("veto not applied: %+v", tl)
 		}
