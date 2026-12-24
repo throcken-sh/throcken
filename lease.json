@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "ticket_id": "T-220",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "light",
+  "directories": [
+    "cmd/throcken",
+    "docs/harness.md",
+    "internal/route",
+    "site/content"
+  ],
+  "claimed_at": "2026-12-24T04:58:57Z",
+  "expires_at": "2026-12-25T04:58:57Z",
+  "branches": [
+    "t-220-pace-report"
+  ]
+}
