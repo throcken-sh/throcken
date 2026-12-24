@@ -1,24 +1,25 @@
 {
   "version": 1,
   "source": "release",
-  "ticket_id": "T-177",
+  "ticket_id": "T-198",
   "keeper_id": "paulternate",
   "co_keepers": [],
   "role": "builder",
   "gate": "full",
-  "claimed_at": "2026-12-24T03:04:11Z",
+  "claimed_at": "2026-12-23T16:27:40Z",
   "branches": [
-    "t-177-drop-old-names"
+    "t-198-route-core",
+    "t-198-brief"
   ],
-  "base_sha": null,
-  "merged_sha": null,
-  "merged_at": null,
+  "base_sha": "b7e774f46ad03d29dc209e01208a1356ee8d7e15",
+  "merged_sha": "5756de713713f58656c422fff5819a4dccc19b97",
+  "merged_at": "2026-12-23T16:59:08Z",
   "pr_number": null,
   "pr_author": null,
   "head_branch": null,
   "approvers": [],
   "released_by": "paulternate",
-  "status": "unmerged",
+  "status": "merged",
   "incomplete": false,
-  "merge_proof": "none"
+  "merge_proof": "binding"
 }
