@@ -179,8 +179,8 @@ T-225 · Hosts and cooldowns on a plan · M · proposed, after T-218 · harness 
 T-226 · A stronger model on the same plan · M · proposed, after T-218 and T-225 · harness router · product
 T-227 · Learned job cost · M · proposed, after T-219 and T-220 · harness router · product
 T-228 · Timeline design note: dateless milestones, backlog pull, live order with a reason · S · proposed · harness timeline · design
+T-232 · Add `internal/timeline/` to the module map · S · proposed, after T-228 · harness timeline · hive
 T-229 · Milestone file and loader: dateless outcomes, done test, backlog rows · S · proposed, after T-228 and T-232 · harness timeline · product
 T-230 · Live milestone order that updates itself, with a reason for each move · M · proposed, after T-229 · harness timeline · product
 T-231 · Print the live order and the next backlog row · S · proposed, after T-230 · harness timeline · product
-T-232 · Add `internal/timeline/` to the module map · S · proposed, after T-228 · harness timeline · hive
 T-233 · Linux scheduler so `throcken usage read` runs on its own · S · proposed, after T-221 · harness router · product
