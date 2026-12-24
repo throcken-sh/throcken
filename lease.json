@@ -5,11 +5,12 @@
   "role": "builder",
   "gate": "full",
   "directories": [
+    "docs/migrating.md",
     "docs/release-notes/v0.2.0.md"
   ],
-  "claimed_at": "2026-12-24T00:24:39Z",
-  "expires_at": "2026-12-26T00:24:39Z",
+  "claimed_at": "2026-12-24T00:39:41Z",
+  "expires_at": "2026-12-26T00:39:41Z",
   "branches": [
-    "t-175-release-notes-v0.2.0"
+    "t-175-v0.2.0-notes"
   ]
 }
