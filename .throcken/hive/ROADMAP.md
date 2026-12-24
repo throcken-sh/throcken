@@ -144,7 +144,7 @@ T-177 · Rename claim refs, trailers, approve comment and check name, old names 
 
 ### Throcken Harness package (the Head Keeper, Orca item 362, event e20254; design in docs/rfc-notes/harness-package.md)
 
-Milestone 1 moves the generic part of the l19-hq Harness into the CLI: the rules registry, the launch lint, the hook that blocks a launch and the new-repo checks. l19-hq keeps working throughout and switches only after parity against a frozen Python baseline (design note section 8). Milestone 2, the router, is a separate milestone and starts only after milestone 1 has shipped and adoption is complete (T-195 and T-196). l19-hq PR 294 merged at 87cc1011; PR 295 is still open. Rows are in build order; each is exactly one PR.
+Milestone 1 moves the generic part of the private Harness into the CLI: the rules registry, the launch lint, the hook that blocks a launch and the new-repo checks. The private setup keeps working throughout and switches only after parity against a frozen Python baseline (design note section 8). The first router batch is on main: the route core (T-198), `throcken route` (T-218), usage readings (T-219), the pace report (T-220) and the guide (T-196). Adoption rows T-193 to T-195 are still open. The next router rows serve using every paid plan. The timeline that updates itself is a third equal part and has its own design row. Rows are in build order; each is exactly one PR.
 
 T-178 · Rules registry spec: JSON schema, layers, and sanitized conformance fixtures (spec at internal/rules/SPEC.md) · S · merged (#482, d54540f7) · harness rules · docs
 T-179 · `internal/rules`: load, merge layers, validate (no CLI yet) · M · merged (#484, e3a7af7f) · harness rules · product
@@ -164,7 +164,21 @@ T-192 · l19-hq: tag the Python baseline, with `harness/newrepo.py` in the tag, 
 T-193 · l19-hq: parity CI for the new-repo checks against the same baseline tag (l19-hq repo, tracked here) · S · proposed, after T-189, T-190, T-191 and T-192 · harness adoption · ops
 T-194 · l19-hq: swap the Python entry points to wrappers and the hook settings to `waggle hook pretooluse`, with a rollback test; parity keeps running against the tag; routing stays (l19-hq repo, tracked here) · M · proposed, after T-193 and one green release window · harness adoption · ops
 T-195 · l19-hq: delete the Python and retire the baseline tag and parity step, one release after T-194 (l19-hq repo, tracked here) · S · proposed, after T-194 and one release · harness adoption · ops
-T-196 · Harness user guide and release notes: layers, private overlay, preset files. Also document `newrepo.keyboard_done` (`enabled`, and `platforms` as web, ios or android, empty meaning all, a platform left out is skipped), that keyboard-done is a static check so PASS means the Done or action key and a test of it exist and not that anyone observed them, that `--release` does not change it, and that a file named like `.tsx` is no longer read as a source (also applies to mobile-history) · S · ready (T-191 merged, #505) · harness docs · docs
-T-197 · Router design note: subscription registry, meters over `internal/usage`, pacing over `internal/pace`, `waggle route`, and the dependent rows · S · proposed, after T-195 and T-196 · harness router · design
-T-198 · Router subscription registry schema and loader (the one row decided now; T-197 defines the rest) · S · proposed, after T-197 · harness router · product
+T-196 · Harness user guide and release notes: layers, private overlay, preset files. Also document `newrepo.keyboard_done` (`enabled`, and `platforms` as web, ios or android, empty meaning all, a platform left out is skipped), that keyboard-done is a static check so PASS means the Done or action key and a test of it exist and not that anyone observed them, that `--release` does not change it, and that a file named like `.tsx` is no longer read as a source (also applies to mobile-history) · S · merged (#510, a8c99fa3) · harness docs · docs
+T-197 · Plan for the next router rows: scheduler, dispatch and the hook, then the rows the first briefs left out · S · proposed, this records batch · harness router · design
+T-198 · The route core: plans, readings, pace and order · M · merged (#535, 55456cc5) · harness router · product
 T-199 · Throcken site and docs: the Harness and the rules, hero "Agents forget. Throcken remembers." · M · in progress, homepage after T-169 · rebrand · docs
+T-218 · `throcken route`: ask which plan takes a job · S · merged (#542, e5de5ff5) · harness router · product
+T-219 · `throcken usage read` and `usage set`: readings without a provider in the binary · M · merged (#543, bdac3c18) · harness router · product
+T-220 · `throcken pace report`: score each reset · S · merged (#544, 7c339151) · harness router · product
+T-221 · Scheduler so `throcken usage read` runs on its own · S · proposed, after T-219 and T-220 · harness router · product
+T-222 · `throcken dispatch` asks the router before a launch · M · proposed, after T-218 and T-221 · harness router · product
+T-223 · The hook refuses a start that skipped the router · S · proposed, after T-222 · harness router · product
+T-224 · Pace rule change judged by the scores from T-220 · S · proposed, after T-220 has scored resets · harness router · product
+T-225 · Hosts and cooldowns on a plan · M · proposed, after T-218 · harness router · product
+T-226 · A stronger model on the same plan · M · proposed, after T-218 · harness router · product
+T-227 · Learned job cost · M · proposed, after T-219 · harness router · product
+T-228 · Timeline design note: dateless milestones, backlog pull, live order with a reason · S · proposed · harness timeline · design
+T-229 · Milestone file and loader: dateless outcomes, done test, backlog rows · S · proposed, after T-228 · harness timeline · product
+T-230 · Live milestone order that updates itself, with a reason for each move · M · proposed, after T-229 · harness timeline · product
+T-231 · Print the live order and the next backlog row · S · proposed, after T-230 · harness timeline · product
