@@ -55,7 +55,7 @@ func TestParseTakesExactlyOneValidLine(t *testing.T) {
 // At most MaxExcerpt bytes of an invalid line reach the error, and only of
 // its first line (T-219 acceptance 4).
 func TestInvalidLineIsCutAt200Bytes(t *testing.T) {
-	head := strings.Repeat("a", MaxExcerpt)
+	head := strings.Repeat("word ", MaxExcerpt/5)
 	_, err := Parse([]byte(head+"SECRET-TAIL"), "alpha", now)
 	var inv *InvalidError
 	if !errors.As(err, &inv) || inv.Excerpt != head || strings.Contains(err.Error(), "SECRET") {
@@ -65,9 +65,35 @@ func TestInvalidLineIsCutAt200Bytes(t *testing.T) {
 	if !errors.As(err, &inv) || inv.Excerpt != "first" || strings.Contains(err.Error(), "SECRET") {
 		t.Fatalf("two lines: %v", err)
 	}
-	// A control character is quoted, never printed raw.
-	_, err = Parse([]byte("a\x1b[2Jb"), "alpha", now)
-	if err == nil || strings.ContainsRune(err.Error(), 0x1b) {
-		t.Fatalf("escape: %v", err)
+}
+
+// What is shown of an invalid line is made safe to print: a long unbroken
+// run, which is what a key or a token looks like, is hidden, a character
+// that is not printable becomes a question mark, and a cut never leaves half
+// a character. A reading line itself has no run long enough to hide.
+func TestExcerptIsSanitized(t *testing.T) {
+	for in, want := range map[string]string{
+		"error: token sk-live_0123456789abcdefABCDEF expired":                     "error: token [hidden] expired",
+		"Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJl": "Authorization: Bearer [hidden]",
+		"key=AKIA0123456789ABCDEF&x=1":                                            "[hidden]&x=1",
+		"nineteen chars 0123456789abcdefghi stay":                                 "nineteen chars 0123456789abcdefghi stay",
+		"twenty chars 0123456789abcdefghij go":                                    "twenty chars [hidden] go",
+		"a\x1b[2Jb\x00c\td":                                                       "a?[2Jb?c?d",
+		"caf\u00e9 \u202e reversed":                                               "caf\u00e9 ? reversed",
+		"bad \xff utf8":                                                           "bad ? utf8",
+		strings.Repeat("a", MaxExcerpt+50):                                        "[hidden]",
+		strings.Repeat("ab ", 66) + "a\u00e9zzzz":                                 strings.Repeat("ab ", 66) + "a",
+	} {
+		if got := excerpt([]byte(in)); got != want {
+			t.Errorf("%q:\n got %q\nwant %q", in, got, want)
+		}
+	}
+	good := line("alpha", now, 40.25, now+3600)
+	if got := excerpt([]byte(good)); got != good {
+		t.Errorf("a reading line must stay readable: %q", got)
+	}
+	_, err := Parse([]byte("login failed for key sk-live_0123456789abcdefABCDEF\n"), "alpha", now)
+	if err == nil || strings.Contains(err.Error(), "0123456789") || !strings.Contains(err.Error(), "login failed for key [hidden]") {
+		t.Fatalf("got %v", err)
 	}
 }

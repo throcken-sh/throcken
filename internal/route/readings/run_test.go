@@ -44,7 +44,7 @@ func TestMain(m *testing.M) {
 			os.Exit(3)
 		case "noisy":
 			fmt.Fprintln(os.Stderr, "SECRET-ON-STDERR")
-			fmt.Println(strings.Repeat("x", 300) + "SECRET-TAIL")
+			fmt.Println(strings.Repeat("x ", 150) + "SECRET-TAIL")
 		case "flood":
 			chunk := strings.Repeat("y", 1<<10)
 			for i := 0; i < 200; i++ {
@@ -101,11 +101,11 @@ func TestRunDoesNotPassOnReaderOutput(t *testing.T) {
 	}
 	_, err = Run(context.Background(), helperArgs("noisy"), "alpha", 0, clock)
 	var inv *InvalidError
-	if !errors.As(err, &inv) || inv.Excerpt != strings.Repeat("x", MaxExcerpt) || strings.Contains(err.Error(), "SECRET") {
+	if !errors.As(err, &inv) || inv.Excerpt != strings.Repeat("x ", MaxExcerpt/2) || strings.Contains(err.Error(), "SECRET") {
 		t.Fatalf("noisy reader: %v", err)
 	}
 	_, err = Run(context.Background(), helperArgs("flood"), "alpha", 0, clock)
-	if !errors.As(err, &inv) || inv.Reason != "the reader printed too much" || len(inv.Excerpt) != MaxExcerpt {
+	if !errors.As(err, &inv) || inv.Reason != "the reader printed too much" || inv.Excerpt != hidden {
 		t.Fatalf("flooding reader: %v", err)
 	}
 }

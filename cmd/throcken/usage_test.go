@@ -115,7 +115,7 @@ func TestUsageRead(t *testing.T) {
 	readers := map[string]string{
 		"fails":  u.reader("fails", "echo SECRET-OUT; echo SECRET-ERR >&2; exit 3"),
 		"slow":   u.reader("slow", "sleep 30"),
-		"chatty": u.reader("chatty", "echo 'Usage for you: "+strings.Repeat("z", 250)+"SECRET-TAIL'"),
+		"chatty": u.reader("chatty", "echo 'Usage for you: sk-SECRET_0123456789abcdefABCDEF "+strings.Repeat("z ", 120)+"SECRET-TAIL'"),
 		"two":    u.reader("two", usageGood("two", 10)+"\n"+usageGood("two", 11)),
 		"other":  u.reader("other", usageGood("good", 10)),
 		"good":   u.reader("good", "echo SECRET-ERR >&2\n"+usageGood("good", 37.5)),
@@ -126,7 +126,7 @@ func TestUsageRead(t *testing.T) {
 	code, out, errs := runUsageT(t, nil, "read", "--plans", plans, "--readings", rd, "--timeout", "300ms")
 	want := `fail  fails: the reader failed: exit status 3
 fail  slow: the reader timed out after 300ms
-fail  chatty: the reader did not print a reading line: "Usage for you: ` + strings.Repeat("z", 185) + `"
+fail  chatty: the reader did not print a reading line: "Usage for you: [hidden] ` + strings.Repeat("z ", 120)[:200-len("Usage for you: sk-SECRET_0123456789abcdefABCDEF ")] + `"
 fail  two: the reader printed 2 lines, want one reading line: "{\"plan\":\"two\",\"at\":1799999995,\"windows\":{\"weekly\":{\"used\":10,\"reset\":1800345600}}}"
 fail  other: the reading names another plan: "{\"plan\":\"good\",\"at\":1799999995,\"windows\":{\"weekly\":{\"used\":10,\"reset\":1800345600}}}"
 none  hand: no reader; type a reading in with throcken usage set

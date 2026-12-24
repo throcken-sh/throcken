@@ -1,0 +1,72 @@
+{
+  "at": 1800000000,
+  "plans": [
+    {
+      "plan": "alpha",
+      "open": {
+        "window": "weekly",
+        "used": 11,
+        "reset": 1800432000,
+        "at": 1799999940,
+        "pace": {
+          "state": "behind",
+          "weight": 1.440918580375783,
+          "fill": true,
+          "throttle": false,
+          "why": "burning 0.50 pp/h against a target of 0.73",
+          "window": "weekly",
+          "reset": 1800432000,
+          "available_pp": 87,
+          "target_pp_hour": 0.73,
+          "burn_pp_hour": 0.5,
+          "projected_idle_hours": 0
+        },
+        "projected_unused_pp": 27.1
+      },
+      "scores": [
+        {
+          "window": "weekly",
+          "reset": 1799222400,
+          "result": "ran out early",
+          "readings": 2,
+          "used": 98,
+          "age_min": 2880,
+          "full_at": 1799049600,
+          "idle_hours": 48
+        },
+        {
+          "window": "weekly",
+          "reset": 1799827200,
+          "result": "left unused",
+          "readings": 2,
+          "used": 60,
+          "age_min": 30,
+          "unused_pp": 38,
+          "last_reading_at": 1799825400
+        }
+      ]
+    },
+    {
+      "plan": "beta",
+      "open": null,
+      "reason": "stale or invalid reading time",
+      "scores": [
+        {
+          "window": "weekly",
+          "reset": 1799740800,
+          "result": "unmeasured",
+          "readings": 1,
+          "used": 55,
+          "age_min": 1440,
+          "last_reading_at": 1799654400
+        }
+      ]
+    },
+    {
+      "plan": "gamma",
+      "open": null,
+      "reason": "no reading",
+      "scores": []
+    }
+  ]
+}

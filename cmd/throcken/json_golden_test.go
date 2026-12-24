@@ -97,9 +97,9 @@ func goldenRun(t *testing.T, fn func([]string, *bytes.Buffer, *bytes.Buffer) int
 
 // The --json commands today: claim, release, force-release, nectar (the summary),
 // nectar explain, nectar backfill, nectar gate-receipt, vote, quorum open, status,
-// close and verify, hives status, hives plan, dispatch and route. throcken status and
+// close and verify, hives status, hives plan, dispatch, route and pace report. throcken status and
 // throcken doctor have no --json. This test pins claim, release, force-release,
-// route and the nectar summary; the others are not pinned here.
+// route, pace report and the nectar summary; the others are not pinned here.
 //
 // claim, release and force-release have no --now flag, so their timestamps come
 // from the clock and are replaced by <TIME>. Every object id becomes <OID>.
@@ -158,6 +158,16 @@ func TestJSONGolden(t *testing.T) {
 			t.Fatalf("no route: exit %d stderr %q", code, errs)
 		}
 		checkGolden(t, "route_none", goldenForm(t, out, ""))
+	})
+
+	// The report of throcken pace report (T-220): open windows and scores.
+	t.Run("pace report", func(t *testing.T) {
+		plans, rd := routeFiles(t, pacePlans, paceHistory())
+		code, out, errs := runPaceReportT(t, routeAt, "--plans", plans, "--readings", rd, "--json")
+		if code != 0 || errs != "" {
+			t.Fatalf("exit %d stderr %q", code, errs)
+		}
+		checkGolden(t, "pace_report", goldenForm(t, out, ""))
 	})
 
 	t.Run("nectar", func(t *testing.T) {

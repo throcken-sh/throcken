@@ -6,6 +6,9 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/throcken-sh/throcken/internal/route"
 )
@@ -21,8 +24,9 @@ const (
 )
 
 // InvalidError is a reader answer that is not one valid reading line.
-// Reason is this package's own words. Excerpt is at most MaxExcerpt bytes of
-// the first line, the only reader output that ever leaves the package.
+// Reason is this package's own words. Excerpt is taken from at most
+// MaxExcerpt bytes of the first line, with long runs hidden, and is the
+// only reader output that ever leaves the package.
 type InvalidError struct {
 	Reason  string
 	Excerpt string
@@ -90,10 +94,49 @@ func Parse(out []byte, plan string, now int64) (route.Reading, error) {
 	return got[0], nil
 }
 
-// excerpt is the first MaxExcerpt bytes of a line.
+// longRun is the length from which an unbroken run of letters, digits and
+// the characters of encoded data is hidden in an excerpt. A reading line has
+// no run this long. A key or a token usually is one.
+const longRun = 20
+
+// hidden stands in an excerpt for a run that was hidden.
+const hidden = "[hidden]"
+
+// excerpt is what an error may show of a line a reader printed: its first
+// MaxExcerpt bytes, cut at a whole character, with every character that is
+// not printable replaced by a question mark and every long unbroken run
+// replaced by a marker, since a reader that fails may print a credential.
+// The hiding is a guard against the common case, not a promise.
 func excerpt(line []byte) string {
 	if len(line) > MaxExcerpt {
 		line = line[:MaxExcerpt]
+		for len(line) > 0 && !utf8.Valid(line) && !utf8.RuneStart(line[len(line)-1]) {
+			line = line[:len(line)-1]
+		}
+		if len(line) > 0 && !utf8.Valid(line) {
+			line = line[:len(line)-1]
+		}
 	}
-	return string(line)
+	var out, run strings.Builder
+	flush := func() {
+		if run.Len() >= longRun {
+			out.WriteString(hidden)
+		} else {
+			out.WriteString(run.String())
+		}
+		run.Reset()
+	}
+	for _, r := range strings.ToValidUTF8(string(line), "?") {
+		switch {
+		case r < utf8.RuneSelf && (unicode.IsLetter(r) || unicode.IsDigit(r) || strings.ContainsRune("_+/=.-", r)):
+			run.WriteRune(r)
+			continue
+		case !unicode.IsPrint(r):
+			r = '?'
+		}
+		flush()
+		out.WriteRune(r)
+	}
+	flush()
+	return out.String()
 }

@@ -89,6 +89,36 @@ func routeLoadPlans(flagVal string, stderr io.Writer) (route.Registry, string, b
 	return reg, plansPath, true
 }
 
+// routeLoadReadings reads the readings file named by the flag, else the
+// default one. The default file is absent until something writes the first
+// reading: that is no error, there are no readings and noFile is true. A
+// file named by the flag has to exist. On failure it says why on stderr and
+// returns false.
+func routeLoadReadings(flagVal string, getenv func(string) string, stderr io.Writer) (readings []route.Reading, path string, noFile, ok bool) {
+	path, err := routeReadingsPath(flagVal, getenv)
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return nil, "", false, false
+	}
+	data, err := os.ReadFile(path)
+	switch {
+	case err == nil:
+		if readings, err = route.ParseReadings(data); err != nil {
+			fmt.Fprintf(stderr, "%s: %s\n", clean(path), clean(err.Error()))
+			return nil, path, false, false
+		}
+	case os.IsNotExist(err) && flagVal == "":
+		noFile = true
+	case os.IsNotExist(err):
+		fmt.Fprintf(stderr, "no readings file at %s\n", clean(path))
+		return nil, path, false, false
+	default:
+		fmt.Fprintf(stderr, "cannot read the readings file: %s\n", clean(err.Error()))
+		return nil, path, false, false
+	}
+	return readings, path, noFile, true
+}
+
 // runRoute implements `throcken route`. It reads two files, asks
 // internal/route for the decision and prints it. It starts nothing.
 func runRoute(args []string, stdout, stderr io.Writer, getenv func(string) string) int {
@@ -127,29 +157,8 @@ func runRoute(args []string, stdout, stderr io.Writer, getenv func(string) strin
 		return exitUsage
 	}
 
-	readingsPath, err := routeReadingsPath(*readingsFlag, getenv)
-	if err != nil {
-		fmt.Fprintln(stderr, err)
-		return exitUsage
-	}
-	var readings []route.Reading
-	noFile := false
-	data, err := os.ReadFile(readingsPath)
-	switch {
-	case err == nil:
-		if readings, err = route.ParseReadings(data); err != nil {
-			fmt.Fprintf(stderr, "%s: %s\n", clean(readingsPath), clean(err.Error()))
-			return exitUsage
-		}
-	case os.IsNotExist(err) && *readingsFlag == "":
-		// The default file is absent until something writes the first
-		// reading. That is no error: every plan is unknown.
-		noFile = true
-	case os.IsNotExist(err):
-		fmt.Fprintf(stderr, "no readings file at %s\n", clean(readingsPath))
-		return exitUsage
-	default:
-		fmt.Fprintf(stderr, "cannot read the readings file: %s\n", clean(err.Error()))
+	readings, readingsPath, noFile, ok := routeLoadReadings(*readingsFlag, getenv, stderr)
+	if !ok {
 		return exitUsage
 	}
 

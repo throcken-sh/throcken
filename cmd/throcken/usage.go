@@ -115,8 +115,18 @@ func usageWindows(r route.Reading) string {
 	return strings.Join(parts, ", ")
 }
 
-// usageAppend stores the readings and reports what was dropped.
-func usageAppend(path string, add []route.Reading, now int64, stdout, stderr io.Writer) bool {
+// usageAppend stores the readings and reports what was dropped. Before it
+// drops anything it scores the resets that have finished, so a score
+// outlives the readings it was made from. A scoring failure is a warning:
+// the readings are still stored.
+func usageAppend(reg route.Registry, path string, add []route.Reading, now int64, stdout, stderr io.Writer) bool {
+	if data, err := os.ReadFile(path); err == nil {
+		if old, err := route.ParseReadings(data); err == nil {
+			if _, err := paceScore(reg, old, path, now); err != nil {
+				fmt.Fprintf(stderr, "warning: finished resets were not scored: %s\n", clean(err.Error()))
+			}
+		}
+	}
 	dropped, err := readings.Append(path, add, now)
 	if err != nil {
 		fmt.Fprintf(stderr, "%s: %s\n", clean(path), clean(err.Error()))
@@ -204,7 +214,7 @@ func runUsageRead(args []string, stdout, stderr io.Writer, getenv func(string) s
 		fmt.Fprintln(stderr, "no plan has a reader: add \"reader\" to a plan in the plan file, or use throcken usage set")
 	}
 	// One bad reader does not cost the others their readings.
-	if !usageAppend(readingsPath, got, routeNow(), stdout, stderr) {
+	if !usageAppend(reg, readingsPath, got, routeNow(), stdout, stderr) {
 		return exitUsage
 	}
 	if failed > 0 || ctx.Err() != nil {
@@ -320,7 +330,7 @@ func runUsageSet(args []string, stdout, stderr io.Writer, getenv func(string) st
 		fmt.Fprintln(stderr, err)
 		return exitUsage
 	}
-	if !usageAppend(readingsPath, []route.Reading{r}, now, stdout, stderr) {
+	if !usageAppend(reg, readingsPath, []route.Reading{r}, now, stdout, stderr) {
 		return exitUsage
 	}
 	fmt.Fprintf(stdout, "set   %s: %s\n", clean(plan), usageWindows(r))

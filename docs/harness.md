@@ -8,7 +8,7 @@ These four commands keep a coding agent inside your project's rules. Install `th
 - `throcken hook` stops an agent's shell command that breaks a rule, and logs each block.
 - `throcken newrepo check` looks at a new project's files and test evidence.
 
-A fifth command, `throcken route`, says which of the plans you pay for should take a job. It reads two files outside your repository and starts nothing. `throcken usage` fills one of them: it runs a reader command you write for each plan, or stores a number you type in. No reader for any vendor is in the package, and neither are pacing reports or failover. See [Route](#route) below and the [roadmap](/docs/roadmap/).
+A fifth command, `throcken route`, says which of the plans you pay for should take a job. It reads two files outside your repository and starts nothing. `throcken usage` fills one of them: it runs a reader command you write for each plan, or stores a number you type in. `throcken pace report` scores each finished reset. No reader for any vendor is in the package, and neither is failover. See [Route](#route) below and the [roadmap](/docs/roadmap/).
 
 Follow the examples in a new repository, in the order shown.
 
@@ -433,7 +433,7 @@ none  gamma: no reader; type a reading in with throcken usage set
 exit 1
 ```
 
-One reader failed, so the exit is 1, and the other still ran: its reading is in the file. A reader has to print exactly one reading line for its own plan. A reader that fails, runs out of time or prints anything else adds nothing. Throcken shows at most the first 200 bytes of a line it could not use, and nothing else a reader prints.
+One reader failed, so the exit is 1, and the other still ran: its reading is in the file. A reader has to print exactly one reading line for its own plan. A reader that fails, runs out of time or prints anything else adds nothing. Throcken shows at most the first 200 bytes of a line it could not use, with any long unbroken string in it replaced by `[hidden]`, and nothing else a reader prints. That line can still land in your terminal or a cron log, so a reader should never print a credential, also when it fails.
 
 Type in the number for `gamma`:
 
@@ -495,3 +495,39 @@ With launchd on macOS, save this as `~/Library/LaunchAgents/dev.throcken.usage-r
 ```
 
 Both use the plan file in your user config directory, so neither needs a flag. Change the path to where `throcken` is installed (`command -v throcken`). A scheduler starts with a short `PATH`, so give a reader its full path in the plan file.
+
+### Scoring each reset
+
+`throcken pace report [--json] [--plans FILE] [--readings FILE]` shows how the pacing turned out, so you can judge it by results. For each plan it prints the open window: how much is used, the burn rate, the target rate, and where the present burn leads, either hours full before the target time or points left unused. Under that it prints one line for each reset that has finished.
+
+| Result | When |
+| --- | --- |
+| `hit target` | The window filled at most an hour before the target time, which is 15 minutes before the reset. Or it never filled and 5 points or fewer were left. |
+| `ran out early` | The window filled earlier than that. The line gives the hours it sat full, counted from the first reading that showed it full, so the real figure is at least that. |
+| `left unused` | More than 5 points were left at the last reading. |
+| `unmeasured` | The window never showed full and the last reading is over 2 hours before the reset. Nobody saw how it ended, so it gets no score. |
+| `early reset` | The meter moved the reset more than an hour later before it came. Nothing is judged. |
+
+**A score needs a reading close to the reset.** Whether points were left can only be said from a reading in the last 2 hours of the window. A plan whose readings stop a day before its reset is `unmeasured`, however full or empty it was. Give `beta` one such past week and ask for the report:
+
+```sh
+printf '{"plan":"beta","at":%s,"windows":{"weekly":{"used":55,"reset":%s}}}\n' \
+  "$((now - 3 * 86400))" "$((now - 2 * 86400))" >> readings.jsonl
+throcken pace report --plans plans.json --readings readings.jsonl
+```
+
+```text
+alpha: weekly window 40% used, resets 2026-12-28T05:06:15Z, pace unknown
+  burn unknown, target 0.61 points an hour (burn rate unknown: needs fresh readings 30 minutes apart)
+  no reset scored yet
+beta: weekly window 25% used, resets 2026-12-26T17:06:15Z, pace unknown
+  burn unknown, target 1.17 points an hour (burn rate unknown: needs fresh readings 30 minutes apart)
+  2026-12-22T05:06:15Z weekly: unmeasured, the last reading was 1440 minutes before the reset, 55% used
+gamma: monthly window 12% used, resets 2027-01-13T05:06:15Z, pace unknown
+  burn unknown, target 0.18 points an hour (burn rate unknown: needs fresh readings 30 minutes apart)
+  no reset scored yet
+```
+
+Your times differ. A plan with more than one window is scored on the one that resets last, which is also the one that is paced.
+
+The scores are kept in `scores.json` next to the readings file, the last 12 for each plan, so they outlive the 8 days the readings are kept. `throcken usage read` and `throcken usage set` score a finished reset before they drop its readings, so a scheduled `usage read` is enough to keep the record: you do not have to run the report in time. A reset is scored once and the score is not revised.
