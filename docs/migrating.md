@@ -25,8 +25,10 @@ The required check keeps its name, `verify-leases-and-tiers`, so no branch rule 
 ## What still reads the old names
 
 - **The gate** reads the config, the signer file and the decisions log from `.waggle/` when the base commit has only that folder. It still treats `.waggle/` as a Tier 3 path. So the pull request that moves the folder is checked like any other.
-- **Commit and pull request trailers** under the `Waggle-` names are read as the new ones, for good. History keeps its meaning.
+- **Commit and pull request trailers** under the `Waggle-` names are read as the new ones.
 - **The approve line** `waggle-approve <head>` counts like `throcken-approve <head>`.
+
+This holds for v0.2.0. The release after it will not read these three on a pull request: a base that still holds `.waggle/` will stop the gate, a `Waggle-Ticket` trailer on a new commit will bind no task, and `waggle-approve` will approve nothing. So move a repository with v0.2.0 before pinning a later release. In v0.2.0, commits already on the default branch keep their meaning: scoring and release records read the old commit trailer there.
 
 Nothing else does. The `throcken` command does not read `.waggle/`, `waggle.yml`, `refs/waggle/*` or `WAGGLE_*` variables. In a repository that still has the old folder it stops with one message that names this page's command. There is no `waggle` command in new builds; an old build keeps working in a repository that has not moved.
 
