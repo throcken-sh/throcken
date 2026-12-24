@@ -3,6 +3,7 @@
 package readings
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -69,8 +70,8 @@ func command(arg string) (string, error) {
 // stderr is dropped. It is killed, with the processes it started where the
 // system allows, when timeout passes or ctx ends.
 //
-// An error never carries reader output, except an *InvalidError, which
-// quotes at most MaxExcerpt bytes of one line.
+// An error never carries reader output. An *InvalidError gives the size of
+// the answer and nothing of its content.
 func Run(ctx context.Context, argv []string, plan string, timeout time.Duration, now func() int64) (route.Reading, error) {
 	if len(argv) == 0 {
 		return route.Reading{}, errors.New("the plan has no reader")
@@ -103,17 +104,7 @@ func Run(ctx context.Context, argv []string, plan string, timeout time.Duration,
 	case err != nil:
 		return route.Reading{}, fmt.Errorf("the reader did not start: %v", err)
 	case out.over:
-		return route.Reading{}, &InvalidError{Reason: "the reader printed too much", Excerpt: excerpt(firstLine(out.buf))}
+		return route.Reading{}, &InvalidError{Reason: "the reader printed too much", Lines: bytes.Count(out.buf, []byte("\n")), Bytes: len(out.buf)}
 	}
 	return Parse(out.buf, plan, now())
-}
-
-// firstLine is the first line of b that is not blank.
-func firstLine(b []byte) []byte {
-	for _, l := range strings.Split(string(b), "\n") {
-		if l = strings.TrimSpace(l); l != "" {
-			return []byte(l)
-		}
-	}
-	return nil
 }

@@ -4,8 +4,6 @@ package readings
 
 import (
 	"bytes"
-	"crypto/rand"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -30,6 +28,17 @@ var lockWait = 10 * time.Second
 // with the line number: a line is never dropped because it cannot be read.
 // dropped is the number of old lines removed.
 func Append(path string, add []route.Reading, now int64) (dropped int, err error) {
+	return write(path, add, now, true)
+}
+
+// AppendOnly adds readings and drops nothing, however old. A caller uses it
+// when the old lines still hold something it could not save elsewhere.
+func AppendOnly(path string, add []route.Reading, now int64) error {
+	_, err := write(path, add, now, false)
+	return err
+}
+
+func write(path string, add []route.Reading, now int64, prune bool) (dropped int, err error) {
 	dir := filepath.Dir(path)
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return 0, err
@@ -58,7 +67,7 @@ func Append(path string, add []route.Reading, now int64) (dropped int, err error
 		if err != nil || len(r) != 1 {
 			return 0, fmt.Errorf("readings: a line stopped being readable")
 		}
-		if r[0].At < now-Keep {
+		if prune && r[0].At < now-Keep {
 			dropped++
 			continue
 		}
@@ -99,94 +108,48 @@ func Append(path string, add []route.Reading, now int64) (dropped int, err error
 // errLocked is returned when the lock stayed held for the whole wait.
 var errLocked = errors.New("the readings file is locked by another run")
 
-// staleLock is the age after which lockExcl takes over a lock file. A change
-// holds the lock for milliseconds, so a lock this old was left by a run that
-// died.
+// staleLock is the age from which a lock file is taken to be left by a run
+// that died. A change holds the lock for milliseconds.
 const staleLock = 10 * time.Minute
 
-// errTakeover is returned when a takeover of a stale lock was itself left
-// unfinished. Nothing is removed then: a person has to look.
-var errTakeover = errors.New("a takeover of the readings lock did not finish: when no throcken usage or pace run is active, remove the .lock and .lock.takeover files next to the readings file")
+// LeftLockError is returned when the lock file is so old that the run that
+// made it must have died. It is not removed: see lockExcl.
+type LeftLockError struct{ Path string }
+
+func (e *LeftLockError) Error() string {
+	return fmt.Sprintf("a run that died left the lock file %s: remove it when no throcken usage or pace run is active", e.Path)
+}
 
 // lockExcl takes a lock by creating the lock file and gives it back by
 // removing it. It is the lock of systems without flock.
 //
-// The lock file holds a token only its holder knows, and release removes
-// the file only while it still holds that token, so a run whose lock was
-// taken over cannot remove the lock of the run that took it.
+// Only the run that created the file ever removes it. So there is no moment
+// at which one run can remove the lock of another: no takeover of an old
+// lock and no check before a removal that another run could slip into. Two
+// runs never hold the lock together.
 //
-// A lock older than stale was left by a run that died and is taken over.
-// Only one run at a time may do that: see takeOver.
+// The price is one case a person has to clear. A run that dies while it
+// holds the lock, a matter of milliseconds, leaves the file behind, and
+// every later run stops with a LeftLockError that names it once it is
+// older than stale. Nothing is lost and nothing is written until then. The
+// flock lock has no such case, since the system drops it with the process.
 func lockExcl(lockPath string, wait, stale time.Duration) (func(), error) {
-	raw := make([]byte, 16)
-	if _, err := rand.Read(raw); err != nil {
-		return nil, err
-	}
-	token := hex.EncodeToString(raw)
 	deadline := time.Now().Add(wait)
 	for {
 		f, err := os.OpenFile(lockPath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
 		if err == nil {
-			_, werr := f.WriteString(token)
-			if cerr := f.Close(); werr == nil {
-				werr = cerr
-			}
-			if werr != nil {
-				os.Remove(lockPath)
-				return nil, werr
-			}
-			return func() {
-				if held, err := os.ReadFile(lockPath); err == nil && string(held) == token {
-					os.Remove(lockPath)
-				}
-			}, nil
+			f.Close()
+			return func() { os.Remove(lockPath) }, nil
 		}
 		if !errors.Is(err, fs.ErrExist) {
 			return nil, err
 		}
-		if olderThan(lockPath, stale) {
-			if err := takeOver(lockPath, stale); err != nil {
-				return nil, err
-			}
+		if info, serr := os.Stat(lockPath); serr == nil && time.Since(info.ModTime()) > stale {
+			return nil, &LeftLockError{Path: lockPath}
 		}
 		if !time.Now().Before(deadline) {
 			return nil, errLocked
 		}
 		time.Sleep(20 * time.Millisecond)
 	}
-}
-
-// olderThan reports whether the file exists and was last written over age ago.
-func olderThan(path string, age time.Duration) bool {
-	info, err := os.Stat(path)
-	return err == nil && time.Since(info.ModTime()) > age
-}
-
-// takeOver removes a stale lock file. Two runs that both find the lock stale
-// must not both remove it, or the second would remove the fresh lock of the
-// first. So a run removes the lock only while it holds a guard file, created
-// exclusively, and looks at the lock again once it holds it. A run that finds
-// the guard held does nothing and tries the lock again.
-//
-// A guard that is itself stale was left by a run that died in the middle of
-// a takeover. It is not removed, because that would open the same gap one
-// level down. The caller gets errTakeover.
-func takeOver(lockPath string, stale time.Duration) error {
-	guard := lockPath + ".takeover"
-	g, err := os.OpenFile(guard, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
-	if errors.Is(err, fs.ErrExist) {
-		if olderThan(guard, stale) {
-			return errTakeover
-		}
-		return nil
-	}
-	if err != nil {
-		return err
-	}
-	g.Close()
-	defer os.Remove(guard)
-	if olderThan(lockPath, stale) {
-		os.Remove(lockPath)
-	}
-	return nil
 }

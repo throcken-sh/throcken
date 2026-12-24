@@ -92,8 +92,8 @@ func TestRunAddsNoEnvironmentAndNoStdin(t *testing.T) {
 	}
 }
 
-// Nothing a reader prints leaves Run, except the first 200 bytes of an
-// invalid line (T-219 acceptance 4).
+// Nothing a reader prints leaves Run: not its stdout, not its stderr, and
+// not a line that was not a valid reading (T-219 acceptance 4).
 func TestRunDoesNotPassOnReaderOutput(t *testing.T) {
 	_, err := Run(context.Background(), helperArgs("fail"), "alpha", 0, clock)
 	if err == nil || !strings.Contains(err.Error(), "the reader failed: exit status 3") || strings.Contains(err.Error(), "SECRET") {
@@ -101,11 +101,11 @@ func TestRunDoesNotPassOnReaderOutput(t *testing.T) {
 	}
 	_, err = Run(context.Background(), helperArgs("noisy"), "alpha", 0, clock)
 	var inv *InvalidError
-	if !errors.As(err, &inv) || inv.Excerpt != strings.Repeat("x ", MaxExcerpt/2) || strings.Contains(err.Error(), "SECRET") {
+	if !errors.As(err, &inv) || inv.Lines != 1 || inv.Bytes != 312 || strings.Contains(err.Error(), "SECRET") || strings.Contains(err.Error(), "x x") {
 		t.Fatalf("noisy reader: %v", err)
 	}
 	_, err = Run(context.Background(), helperArgs("flood"), "alpha", 0, clock)
-	if !errors.As(err, &inv) || inv.Reason != "the reader printed too much" || inv.Excerpt != hidden {
+	if !errors.As(err, &inv) || inv.Reason != "the reader printed too much" || inv.Bytes != maxOutput || strings.Contains(err.Error(), "yyy") {
 		t.Fatalf("flooding reader: %v", err)
 	}
 }

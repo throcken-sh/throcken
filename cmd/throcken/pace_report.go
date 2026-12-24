@@ -158,27 +158,47 @@ func printPacePlan(w io.Writer, row pacePlan) {
 	}
 }
 
+// paceOpt prints a number a score may lack. A scores file edited by hand can
+// hold a result without its figure, and that must not stop the report.
+func paceOpt(x *float64) string {
+	if x == nil {
+		return "an unknown number of"
+	}
+	return paceNum(*x)
+}
+
 // paceScoreText describes one score.
 func paceScoreText(o route.Outcome) string {
-	used := ""
+	used := "no usage figure"
 	if o.Used != nil {
 		used = paceNum(*o.Used) + "% used"
 	}
-	switch o.Result {
-	case route.RanOutEarly:
-		return fmt.Sprintf("%s, full for %s hours before the reset, since %s", o.Result, paceNum(*o.IdleHours), paceTime(o.FullAt))
-	case route.LeftUnused:
-		return fmt.Sprintf("%s, %s points, %s", o.Result, paceNum(*o.Unused), used)
-	case route.HitTarget:
-		if o.Unused != nil {
-			return fmt.Sprintf("%s, %s points left", o.Result, paceNum(*o.Unused))
-		}
-		return fmt.Sprintf("%s, full at %s", o.Result, paceTime(o.FullAt))
-	case route.ResetEarly:
-		return fmt.Sprintf("%s, the meter moved it at %s, %s", o.Result, paceTime(o.SeenAt), used)
+	text := ""
+	switch {
+	case o.Result == route.RanOutEarly:
+		text = fmt.Sprintf("%s, full for %s hours before the reset, since %s", o.Result, paceOpt(o.IdleHours), paceTime(o.FullAt))
+	case o.Result == route.LeftUnused:
+		text = fmt.Sprintf("%s, %s points, %s", o.Result, paceOpt(o.Unused), used)
+	case o.Result == route.HitTarget && o.Unused != nil:
+		text = fmt.Sprintf("%s, %s points left", o.Result, paceNum(*o.Unused))
+	case o.Result == route.HitTarget:
+		text = fmt.Sprintf("%s, full at %s", o.Result, paceTime(o.FullAt))
+	case o.Result == route.ResetEarly:
+		text = fmt.Sprintf("%s, the meter moved it at %s, %s", o.Result, paceTime(o.SeenAt), used)
+	case o.FullAt != 0 && o.GapMin != nil:
+		// Full near the reset, but it may have filled long before.
+		text = fmt.Sprintf("%s, first seen full at %s, and the reading before that was %d minutes earlier", clean(o.Result), paceTime(o.FullAt), *o.GapMin)
+	case o.FullAt != 0:
+		text = fmt.Sprintf("%s, first seen full at %s, with no reading before that", clean(o.Result), paceTime(o.FullAt))
+	case o.AgeMin == nil:
+		text = clean(o.Result) + ", no reading of this reset"
+	default:
+		text = fmt.Sprintf("%s, the last reading was %d minutes before the reset, %s", clean(o.Result), *o.AgeMin, used)
 	}
-	if o.AgeMin == nil {
-		return o.Result + ", no reading of this reset"
+	if o.Late == 1 {
+		text += " (1 reading taken after the reset was left out)"
+	} else if o.Late > 1 {
+		text += fmt.Sprintf(" (%d readings taken after the reset were left out)", o.Late)
 	}
-	return fmt.Sprintf("%s, the last reading was %d minutes before the reset, %s", clean(o.Result), *o.AgeMin, used)
+	return text
 }

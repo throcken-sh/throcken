@@ -433,7 +433,7 @@ none  gamma: no reader; type a reading in with throcken usage set
 exit 1
 ```
 
-One reader failed, so the exit is 1, and the other still ran: its reading is in the file. A reader has to print exactly one reading line for its own plan. A reader that fails, runs out of time or prints anything else adds nothing. Throcken shows at most the first 200 bytes of a line it could not use, with any long unbroken string in it replaced by `[hidden]`, and nothing else a reader prints. That line can still land in your terminal or a cron log, so a reader should never print a credential, also when it fails.
+One reader failed, so the exit is 1, and the other still ran: its reading is in the file. A reader has to print exactly one reading line for its own plan. A reader that fails, runs out of time or prints anything else adds nothing. Throcken shows nothing a reader prints, not even a line it could not use, because a reader that fails may print a credential. It reports only how much the reader printed. Run the reader by hand to see what it said.
 
 Type in the number for `gamma`:
 
@@ -465,7 +465,7 @@ skip  beta: kind: does not take backlog
 
 `fresh_minutes` is how long a reading of a plan counts: 10 when you leave it out, up to 10080 (7 days). `gamma` keeps its typed-in number for 720 minutes. Once such a reading is over 10 minutes old the plan shows no pace. It is routed by what is left, never pushed to fill, and the line says how old the number is. Type a new number in when it changes much.
 
-Both commands drop readings over 8 days old each time they run, and they write the file under a lock, so two runs at once do not lose a line. A readings file with a line that is not a reading is reported with its line number and left as it is.
+Both commands drop readings over 8 days old each time they run, and they write the file under a lock, so two runs at once do not lose a line. On Linux, macOS and the BSDs the system drops the lock when a run ends. On other systems, Windows among them, the lock is a `.lock` file that only the run that made it removes, so a run that dies in the instant it holds the lock leaves the file behind. Later runs then stop and name it, and you remove it by hand. A readings file with a line that is not a reading is reported with its line number and left as it is.
 
 Throcken has no scheduler. To keep readings fresh, run `throcken usage read` every 5 minutes from the one your system has. With cron:
 
@@ -502,11 +502,13 @@ Both use the plan file in your user config directory, so neither needs a flag. C
 
 | Result | When |
 | --- | --- |
-| `hit target` | The window filled at most an hour before the target time, which is 15 minutes before the reset. Or it never filled and 5 points or fewer were left. |
+| `hit target` | The window filled at most an hour before the target time, which is 15 minutes before the reset, so inside the last 75 minutes, and a reading inside those 75 minutes still showed it not full. Or it never filled and 5 points or fewer were left. |
 | `ran out early` | The window filled earlier than that. The line gives the hours it sat full, counted from the first reading that showed it full, so the real figure is at least that. |
 | `left unused` | More than 5 points were left at the last reading. |
-| `unmeasured` | The window never showed full and the last reading is over 2 hours before the reset. Nobody saw how it ended, so it gets no score. |
+| `unmeasured` | Nobody saw how it ended, so it gets no score. Either the window never showed full and the last reading is over 2 hours before the reset. Or it first showed full inside the last 75 minutes and the reading before that is older, or missing, so it may have filled at any time in the gap. |
 | `early reset` | The meter moved the reset more than an hour later before it came. Nothing is judged. |
+
+The scorer follows the one we run on our own plans, except that ours counts a window first seen full inside the last 75 minutes as a hit whatever came before, and counts a reading taken after the reset as the last one; here the first is `unmeasured` when the readings are too sparse to tell, and the second is left out.
 
 **A score needs a reading close to the reset.** Whether points were left can only be said from a reading in the last 2 hours of the window. A plan whose readings stop a day before its reset is `unmeasured`, however full or empty it was. Give `beta` one such past week and ask for the report:
 
@@ -530,4 +532,4 @@ gamma: monthly window 12% used, resets 2027-01-13T05:06:15Z, pace unknown
 
 Your times differ. A plan with more than one window is scored on the one that resets last, which is also the one that is paced.
 
-The scores are kept in `scores.json` next to the readings file, the last 12 for each plan, so they outlive the 8 days the readings are kept. `throcken usage read` and `throcken usage set` score a finished reset before they drop its readings, so a scheduled `usage read` is enough to keep the record: you do not have to run the report in time. A reset is scored once and the score is not revised.
+The scores are kept in `scores.json` next to the readings file, the last 12 for each plan, so they outlive the 8 days the readings are kept. `throcken usage read` and `throcken usage set` score a finished reset before they drop its readings, so a scheduled `usage read` is enough to keep the record: you do not have to run the report in time. A reset is scored once and the score is not revised. If the scoring fails, for example because `scores.json` cannot be read, those two commands store the new reading, drop nothing and print a warning, so no reading is lost before its reset was scored.

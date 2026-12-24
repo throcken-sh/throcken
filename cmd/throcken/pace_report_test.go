@@ -99,6 +99,7 @@ gamma: no open window (no reading)
 // right time is a hit, and a reset the meter moved is an early reset.
 func TestPaceReportProjectsEarlyAndHits(t *testing.T) {
 	body := paceLine("alpha", -8*paceDay, 50, -paceDay) +
+		paceLine("alpha", -paceDay-3000, 90, -paceDay) +
 		paceLine("alpha", -paceDay-1200, 98, -paceDay) +
 		paceLine("alpha", -2*paceHour, 40, 6*paceDay) +
 		paceLine("alpha", -60, 50, 6*paceDay) +
@@ -155,6 +156,99 @@ func TestUsageScoresBeforeItDropsReadings(t *testing.T) {
 	_, report, _ := runPaceReportT(t, routeAt, "--plans", plans, "--readings", rd)
 	if !strings.Contains(report, "weekly: left unused, 38 points, 60% used") {
 		t.Fatalf("the reset was not scored before its reading was dropped:\n%s", report)
+	}
+}
+
+// A scoring failure never costs a reading. With a scores file that cannot be
+// read, usage set and usage read store the new reading, drop nothing and
+// say so. Once the file is repaired the reset is scored first and only then
+// are its readings dropped.
+func TestUsageKeepsReadingsWhenScoringFails(t *testing.T) {
+	old := paceLine("alpha", -8*paceDay-600, 60, -8*paceDay+3000)
+	plans, rd := routeFiles(t, pacePlans, old)
+	scoresFile := filepath.Join(filepath.Dir(rd), "scores.json")
+	if err := os.WriteFile(scoresFile, []byte("{broken"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	saved := routeNow
+	routeNow = func() int64 { return routeAt }
+	defer func() { routeNow = saved }()
+	set := func(used string) (int, string, string) {
+		var out, errb bytes.Buffer
+		code := runUsage([]string{"set", "alpha", "--window", "weekly", "--used", used, "--reset", "+6d", "--plans", plans, "--readings", rd}, &out, &errb, func(string) string { return "" })
+		return code, out.String(), errb.String()
+	}
+	code, out, errs := set("5")
+	if code != 0 || out != "set   alpha: weekly 5% used\n" {
+		t.Fatalf("exit %d stdout %q stderr %q", code, out, errs)
+	}
+	for _, want := range []string{"warning: finished resets could not be scored", "scores.json: scores:", "no reading was dropped"} {
+		if !strings.Contains(errs, want) {
+			t.Errorf("stderr lacks %q:\n%s", want, errs)
+		}
+	}
+	data, _ := os.ReadFile(rd)
+	if lines := strings.Split(strings.TrimSpace(string(data)), "\n"); len(lines) != 2 || lines[0]+"\n" != old {
+		t.Fatalf("the unscored old reading must stay and the new one must be stored:\n%s", data)
+	}
+	if broken, _ := os.ReadFile(scoresFile); string(broken) != "{broken" {
+		t.Fatalf("the scores file was changed: %q", broken)
+	}
+	// usage read, with no reader to run, takes the same path.
+	var rout, rerr bytes.Buffer
+	if code := runUsage([]string{"read", "--plans", plans, "--readings", rd}, &rout, &rerr, func(string) string { return "" }); code != 0 || strings.Contains(rout.String(), "dropped") || !strings.Contains(rerr.String(), "no reading was dropped") {
+		t.Fatalf("usage read: exit %d stdout %q stderr %q", code, rout.String(), rerr.String())
+	}
+	if data, _ = os.ReadFile(rd); !strings.HasPrefix(string(data), old) {
+		t.Fatalf("usage read dropped the unscored reading:\n%s", data)
+	}
+	// The file is repaired: now the reset is scored, and then dropped.
+	if err := os.Remove(scoresFile); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errs = set("6")
+	if code != 0 || !strings.Contains(out, "dropped 1 reading over 8 days old") || errs != "" {
+		t.Fatalf("repaired: exit %d stdout %q stderr %q", code, out, errs)
+	}
+	_, report, _ := runPaceReportT(t, routeAt, "--plans", plans, "--readings", rd)
+	if !strings.Contains(report, "weekly: left unused, 38 points, 60% used") {
+		t.Fatalf("the reset was not scored once the file was repaired:\n%s", report)
+	}
+}
+
+// Readings too sparse to say when a window filled give an unmeasured reset
+// that says so, a reading taken after the reset is left out and named, and
+// a scores file edited by hand that lacks a figure does not stop the report.
+func TestPaceReportSparseLateAndHandEdited(t *testing.T) {
+	body := paceLine("alpha", -4*paceDay, 50, -paceDay) +
+		paceLine("alpha", -paceDay-1800, 98, -paceDay) + // full 30 minutes before, last seen 3 days earlier
+		paceLine("beta", -2*paceDay-1800, 100, -2*paceDay-600) + // full with no reading before
+		paceLine("gamma", -2*paceDay-1800, 60, -2*paceDay) +
+		paceLine("gamma", -2*paceDay+30, 61, -2*paceDay) // taken 30 seconds after the reset
+	plans, rd := routeFiles(t, pacePlans, body)
+	code, out, errs := runPaceReportT(t, routeAt, "--plans", plans, "--readings", rd)
+	want := `alpha: no open window (stale or invalid reading time)
+  2027-01-14T08:00:00Z weekly: unmeasured, first seen full at 2027-01-14T07:30:00Z, and the reading before that was 4290 minutes earlier
+beta: no open window (stale or invalid reading time)
+  2027-01-13T07:50:00Z weekly: unmeasured, first seen full at 2027-01-13T07:30:00Z, with no reading before that
+gamma: no open window (stale or invalid reading time)
+  2027-01-13T08:00:00Z weekly: left unused, 40 points, 60% used (1 reading taken after the reset was left out)
+`
+	if code != 0 || out != want || errs != "" {
+		t.Fatalf("exit %d stderr %q\ngot:\n%swant:\n%s", code, errs, out, want)
+	}
+	edited := `{"version":1,"plans":{"alpha":[
+	  {"window":"weekly","reset":1799000000,"result":"ran out early","readings":1},
+	  {"window":"weekly","reset":1799100000,"result":"left unused","readings":1},
+	  {"window":"weekly","reset":1799200000,"result":"hit target","readings":1},
+	  {"window":"weekly","reset":1799300000,"result":"early reset","readings":1},
+	  {"window":"weekly","reset":1799400000,"result":"something new","readings":1}]}}`
+	if err := os.WriteFile(filepath.Join(filepath.Dir(rd), "scores.json"), []byte(edited), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errs = runPaceReportT(t, routeAt, "--plans", plans, "--readings", rd)
+	if code != 0 || strings.Count(out, " weekly: ") < 7 || !strings.Contains(out, "ran out early, full for an unknown number of hours") || !strings.Contains(out, "left unused, an unknown number of points, no usage figure") {
+		t.Fatalf("hand-edited scores: exit %d stderr %q\n%s", code, errs, out)
 	}
 }
 

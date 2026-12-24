@@ -21,8 +21,9 @@ type outcomeCase struct {
 	Want     []Outcome `json:"want"`
 }
 
-func TestOutcomesMatchReference(t *testing.T) {
-	data, err := os.ReadFile("testdata/outcome.json")
+func outcomeCases(t *testing.T, name string) []outcomeCase {
+	t.Helper()
+	data, err := os.ReadFile("testdata/" + name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -32,11 +33,59 @@ func TestOutcomesMatchReference(t *testing.T) {
 	if err := json.Unmarshal(data, &file); err != nil {
 		t.Fatal(err)
 	}
-	if len(file.Cases) < 250 {
-		t.Fatalf("only %d cases", len(file.Cases))
+	return file.Cases
+}
+
+// sparseFill reports whether got is the one result this package gives that
+// the reference does not: the reference calls a reset a hit when the first
+// full reading is inside the last 75 minutes, whatever came before, and this
+// package calls it unmeasured when the reading before that one is older
+// than the 75 minutes, or missing, since the window may have filled in the
+// gap. Everything but the result and the gap must still agree.
+func sparseFill(c outcomeCase, got, want Outcome) bool {
+	if want.Result != HitTarget || want.FullAt == 0 || got.Result != Unmeasured || got.FullAt != want.FullAt {
+		return false
+	}
+	// The gap is checked against the readings themselves, not the code.
+	var before *Point
+	for i, p := range c.Points {
+		if oneReset(p.Reset, want.Reset, EarlyReset) && p.At < want.FullAt && p.At <= want.Reset && (before == nil || p.At > before.At) {
+			before = &c.Points[i]
+		}
+	}
+	if before != nil && want.Reset-before.At <= TargetLead+HitEarly {
+		return false
+	}
+	if (before == nil) != (got.GapMin == nil) {
+		return false
+	}
+	got.Result, got.GapMin = want.Result, nil
+	return reflect.DeepEqual(got, want)
+}
+
+// lateReading reports whether got differs from the reference only because
+// the history holds a reading taken after the reset that still names it.
+// The reference scores it as the last reading, with an age under zero that
+// rounds to 0 or goes negative. This package leaves it out and counts it.
+func lateReading(c outcomeCase, got, want Outcome) bool {
+	late := 0
+	for _, p := range c.Points {
+		if oneReset(p.Reset, want.Reset, EarlyReset) && p.At > want.Reset {
+			late++
+		}
+	}
+	return late > 0 && got.Late == late && got.Reset == want.Reset && got.Readings == want.Readings-late &&
+		(got.AgeMin == nil || *got.AgeMin >= 0) && want.Result != ResetEarly
+}
+
+func TestOutcomesMatchReference(t *testing.T) {
+	cases := outcomeCases(t, "outcome.json")
+	if len(cases) < 250 {
+		t.Fatalf("only %d cases", len(cases))
 	}
 	results := map[string]int{}
-	for i, c := range file.Cases {
+	sparse, late := 0, 0
+	for i, c := range cases {
 		before := append([]Point(nil), c.Points...)
 		got := Outcomes(c.Points, c.Now, c.Headroom, c.Scored)
 		if len(before) > 0 && !reflect.DeepEqual(c.Points, before) {
@@ -48,6 +97,14 @@ func TestOutcomesMatchReference(t *testing.T) {
 		}
 		for j := range got {
 			results[got[j].Result]++
+			if sparseFill(c, got[j], c.Want[j]) {
+				sparse++
+				continue
+			}
+			if lateReading(c, got[j], c.Want[j]) {
+				late++
+				continue
+			}
 			g, _ := json.Marshal(got[j])
 			w, _ := json.Marshal(c.Want[j])
 			if string(g) != string(w) {
@@ -58,6 +115,33 @@ func TestOutcomesMatchReference(t *testing.T) {
 	for _, r := range []string{HitTarget, RanOutEarly, LeftUnused, Unmeasured, ResetEarly} {
 		if results[r] < 10 {
 			t.Errorf("only %d cases of %q, want at least 10", results[r], r)
+		}
+	}
+	t.Logf("%d outcomes differ from the reference by the sparse fill rule and %d by the late reading rule: %v", sparse, late, results)
+	if sparse == 0 {
+		t.Error("no reference case meets the sparse fill rule: the fixture no longer covers it")
+	}
+}
+
+// testdata/outcome_rules.json holds the two rules this package adds to the
+// reference, with results written by hand: a fill seen through sparse
+// readings is unmeasured, and a reading taken after the reset is left out.
+func TestOutcomeRulesFixture(t *testing.T) {
+	cases := outcomeCases(t, "outcome_rules.json")
+	if len(cases) < 15 {
+		t.Fatalf("only %d cases", len(cases))
+	}
+	for i, c := range cases {
+		got := Outcomes(c.Points, c.Now, c.Headroom, c.Scored)
+		g, _ := json.Marshal(got)
+		w, _ := json.Marshal(c.Want)
+		if string(g) != string(w) {
+			t.Errorf("case %d:\n got %s\nwant %s", i, g, w)
+		}
+		for _, o := range got {
+			if o.AgeMin != nil && *o.AgeMin < 0 {
+				t.Errorf("case %d: negative age %d", i, *o.AgeMin)
+			}
 		}
 	}
 }
@@ -72,7 +156,10 @@ func TestScoreByHand(t *testing.T) {
 		headroom float64
 		want     string
 	}{
-		{"full 75 minutes before the reset", []Point{at(day, 50), at(TargetLead+HitEarly, 100)}, 0, HitTarget},
+		{"full 75 minutes before the reset, not full just before", []Point{at(TargetLead+HitEarly, 50), at(TargetLead+HitEarly, 100)}, 0, HitTarget},
+		{"full inside the 75 minutes, the reading before a day old", []Point{at(day, 50), at(600, 100)}, 0, Unmeasured},
+		{"full inside the 75 minutes, no reading before", []Point{at(600, 100)}, 0, Unmeasured},
+		{"only a reading after the reset", []Point{at(-30, 100)}, 0, Unmeasured},
 		{"full a second earlier", []Point{at(day, 50), at(TargetLead+HitEarly+1, 100)}, 0, RanOutEarly},
 		{"full under the headroom", []Point{at(3*hour, 98)}, 2, RanOutEarly},
 		{"5 points left", []Point{at(60, 95)}, 0, HitTarget},

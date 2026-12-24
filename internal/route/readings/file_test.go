@@ -149,8 +149,8 @@ func TestAppendGivesUpWhenLocked(t *testing.T) {
 	}
 }
 
-// The lock file lock of systems without flock: one holder at a time, and a
-// lock left by a dead run is taken over once it is stale.
+// The lock file lock of systems without flock: one holder at a time, and
+// the file is gone after release.
 func TestLockExcl(t *testing.T) {
 	lp := filepath.Join(t.TempDir(), "x.lock")
 	release, err := lockExcl(lp, time.Second, time.Hour)
@@ -161,106 +161,60 @@ func TestLockExcl(t *testing.T) {
 		t.Fatalf("second holder: %v", err)
 	}
 	release()
-	if _, err := os.Stat(lp); err == nil {
-		t.Fatal("release must remove the lock file")
-	}
-	age(t, lp, "dead run")
-	release, err = lockExcl(lp, 200*time.Millisecond, time.Hour)
-	if err != nil {
-		t.Fatalf("a stale lock must be taken over: %v", err)
-	}
-	release()
 	if entries, _ := os.ReadDir(filepath.Dir(lp)); len(entries) != 0 {
-		t.Fatalf("lock or guard left behind: %v", entries)
+		t.Fatalf("release must remove the lock file: %v", entries)
 	}
 }
 
-// age writes a file and dates it two hours back.
-func age(t *testing.T, path, body string) {
-	t.Helper()
-	if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	past := time.Now().Add(-2 * time.Hour)
-	if err := os.Chtimes(path, past, past); err != nil {
-		t.Fatal(err)
-	}
-}
-
-// A run whose lock was taken over does not remove the lock of the run that
-// took it: release removes the file only while it holds the run's own token.
-func TestLockExclReleaseLeavesASuccessorLock(t *testing.T) {
+// A lock file is removed by the run that created it and by nothing else. A
+// file left by a run that died is never taken over: later runs stop with an
+// error that names it, and the file is still there, byte for byte.
+func TestLockExclNeverRemovesAnotherRunsLock(t *testing.T) {
 	lp := filepath.Join(t.TempDir(), "x.lock")
-	releaseFirst, err := lockExcl(lp, time.Second, time.Hour)
-	if err != nil {
+	if err := os.WriteFile(lp, []byte("left by a dead run"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	// The first run stalls past the stale age and a second run takes over.
 	past := time.Now().Add(-2 * time.Hour)
 	if err := os.Chtimes(lp, past, past); err != nil {
 		t.Fatal(err)
 	}
-	releaseSecond, err := lockExcl(lp, 200*time.Millisecond, time.Hour)
+	for i := 0; i < 3; i++ {
+		_, err := lockExcl(lp, 60*time.Millisecond, time.Hour)
+		var left *LeftLockError
+		if !errors.As(err, &left) || left.Path != lp || !strings.Contains(err.Error(), "remove it when no throcken usage or pace run is active") {
+			t.Fatalf("got %v", err)
+		}
+	}
+	if data, _ := os.ReadFile(lp); string(data) != "left by a dead run" {
+		t.Fatalf("the lock file of another run was touched: %q", data)
+	}
+	// A lock that is held and not old is waited for, never removed.
+	live := filepath.Join(t.TempDir(), "y.lock")
+	release, err := lockExcl(live, time.Second, time.Hour)
 	if err != nil {
 		t.Fatal(err)
 	}
-	releaseFirst()
-	if _, err := os.Stat(lp); err != nil {
-		t.Fatal("the first run removed the second run's lock")
+	for i := 0; i < 3; i++ {
+		if _, err := lockExcl(live, 30*time.Millisecond, time.Hour); !errors.Is(err, errLocked) {
+			t.Fatalf("got %v", err)
+		}
 	}
-	if _, err := lockExcl(lp, 60*time.Millisecond, time.Hour); !errors.Is(err, errLocked) {
-		t.Fatalf("the second run must still hold the lock: %v", err)
+	if _, err := os.Stat(live); err != nil {
+		t.Fatal("a waiting run removed the holder's lock")
 	}
-	releaseSecond()
-	if _, err := os.Stat(lp); err == nil {
-		t.Fatal("the second run's release must remove its lock")
+	release()
+	// Once a person removes the left file, the lock works again.
+	os.Remove(lp)
+	release, err = lockExcl(lp, time.Second, time.Hour)
+	if err != nil {
+		t.Fatal(err)
 	}
+	release()
 }
 
-// Only the run that holds the takeover guard removes a stale lock. While
-// another run holds the guard the lock is left alone, and a guard that is
-// itself stale stops the takeover with an error and removes nothing.
-func TestLockExclTakeoverIsGuarded(t *testing.T) {
-	dir := t.TempDir()
-	lp := filepath.Join(dir, "x.lock")
-	guard := lp + ".takeover"
-	age(t, lp, "dead run")
-	if err := os.WriteFile(guard, nil, 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := lockExcl(lp, 80*time.Millisecond, time.Hour); !errors.Is(err, errLocked) {
-		t.Fatalf("guard held by another run: %v", err)
-	}
-	if data, _ := os.ReadFile(lp); string(data) != "dead run" {
-		t.Fatal("the stale lock was removed without the guard")
-	}
-	age(t, guard, "")
-	if _, err := lockExcl(lp, 80*time.Millisecond, time.Hour); !errors.Is(err, errTakeover) {
-		t.Fatalf("stale guard: %v", err)
-	}
-	if _, err := os.Stat(lp); err != nil {
-		t.Fatal("a stale guard must leave the lock alone")
-	}
-	if _, err := os.Stat(guard); err != nil {
-		t.Fatal("a stale guard must be left for a person")
-	}
-	// A lock that turned fresh between the first look and the guard stays.
-	os.Remove(guard)
-	if err := os.WriteFile(lp, []byte("live run"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if err := takeOver(lp, time.Hour); err != nil {
-		t.Fatal(err)
-	}
-	if data, _ := os.ReadFile(lp); string(data) != "live run" {
-		t.Fatal("takeOver removed a lock that is not stale")
-	}
-}
-
-// Many runs that all find the same stale lock: one holder at a time, always.
-func TestLockExclManyTakeoversAtOnce(t *testing.T) {
+// Many runs at once: one holder at a time, and every run gets its turn.
+func TestLockExclManyAtOnce(t *testing.T) {
 	lp := filepath.Join(t.TempDir(), "x.lock")
-	age(t, lp, "dead run")
 	var wg sync.WaitGroup
 	var mu sync.Mutex
 	holders, worst, got := 0, 0, 0
@@ -268,7 +222,7 @@ func TestLockExclManyTakeoversAtOnce(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			release, err := lockExcl(lp, 5*time.Second, time.Hour)
+			release, err := lockExcl(lp, 10*time.Second, time.Hour)
 			if err != nil {
 				t.Error(err)
 				return
@@ -290,6 +244,25 @@ func TestLockExclManyTakeoversAtOnce(t *testing.T) {
 	wg.Wait()
 	if worst != 1 || got != 16 {
 		t.Fatalf("%d runs held the lock at once, %d of 16 got it", worst, got)
+	}
+}
+
+// AppendOnly adds a reading and keeps every old line.
+func TestAppendOnlyDropsNothing(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "readings.jsonl")
+	old := line("alpha", now-Keep-100, 5, now-60)
+	if err := os.WriteFile(path, []byte(old+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := AppendOnly(path, []route.Reading{reading("alpha", now)}, now); err != nil {
+		t.Fatal(err)
+	}
+	data, _ := os.ReadFile(path)
+	if lines := strings.Split(strings.TrimSpace(string(data)), "\n"); len(lines) != 2 || lines[0] != old {
+		t.Fatalf("file:\n%s", data)
+	}
+	if dropped, err := Append(path, nil, now); err != nil || dropped != 1 {
+		t.Fatalf("a later Append drops it: %d %v", dropped, err)
 	}
 }
 

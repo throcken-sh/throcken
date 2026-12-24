@@ -55,6 +55,14 @@ type Outcome struct {
 	LastAt int64 `json:"last_reading_at,omitempty"`
 	// SeenAt is the reading that showed an early reset.
 	SeenAt int64 `json:"seen_at,omitempty"`
+	// GapMin is set when a reset is unmeasured because the readings were
+	// too sparse to say when the window filled: the minutes between the
+	// first full reading, FullAt, and the reading before it. Nil when the
+	// first full reading is the first reading of all.
+	GapMin *int64 `json:"gap_min,omitempty"`
+	// Late is how many readings were taken after the reset and still named
+	// it. They are left out of the score.
+	Late int `json:"late_readings,omitempty"`
 }
 
 // oneReset reports whether two reset times are one reset, within tol seconds.
@@ -67,12 +75,22 @@ func oneReset(a, b, tol int64) bool {
 // the readings that showed this reset. headroom is the points kept free.
 // ok is false while the reset is still to come.
 //
-// The window filled: a hit when the first full reading is at most an hour
-// before the target time, which is TargetLead before the reset, else ran
-// out early with the idle hours counted from that reading. The window never
-// filled: left unused, or a hit with 5 points or fewer left, but only when
-// the last reading is within 2 hours of the reset. Otherwise the reset is
-// unmeasured, because nobody saw how it ended.
+// The window filled, and the first full reading is over 75 minutes before
+// the reset (the target time, TargetLead before the reset, and an hour):
+// ran out early, with the idle hours counted from that reading, a lower
+// bound. The first full reading is inside those 75 minutes: a hit, but only
+// when the reading before it is inside them too and so shows the window was
+// not yet full. With an older reading before it, or none, the window may
+// have filled at any time in between, so the reset is unmeasured and GapMin
+// says how wide the gap was.
+//
+// The window never filled: left unused, or a hit with 5 points or fewer
+// left, but only when the last reading is within 2 hours of the reset.
+// Otherwise the reset is unmeasured, because nobody saw how it ended.
+//
+// A reading taken after the reset that still names it, as a cached meter
+// gives, says nothing about how the window ended. It is left out and
+// counted in Late, so the age of the last reading is never negative.
 //
 // early scores a reset the meter moved later before it came: nothing is
 // judged, and now is the time of the reading that showed the move.
@@ -80,9 +98,17 @@ func Score(points []Point, reset, now int64, headroom float64, early bool) (Outc
 	if now < reset && !early {
 		return Outcome{}, false
 	}
-	pts := append([]Point(nil), points...)
+	out := Outcome{Reset: reset}
+	var pts []Point
+	for _, p := range points {
+		if !early && p.At > reset {
+			out.Late++
+			continue
+		}
+		pts = append(pts, p)
+	}
 	sort.SliceStable(pts, func(i, j int) bool { return pts[i].At < pts[j].At })
-	out := Outcome{Reset: reset, Readings: len(pts)}
+	out.Readings = len(pts)
 	if len(pts) == 0 {
 		out.Result = Unmeasured
 		return out, true
@@ -101,16 +127,24 @@ func Score(points []Point, reset, now int64, headroom float64, early bool) (Outc
 		return out, true
 	}
 	limit := 100 - headroom
-	for _, p := range pts {
+	for i, p := range pts {
 		if p.Used < limit {
 			continue
 		}
 		out.FullAt = p.At
-		if idle := reset - p.At; idle <= TargetLead+HitEarly {
-			out.Result = HitTarget
-		} else {
+		idle := reset - p.At
+		switch {
+		case idle > TargetLead+HitEarly:
 			h := round(float64(idle)/3600, 1)
 			out.Result, out.IdleHours = RanOutEarly, &h
+		case i > 0 && reset-pts[i-1].At <= TargetLead+HitEarly:
+			out.Result = HitTarget
+		default:
+			out.Result = Unmeasured
+			if i > 0 {
+				gap := int64(round(float64(p.At-pts[i-1].At)/60, 0))
+				out.GapMin = &gap
+			}
 		}
 		return out, true
 	}
