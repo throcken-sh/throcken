@@ -24,15 +24,21 @@ The required check keeps its name, `verify-leases-and-tiers`, so no branch rule 
 
 ## What still reads the old names
 
-- **The gate** reads the config, the signer file and the decisions log from `.waggle/` when the base commit has only that folder. It still treats `.waggle/` as a Tier 3 path. So the pull request that moves the folder is checked like any other.
-- **Commit and pull request trailers** under the `Waggle-` names are read as the new ones, for good. History keeps its meaning.
-- **The approve line** `waggle-approve <head>` counts like `throcken-approve <head>`.
+- **History.** Commits already on the default branch keep their meaning: scoring, release records and quorum still read a `Waggle-Ticket` trailer there.
+- **`throcken migrate`** reads the old folder, the old gate workflow, `waggle.yml` and `refs/waggle/*` in order to move them.
+- **The old folder stays protected.** A path under `.waggle/` is still a Tier 3 path, so nothing slips in under the old name.
 
-Nothing else does. The `throcken` command does not read `.waggle/`, `waggle.yml`, `refs/waggle/*` or `WAGGLE_*` variables. In a repository that still has the old folder it stops with one message that names this page's command. There is no `waggle` command in new builds; an old build keeps working in a repository that has not moved.
+Nothing else does. The gate no longer reads these on a pull request:
+
+- **The old folder at the base.** A base that still holds `.waggle/` stops the gate with exit 3 and a message that names `throcken migrate`. The config, the signer file and the decisions log are read from `.throcken/` only.
+- **The old trailers.** A `Waggle-Ticket` trailer on a pull request's commit binds no task, and the `Waggle-` trailers in a pull request description are not read.
+- **The old approve line.** `waggle-approve <head>` approves nothing. Write `throcken-approve <head>`.
+
+The v0.2 releases are the last that read all three. The `throcken` command does not read `.waggle/`, `waggle.yml`, `refs/waggle/*` or `WAGGLE_*` variables. In a repository that still has the old folder it stops with one message that names this page's command. There is no `waggle` command in new builds; an old build keeps working in a repository that has not moved.
 
 ## Move a repository
 
-Use a `throcken` built from a pushed commit or a release, as for `throcken init` (see the gate guide, section 12).
+Use a `throcken` v0.2 release for the move. Its gate reads the old folder at the base, so it can check the pull request that moves it. A later build cannot: its gate stops on a base that still holds `.waggle/`. Move with v0.2 first, then upgrade to the current release in a second pull request.
 
 1. On a new branch, with a clean work tree, move the folder:
 
@@ -52,7 +58,7 @@ Use a `throcken` built from a pushed commit or a release, as for `throcken init`
 
    `throcken upgrade` needs a clean work tree, so the move is committed first. Both commits go in one pull request: the old gate workflow would keep running the old build, which looks for the config under `.waggle/` and finds none once the move has merged.
 
-3. Open the pull request. It changes `.github/workflows/` and the control folder, so it needs the project owner's signature on its head commit, and the files under the hive folder need the project owner's approve line at that head (the gate guide, sections 5 and 6). The gate reads the base, which still has `.waggle/`, and passes the move when the decisions log arrives byte for byte or with appended entries.
+3. Open the pull request. It changes `.github/workflows/` and the control folder, so it needs the project owner's signature on its head commit, and the files under the hive folder need the project owner's approve line at that head (the gate guide, sections 5 and 6). The v0.2 gate reads the base, which still has `.waggle/`, and passes the move when the decisions log arrives byte for byte or with appended entries.
 
 4. After the merge, copy the refs once:
 
@@ -78,4 +84,4 @@ With both folders present and no tracked file left under `.waggle/`, it moves ea
 
 ## Open pull requests
 
-A pull request opened before the move needs no edit. Its claim is found after step 4, its `Waggle-Ticket` trailers still bind, and a new approve line can use either name. An approve line posted before the move no longer counts, because the base changed after it; post a new one.
+A pull request opened before the move keeps its claim, which is found after step 4. While the gate is pinned to v0.2 its `Waggle-Ticket` trailers still bind and an approve line can use either name. After the pin moves past v0.2, add a commit with a `Throcken-Ticket` trailer for each commit that carries only the old one (or rebuild the branch), use the `Throcken-` trailers in the description and post `throcken-approve <head>`. An approve line posted before the move no longer counts in any case, because the base changed after it; post a new one.
