@@ -1,19 +1,18 @@
 {
   "version": 1,
   "source": "release",
-  "ticket_id": "T-198",
+  "ticket_id": "T-218",
   "keeper_id": "paulternate",
   "co_keepers": [],
   "role": "builder",
-  "gate": "full",
-  "claimed_at": "2026-12-23T16:27:40Z",
+  "gate": "light",
+  "claimed_at": "2026-12-24T03:09:41Z",
   "branches": [
-    "t-198-route-core",
-    "t-198-brief"
+    "t-218-route-command"
   ],
-  "base_sha": "b7e774f46ad03d29dc209e01208a1356ee8d7e15",
-  "merged_sha": "5756de713713f58656c422fff5819a4dccc19b97",
-  "merged_at": "2026-12-23T16:59:08Z",
+  "base_sha": "f77fe041cf677374be194f04957bc15f43cd51bc",
+  "merged_sha": "e5de5ff5cbec81f41d3f9ab8c95570596201a676",
+  "merged_at": "2026-12-24T03:35:14Z",
   "pr_number": null,
   "pr_author": null,
   "head_branch": null,
