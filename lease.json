@@ -7,13 +7,11 @@
   "directories": [
     "cmd/throcken",
     "docs/gate.md",
-    "docs/migrating.md",
     "internal/forge/comments.go"
   ],
-  "claimed_at": "2026-12-24T00:33:17Z",
-  "expires_at": "2026-12-27T00:33:17Z",
+  "claimed_at": "2026-12-24T00:39:37Z",
+  "expires_at": "2026-12-27T00:39:37Z",
   "branches": [
-    "t-177-drop-old-names",
-    "t-175-release-notes-v0.2.0"
+    "t-177-drop-old-names"
   ]
 }
