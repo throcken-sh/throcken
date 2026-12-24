@@ -109,7 +109,9 @@ func TestMigrateFolder(t *testing.T) {
 	}
 	r.git("checkout", "-q", "-b", "branch")
 	r.commit("T-001: move")
-	r.check(t, 0, "decisions: unchanged\n", "", nil)
+	// This gate no longer reads the old folder at the base, so the pull
+	// request that moves it is checked by a gate pinned to a release that does.
+	r.check(t, 1, "", "decisions: FAIL: base: the decisions log is still at "+legacyDecisions, nil)
 
 	// A second run finds nothing to do.
 	code, out, errs = migrate("--repo", r.dir)
@@ -301,18 +303,19 @@ func TestLegacyRefusal(t *testing.T) {
 	}
 }
 
-// The gate reads the base config and the signer file from the old folder
-// when the base has only that one, and fails closed when it has both.
-func TestGateReadsLegacyBase(t *testing.T) {
+// The gate no longer reads the base config or the signer file from the old
+// folder. A base that still holds it is an error, alone or beside the new one,
+// so its rules are never skipped in silence.
+func TestGateRefusesLegacyBase(t *testing.T) {
 	r := legacyHive(t)
 	g := gitRunner{context.Background(), r.dir}
 	base := r.git("rev-parse", "HEAD")
-	policy, approvers, mode, err := baseTierPolicy(g, base)
-	if err != nil || len(policy.ExtraTier3) != 1 || policy.ExtraTier3[0] != "deploy/" || len(approvers) != 1 || approvers[0] != "keeper" || mode == "" {
-		t.Fatalf("legacy base: policy %v approvers %v mode %q err %v", policy, approvers, mode, err)
+	if _, _, _, err := baseTierPolicy(g, base); err == nil || !strings.Contains(err.Error(), "the control folder is still .waggle/, which this gate no longer reads") ||
+		!strings.Contains(err.Error(), "throcken migrate") {
+		t.Fatalf("legacy base: err %v", err)
 	}
-	if data, why, err := baseSigners(g, base); err != nil || why != "" || !strings.HasPrefix(string(data), "keeper ssh-ed25519") {
-		t.Errorf("legacy signers: %q %q %v", data, why, err)
+	if data, _, err := baseSigners(g, base); err == nil || len(data) != 0 {
+		t.Errorf("legacy base: the signer file was read: %q %v", data, err)
 	}
 
 	if code, _, errs := migrate("--repo", r.dir); code != 0 {
@@ -320,11 +323,11 @@ func TestGateReadsLegacyBase(t *testing.T) {
 	}
 	r.commit("move")
 	moved := r.git("rev-parse", "HEAD")
-	policy, approvers, _, err = baseTierPolicy(g, moved)
-	if err != nil || len(policy.ExtraTier3) != 1 || len(approvers) != 1 {
+	policy, approvers, _, err := baseTierPolicy(g, moved)
+	if err != nil || len(policy.ExtraTier3) != 1 || policy.ExtraTier3[0] != "deploy/" || len(approvers) != 1 || approvers[0] != "keeper" {
 		t.Errorf("moved base: policy %v approvers %v err %v", policy, approvers, err)
 	}
-	if data, why, err := baseSigners(g, moved); err != nil || why != "" || len(data) == 0 {
+	if data, why, err := baseSigners(g, moved); err != nil || why != "" || !strings.HasPrefix(string(data), "keeper ssh-ed25519") {
 		t.Errorf("moved signers: %q %q %v", data, why, err)
 	}
 
@@ -339,133 +342,72 @@ func TestGateReadsLegacyBase(t *testing.T) {
 	}
 }
 
-// Names from before the rename still bind and approve: the commit trailer,
-// the pull request trailers and the approve line.
-func TestGateReadsLegacyNames(t *testing.T) {
+// Names from before the rename no longer bind or approve on a pull request:
+// the commit trailer, the pull request trailers and the approve line.
+func TestGateIgnoresLegacyNames(t *testing.T) {
 	r := leaseRepo(t)
 	r.claim(31, "full", active, "docs")
 	r.write("docs/a.md", []byte("a\n"))
 	r.commit("add docs\n\nWaggle-Ticket: T-031")
-	if code, out := r.runWith(nil, "verify"); code != 0 {
+	if code, out := r.runWith(nil, "verify"); code != 1 {
 		t.Errorf("old commit trailer: exit %d\n%s", code, out)
 	}
 	r.write("docs/b.md", []byte("b\n"))
 	r.commit("add more\n\nThrocken-Ticket: T-031")
+	// The commit under the old key still binds nothing, so the range fails.
+	if code, out := r.runWith(nil, "verify"); code != 1 {
+		t.Errorf("new commit trailer after an old one: exit %d\n%s", code, out)
+	}
+	r.git("reset", "-q", "--hard", "main")
+	r.write("docs/a.md", []byte("a\n"))
+	r.commit("add docs\n\nThrocken-Ticket: T-031")
 	if code, out := r.runWith(nil, "verify"); code != 0 {
-		t.Errorf("mixed commit trailers: exit %d\n%s", code, out)
+		t.Errorf("new commit trailer: exit %d\n%s", code, out)
 	}
 
 	bound := []string{"T-031"}
-	for _, body := range []string{
-		"x\n\nWaggle-Ticket: T-031\nWaggle-Risk-Tier: 3\nWaggle-Verdict: pass\n",
-		"x\n\nThrocken-Ticket: T-031\nWaggle-Risk-Tier: 3\nThrocken-Verdict: pass\n",
-	} {
-		if w := trailerWarnings(body, bound, 3); len(w) != 0 {
-			t.Errorf("trailers %q: %v", body, w)
-		}
+	if w := trailerWarnings("x\n\nWaggle-Ticket: T-031\nWaggle-Risk-Tier: 3\nWaggle-Verdict: pass\n", bound, 3); len(w) != 1 || !strings.Contains(w[0], "no Throcken-Ticket") {
+		t.Errorf("old trailers: %v", w)
 	}
-	if w := trailerWarnings("x\n\nWaggle-Ticket: T-032\nWaggle-Risk-Tier: 3\nWaggle-Verdict: pass\n", bound, 3); len(w) != 1 || !strings.Contains(w[0], "Throcken-Ticket names T-032") {
-		t.Errorf("mismatch under the old key: %v", w)
+	if w := trailerWarnings("x\n\nThrocken-Ticket: T-031\nWaggle-Risk-Tier: 3\nThrocken-Verdict: pass\n", bound, 3); len(w) != 1 || !strings.Contains(w[0], "Throcken-Risk-Tier trailer missing") {
+		t.Errorf("mixed trailers: %v", w)
+	}
+	if w := trailerWarnings("x\n\nThrocken-Ticket: T-031\nThrocken-Risk-Tier: 3\nThrocken-Verdict: pass\n", bound, 3); len(w) != 0 {
+		t.Errorf("new trailers: %v", w)
 	}
 
 	sha := strings.Repeat("a", 40)
-	for _, line := range []string{"throcken-approve " + sha, "waggle-approve " + sha} {
-		if got := forge.ApproveSHAs("ok\n" + line + "\n"); len(got) != 1 || got[0] != sha {
-			t.Errorf("%q: %v", line, got)
-		}
+	if got := forge.ApproveSHAs("ok\nthrocken-approve " + sha + "\n"); len(got) != 1 || got[0] != sha {
+		t.Errorf("throcken-approve: %v", got)
 	}
-	for _, line := range []string{"bee-approve " + sha, "waggle-approved " + sha, "x waggle-approve " + sha} {
+	for _, line := range []string{"waggle-approve " + sha, "bee-approve " + sha, "throcken-approved " + sha, "x throcken-approve " + sha} {
 		if got := forge.ApproveSHAs(line); len(got) != 0 {
 			t.Errorf("%q counted: %v", line, got)
 		}
 	}
 }
 
-// TestMigrationPullRequest runs the gate on the pull request that moves a
-// repository: the base has the old folder, the head the new one. It fails
-// without the project owner, passes its Tier 3 paths on the owner's signed
-// head, passes the hive files on the owner's approve line at that head, and
-// still fails when the move rewrites the decisions log.
+// TestMigrationPullRequest runs this gate on the pull request that moves a
+// repository: the base has the old folder, the head the new one. The gate
+// stops with an error that names the way out, whoever signs or approves,
+// since it can no longer read the base's rules.
 func TestMigrationPullRequest(t *testing.T) {
 	k := newSignKeys(t)
-	setup := func(t *testing.T) gateRepo {
-		t.Helper()
-		r := legacyHive(t)
-		r.write(".waggle/control/config.yaml", []byte("version: 1\n\nwaggle:\n  pin: v0.1.11\n\ngate:\n  approvers: alice, bob\n"))
-		r.write(".waggle/control/allowed_signers", []byte(signerLine("alice", k.alicePub)))
-		r.commit("owner")
-		r.git("checkout", "-q", "-b", "branch")
-		r.claimOn(31, []string{"x"}, "full", active, "CLAUDE.md", ".gitignore", ".github/CODEOWNERS")
-		if code, _, errs := migrate("--repo", r.dir); code != 0 {
-			t.Fatal(errs)
-		}
-		return r
+	r := legacyHive(t)
+	r.write(".waggle/control/config.yaml", []byte("version: 1\n\nwaggle:\n  pin: v0.1.11\n\ngate:\n  approvers: alice, bob\n"))
+	r.write(".waggle/control/allowed_signers", []byte(signerLine("alice", k.alicePub)))
+	r.commit("owner")
+	r.git("checkout", "-q", "-b", "branch")
+	r.claimOn(31, []string{"x"}, "full", active, "CLAUDE.md", ".gitignore", ".github/CODEOWNERS")
+	if code, _, errs := migrate("--repo", r.dir); code != 0 {
+		t.Fatal(errs)
 	}
-	verify := func(r gateRepo, comments ...forge.Comment) (int, string) {
-		useFake(t, &fakeReviews{comments: comments})
-		return r.runWith(prEnv(writeEvent(t, r.head(), "x", apprBody)), "verify")
+	r.signedCommit(k.alice, "T-031: Move the control folder")
+	useFake(t, &fakeReviews{comments: []forge.Comment{{ID: 1, Login: "alice", Created: apprTime, Approves: []string{r.head()}}}})
+	code, out := r.runWith(prEnv(writeEvent(t, r.head(), "x", apprBody)), "verify")
+	if code == 0 || !strings.Contains(out, "the control folder is still .waggle/, which this gate no longer reads") {
+		t.Errorf("exit %d\n%s", code, out)
 	}
-	approve := func(login, sha string) forge.Comment {
-		return forge.Comment{ID: 1, Login: login, Created: apprTime, Approves: []string{sha}}
-	}
-	const hiveNew = "file=.throcken/hive/tasks/T-001.md::leases: T-031: path is outside the claim directories"
-	const hiveOld = "file=.waggle/hive/tasks/T-001.md::leases: T-031: path is outside the claim directories"
-
-	t.Run("unsigned fails on both folders", func(t *testing.T) {
-		r := setup(t)
-		r.commit("T-031: Move the control folder")
-		code, out := verify(r)
-		for _, w := range []string{"file=.waggle/control/config.yaml::tiers: Tier 3 path", "file=.throcken/control/config.yaml::tiers: Tier 3 path",
-			"file=.github/workflows/throcken-gate.yml::tiers: Tier 3 path", hiveNew, hiveOld} {
-			if !strings.Contains(out, w) {
-				t.Errorf("missing %q", w)
-			}
-		}
-		if code != 1 || !strings.Contains(out, "decisions: unchanged") {
-			t.Errorf("exit %d\n%s", code, out)
-		}
-	})
-	t.Run("signed head leaves only the hive files", func(t *testing.T) {
-		r := setup(t)
-		r.signedCommit(k.alice, "T-031: Move the control folder")
-		code, out := verify(r)
-		if code != 1 || !strings.Contains(out, hiveNew) || !strings.Contains(out, hiveOld) || strings.Contains(out, "Tier 3 path;") ||
-			!strings.Contains(out, "Tier 3 paths approved by the Head Keeper's signature on head commit "+r.head()[:12]) {
-			t.Errorf("exit %d\n%s", code, out)
-		}
-		// Another approver's line does not pass the hive files.
-		if code, out := verify(r, approve("bob", r.head())); code != 1 || !strings.Contains(out, hiveNew) {
-			t.Errorf("bob: exit %d\n%s", code, out)
-		}
-	})
-	t.Run("signed head and the owner's approve line pass", func(t *testing.T) {
-		r := setup(t)
-		r.signedCommit(k.alice, "T-031: Move the control folder")
-		code, out := verify(r, approve("alice", r.head()))
-		if code != 0 || errLines(out) != "" || !strings.Contains(out, "decisions: unchanged") ||
-			!strings.Contains(out, "hive paths approved by the Head Keeper alice at "+r.head()[:12]) ||
-			!strings.Contains(out, "Tier 3 paths approved by the Head Keeper's signature on head commit "+r.head()[:12]) {
-			t.Errorf("exit %d\n%s", code, out)
-		}
-	})
-	t.Run("a signer added by the move does not count", func(t *testing.T) {
-		r := setup(t)
-		r.write(".throcken/control/allowed_signers", []byte(signerLine("alice", k.malloryPub)))
-		r.signedCommit(k.mallory, "T-031: Move the control folder")
-		code, out := verify(r, approve("alice", r.head()))
-		if code != 1 || !strings.Contains(out, "file=.throcken/control/config.yaml::tiers: Tier 3 path") || !strings.Contains(out, sigNoCount) {
-			t.Errorf("exit %d\n%s", code, out)
-		}
-	})
-	t.Run("a move that rewrites the log fails whoever approves", func(t *testing.T) {
-		r := setup(t)
-		r.write(layout.Decisions, []byte(strings.Replace(string(gateLog(2)), "tiny.", "tidy.", 1)))
-		r.signedCommit(k.alice, "T-031: Move the control folder")
-		code, out := verify(r, approve("alice", r.head()))
-		if code != 1 || !strings.Contains(out, "::error file="+layout.Decisions+"::") {
-			t.Errorf("exit %d\n%s", code, out)
-		}
-	})
 }
 
 // A checkout that pulls the move keeps its untracked files under the old

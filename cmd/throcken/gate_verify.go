@@ -327,15 +327,19 @@ func scanRange(g gitRunner, base, head string, in scanInput, rep *gateReport) (s
 	return res, nil
 }
 
-// legacyRoot is layout.Root under the project's old name (T-176). A
-// repository that has not run throcken migrate still holds its control folder
-// there, and the pull request that moves it has that folder at its base.
+// legacyRoot is layout.Root under the project's old name (T-176). The gate
+// no longer reads it; throcken migrate still moves it.
 const legacyRoot = ".waggle"
 
-// baseControlDir returns the control folder of the base commit: layout.ControlDir,
-// or the same folder under legacyRoot when the base holds only that one. A
-// base that holds both is an error, since nothing says which one rules. Only
-// an exact-case tree counts, as everywhere else in the gate.
+// lastLegacyGate names the last release whose gate reads a control folder
+// under legacyRoot. A repository that has not moved pins that release for the
+// pull request that moves the folder.
+const lastLegacyGate = "v0.2"
+
+// baseControlDir returns the control folder of the base commit,
+// layout.ControlDir. A base that still holds a folder under legacyRoot is an
+// error, with or without the current one: its rules would be skipped
+// otherwise. Only an exact-case tree counts, as everywhere else in the gate.
 func baseControlDir(g gitRunner, baseOID string) (string, error) {
 	out, err := g.run("ls-tree", "-z", "--full-tree", baseOID, "--", layout.Root, legacyRoot)
 	if err != nil {
@@ -358,7 +362,7 @@ func baseControlDir(g gitRunner, baseOID string) (string, error) {
 	case current && legacy:
 		return "", fmt.Errorf("base: both %s/ and %s/ exist; run throcken migrate and remove %s/", layout.Root, legacyRoot, legacyRoot)
 	case legacy:
-		return legacyRoot + strings.TrimPrefix(layout.ControlDir, layout.Root), nil
+		return "", fmt.Errorf("base: the control folder is still %s/, which this gate no longer reads; move it with throcken migrate while the gate is pinned to a %s release, then move the pin", legacyRoot, lastLegacyGate)
 	}
 	return layout.ControlDir, nil
 }

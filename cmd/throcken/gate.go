@@ -250,30 +250,23 @@ func (g gitRunner) resolve(rev string) (string, error) {
 // legacyDecisions is layout.Decisions under the old control folder name (T-176).
 const legacyDecisions = ".waggle/hive/DECISIONS.md"
 
-// decisionsPaths lists the two places the decisions log may live. A commit
-// holds it at one of them, so a pull request that moves the control folder
-// carries the log from one path to the other and is still judged as an
-// append: the head log, wherever it is, must start with the base log.
+// decisionsPaths lists the paths whose change starts the decisions check: the
+// log, and the same file under the old folder name. The old path is watched
+// so that a change to it fails (readLog) and never passes as no change.
 var decisionsPaths = []string{layout.Decisions, legacyDecisions}
 
 // readLog returns the raw DECISIONS.md blob at commit, or exists=false when
-// neither path holds one. A commit that holds a log at both paths is a check
-// failure, since nothing says which one is the record.
+// the commit holds none. A log under the old folder name is a check failure:
+// it is no longer read, and a silent skip would let its entries be edited.
 func (g gitRunner) readLog(commit, side string) (data []byte, exists bool, err error) {
-	for _, log := range decisionsPaths {
-		d, ok, err := g.readLogAt(commit, side, log)
-		if err != nil {
-			return nil, false, err
-		}
-		if !ok {
-			continue
-		}
-		if exists {
-			return nil, false, fmt.Errorf("%s: both %s and %s exist; keep one decisions log", side, decisionsPaths[0], decisionsPaths[1])
-		}
-		data, exists = d, true
+	out, err := g.run("ls-tree", "-z", "--full-tree", commit, "--", legacyDecisions)
+	if err != nil {
+		return nil, false, err
 	}
-	return data, exists, nil
+	if len(out) != 0 {
+		return nil, false, fmt.Errorf("%s: the decisions log is still at %s, which this gate no longer reads; move it with throcken migrate while the gate is pinned to a %s release", side, legacyDecisions, lastLegacyGate)
+	}
+	return g.readLogAt(commit, side, layout.Decisions)
 }
 
 // readLogAt is readLog for one path. Anything but a regular 100644 blob under
