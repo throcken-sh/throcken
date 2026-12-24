@@ -77,12 +77,27 @@ A reading over 10 minutes old that still counts, because the plan's `fresh_minut
 
 A missing or stale reading never adds work.
 
+## Outcomes
+
+`Score` judges one finished reset of one window from the readings that showed it, and `Outcomes` finds every finished reset in a history. Both are pure. A reset has finished when its time has passed.
+
+| Result | When |
+| --- | --- |
+| hit target | A reading showed the window full (used at or over 100 minus `headroom`) and the first such reading is at most 75 minutes before the reset: the 15 minutes of the target plus an hour. Or no reading showed it full, the last reading is within 2 hours of the reset and 5 points or fewer were left. |
+| ran out early | The first full reading is more than 75 minutes before the reset. `idle_hours` counts from that reading, so it is a lower bound. |
+| left unused | Never full, the last reading within 2 hours of the reset, more than 5 points left. `unused_pp` is the points under the headroom. |
+| unmeasured | No reading, or never full and the last reading over 2 hours before the reset. |
+| early reset | A later reading shows the reset moved more than an hour later, and it was taken before the old reset came. Nothing is judged. `seen_at` is that reading. |
+
+Readings whose reset times are within an hour of each other are one reset, and the reset is the one its latest reading showed. `Outcomes` takes the resets already scored and skips any within an hour of one, so a caller that keeps scores never scores a reset twice. `Scored` applies it to a plan: the window scored is the paced one, the window with the latest reset in the plan's newest reading. `Status` gives the open window of a plan: used, burn and target rates, and the points the present burn would leave at the target time.
+
 ## What the tests show
 
 - `testdata/control.json` holds 345 synthetic cases run through the controller this code was ported from, in a private setup. `TestControlMatchesReference` fails on any difference in state, weight, flags, numbers or the sentence.
+- `testdata/outcome.json` holds 274 synthetic histories scored by the scorer this code was ported from, in the same private setup, with at least 10 of each result. `TestOutcomesMatchReference` fails on any difference in a result or a number. The histories were generated around the edges of each rule: a window that filled from 0 seconds to 5 days before its reset, a last reading from 0 seconds to 3 days before it with 0.1 to 99 points left, a reset moved by just under and just over an hour, and several resets in one history with readings out of order.
 - The ordering rules have hand-written tests. They are not compared with the private router, which also weighs hosts, cooldowns and stronger models that this package does not have.
 - `TestAWeekOfWork` replays a week with four times more work than two plans can carry. Unpaced, both plans fill 126 hours before the target time. Paced, they fill 1.6 hours before it. That is a simulation with a meter that updates at once. It does not show the 15 minute target being met.
 
 ## Not here yet
 
-Hosts, cooldowns after a failed run, a stronger model on the same plan, learned job cost, and scoring a finished week. A plan is one meter: two seats that share a meter are one plan.
+Hosts, cooldowns after a failed run, a stronger model on the same plan and learned job cost. A plan is one meter: two seats that share a meter are one plan.
