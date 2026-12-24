@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "ticket_id": "T-218",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "light",
+  "directories": [
+    "cmd/throcken",
+    "docs/harness.md"
+  ],
+  "claimed_at": "2026-12-24T03:05:15Z",
+  "expires_at": "2026-12-25T03:05:15Z",
+  "branches": [
+    "t-218-route-command"
+  ]
+}
