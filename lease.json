@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "ticket_id": "T-177",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "full",
+  "directories": [
+    "cmd/throcken",
+    "docs/gate.md",
+    "internal/forge/comments.go"
+  ],
+  "claimed_at": "2026-12-24T03:04:11Z",
+  "expires_at": "2026-12-27T00:39:11Z",
+  "branches": [
+    "t-177-drop-old-names"
+  ]
+}
