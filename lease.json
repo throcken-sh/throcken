@@ -6,10 +6,11 @@
   "gate": "light",
   "directories": [
     "cmd/throcken",
-    "docs/harness.md"
+    "docs/harness.md",
+    "site/content/cli.md"
   ],
-  "claimed_at": "2026-12-24T03:05:15Z",
-  "expires_at": "2026-12-25T03:05:15Z",
+  "claimed_at": "2026-12-24T03:09:41Z",
+  "expires_at": "2026-12-25T03:09:41Z",
   "branches": [
     "t-218-route-command"
   ]
