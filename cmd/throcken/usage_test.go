@@ -108,14 +108,14 @@ func usageStored(t *testing.T, file string) []route.Reading {
 
 // Each reader runs. A reader that fails, times out or prints anything but
 // one reading line adds nothing and is reported by plan id, and the readers
-// after it still run. Nothing a reader printed is shown beyond 200 bytes of
-// an invalid line (T-219 acceptance 2 and 4).
+// after it still run. Nothing a reader printed is shown, only how much it
+// printed (T-219 acceptance 2 and 4).
 func TestUsageRead(t *testing.T) {
 	u := newUsageDir(t)
 	readers := map[string]string{
 		"fails":  u.reader("fails", "echo SECRET-OUT; echo SECRET-ERR >&2; exit 3"),
 		"slow":   u.reader("slow", "sleep 30"),
-		"chatty": u.reader("chatty", "echo 'Usage for you: "+strings.Repeat("z", 250)+"SECRET-TAIL'"),
+		"chatty": u.reader("chatty", "echo 'Usage for you: sk-SECRET_0123456789abcdefABCDEF "+strings.Repeat("z ", 120)+"SECRET-TAIL'"),
 		"two":    u.reader("two", usageGood("two", 10)+"\n"+usageGood("two", 11)),
 		"other":  u.reader("other", usageGood("good", 10)),
 		"good":   u.reader("good", "echo SECRET-ERR >&2\n"+usageGood("good", 37.5)),
@@ -126,9 +126,9 @@ func TestUsageRead(t *testing.T) {
 	code, out, errs := runUsageT(t, nil, "read", "--plans", plans, "--readings", rd, "--timeout", "300ms")
 	want := `fail  fails: the reader failed: exit status 3
 fail  slow: the reader timed out after 300ms
-fail  chatty: the reader did not print a reading line: "Usage for you: ` + strings.Repeat("z", 185) + `"
-fail  two: the reader printed 2 lines, want one reading line: "{\"plan\":\"two\",\"at\":1799999995,\"windows\":{\"weekly\":{\"used\":10,\"reset\":1800345600}}}"
-fail  other: the reading names another plan: "{\"plan\":\"good\",\"at\":1799999995,\"windows\":{\"weekly\":{\"used\":10,\"reset\":1800345600}}}"
+fail  chatty: the reader did not print a reading line (it printed 300 bytes in 1 line, not shown: run the reader by hand to see them)
+fail  two: the reader did not print exactly one reading line (it printed 166 bytes in 2 lines, not shown: run the reader by hand to see them)
+fail  other: the reading names another plan (it printed 84 bytes in 1 line, not shown: run the reader by hand to see them)
 none  hand: no reader; type a reading in with throcken usage set
 read  good: weekly 37.5% used
 read  last: weekly 99% used
@@ -136,7 +136,7 @@ read  last: weekly 99% used
 	if code != 1 || out != want || errs != "" {
 		t.Fatalf("exit %d stderr %q\ngot:\n%swant:\n%s", code, errs, out, want)
 	}
-	if strings.Contains(out+errs, "SECRET") {
+	if strings.Contains(out+errs, "SECRET") || strings.Contains(out+errs, "Usage for you") || strings.Contains(out+errs, "1799999995") {
 		t.Errorf("reader output leaked:\n%s%s", out, errs)
 	}
 	for name := range readers {

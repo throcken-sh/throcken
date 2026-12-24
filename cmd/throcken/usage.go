@@ -115,8 +115,29 @@ func usageWindows(r route.Reading) string {
 	return strings.Join(parts, ", ")
 }
 
-// usageAppend stores the readings and reports what was dropped.
-func usageAppend(path string, add []route.Reading, now int64, stdout, stderr io.Writer) bool {
+// usageAppend stores the readings. Before it drops any reading over 8 days
+// old it scores the resets that have finished, so a score outlives the
+// readings it was made from. When the scoring fails, for one a scores file
+// that cannot be read, nothing is dropped: the new readings are stored, the
+// old ones stay, and a warning says why. A reading is never dropped before
+// the reset it belongs to had its chance to be scored.
+func usageAppend(reg route.Registry, path string, add []route.Reading, now int64, stdout, stderr io.Writer) bool {
+	var scoreErr error
+	if data, err := os.ReadFile(path); err == nil {
+		// A file that is not a readings file is reported by the append below.
+		if old, err := route.ParseReadings(data); err == nil {
+			_, scoreErr = paceScore(reg, old, path, now)
+		}
+	}
+	if scoreErr != nil {
+		fmt.Fprintf(stderr, "warning: finished resets could not be scored: %s\n", clean(scoreErr.Error()))
+		fmt.Fprintln(stderr, "warning: no reading was dropped, so nothing is lost; readings over 8 days old stay in the file until the scoring works again")
+		if err := readings.AppendOnly(path, add, now); err != nil {
+			fmt.Fprintf(stderr, "%s: %s\n", clean(path), clean(err.Error()))
+			return false
+		}
+		return true
+	}
 	dropped, err := readings.Append(path, add, now)
 	if err != nil {
 		fmt.Fprintf(stderr, "%s: %s\n", clean(path), clean(err.Error()))
@@ -204,7 +225,7 @@ func runUsageRead(args []string, stdout, stderr io.Writer, getenv func(string) s
 		fmt.Fprintln(stderr, "no plan has a reader: add \"reader\" to a plan in the plan file, or use throcken usage set")
 	}
 	// One bad reader does not cost the others their readings.
-	if !usageAppend(readingsPath, got, routeNow(), stdout, stderr) {
+	if !usageAppend(reg, readingsPath, got, routeNow(), stdout, stderr) {
 		return exitUsage
 	}
 	if failed > 0 || ctx.Err() != nil {
@@ -320,7 +341,7 @@ func runUsageSet(args []string, stdout, stderr io.Writer, getenv func(string) st
 		fmt.Fprintln(stderr, err)
 		return exitUsage
 	}
-	if !usageAppend(readingsPath, []route.Reading{r}, now, stdout, stderr) {
+	if !usageAppend(reg, readingsPath, []route.Reading{r}, now, stdout, stderr) {
 		return exitUsage
 	}
 	fmt.Fprintf(stdout, "set   %s: %s\n", clean(plan), usageWindows(r))

@@ -149,8 +149,8 @@ func TestAppendGivesUpWhenLocked(t *testing.T) {
 	}
 }
 
-// The lock file lock of systems without flock: one holder at a time, and a
-// lock left by a dead run is taken over once it is stale.
+// The lock file lock of systems without flock: one holder at a time, and
+// the file is gone after release.
 func TestLockExcl(t *testing.T) {
 	lp := filepath.Join(t.TempDir(), "x.lock")
 	release, err := lockExcl(lp, time.Second, time.Hour)
@@ -161,19 +161,167 @@ func TestLockExcl(t *testing.T) {
 		t.Fatalf("second holder: %v", err)
 	}
 	release()
-	if _, err := os.Stat(lp); err == nil {
-		t.Fatal("release must remove the lock file")
+	if entries, _ := os.ReadDir(filepath.Dir(lp)); len(entries) != 0 {
+		t.Fatalf("release must remove the lock file: %v", entries)
 	}
-	if err := os.WriteFile(lp, nil, 0o600); err != nil {
+}
+
+// A lock file is removed by the run that created it and by nothing else. A
+// file left by a run that died is never taken over: later runs stop with an
+// error that names it, and the file is still there, byte for byte.
+func TestLockExclNeverRemovesAnotherRunsLock(t *testing.T) {
+	lp := filepath.Join(t.TempDir(), "x.lock")
+	if err := os.WriteFile(lp, []byte("left by a dead run"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	past := time.Now().Add(-2 * time.Hour)
 	if err := os.Chtimes(lp, past, past); err != nil {
 		t.Fatal(err)
 	}
-	release, err = lockExcl(lp, 60*time.Millisecond, time.Hour)
+	for i := 0; i < 3; i++ {
+		_, err := lockExcl(lp, 60*time.Millisecond, time.Hour)
+		var left *LeftLockError
+		if !errors.As(err, &left) || left.Path != lp || !strings.Contains(err.Error(), "remove it when no throcken usage or pace run is active") {
+			t.Fatalf("got %v", err)
+		}
+	}
+	if data, _ := os.ReadFile(lp); string(data) != "left by a dead run" {
+		t.Fatalf("the lock file of another run was touched: %q", data)
+	}
+	// A lock that is held and not old is waited for, never removed.
+	live := filepath.Join(t.TempDir(), "y.lock")
+	release, err := lockExcl(live, time.Second, time.Hour)
 	if err != nil {
-		t.Fatalf("a stale lock must be taken over: %v", err)
+		t.Fatal(err)
+	}
+	for i := 0; i < 3; i++ {
+		if _, err := lockExcl(live, 30*time.Millisecond, time.Hour); !errors.Is(err, errLocked) {
+			t.Fatalf("got %v", err)
+		}
+	}
+	if _, err := os.Stat(live); err != nil {
+		t.Fatal("a waiting run removed the holder's lock")
 	}
 	release()
+	// Once a person removes the left file, the lock works again.
+	os.Remove(lp)
+	release, err = lockExcl(lp, time.Second, time.Hour)
+	if err != nil {
+		t.Fatal(err)
+	}
+	release()
+}
+
+// Many runs at once: one holder at a time, and every run gets its turn.
+func TestLockExclManyAtOnce(t *testing.T) {
+	lp := filepath.Join(t.TempDir(), "x.lock")
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	holders, worst, got := 0, 0, 0
+	for i := 0; i < 16; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			release, err := lockExcl(lp, 10*time.Second, time.Hour)
+			if err != nil {
+				t.Error(err)
+				return
+			}
+			mu.Lock()
+			holders++
+			got++
+			if holders > worst {
+				worst = holders
+			}
+			mu.Unlock()
+			time.Sleep(2 * time.Millisecond)
+			mu.Lock()
+			holders--
+			mu.Unlock()
+			release()
+		}()
+	}
+	wg.Wait()
+	if worst != 1 || got != 16 {
+		t.Fatalf("%d runs held the lock at once, %d of 16 got it", worst, got)
+	}
+}
+
+// AppendOnly adds a reading and keeps every old line.
+func TestAppendOnlyDropsNothing(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "readings.jsonl")
+	old := line("alpha", now-Keep-100, 5, now-60)
+	if err := os.WriteFile(path, []byte(old+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := AppendOnly(path, []route.Reading{reading("alpha", now)}, now); err != nil {
+		t.Fatal(err)
+	}
+	data, _ := os.ReadFile(path)
+	if lines := strings.Split(strings.TrimSpace(string(data)), "\n"); len(lines) != 2 || lines[0] != old {
+		t.Fatalf("file:\n%s", data)
+	}
+	if dropped, err := Append(path, nil, now); err != nil || dropped != 1 {
+		t.Fatalf("a later Append drops it: %d %v", dropped, err)
+	}
+}
+
+func TestScoresFile(t *testing.T) {
+	path := ScoresPath(filepath.Join(t.TempDir(), "state", "readings.jsonl"))
+	if filepath.Base(path) != "scores.json" {
+		t.Fatal(path)
+	}
+	if s, err := LoadScores(path); err != nil || len(s.Plans) != 0 {
+		t.Fatalf("a missing file is no scores: %+v %v", s, err)
+	}
+	mk := func(reset int64, result string) Score {
+		return Score{Window: "weekly", Outcome: route.Outcome{Reset: reset, Result: result, Readings: 3}}
+	}
+	week := int64(7 * 24 * 3600)
+	var many []Score
+	for i := int64(0); i < 15; i++ {
+		many = append(many, mk(now+i*week, route.HitTarget))
+	}
+	s, err := AddScores(path, map[string][]Score{"alpha": many, "beta": {mk(now, route.Unmeasured)}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a := s.Plans["alpha"]; len(a) != KeepScores || a[0].Reset != now+3*week || a[11].Reset != now+14*week {
+		t.Fatalf("alpha keeps its newest %d: %+v", KeepScores, s.Resets("alpha"))
+	}
+	// The same reset a second time, a minute off, is not added. A new one is.
+	s, err = AddScores(path, map[string][]Score{"beta": {mk(now+60, route.LeftUnused), mk(now+week, route.RanOutEarly)}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b := s.Plans["beta"]; len(b) != 2 || b[0].Result != route.Unmeasured || b[1].Result != route.RanOutEarly {
+		t.Fatalf("beta: %+v", b)
+	}
+	again, err := LoadScores(path)
+	if err != nil || len(again.Plans["alpha"]) != KeepScores || len(again.Plans["beta"]) != 2 || again.Plans["beta"][1].Window != "weekly" {
+		t.Fatalf("reload: %+v %v", again, err)
+	}
+	before, _ := os.Stat(path)
+	if _, err := AddScores(path, map[string][]Score{"beta": {mk(now, route.HitTarget)}}); err != nil {
+		t.Fatal(err)
+	}
+	if after, _ := os.Stat(path); !os.SameFile(before, after) {
+		t.Error("nothing new: the file must not be replaced")
+	}
+	// A file that is not a scores file is left as it is.
+	if err := os.WriteFile(path, []byte("{broken"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := AddScores(path, map[string][]Score{"beta": {mk(now+2*week, route.HitTarget)}}); err == nil || !strings.Contains(err.Error(), "scores:") {
+		t.Fatalf("broken file: %v", err)
+	}
+	if data, _ := os.ReadFile(path); string(data) != "{broken" {
+		t.Fatalf("a broken scores file was changed: %s", data)
+	}
+	if err := os.WriteFile(path, []byte(`{"version":2,"plans":{}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := LoadScores(path); err == nil || !strings.Contains(err.Error(), "version 2") {
+		t.Fatalf("version: %v", err)
+	}
 }

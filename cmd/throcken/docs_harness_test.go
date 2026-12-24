@@ -13,6 +13,9 @@ import (
 
 var fencedBlock = regexp.MustCompile("(?s)```([a-z]*)\n(.*?)```")
 
+// harnessTime matches a time as the route, usage and pace commands print it.
+var harnessTime = regexp.MustCompile(`\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ`)
+
 // harnessBlocks returns the fenced code blocks of the given language, in order.
 func harnessBlocks(doc, lang string) []string {
 	var out []string
@@ -75,19 +78,25 @@ func TestHarnessDocExamples(t *testing.T) {
 	}
 	// The route and usage output the page shows is the output of its own
 	// examples.
+	// Times differ from run to run, so they are compared as a placeholder.
 	shown := 0
+	timed := harnessTime.ReplaceAllString(out, "<TIME>")
 	for _, block := range harnessBlocks(doc, "text") {
-		for _, start := range []string{"route ", "no route ", "fail  ", "read  ", "set   "} {
+		for _, start := range []string{"route ", "no route ", "fail  ", "read  ", "set   ", "alpha: "} {
 			if strings.HasPrefix(block, start) {
 				shown++
-				if !strings.Contains(out, block) {
+				if !strings.Contains(timed, harnessTime.ReplaceAllString(block, "<TIME>")) {
 					t.Errorf("the page shows output its examples did not print:\n%s", block)
 				}
 			}
 		}
 	}
-	if shown != 5 {
-		t.Errorf("want the five route and usage outputs of the page, got %d", shown)
+	if shown != 6 {
+		t.Errorf("want the six route, usage and pace outputs of the page, got %d", shown)
+	}
+	// The guide has to show a reset that could not be scored (T-220).
+	if !strings.Contains(out, "weekly: unmeasured, the last reading was 1440 minutes before the reset, 55% used") {
+		t.Errorf("the guide's pace report must show an unmeasured reset:\n%s", out)
 	}
 	// The plan file of the demo sits in a checkout, so the first usage read
 	// is refused and runs nothing.
@@ -165,6 +174,8 @@ func TestHarnessDocStatus(t *testing.T) {
 		"starts nothing",
 		"throcken usage read",
 		"throcken usage set",
+		"throcken pace report",
+		"A score needs a reading close to the reset",
 		"Most subscriptions have no supported usage reader",
 		"may break the day that text changes",
 		"send nothing over the network",

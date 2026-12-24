@@ -102,6 +102,9 @@ func runMain(args []string, stdin io.Reader, stdout, stderr io.Writer, getenv fu
 	case "hives":
 		return runHives(rest, stdout, stderr, getenv)
 	case "pace":
+		if len(rest) > 0 && rest[0] == "report" {
+			return runPaceReport(rest[1:], stdout, stderr, getenv)
+		}
 		return runPace(rest, stdout, stderr)
 	case "route":
 		return runRoute(rest, stdout, stderr, getenv)
@@ -193,7 +196,7 @@ Commands:
   uninstall Print the plan to remove everything init installed; --apply executes it (clean tree required)
   status    Active claims, daemon state and per-ticket token use
   hives     Read-only view across your hives from a registry file: throcken hives status [--registry <file>] [--json]; cross-repo plans: throcken hives plan
-  pace      Show the agent pace set for this repo and how to apply it in each agent tool [--tool]
+  pace      Show the agent pace set for this repo and how to apply it in each agent tool [--tool]; throcken pace report scores each finished reset of your plans and shows each open window [--json]
   route     Print which of your plans should take a job now, and why each other plan was skipped: throcken route --kind <k> [--exclude <id>]... [--json]
   usage     Record how much of each plan is used, for throcken route: throcken usage read runs each plan's reader command, throcken usage set <plan> --window <name> --used <n> --reset <time> types one in
   rules     The standing-rules registry: throcken rules list|check|summary|explain|add [--repo <dir>]

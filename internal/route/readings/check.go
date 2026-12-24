@@ -13,26 +13,33 @@ import (
 const (
 	// Keep is how long a reading stays in the file, in seconds: 8 days.
 	Keep = 8 * 24 * 3600
-	// MaxExcerpt bounds how much of an invalid reader line an error quotes.
-	MaxExcerpt = 200
 	// maxOutput bounds what is read from a reader. A reading line is far
 	// smaller, so more than this is never a valid answer.
 	maxOutput = 64 << 10
 )
 
 // InvalidError is a reader answer that is not one valid reading line.
-// Reason is this package's own words. Excerpt is at most MaxExcerpt bytes of
-// the first line, the only reader output that ever leaves the package.
+// Reason is this package's own words. Nothing the reader printed is in it:
+// a reader that fails may print a credential, and no way of cutting or
+// masking a line can promise to hide one. The error gives only the size of
+// the answer, which is enough to tell an empty answer from a page of text.
 type InvalidError struct {
-	Reason  string
-	Excerpt string
+	Reason string
+	// Lines and Bytes are the lines that are not blank and the bytes the
+	// reader printed. Both are counts, never content.
+	Lines int
+	Bytes int
 }
 
 func (e *InvalidError) Error() string {
-	if e.Excerpt == "" {
+	if e.Bytes == 0 {
 		return e.Reason
 	}
-	return fmt.Sprintf("%s: %q", e.Reason, e.Excerpt)
+	lines := "lines"
+	if e.Lines == 1 {
+		lines = "line"
+	}
+	return fmt.Sprintf("%s (it printed %d bytes in %d %s, not shown: run the reader by hand to see them)", e.Reason, e.Bytes, e.Lines, lines)
 }
 
 // Check says whether a reading can be stored for plan at time now. It
@@ -71,14 +78,14 @@ func Parse(out []byte, plan string, now int64) (route.Reading, error) {
 			lines = append(lines, l)
 		}
 	}
+	invalid := func(reason string) (route.Reading, error) {
+		return route.Reading{}, &InvalidError{Reason: reason, Lines: len(lines), Bytes: len(out)}
+	}
 	if len(lines) == 0 {
 		return route.Reading{}, &InvalidError{Reason: "the reader printed nothing"}
 	}
-	invalid := func(reason string) (route.Reading, error) {
-		return route.Reading{}, &InvalidError{Reason: reason, Excerpt: excerpt(lines[0])}
-	}
 	if len(lines) != 1 {
-		return invalid(fmt.Sprintf("the reader printed %d lines, want one reading line", len(lines)))
+		return invalid("the reader did not print exactly one reading line")
 	}
 	got, err := route.ParseReadings(lines[0])
 	if err != nil || len(got) != 1 {
@@ -88,12 +95,4 @@ func Parse(out []byte, plan string, now int64) (route.Reading, error) {
 		return invalid(err.Error())
 	}
 	return got[0], nil
-}
-
-// excerpt is the first MaxExcerpt bytes of a line.
-func excerpt(line []byte) string {
-	if len(line) > MaxExcerpt {
-		line = line[:MaxExcerpt]
-	}
-	return string(line)
 }

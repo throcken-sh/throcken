@@ -35,6 +35,7 @@ Then `throcken usage read` runs it and appends the line to your readings file. T
 
 - Print exactly one line on stdout: `{"plan":"<id>","at":<unix seconds>,"windows":{"<name>":{"used":<0 to 100>,"reset":<unix seconds>}}}`. Add `"billed":true` when the meter shows usage charged on top of the plan.
 - Exit non-zero when you cannot find a number. Never guess one: a reading that is wrong sends work to a plan that has none left.
-- Anything else you print makes the run fail for that plan. Throcken shows at most the first 200 bytes of an invalid line and nothing from stderr, so do not rely on it for debugging. Run the script by hand.
+- Anything else you print makes the run fail for that plan. Throcken shows nothing of what a reader printed, on stdout or stderr, only how many bytes and lines there were. To debug, run the script by hand.
+- Even so, never print a key, a token or a cookie, also when the usage command fails. A scheduler may log what your script prints before Throcken ever sees it.
 - The reader is run without a shell, with no stdin, with your environment as it is and nothing added. It is stopped after 30 seconds.
 - Keep credentials out of the plan file. If the usage command needs a login, let it use its own.

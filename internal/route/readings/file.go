@@ -28,6 +28,17 @@ var lockWait = 10 * time.Second
 // with the line number: a line is never dropped because it cannot be read.
 // dropped is the number of old lines removed.
 func Append(path string, add []route.Reading, now int64) (dropped int, err error) {
+	return write(path, add, now, true)
+}
+
+// AppendOnly adds readings and drops nothing, however old. A caller uses it
+// when the old lines still hold something it could not save elsewhere.
+func AppendOnly(path string, add []route.Reading, now int64) error {
+	_, err := write(path, add, now, false)
+	return err
+}
+
+func write(path string, add []route.Reading, now int64, prune bool) (dropped int, err error) {
 	dir := filepath.Dir(path)
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return 0, err
@@ -56,7 +67,7 @@ func Append(path string, add []route.Reading, now int64) (dropped int, err error
 		if err != nil || len(r) != 1 {
 			return 0, fmt.Errorf("readings: a line stopped being readable")
 		}
-		if r[0].At < now-Keep {
+		if prune && r[0].At < now-Keep {
 			dropped++
 			continue
 		}
@@ -97,15 +108,31 @@ func Append(path string, add []route.Reading, now int64) (dropped int, err error
 // errLocked is returned when the lock stayed held for the whole wait.
 var errLocked = errors.New("the readings file is locked by another run")
 
-// staleLock is the age after which lockExcl takes over a lock file. A change
-// holds the lock for milliseconds, so a lock this old was left by a run that
-// died.
+// staleLock is the age from which a lock file is taken to be left by a run
+// that died. A change holds the lock for milliseconds.
 const staleLock = 10 * time.Minute
 
+// LeftLockError is returned when the lock file is so old that the run that
+// made it must have died. It is not removed: see lockExcl.
+type LeftLockError struct{ Path string }
+
+func (e *LeftLockError) Error() string {
+	return fmt.Sprintf("a run that died left the lock file %s: remove it when no throcken usage or pace run is active", e.Path)
+}
+
 // lockExcl takes a lock by creating the lock file and gives it back by
-// removing it. It is the lock of systems without flock, and it has one gap:
-// two runs that both find a stale lock can both take it over. The flock
-// lock used elsewhere has no such gap and no stale state.
+// removing it. It is the lock of systems without flock.
+//
+// Only the run that created the file ever removes it. So there is no moment
+// at which one run can remove the lock of another: no takeover of an old
+// lock and no check before a removal that another run could slip into. Two
+// runs never hold the lock together.
+//
+// The price is one case a person has to clear. A run that dies while it
+// holds the lock, a matter of milliseconds, leaves the file behind, and
+// every later run stops with a LeftLockError that names it once it is
+// older than stale. Nothing is lost and nothing is written until then. The
+// flock lock has no such case, since the system drops it with the process.
 func lockExcl(lockPath string, wait, stale time.Duration) (func(), error) {
 	deadline := time.Now().Add(wait)
 	for {
@@ -118,8 +145,7 @@ func lockExcl(lockPath string, wait, stale time.Duration) (func(), error) {
 			return nil, err
 		}
 		if info, serr := os.Stat(lockPath); serr == nil && time.Since(info.ModTime()) > stale {
-			os.Remove(lockPath)
-			continue
+			return nil, &LeftLockError{Path: lockPath}
 		}
 		if !time.Now().Before(deadline) {
 			return nil, errLocked
