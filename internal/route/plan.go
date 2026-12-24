@@ -32,6 +32,14 @@ type Plan struct {
 	Order int `json:"order"`
 	// Headroom is the percentage points kept free in every window.
 	Headroom float64 `json:"headroom"`
+	// Reader is a command that prints one reading line for this plan: an
+	// argument list, run without a shell. This package only carries it;
+	// internal/route/readings runs it.
+	Reader []string `json:"reader,omitempty"`
+	// FreshMinutes is how long a reading of this plan counts. 0 means the
+	// default of 10 minutes. A plan whose number is typed in by hand sets
+	// it higher.
+	FreshMinutes int `json:"fresh_minutes,omitempty"`
 }
 
 // Registry is the parsed plan file.
@@ -88,8 +96,31 @@ func ParseRegistry(data []byte) (Registry, error) {
 		if !(p.Headroom >= 0 && p.Headroom < 100) {
 			return Registry{}, fmt.Errorf("%s: headroom %v must be at least 0 and under 100", where, p.Headroom)
 		}
+		if p.Reader != nil && (len(p.Reader) == 0 || strings.TrimSpace(p.Reader[0]) == "") {
+			return Registry{}, fmt.Errorf("%s: reader has no command", where)
+		}
+		for _, a := range p.Reader {
+			if strings.ContainsRune(a, 0) {
+				return Registry{}, fmt.Errorf("%s: reader has a NUL byte", where)
+			}
+		}
+		if p.FreshMinutes < 0 || p.FreshMinutes > MaxFreshMinutes {
+			return Registry{}, fmt.Errorf("%s: fresh_minutes %d must be 0 to %d", where, p.FreshMinutes, MaxFreshMinutes)
+		}
 	}
 	return reg, nil
+}
+
+// MaxFreshMinutes is the longest a plan may let a reading count: 7 days.
+const MaxFreshMinutes = 7 * 24 * 60
+
+// FreshFor is how long a reading of the plan counts, in seconds: its
+// fresh_minutes, else Fresh.
+func (p Plan) FreshFor() int64 {
+	if p.FreshMinutes > 0 {
+		return int64(p.FreshMinutes) * 60
+	}
+	return Fresh
 }
 
 // isReview reports whether kind is a review kind.
