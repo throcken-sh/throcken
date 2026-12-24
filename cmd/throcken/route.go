@@ -62,6 +62,33 @@ func routeReadingsPath(flagVal string, getenv func(string) string) (string, erro
 	return filepath.Join(state, "throcken", "readings.jsonl"), nil
 }
 
+// routeLoadPlans reads the plan registry named by the flag, else the default
+// one. On failure it says why on stderr and returns false. The path is the
+// file it read.
+func routeLoadPlans(flagVal string, stderr io.Writer) (route.Registry, string, bool) {
+	plansPath, err := routePlansPath(flagVal)
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return route.Registry{}, "", false
+	}
+	data, err := os.ReadFile(plansPath)
+	if err != nil {
+		if os.IsNotExist(err) {
+			fmt.Fprintf(stderr, "no plan file at %s\n", clean(plansPath))
+			fmt.Fprintln(stderr, "list your plans there, or name a file with --plans; the file format is in docs/harness.md, section Route")
+		} else {
+			fmt.Fprintf(stderr, "cannot read the plan file: %s\n", clean(err.Error()))
+		}
+		return route.Registry{}, "", false
+	}
+	reg, err := route.ParseRegistry(data)
+	if err != nil {
+		fmt.Fprintf(stderr, "%s: %s\n", clean(plansPath), clean(err.Error()))
+		return route.Registry{}, "", false
+	}
+	return reg, plansPath, true
+}
+
 // runRoute implements `throcken route`. It reads two files, asks
 // internal/route for the decision and prints it. It starts nothing.
 func runRoute(args []string, stdout, stderr io.Writer, getenv func(string) string) int {
@@ -95,24 +122,8 @@ func runRoute(args []string, stdout, stderr io.Writer, getenv func(string) strin
 		return exitUsage
 	}
 
-	plansPath, err := routePlansPath(*plansFlag)
-	if err != nil {
-		fmt.Fprintln(stderr, err)
-		return exitUsage
-	}
-	data, err := os.ReadFile(plansPath)
-	if err != nil {
-		if os.IsNotExist(err) {
-			fmt.Fprintf(stderr, "no plan file at %s\n", clean(plansPath))
-			fmt.Fprintln(stderr, "list your plans there, or name a file with --plans; the file format is in docs/harness.md, section Route")
-		} else {
-			fmt.Fprintf(stderr, "cannot read the plan file: %s\n", clean(err.Error()))
-		}
-		return exitUsage
-	}
-	reg, err := route.ParseRegistry(data)
-	if err != nil {
-		fmt.Fprintf(stderr, "%s: %s\n", clean(plansPath), clean(err.Error()))
+	reg, _, ok := routeLoadPlans(*plansFlag, stderr)
+	if !ok {
 		return exitUsage
 	}
 
@@ -123,7 +134,7 @@ func runRoute(args []string, stdout, stderr io.Writer, getenv func(string) strin
 	}
 	var readings []route.Reading
 	noFile := false
-	data, err = os.ReadFile(readingsPath)
+	data, err := os.ReadFile(readingsPath)
 	switch {
 	case err == nil:
 		if readings, err = route.ParseReadings(data); err != nil {
@@ -154,9 +165,10 @@ func runRoute(args []string, stdout, stderr io.Writer, getenv func(string) strin
 	}
 	if noFile {
 		fmt.Fprintf(stderr, "no readings file at %s: every plan is unknown until it has a reading\n", clean(readingsPath))
-		fmt.Fprintln(stderr, "append one JSON line per plan to that file, for example:")
-		fmt.Fprintf(stderr, "  {\"plan\":%q,\"at\":%d,\"windows\":{\"weekly\":{\"used\":40,\"reset\":%d}}}\n", reg.Plans[0].ID, now, now+4*24*3600)
-		fmt.Fprintf(stderr, "\"at\" and \"reset\" are Unix seconds (date +%%s), \"used\" is the percentage spent; a reading counts for %d minutes\n", route.Fresh/60)
+		id := reg.Plans[0].ID
+		fmt.Fprintf(stderr, "type one in: throcken usage set %s --window weekly --used 40 --reset +4d\n", id)
+		fmt.Fprintln(stderr, "or give each plan a reader in the plan file and run: throcken usage read")
+		fmt.Fprintf(stderr, "a reading of %s counts for %d minutes; the file format is in docs/harness.md, section Route\n", id, reg.Plans[0].FreshFor()/60)
 	}
 	if len(d.Routes) == 0 {
 		return 1

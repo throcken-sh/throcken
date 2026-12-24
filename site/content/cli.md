@@ -120,7 +120,7 @@ A field with no local source is left out, never guessed. Today that is the stage
 
 ## Harness commands
 
-They send nothing over the network. All but `throcken route` read files in your repository; `throcken route` reads two files in your user directories.
+They send nothing over the network. `throcken rules`, `hook`, `launch` and `newrepo` read files in your repository. `throcken route` and `throcken usage` use two files in your user directories. `throcken usage read` also runs the reader commands your plan file names, and what a reader does is up to its author.
 
 | Command | Usage | Purpose |
 | :--- | :--- | :--- |
@@ -129,6 +129,7 @@ They send nothing over the network. All but `throcken route` read files in your 
 | `throcken launch` | `throcken launch lint --kind <k> --brief <file> [--repo <name>] [--worktree <w>] [--host <h>] [--template <file>] [--json]` | Check a worker brief against `.throcken/control/launch-template.json`. Exit 0 clean, 1 findings, 2 cannot run. |
 | `throcken newrepo` | `throcken newrepo check [--release] [--json] [PATH]` | Run the new-repo checks: `gate`, `config-drift`, `mobile-history` and `keyboard-done`. Exit 0 clean, 1 findings, 2 cannot run. |
 | `throcken route` | `throcken route --kind <k> [--exclude <id>]... [--plans <file>] [--readings <file>] [--json]` | Print which of your plans should take a job of kind `<k>` now, and why every other plan was skipped. It reads `throcken/plans.json` in your user config directory and `throcken/readings.jsonl` in your user state directory, and it starts nothing. Exit 0 with a route, 1 with none, 2 when a file is missing or unreadable. |
+| `throcken usage` | `throcken usage read [--plan <id>]... [--timeout <d>] [--plans <file>] [--readings <file>] [--allow-repo-file]`, `throcken usage set <plan> --window <name> --used <n> --reset <time> [--plans <file>] [--readings <file>]` | Record how much of each plan is used, for `throcken route`. `read` runs the reader command of each plan, without a shell, and appends the one reading line it prints. `set` appends a reading you type in. Both drop readings over 8 days old. A plan file inside a repository checkout is refused by `read` unless `--allow-repo-file` is given. No reader for any vendor ships. Exit 0 done, 1 when a reader failed, 2 cannot run. |
 
 The full walk-through, with every example, is [Using the Harness commands](/docs/using-the-harness/).
 

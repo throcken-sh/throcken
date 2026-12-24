@@ -73,18 +73,26 @@ func TestHarnessDocExamples(t *testing.T) {
 			t.Errorf("output of the guide's examples lacks %q:\n%s", want, out)
 		}
 	}
-	// The route output the page shows is the output of its own examples.
-	shownRoutes := 0
-	for _, shown := range harnessBlocks(doc, "text") {
-		if strings.HasPrefix(shown, "route ") || strings.HasPrefix(shown, "no route ") {
-			shownRoutes++
-			if !strings.Contains(out, shown) {
-				t.Errorf("the page shows route output its examples did not print:\n%s", shown)
+	// The route and usage output the page shows is the output of its own
+	// examples.
+	shown := 0
+	for _, block := range harnessBlocks(doc, "text") {
+		for _, start := range []string{"route ", "no route ", "fail  ", "read  ", "set   "} {
+			if strings.HasPrefix(block, start) {
+				shown++
+				if !strings.Contains(out, block) {
+					t.Errorf("the page shows output its examples did not print:\n%s", block)
+				}
 			}
 		}
 	}
-	if shownRoutes != 2 {
-		t.Errorf("want the two route outputs of the page, got %d", shownRoutes)
+	if shown != 5 {
+		t.Errorf("want the five route and usage outputs of the page, got %d", shown)
+	}
+	// The plan file of the demo sits in a checkout, so the first usage read
+	// is refused and runs nothing.
+	if !strings.Contains(out, "refusing to run reader commands from plans.json: it is inside the repository checkout ") {
+		t.Errorf("the guide's first usage read must be refused:\n%s", out)
 	}
 	if strings.Count(out, "Never force push. Add a commit on top.") != 1 {
 		t.Errorf("the quoted mention of the force push must not be denied:\n%s", out)
@@ -155,6 +163,10 @@ func TestHarnessDocStatus(t *testing.T) {
 		"throcken newrepo check",
 		"throcken route",
 		"starts nothing",
+		"throcken usage read",
+		"throcken usage set",
+		"Most subscriptions have no supported usage reader",
+		"may break the day that text changes",
 		"send nothing over the network",
 	} {
 		if !strings.Contains(doc, want) {
@@ -173,6 +185,7 @@ func TestHarnessDocFlags(t *testing.T) {
 		"launch":  {"--kind", "--brief"},
 		"newrepo": {"--release", "--json"},
 		"route":   {"--kind", "--exclude", "--plans", "--readings", "--json"},
+		"usage":   {"--plan", "--timeout", "--allow-repo-file", "--window", "--used", "--reset", "--plans", "--readings"},
 	} {
 		help := driftHelp(t, cmd)
 		if cmd == "rules" {
