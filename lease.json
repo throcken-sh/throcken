@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "ticket_id": "T-219",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "full",
+  "directories": [
+    "cmd/throcken",
+    "docs/harness.md",
+    "examples/readers",
+    "internal/route",
+    "site/content"
+  ],
+  "claimed_at": "2026-12-24T03:35:48Z",
+  "expires_at": "2026-12-25T03:35:48Z",
+  "branches": [
+    "t-219-usage-readings"
+  ]
+}
