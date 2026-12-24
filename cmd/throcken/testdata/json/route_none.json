@@ -1,0 +1,32 @@
+{
+  "kind": "review",
+  "at": 1800000000,
+  "routes": [],
+  "skipped": [
+    {
+      "plan": "alpha",
+      "state": "excluded",
+      "reason": "excluded: plan alpha runs a-review"
+    },
+    {
+      "plan": "beta",
+      "state": "excluded",
+      "reason": "excluded: plan beta runs b-large"
+    },
+    {
+      "plan": "gamma",
+      "state": "kind",
+      "reason": "does not take review"
+    },
+    {
+      "plan": "delta",
+      "state": "kind",
+      "reason": "does not take review"
+    },
+    {
+      "plan": "eps",
+      "state": "kind",
+      "reason": "does not take review"
+    }
+  ]
+}

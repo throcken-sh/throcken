@@ -66,10 +66,25 @@ func TestHarnessDocExamples(t *testing.T) {
 		"UNKNOWN gate: no deploy job detected",
 		"exit 1",
 		"exit 0",
+		"route alpha: a-large on vendor-a, 58.0 points left, pace unknown",
+		"no route for review\n",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("output of the guide's examples lacks %q:\n%s", want, out)
 		}
+	}
+	// The route output the page shows is the output of its own examples.
+	shownRoutes := 0
+	for _, shown := range harnessBlocks(doc, "text") {
+		if strings.HasPrefix(shown, "route ") || strings.HasPrefix(shown, "no route ") {
+			shownRoutes++
+			if !strings.Contains(out, shown) {
+				t.Errorf("the page shows route output its examples did not print:\n%s", shown)
+			}
+		}
+	}
+	if shownRoutes != 2 {
+		t.Errorf("want the two route outputs of the page, got %d", shownRoutes)
 	}
 	if strings.Count(out, "Never force push. Add a commit on top.") != 1 {
 		t.Errorf("the quoted mention of the force push must not be denied:\n%s", out)
@@ -129,7 +144,7 @@ func buildCleanThrocken(t *testing.T, root string) string {
 	return bin
 }
 
-// TestHarnessDocStatus fails when the page stops naming the four commands it
+// TestHarnessDocStatus fails when the page stops naming the commands it
 // documents or stops saying that they run locally.
 func TestHarnessDocStatus(t *testing.T) {
 	doc := driftRead(t, driftRepoRoot(t), "docs/harness.md")
@@ -138,6 +153,8 @@ func TestHarnessDocStatus(t *testing.T) {
 		"throcken hook",
 		"throcken launch lint",
 		"throcken newrepo check",
+		"throcken route",
+		"starts nothing",
 		"send nothing over the network",
 	} {
 		if !strings.Contains(doc, want) {
@@ -155,6 +172,7 @@ func TestHarnessDocFlags(t *testing.T) {
 		"rules":   {"--class", "--dry-run", "--file", "--layer", "--id", "--check", "--clause"},
 		"launch":  {"--kind", "--brief"},
 		"newrepo": {"--release", "--json"},
+		"route":   {"--kind", "--exclude", "--plans", "--readings", "--json"},
 	} {
 		help := driftHelp(t, cmd)
 		if cmd == "rules" {
