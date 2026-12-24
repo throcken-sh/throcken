@@ -7,11 +7,12 @@
   "directories": [
     "cmd/throcken",
     "docs/harness.md",
+    "examples/readers",
     "internal/route",
     "site/content"
   ],
-  "claimed_at": "2026-12-24T05:00:38Z",
-  "expires_at": "2026-12-25T05:00:38Z",
+  "claimed_at": "2026-12-24T05:06:20Z",
+  "expires_at": "2026-12-25T05:06:20Z",
   "branches": [
     "t-220-pace-report"
   ]
