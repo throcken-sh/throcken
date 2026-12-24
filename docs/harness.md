@@ -8,7 +8,7 @@ These four commands keep a coding agent inside your project's rules. Install `th
 - `throcken hook` stops an agent's shell command that breaks a rule, and logs each block.
 - `throcken newrepo check` looks at a new project's files and test evidence.
 
-A fifth command, `throcken route`, says which of the plans you pay for should take a job. It reads two files outside your repository and starts nothing. Reading a usage meter, pacing reports and failover are not in the package yet. See [Route](#route) below and the [roadmap](/docs/roadmap/).
+A fifth command, `throcken route`, says which of the plans you pay for should take a job. It reads two files outside your repository and starts nothing. `throcken usage` fills one of them: it runs a reader command you write for each plan, or stores a number you type in. No reader for any vendor is in the package, and neither are pacing reports or failover. See [Route](#route) below and the [roadmap](/docs/roadmap/).
 
 Follow the examples in a new repository, in the order shown.
 
@@ -293,7 +293,7 @@ newrepo:
 
 ## Route
 
-`throcken route --kind K [--exclude ID]... [--plans FILE] [--readings FILE] [--json]` answers one question: of the plans you pay for, which should take this job now, and why not the others. It prints the answer and starts nothing. It does not read any provider's meter either: you, or a script of yours, write the readings.
+`throcken route --kind K [--exclude ID]... [--plans FILE] [--readings FILE] [--json]` answers one question: of the plans you pay for, which should take this job now, and why not the others. It prints the answer and starts nothing. It knows no provider: the readings come from a script of yours or from you, through `throcken usage` ([Readings](#readings) below).
 
 It reads two files. Neither is looked for in your repository unless a flag names it, because they describe your subscriptions, not the project.
 
@@ -365,4 +365,133 @@ skip  gamma: kind: does not take review
 exit 1
 ```
 
-The command exits 0 with a route and 1 with none. It exits 2 when the plan file is missing, when a file you named with `--readings` is missing, or when either file cannot be read. With no readings file at the default path every plan is `unknown`, the exit is 1 and the message shows a reading line you can adapt. `--json` prints the whole decision as one JSON object, with the burn rate, the target rate and the share of new work for each route.
+The command exits 0 with a route and 1 with none. It exits 2 when the plan file is missing, when a file you named with `--readings` is missing, or when either file cannot be read. With no readings file at the default path every plan is `unknown`, the exit is 1 and the message shows the `throcken usage set` line that records one. `--json` prints the whole decision as one JSON object, with the burn rate, the target rate and the share of new work for each route.
+
+### Readings
+
+A reading reaches the file in one of two ways. `throcken usage read` runs a small command for each plan, called a reader, and stores the one line it prints. `throcken usage set` stores a number you type in.
+
+**Most subscriptions have no supported usage reader, and Throcken ships none for any vendor.** A reader is a script of your own. It usually picks numbers out of text a vendor wrote for people, so it may break the day that text changes. When it breaks, `throcken usage read` reports the plan as failed and the plan stops being routed to. The [example reader](https://github.com/throcken-sh/throcken/tree/main/examples/readers) reads a fake usage command and shows the shape.
+
+A plan names its reader in the plan file, as an argument list. Throcken runs it without a shell, with no stdin, with your environment as it is and nothing added, and stops it after 30 seconds (`--timeout`). The first argument is an absolute path, a path that starts with `~/`, or a command name on your `PATH`.
+
+Write a made-up usage command and a reader for it, then give `beta` the reader and let `gamma`, which has no meter a script can read, keep a typed-in number for 12 hours:
+
+```sh
+cat > beta-usage <<'EOF'
+#!/bin/sh
+# Stands in for a vendor's usage command.
+echo "Weekly limit: 25% used"
+echo "Resets in: 60 hours"
+EOF
+cat > beta-reader <<'EOF'
+#!/bin/sh
+set -eu
+text=$("$(dirname "$0")/beta-usage")
+used=$(printf '%s\n' "$text" | sed -n 's/^Weekly limit: \([0-9.]*\)% used$/\1/p')
+hours=$(printf '%s\n' "$text" | sed -n 's/^Resets in: \([0-9]*\) hours$/\1/p')
+[ -n "$used" ] && [ -n "$hours" ] || exit 1
+now=$(date +%s)
+printf '{"plan":"beta","at":%s,"windows":{"weekly":{"used":%s,"reset":%s}}}\n' \
+  "$now" "$used" "$((now + hours * 3600))"
+EOF
+chmod +x beta-usage beta-reader
+cat > plans.json <<EOF
+{
+  "version": 1,
+  "flexible_kinds": ["backlog"],
+  "plans": [
+    {"id": "alpha", "provider": "vendor-a", "model": "a-large", "review_model": "a-review",
+     "kinds": ["*"], "prefers": ["build"], "order": 1, "headroom": 2,
+     "reader": ["alpha-usage-reader-you-have-not-written"]},
+    {"id": "beta", "provider": "vendor-b", "model": "b-large",
+     "kinds": ["build", "review"], "order": 2, "headroom": 5,
+     "reader": ["$PWD/beta-reader"]},
+    {"id": "gamma", "provider": "vendor-c", "model": "c-small",
+     "kinds": ["backlog"], "order": 3, "headroom": 0, "fresh_minutes": 720}
+  ]
+}
+EOF
+```
+
+A plan file names commands to run. So `throcken usage read` takes reader commands only from the plan file in your user config directory or from one you name with `--plans`, and it refuses a file that sits inside a repository checkout, where someone else may have written it. The demo's file is in one:
+
+```sh
+throcken usage read --plans plans.json --readings readings.jsonl || echo "exit $?"
+```
+
+It prints `refusing to run reader commands from plans.json`, names the checkout and exits 2. No reader ran. You wrote this file, so say so:
+
+```sh
+throcken usage read --plans plans.json --readings readings.jsonl --allow-repo-file || echo "exit $?"
+```
+
+```text
+fail  alpha: the reader command is not on PATH
+read  beta: weekly 25% used
+none  gamma: no reader; type a reading in with throcken usage set
+exit 1
+```
+
+One reader failed, so the exit is 1, and the other still ran: its reading is in the file. A reader has to print exactly one reading line for its own plan. A reader that fails, runs out of time or prints anything else adds nothing. Throcken shows at most the first 200 bytes of a line it could not use, and nothing else a reader prints.
+
+Type in the number for `gamma`:
+
+```sh
+throcken usage set gamma --window monthly --used 12 --reset +20d --plans plans.json --readings readings.jsonl
+```
+
+```text
+set   gamma: monthly 12% used
+```
+
+`--reset` takes RFC 3339 (`2027-01-19T08:00:00Z`), Unix seconds, or a span from now such as `+36h` or `+20d`. For a plan with more than one window, give `--window`, `--used` and `--reset` once for each.
+
+Both plans can now take work. `alpha` is excluded in each run to show them:
+
+```sh
+throcken route --kind review --exclude a-review --plans plans.json --readings readings.jsonl
+throcken route --kind backlog --exclude alpha --plans plans.json --readings readings.jsonl
+```
+
+```text
+route beta: b-large on vendor-b, 70.0 points left, pace unknown (burn rate unknown: needs fresh readings 30 minutes apart)
+skip  alpha: excluded: plan alpha runs a-review
+skip  gamma: kind: does not take review
+route gamma: c-small on vendor-c, 88.0 points left, pace unknown (burn rate unknown: needs fresh readings 30 minutes apart)
+skip  alpha: excluded: plan alpha runs a-large
+skip  beta: kind: does not take backlog
+```
+
+`fresh_minutes` is how long a reading of a plan counts: 10 when you leave it out, up to 10080 (7 days). `gamma` keeps its typed-in number for 720 minutes. Once such a reading is over 10 minutes old the plan shows no pace. It is routed by what is left, never pushed to fill, and the line says how old the number is. Type a new number in when it changes much.
+
+Both commands drop readings over 8 days old each time they run, and they write the file under a lock, so two runs at once do not lose a line. A readings file with a line that is not a reading is reported with its line number and left as it is.
+
+Throcken has no scheduler. To keep readings fresh, run `throcken usage read` every 5 minutes from the one your system has. With cron:
+
+```text
+*/5 * * * * /usr/local/bin/throcken usage read >> "$HOME/.local/state/throcken/usage-read.log" 2>&1
+```
+
+With launchd on macOS, save this as `~/Library/LaunchAgents/dev.throcken.usage-read.plist` and load it with `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/dev.throcken.usage-read.plist`:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>dev.throcken.usage-read</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/local/bin/throcken</string>
+    <string>usage</string>
+    <string>read</string>
+  </array>
+  <key>StartInterval</key><integer>300</integer>
+  <key>StandardOutPath</key><string>/tmp/throcken-usage-read.log</string>
+  <key>StandardErrorPath</key><string>/tmp/throcken-usage-read.log</string>
+</dict>
+</plist>
+```
+
+Both use the plan file in your user config directory, so neither needs a flag. Change the path to where `throcken` is installed (`command -v throcken`). A scheduler starts with a short `PATH`, so give a reader its full path in the plan file.

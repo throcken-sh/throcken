@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Route: which plan takes the next job
 
-`internal/route` answers one question: of the plans you pay for, which should run this job now, and why not the others. It is a library with no command yet. It reads two files you hand it and returns a decision. It reads no clock, opens no network connection and knows no provider.
+`internal/route` answers one question: of the plans you pay for, which should run this job now, and why not the others. `throcken route` is the command over it. It reads two files you hand it and returns a decision. It reads no clock, opens no network connection and knows no provider.
 
 ## The plan registry
 
@@ -13,7 +13,8 @@ One JSON file lists the plans. An unknown field or version is refused.
   "flexible_kinds": ["backlog"],
   "plans": [
     {"id": "alpha", "provider": "vendor-a", "model": "a-large", "review_model": "a-review",
-     "kinds": ["*"], "prefers": ["build"], "order": 1, "headroom": 2}
+     "kinds": ["*"], "prefers": ["build"], "order": 1, "headroom": 2,
+     "reader": ["/usr/local/bin/alpha-usage"], "fresh_minutes": 10}
   ]
 }
 ```
@@ -27,6 +28,8 @@ One JSON file lists the plans. An unknown field or version is refused.
 | `prefers` | Kinds that land on this plan first while it is filling. |
 | `order` | Lower goes first between plans at the same pace. |
 | `headroom` | Percentage points kept free in every window, so a job does not spill into billed usage. |
+| `reader` | Optional. A command that prints one reading line for the plan: an argument list, run without a shell. This package only carries it. `internal/route/readings` runs it. |
+| `fresh_minutes` | Optional. How long a reading of the plan counts, 0 to 10080. 0 or absent means 10. A plan whose number is typed in by hand sets it higher. |
 | `flexible_kinds` | Kinds a plan ahead of pace may hold back. Every other kind only sorts such a plan last. |
 
 ## Readings
@@ -39,7 +42,7 @@ A reading is one line of JSON in a JSON Lines file. Each line is one look at one
 
 `at` and `reset` are Unix seconds. `used` is the percentage of the window's included usage spent. `billed` is true when the meter shows usage charged on top of the plan. Window names are yours: the package treats every window the same.
 
-This is the whole provider contract. Anything that can print a used percentage and a reset time can write the line: a vendor's usage command wrapped in a script, a scheduled job, or a person. A blank line is skipped, and any other unreadable line fails the whole file with its line number.
+This is the whole provider contract. Anything that can print a used percentage and a reset time can write the line: a vendor's usage command wrapped in a script, a scheduled job, or a person. `internal/route/readings` keeps the file: it runs a plan's `reader`, takes exactly one valid line from it, appends under a lock and drops lines over 8 days old. A blank line is skipped, and any other unreadable line fails the whole file with its line number.
 
 ## The decision
 
@@ -49,7 +52,7 @@ This is the whole provider contract. Anything that can print a used percentage a
 | --- | --- |
 | `kind` | It does not take the job kind. |
 | `excluded` | The request names its id or the model it would run. A review names the author's model. |
-| `unknown` | It has no reading, its newest reading is over 10 minutes old or over 2 minutes in the future, the reading has no window, or a window has a used figure outside 0 to 100 or a reset that has passed. |
+| `unknown` | It has no reading, its newest reading is older than the plan's `fresh_minutes` (10 by default) or over 2 minutes in the future, the reading has no window, or a window has a used figure outside 0 to 100 or a reset that has passed. |
 | `blocked` | Its newest reading says `billed`. |
 | `exhausted` | A window has less than `headroom` left. `until` is the latest reset among the full windows. |
 | `throttled` | It is ahead of pace and the kind is flexible, or another plan is filling. |
@@ -70,6 +73,8 @@ The paced window is the one with the latest reset. The target is full use 15 min
 | unknown | No burn rate | Weight 1. Never fills |
 | ahead | Burn over 1.25 times the target rate | Sorts last, weight down to 0.25. Throttled when it would run out an hour or more before the target time |
 
+A reading over 10 minutes old that still counts, because the plan's `fresh_minutes` is higher, shows no pace: the plan is `unknown`, is routed by what is left and never fills or throttles.
+
 A missing or stale reading never adds work.
 
 ## What the tests show
@@ -80,4 +85,4 @@ A missing or stale reading never adds work.
 
 ## Not here yet
 
-Hosts, cooldowns after a failed run, a stronger model on the same plan, learned job cost, scoring a finished week, and any command. A plan is one meter: two seats that share a meter are one plan.
+Hosts, cooldowns after a failed run, a stronger model on the same plan, learned job cost, and scoring a finished week. A plan is one meter: two seats that share a meter are one plan.

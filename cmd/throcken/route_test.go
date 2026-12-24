@@ -107,7 +107,7 @@ skip  eps: kind: does not take review
 
 // The default files live in the user config and state directories. A missing
 // plan file is exit 2. A missing default readings file is not an error: every
-// plan is unknown, the exit is 1 and the message says how to write a reading
+// plan is unknown, the exit is 1 and the message says how to produce a reading
 // (T-218 acceptance 2 and 3).
 func TestRouteDefaultFiles(t *testing.T) {
 	home := t.TempDir()
@@ -142,27 +142,24 @@ func TestRouteDefaultFiles(t *testing.T) {
 	if strings.Count(out, "unknown: no reading") != 4 {
 		t.Errorf("every plan that takes the kind must be unknown:\n%s", out)
 	}
-	for _, want := range []string{"no readings file at " + readings, "append one JSON line per plan", "a reading counts for 10 minutes"} {
+	for _, want := range []string{"no readings file at " + readings, "throcken usage read", "a reading of alpha counts for 10 minutes"} {
 		if !strings.Contains(errs, want) {
 			t.Errorf("stderr lacks %q:\n%s", want, errs)
 		}
 	}
-	// The example line in the message is itself a reading the command takes.
-	var example string
+	// The command the message suggests works as printed, on the default files.
+	var hinted []string
 	for _, l := range strings.Split(errs, "\n") {
-		if strings.HasPrefix(l, `  {"plan"`) {
-			example = strings.TrimSpace(l)
+		if rest, ok := strings.CutPrefix(l, "type one in: throcken usage "); ok {
+			hinted = strings.Fields(rest)
 		}
 	}
-	got, err := route.ParseReadings([]byte(example))
-	if err != nil || len(got) != 1 || got[0].Plan != "alpha" {
-		t.Fatalf("the example reading %q does not parse: %v", example, err)
+	if len(hinted) == 0 {
+		t.Fatalf("stderr suggests no usage set command:\n%s", errs)
 	}
-	if err := os.MkdirAll(filepath.Dir(readings), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(readings, []byte(example+"\n"), 0o644); err != nil {
-		t.Fatal(err)
+	var setOut, setErr bytes.Buffer
+	if code := runUsage(hinted, &setOut, &setErr, func(k string) string { return env[k] }); code != 0 || setOut.String() != "set   alpha: weekly 40% used\n" {
+		t.Fatalf("%v: exit %d stdout %q stderr %q", hinted, code, setOut.String(), setErr.String())
 	}
 	code, out, errs = runRouteT(t, env, "--kind", "build")
 	if code != 0 || !strings.HasPrefix(out, "route alpha: a-large on vendor-a, 58.0 points left") || errs != "" {

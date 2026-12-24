@@ -67,8 +67,9 @@ const lowRank = 10
 var paceRank = map[string]float64{Sprint: 0, Behind: 1, OnPace: 2, Unknown: 2, Ahead: 3, Exhausted: 4}
 
 // current picks a plan's newest reading and checks that it can be trusted.
-// It returns the reading with its time capped at now, or a skip.
-func current(readings []Reading, plan string, now int64) (Reading, []Reading, *Skip) {
+// fresh is how long a reading of the plan counts, in seconds. It returns the
+// reading with its time capped at now, or a skip.
+func current(readings []Reading, plan string, now, fresh int64) (Reading, []Reading, *Skip) {
 	var own []Reading
 	newest := -1
 	for _, r := range readings {
@@ -85,7 +86,7 @@ func current(readings []Reading, plan string, now int64) (Reading, []Reading, *S
 		return Reading{}, nil, unknown("no reading")
 	}
 	got := own[newest]
-	if age := now - got.At; age > Fresh || age < -Skew {
+	if age := now - got.At; age > fresh || age < -Skew {
 		return Reading{}, nil, unknown("stale or invalid reading time")
 	}
 	if got.At > now {
@@ -139,7 +140,7 @@ func Decide(reg Registry, readings []Reading, req Request) Decision {
 				Reason: fmt.Sprintf("excluded: plan %s runs %s", p.ID, model)})
 			continue
 		}
-		got, own, skip := current(readings, p.ID, req.Now)
+		got, own, skip := current(readings, p.ID, req.Now, p.FreshFor())
 		if skip != nil {
 			d.Skipped = append(d.Skipped, *skip)
 			continue
@@ -170,6 +171,14 @@ func Decide(reg Registry, readings []Reading, req Request) Decision {
 			}
 		}
 		pace := Control(got.Windows, history, req.Now, p.Headroom)
+		if age := req.Now - got.At; age > Fresh {
+			// The reading counts only because the plan's fresh_minutes
+			// lets it. It is too old to show a pace, so the plan is
+			// routed by what is left and never fills or throttles.
+			pace = Pace{State: Unknown, Weight: 1, Low: pace.Low, Window: pace.Window, Reset: pace.Reset,
+				Available: pace.Available, Target: pace.Target,
+				Why: fmt.Sprintf("reading is %d minutes old: routed by what is left", age/60)}
+		}
 		if pace.Throttle && contains(reg.FlexibleKinds, req.Kind) {
 			d.Skipped = append(d.Skipped, Skip{Plan: p.ID, State: SkipThrottled, Reason: "pace: " + pace.Why})
 			continue

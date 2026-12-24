@@ -43,7 +43,7 @@ A mistake that happens twice becomes an entry in a registry and, where a check c
 ## Planned
 
 - **Claims and the gate in more of our own repositories.** Two of ours have the gate workflow today. The others use the launch check and the merge rules without per-task claims.
-- **The router in the CLI.** It exists only in our private setup. A `throcken route` command and a subscription registry are designed, not built.
+- **The router in the CLI.** The first part is built. It is on `main` and not in a release yet. `throcken route` picks a plan for a job from a plan file and usage readings, and says why it skipped the others. `throcken usage` records the readings, from a reader script you write or a number you type in. No reader for any vendor ships, and most subscriptions have no supported way to read usage. Starting the job, failover and scoring each reset still exist only in our private setup. The [guide](/docs/using-the-harness/#route) shows both commands.
 - **Failover.** When a plan returns a limit, an auth error or a failed start, the run moves to the next eligible plan. It is written and tested, and it has not had to fire on a real outage yet. We will move it up this page after it has.
 - **Hitting the target.** The goal is to use each plan almost fully in the last minutes before it resets. Scoring exists. The first reset it recorded ran out days early, so this is still in progress.
 - **A timeline that re-ranks itself.** Today the order of milestones is set by a person. Planned: the order moves when work lands, stalls or is blocked, and a task that has stalled is flagged.
