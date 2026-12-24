@@ -8,7 +8,7 @@ These four commands keep a coding agent inside your project's rules. Install `th
 - `throcken hook` stops an agent's shell command that breaks a rule, and logs each block.
 - `throcken newrepo check` looks at a new project's files and test evidence.
 
-Model routing, usage pacing and failover are not in these commands. See the [roadmap](/docs/roadmap/).
+A fifth command, `throcken route`, says which of the plans you pay for should take a job. It reads two files outside your repository and starts nothing. Reading a usage meter, pacing reports and failover are not in the package yet. See [Route](#route) below and the [roadmap](/docs/roadmap/).
 
 Follow the examples in a new repository, in the order shown.
 
@@ -290,3 +290,79 @@ newrepo:
 - **A PASS is static.** It means the code gives the keyboard a Done or action key and a test of that key exists. It does not mean anyone ran the app and watched the key work.
 - `--release` does not change this check. It tightens the checks that read release evidence.
 - A file named like `.tsx`, with no name before the suffix, is a dotfile and is no longer read as a source. The same fix applies to `mobile-history`.
+
+## Route
+
+`throcken route --kind K [--exclude ID]... [--plans FILE] [--readings FILE] [--json]` answers one question: of the plans you pay for, which should take this job now, and why not the others. It prints the answer and starts nothing. It does not read any provider's meter either: you, or a script of yours, write the readings.
+
+It reads two files. Neither is looked for in your repository unless a flag names it, because they describe your subscriptions, not the project.
+
+| File | Default | Holds |
+| --- | --- | --- |
+| Plans | `throcken/plans.json` in your user config directory: `~/.config` on Linux, or `XDG_CONFIG_HOME`; `~/Library/Application Support` on macOS; `%AppData%` on Windows | One entry for each plan: its model, the job kinds it takes, its order and the headroom to keep free. |
+| Readings | `throcken/readings.jsonl` in your user state directory: `XDG_STATE_HOME` when set, else `~/.local/state` | One line for each look at a plan's meter: the percentage used and the reset time of each usage window. |
+
+Write the two files in the demo directory. The plan and vendor names are made up:
+
+```sh
+cat > plans.json <<'EOF'
+{
+  "version": 1,
+  "flexible_kinds": ["backlog"],
+  "plans": [
+    {"id": "alpha", "provider": "vendor-a", "model": "a-large", "review_model": "a-review",
+     "kinds": ["*"], "prefers": ["build"], "order": 1, "headroom": 2},
+    {"id": "beta", "provider": "vendor-b", "model": "b-large",
+     "kinds": ["build", "review"], "order": 2, "headroom": 5},
+    {"id": "gamma", "provider": "vendor-c", "model": "c-small",
+     "kinds": ["backlog"], "order": 3, "headroom": 0}
+  ]
+}
+EOF
+now=$(date +%s)
+printf '{"plan":"alpha","at":%s,"windows":{"weekly":{"used":40,"reset":%s}}}\n' \
+  "$now" "$((now + 4 * 86400))" > readings.jsonl
+```
+
+In a plan, `kinds` lists the job kinds it takes (`*` is every kind, and `review` covers every `review-` kind), `order` breaks a tie between plans at the same pace, and `headroom` is the percentage points kept free in every window so a job does not spill into billed usage. A review kind runs on `review_model` when the plan has one. In a reading, `at` and `reset` are Unix seconds and `used` is the percentage of the window spent. A reading counts for 10 minutes. After that the plan is unknown until a newer one arrives. An unknown field in either file is refused.
+
+Ask for a build:
+
+```sh
+throcken route --kind build --plans plans.json --readings readings.jsonl
+```
+
+```text
+route alpha: a-large on vendor-a, 58.0 points left, pace unknown (burn rate unknown: needs fresh readings 30 minutes apart)
+skip  beta: unknown: no reading
+skip  gamma: kind: does not take build
+```
+
+The first line is the plan to start the job on. A `next` line follows for every other plan that could take it, in the order to try them. A `skip` line names every plan that cannot, with a state and a reason:
+
+| State | Why the plan was skipped |
+| --- | --- |
+| `kind` | It does not take this job kind. |
+| `excluded` | `--exclude` named the plan or the model it would run. |
+| `unknown` | It has no reading from the last 10 minutes, or the reading cannot be used. |
+| `blocked` | Its reading reports usage billed on top of the plan. |
+| `exhausted` | A window has less than the headroom left. The line says when it resets. |
+| `throttled` | It is burning ahead of pace and the kind is one of `flexible_kinds`. |
+
+The pace is `unknown` here because one reading shows no burn rate. With readings at least 30 minutes apart it becomes `sprint`, `behind`, `on pace` or `ahead`, and the plans that are behind go first.
+
+`--exclude` takes a plan id or a model id and may repeat. A review passes the model that wrote the change, so the same model does not review its own work:
+
+```sh
+throcken route --kind review --exclude a-review --plans plans.json --readings readings.jsonl || echo "exit $?"
+```
+
+```text
+no route for review
+skip  alpha: excluded: plan alpha runs a-review
+skip  beta: unknown: no reading
+skip  gamma: kind: does not take review
+exit 1
+```
+
+The command exits 0 with a route and 1 with none. It exits 2 when the plan file is missing, when a file you named with `--readings` is missing, or when either file cannot be read. With no readings file at the default path every plan is `unknown`, the exit is 1 and the message shows a reading line you can adapt. `--json` prints the whole decision as one JSON object, with the burn rate, the target rate and the share of new work for each route.
