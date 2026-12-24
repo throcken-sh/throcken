@@ -10,8 +10,8 @@
     "docs/migrating.md",
     "internal/forge/comments.go"
   ],
-  "claimed_at": "2026-12-24T00:14:01Z",
-  "expires_at": "2026-12-25T00:14:01Z",
+  "claimed_at": "2026-12-24T00:25:13Z",
+  "expires_at": "2026-12-27T00:25:13Z",
   "branches": [
     "t-177-drop-old-names"
   ]
