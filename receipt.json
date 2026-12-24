@@ -1,18 +1,18 @@
 {
   "version": 1,
   "source": "release",
-  "ticket_id": "T-219",
+  "ticket_id": "T-220",
   "keeper_id": "paulternate",
   "co_keepers": [],
   "role": "builder",
   "gate": "full",
-  "claimed_at": "2026-12-24T03:35:48Z",
+  "claimed_at": "2026-12-24T05:06:20Z",
   "branches": [
-    "t-219-usage-readings"
+    "t-220-pace-report"
   ],
-  "base_sha": "bd266f264e13e24bd1f8001a782c4df04773f7b0",
-  "merged_sha": "bdac3c188895735b2ac75ec1dbe4322b24ffb6ac",
-  "merged_at": "2026-12-24T04:58:35Z",
+  "base_sha": "bdac3c188895735b2ac75ec1dbe4322b24ffb6ac",
+  "merged_sha": "7c339151478ecc7ff41b0726dce92bb96bad8d35",
+  "merged_at": "2026-12-24T06:24:26Z",
   "pr_number": null,
   "pr_author": null,
   "head_branch": null,
