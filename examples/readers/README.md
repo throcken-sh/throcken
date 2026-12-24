@@ -9,7 +9,7 @@
 
 | File | What it is |
 | --- | --- |
-| `fake-usage` | A stand-in for a vendor's usage command. It prints fixed text. No real tool prints exactly this. |
+| `fake-usage.sh` | A stand-in for a vendor's usage command. It prints fixed text. No real tool prints exactly this. |
 | `reader.sh` | A reader. It runs a usage command, finds the used percentage and the hours to the reset, and prints one reading line. |
 
 ## Try it

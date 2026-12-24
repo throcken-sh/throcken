@@ -16,7 +16,7 @@ set -eu
 plan=${1:?usage: reader.sh PLAN [USAGE-COMMAND [ARG]...]}
 shift
 if [ "$#" -eq 0 ]; then
-  set -- "$(dirname "$0")/fake-usage"
+  set -- "$(dirname "$0")/fake-usage.sh"
 fi
 
 text=$("$@")
