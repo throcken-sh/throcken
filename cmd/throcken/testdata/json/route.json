@@ -1,0 +1,62 @@
+{
+  "kind": "build",
+  "at": 1800000000,
+  "routes": [
+    {
+      "plan": "alpha",
+      "provider": "vendor-a",
+      "model": "a-large",
+      "remaining_pp": 58,
+      "pace": {
+        "state": "unknown",
+        "weight": 1,
+        "fill": false,
+        "throttle": false,
+        "why": "burn rate unknown: needs fresh readings 30 minutes apart",
+        "window": "weekly",
+        "reset": 1800345600,
+        "available_pp": 58,
+        "target_pp_hour": 0.61
+      },
+      "rank": 2,
+      "share": 0.5
+    },
+    {
+      "plan": "beta",
+      "provider": "vendor-b",
+      "model": "b-large",
+      "remaining_pp": 75,
+      "pace": {
+        "state": "unknown",
+        "weight": 1,
+        "fill": false,
+        "throttle": false,
+        "why": "burn rate unknown: needs fresh readings 30 minutes apart",
+        "window": "weekly",
+        "reset": 1800345600,
+        "available_pp": 75,
+        "target_pp_hour": 0.78
+      },
+      "rank": 2,
+      "share": 0.5
+    }
+  ],
+  "skipped": [
+    {
+      "plan": "gamma",
+      "state": "unknown",
+      "reason": "no reading"
+    },
+    {
+      "plan": "delta",
+      "state": "kind",
+      "reason": "does not take build"
+    },
+    {
+      "plan": "eps",
+      "state": "exhausted",
+      "reason": "weekly window full",
+      "until": 1800345600
+    }
+  ]
+}

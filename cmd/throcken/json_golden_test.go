@@ -97,9 +97,9 @@ func goldenRun(t *testing.T, fn func([]string, *bytes.Buffer, *bytes.Buffer) int
 
 // The --json commands today: claim, release, force-release, nectar (the summary),
 // nectar explain, nectar backfill, nectar gate-receipt, vote, quorum open, status,
-// close and verify, hives status, hives plan and dispatch. throcken status and
-// throcken doctor have no --json. This test pins claim, release, force-release and
-// the nectar summary; the others are not pinned here.
+// close and verify, hives status, hives plan, dispatch and route. throcken status and
+// throcken doctor have no --json. This test pins claim, release, force-release,
+// route and the nectar summary; the others are not pinned here.
 //
 // claim, release and force-release have no --now flag, so their timestamps come
 // from the clock and are replaced by <TIME>. Every object id becomes <OID>.
@@ -140,6 +140,24 @@ func TestJSONGolden(t *testing.T) {
 			t.Fatalf("no claim: exit %d\n%s", exit, got)
 		}
 		checkGolden(t, "force_release_no_claim", got)
+	})
+
+	// The decision of throcken route, as internal/route returns it (T-218).
+	// The clock is fixed, so the Unix times in it are the fixture's own.
+	t.Run("route", func(t *testing.T) {
+		week := int64(4 * 24 * 3600)
+		plans, readings := routeFiles(t, routePlans,
+			routeReadingLine("alpha", 40, week)+routeReadingLine("beta", 20, week)+routeReadingLine("eps", 95, week))
+		code, out, errs := runRouteT(t, nil, "--kind", "build", "--plans", plans, "--readings", readings, "--json")
+		if code != 0 || errs != "" {
+			t.Fatalf("exit %d stderr %q", code, errs)
+		}
+		checkGolden(t, "route", goldenForm(t, out, ""))
+		code, out, errs = runRouteT(t, nil, "--kind", "review", "--exclude", "a-review", "--exclude", "beta", "--plans", plans, "--readings", readings, "--json")
+		if code != 1 || errs != "" {
+			t.Fatalf("no route: exit %d stderr %q", code, errs)
+		}
+		checkGolden(t, "route_none", goldenForm(t, out, ""))
 	})
 
 	t.Run("nectar", func(t *testing.T) {

@@ -120,7 +120,7 @@ A field with no local source is left out, never guessed. Today that is the stage
 
 ## Harness commands
 
-They read files in your repository and send nothing over the network.
+They send nothing over the network. All but `throcken route` read files in your repository; `throcken route` reads two files in your user directories.
 
 | Command | Usage | Purpose |
 | :--- | :--- | :--- |
@@ -128,6 +128,7 @@ They read files in your repository and send nothing over the network.
 | `throcken hook` | `throcken hook pretooluse [--repo <dir>]`, `throcken hook audit [--repo <dir>] [--action block\|override] [--rule <id>] [--since <time>] [--until <time>] [--limit <n>] [--json]`, `throcken hook install [--repo <dir>] [--settings <file>] [--write]` | `pretooluse` reads a tool call on stdin and prints a deny that names the rule, or nothing. `audit` counts the blocks and permission overrides in the local log. `install` prints the settings entry, and merges it with `--write`. |
 | `throcken launch` | `throcken launch lint --kind <k> --brief <file> [--repo <name>] [--worktree <w>] [--host <h>] [--template <file>] [--json]` | Check a worker brief against `.throcken/control/launch-template.json`. Exit 0 clean, 1 findings, 2 cannot run. |
 | `throcken newrepo` | `throcken newrepo check [--release] [--json] [PATH]` | Run the new-repo checks: `gate`, `config-drift`, `mobile-history` and `keyboard-done`. Exit 0 clean, 1 findings, 2 cannot run. |
+| `throcken route` | `throcken route --kind <k> [--exclude <id>]... [--plans <file>] [--readings <file>] [--json]` | Print which of your plans should take a job of kind `<k>` now, and why every other plan was skipped. It reads `throcken/plans.json` in your user config directory and `throcken/readings.jsonl` in your user state directory, and it starts nothing. Exit 0 with a route, 1 with none, 2 when a file is missing or unreadable. |
 
 The full walk-through, with every example, is [Using the Harness commands](/docs/using-the-harness/).
 
