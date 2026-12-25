@@ -184,3 +184,10 @@ T-229 · Milestone file and loader: dateless outcomes, done test, backlog rows �
 T-230 · Live milestone order that updates itself, with a reason for each move · M · proposed, after T-229 · harness timeline · product
 T-231 · Print the live order and the next backlog row · S · proposed, after T-230 · harness timeline · product
 T-233 · Linux scheduler so `throcken usage read` runs on its own · S · proposed, after T-221 · harness router · product
+T-234 · Hook command parsing: use a real shell parser and deny forms it cannot resolve · M · proposed · harness hardening · product
+T-235 · Gate: protect the files that rules.path, rules.template and rules.extra name · S · proposed · harness hardening · product
+T-236 · Hook audit log: keep hook.log inside a safe place · S · proposed · harness hardening · product
+T-237 · Gate: do not fail every PR when the base holds both control folder names · S · proposed · harness hardening · product
+T-238 · rules.extra: confine each path to the repository · S · proposed · harness hardening · product
+T-239 · migrate: refuse to write through a symlinked directory · S · proposed · harness hardening · product
+T-240 · usage read: tighten the checkout test for plan files · S · proposed · harness hardening · product
