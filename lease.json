@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "ticket_id": "T-234",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "full",
+  "directories": [
+    "internal/license"
+  ],
+  "claimed_at": "2026-12-25T21:37:39Z",
+  "expires_at": "2026-12-25T23:37:39Z",
+  "branches": [
+    "t-234-hardening-rows"
+  ]
+}
