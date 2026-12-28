@@ -191,3 +191,4 @@ T-237 · Gate: do not fail every PR when the base holds both control folder name
 T-238 · rules.extra: confine each path to the repository · S · proposed · harness hardening · product
 T-239 · migrate: refuse to write through a symlinked directory · S · proposed · harness hardening · product
 T-240 · usage read: tighten the checkout test for plan files · S · proposed · harness hardening · product
+T-241 · New animal on the site: homepage scene, head mark and icons · S · proposed · rebrand · docs
