@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "ticket_id": "T-196",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "light",
+  "directories": [
+    "docs/release-notes",
+    "site/content"
+  ],
+  "claimed_at": "2026-12-28T19:56:41Z",
+  "expires_at": "2026-12-28T21:56:41Z",
+  "branches": [
+    "t-196-site"
+  ]
+}
