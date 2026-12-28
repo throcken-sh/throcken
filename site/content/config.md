@@ -77,7 +77,7 @@ Optional. They belong to the Harness commands and are read by `throcken rules`, 
 | `rules.extra` | one comma-separated string of paths | Extra rules files, never committed, merged on top of the project file in the order listed: your private overlay. A relative path starts at the repository root. `THROCKEN_RULES_EXTRA` gives the same list and uses the operating system's path-list separator. A sequence is not accepted. |
 | `hook.log` | a file path | Where `throcken hook` keeps its audit log. Default `bypass.jsonl` under `$XDG_STATE_HOME/throcken`, or `~/.local/state/throcken`. |
 
-A path in `rules.path` and `rules.template` may not be absolute and may not leave the repository. The gate reads `rules.path`, `rules.template` and `rules.extra` from the pull request's base commit, and a change to any of the three needs the first approver's signature on the head commit.
+A path in `rules.path` and `rules.template` may not be absolute and may not leave the repository. The scaffolded gate runs `throcken rules check --if-configured --base <base> --head <head>`. When the base commit has a registry (`.throcken/control/rules.json`) or sets `rules.path` or `rules.template`, the check uses the base's `rules.path` and `rules.template`, and reports a `G01` finding for a change to `rules.path`, `rules.template` or `rules.extra` unless the first approver in `gate.approvers` signed the head commit. It compares the `rules.extra` lists but still loads the extra files the checkout lists. When the base has none of those, the first registry is checked by its own settings and needs no signature.
 
 ### `newrepo`
 
@@ -93,9 +93,9 @@ Optional: it tells `throcken newrepo check` about a repository that does not fol
 | `history` | mapping | `enabled`, `web_specs` (history spec paths), and `ios` and `android`, each with a `driver` script and a `trace` file. A platform the repository does not have is skipped. |
 | `keyboard_done` | mapping | `enabled` (default `true`) and `platforms`, see below. |
 
-`newrepo.keyboard_done.platforms` lists `web`, `ios` or `android`. Empty means every platform that has a text input. A platform you leave out is skipped.
+`newrepo.keyboard_done.platforms` is one comma-separated string of `web`, `ios` or `android`, for example `platforms: web, ios`. Leave the key out, or write `platforms: ""`, for every platform that has a text input. A platform you leave out is skipped. `platforms: []` and a bare `platforms:` fail the load and the command exits 2.
 
-A `keyboard-done` PASS is static. It means the code gives the keyboard a Done or action key and a test of that key exists. It does not mean anyone ran the app and watched the key work. `throcken newrepo check --release` does not change this check. A file named like `.tsx`, with nothing before the suffix, is a dotfile and is not read as a source. The same holds for `mobile-history`. The [guide](/docs/using-the-harness/#new-repo-checks) has a worked example.
+A `keyboard-done` PASS is static. For each selected platform that has a text input, the check found a pattern for a Done or action key somewhere in the source and a pattern for pressing that key somewhere in the tests. It does not tie the key or the test to that input, and it does not mean anyone ran the app and watched the key work. A bare `<input>`, an `enterkeyhint="done"` on an unrelated button in another file and a `press("Enter")` in a menu test together pass. `throcken newrepo check --release` does not change this check. A file named like `.tsx`, with nothing before the suffix, is a dotfile and is not read as a source. The same holds for `mobile-history`. The [guide](/docs/using-the-harness/#new-repo-checks) has a worked example.
 
 ## Key files beside the config
 
