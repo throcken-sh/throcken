@@ -66,6 +66,37 @@ Optional: add the block only to change the defaults for [priority rounds](/docs/
 | `credits` | 100 | Credits each voter gets per round. Casting `v` votes on one item costs `v` squared. |
 | `round_days` | 14 | Days a round stays open unless `throcken quorum open --closes` says otherwise. |
 
+### `rules` and `hook`
+
+Optional. They belong to the Harness commands and are read by `throcken rules`, `launch`, `hook` and `dispatch`. The [guide](/docs/using-the-harness/) shows each in use.
+
+| Key | Format | Meaning |
+| :--- | :--- | :--- |
+| `rules.path` | a path inside the repository | Where the project rules file lives. Default `.throcken/control/rules.json`. |
+| `rules.template` | a path inside the repository | Where the launch template lives. Default `.throcken/control/launch-template.json`. A template named here must exist, or `throcken dispatch` stops. |
+| `rules.extra` | one comma-separated string of paths | Extra rules files, never committed, merged on top of the project file in the order listed: your private overlay. A relative path starts at the repository root. `THROCKEN_RULES_EXTRA` gives the same list and uses the operating system's path-list separator. A sequence is not accepted. |
+| `hook.log` | a file path | Where `throcken hook` keeps its audit log. Default `bypass.jsonl` under `$XDG_STATE_HOME/throcken`, or `~/.local/state/throcken`. |
+
+A path in `rules.path` and `rules.template` may not be absolute and may not leave the repository. The gate reads `rules.path`, `rules.template` and `rules.extra` from the pull request's base commit, and a change to any of the three needs the first approver's signature on the head commit.
+
+### `newrepo`
+
+Optional: it tells `throcken newrepo check` about a repository that does not follow the scaffold layout. With no section, every check is on and `enforce` is `true`. An unknown key fails the load and names the line.
+
+| Key | Format | Meaning |
+| :--- | :--- | :--- |
+| `enforce` | `true` or `false` | With `false`, findings print as advice and the command exits 0. |
+| `desktop` | `true` or `false` | `true` marks a desktop app, so `mobile-history` and `keyboard-done` report `NA`. `false` runs them anyway. Left out, the check decides from the repository. |
+| `exclude` | comma-separated folders, from the repository root | Folders that the history and keyboard checks do not read as source. Nothing is left out unless you list it. |
+| `gate` | mapping | `enabled`, `entry`, `jobs`, `deploy_jobs`, `exempt`, `deploys`, `no_deploy_reason`, `merge_gate` (as `workflow.yml:job`) and `release_evidence` (only `external`). |
+| `drift` | mapping | `enabled` and `scripts`, the repository paths of the scripts that compare production and staging config. |
+| `history` | mapping | `enabled`, `web_specs` (history spec paths), and `ios` and `android`, each with a `driver` script and a `trace` file. A platform the repository does not have is skipped. |
+| `keyboard_done` | mapping | `enabled` (default `true`) and `platforms`, see below. |
+
+`newrepo.keyboard_done.platforms` lists `web`, `ios` or `android`. Empty means every platform that has a text input. A platform you leave out is skipped.
+
+A `keyboard-done` PASS is static. It means the code gives the keyboard a Done or action key and a test of that key exists. It does not mean anyone ran the app and watched the key work. `throcken newrepo check --release` does not change this check. A file named like `.tsx`, with nothing before the suffix, is a dotfile and is not read as a source. The same holds for `mobile-history`. The [guide](/docs/using-the-harness/#new-repo-checks) has a worked example.
+
 ## Key files beside the config
 
 Both files use the `ssh-keygen` allowed_signers format and are read from `main` or the PR base, never from a PR's head.
