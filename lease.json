@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "ticket_id": "T-242",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "full",
+  "directories": [
+    "internal/view"
+  ],
+  "claimed_at": "2026-12-28T20:48:16Z",
+  "expires_at": "2027-01-04T20:48:16Z",
+  "branches": [
+    "t-242-records"
+  ]
+}
