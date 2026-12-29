@@ -66,6 +66,37 @@ Optional: add the block only to change the defaults for [priority rounds](/docs/
 | `credits` | 100 | Credits each voter gets per round. Casting `v` votes on one item costs `v` squared. |
 | `round_days` | 14 | Days a round stays open unless `throcken quorum open --closes` says otherwise. |
 
+### `rules` and `hook`
+
+Optional. They belong to the Harness commands and are read by `throcken rules`, `launch`, `hook` and `dispatch`. The [guide](/docs/using-the-harness/) shows each in use.
+
+| Key | Format | Meaning |
+| :--- | :--- | :--- |
+| `rules.path` | a path inside the repository | Where the project rules file lives. Default `.throcken/control/rules.json`. |
+| `rules.template` | a path inside the repository | Where the launch template lives. Default `.throcken/control/launch-template.json`. A template named here must exist, or `throcken dispatch` stops. |
+| `rules.extra` | one comma-separated string of paths | Extra rules files, never committed, merged on top of the project file in the order listed: your private overlay. A relative path starts at the repository root. `THROCKEN_RULES_EXTRA` gives the same list and uses the operating system's path-list separator. A sequence is not accepted. |
+| `hook.log` | a file path | Where `throcken hook` keeps its audit log. Default `bypass.jsonl` under `$XDG_STATE_HOME/throcken`, or `~/.local/state/throcken`. |
+
+A path in `rules.path` and `rules.template` may not be absolute and may not leave the repository. The scaffolded gate runs `throcken rules check --if-configured --base <base> --head <head>`. When the base commit has a registry (`.throcken/control/rules.json`) or sets `rules.path` or `rules.template`, the check uses the base's `rules.path` and `rules.template`, and reports a `G01` finding for a change to `rules.path`, `rules.template` or `rules.extra` unless the first approver in `gate.approvers` signed the head commit. It compares the `rules.extra` lists but still loads the extra files the checkout lists. When the base has none of those, the first registry is checked by its own settings and needs no signature.
+
+### `newrepo`
+
+Optional: it tells `throcken newrepo check` about a repository that does not follow the scaffold layout. With no section, every check is on and `enforce` is `true`. An unknown key fails the load and names the line.
+
+| Key | Format | Meaning |
+| :--- | :--- | :--- |
+| `enforce` | `true` or `false` | With `false`, findings print as advice and the command exits 0. |
+| `desktop` | `true` or `false` | `true` marks a desktop app, so `mobile-history` and `keyboard-done` report `NA`. `false` runs them anyway. Left out, the check decides from the repository. |
+| `exclude` | comma-separated folders, from the repository root | Folders that the history and keyboard checks do not read as source. Nothing is left out unless you list it. |
+| `gate` | mapping | `enabled`, `entry`, `jobs`, `deploy_jobs`, `exempt`, `deploys`, `no_deploy_reason`, `merge_gate` (as `workflow.yml:job`) and `release_evidence` (only `external`). |
+| `drift` | mapping | `enabled` and `scripts`, the repository paths of the scripts that compare production and staging config. |
+| `history` | mapping | `enabled`, `web_specs` (history spec paths), and `ios` and `android`, each with a `driver` script and a `trace` file. A platform the repository does not have is skipped. |
+| `keyboard_done` | mapping | `enabled` (default `true`) and `platforms`, see below. |
+
+`newrepo.keyboard_done.platforms` is one comma-separated string of `web`, `ios` or `android`, for example `platforms: web, ios`. Leave the key out, or write `platforms: ""`, for every platform that has a text input. A platform you leave out is skipped. `platforms: []` and a bare `platforms:` fail the load and the command exits 2.
+
+A `keyboard-done` PASS is static. For each selected platform that has a text input, the check found a pattern for a Done or action key somewhere in the source and a pattern for pressing that key somewhere in the tests. It does not tie the key or the test to that input, and it does not mean anyone ran the app and watched the key work. A bare `<input>`, an `enterkeyhint="done"` on an unrelated button in another file and a `press("Enter")` in a menu test together pass. `throcken newrepo check --release` does not change this check. A file named like `.tsx`, with nothing before the suffix, is a dotfile and is not read as a source. The same holds for `mobile-history`. The [guide](/docs/using-the-harness/#new-repo-checks) has a worked example.
+
 ## Key files beside the config
 
 Both files use the `ssh-keygen` allowed_signers format and are read from `main` or the PR base, never from a PR's head.

@@ -264,7 +264,7 @@ func (g gitRunner) readLog(commit, side string) (data []byte, exists bool, err e
 		return nil, false, err
 	}
 	if len(out) != 0 {
-		return nil, false, fmt.Errorf("%s: the decisions log is still at %s, which this gate no longer reads; move it with throcken migrate while the gate is pinned to a %s release", side, legacyDecisions, lastLegacyGate)
+		return nil, false, fmt.Errorf("%s: the decisions log is still at %s, which this gate no longer reads; move it with throcken migrate while the gate is pinned to %s", side, legacyDecisions, lastLegacyGate)
 	}
 	return g.readLogAt(commit, side, layout.Decisions)
 }

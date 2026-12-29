@@ -79,6 +79,7 @@ func runPace(args []string, stdout, stderr io.Writer) int {
 	fs.SetOutput(stderr)
 	fs.Usage = func() {
 		fmt.Fprintln(stderr, "Usage: throcken pace [--repo <dir>] [--tool claude-code|copilot|gas-town]")
+		fmt.Fprintln(stderr, "       throcken pace report [--json] [--plans <file>] [--readings <file>]")
 		fs.PrintDefaults()
 	}
 	repo := fs.String("repo", "", "Repository directory (default: the current work tree root)")

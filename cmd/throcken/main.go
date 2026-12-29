@@ -102,7 +102,14 @@ func runMain(args []string, stdin io.Reader, stdout, stderr io.Writer, getenv fu
 	case "hives":
 		return runHives(rest, stdout, stderr, getenv)
 	case "pace":
+		if len(rest) > 0 && rest[0] == "report" {
+			return runPaceReport(rest[1:], stdout, stderr, getenv)
+		}
 		return runPace(rest, stdout, stderr)
+	case "route":
+		return runRoute(rest, stdout, stderr, getenv)
+	case "usage":
+		return runUsage(rest, stdout, stderr, getenv)
 	case "upgrade":
 		return runUpgrade(rest, stdout, stderr)
 	case "migrate":
@@ -122,7 +129,7 @@ func runMain(args []string, stdin io.Reader, stdout, stderr io.Writer, getenv fu
 }
 
 // commandNames lists every subcommand, for "did you mean" hints.
-var commandNames = []string{"init", "decide", "gate", "dispatch", "claim", "claims", "sweep", "next", "hook", "rules", "launch", "newrepo", "scope", "renew", "release", "force-release", "nectar", "vote", "quorum", "uninstall", "status", "hives", "pace", "upgrade", "migrate", "doctor", "telemetry", "version", "help"}
+var commandNames = []string{"init", "decide", "gate", "dispatch", "claim", "claims", "sweep", "next", "hook", "rules", "launch", "newrepo", "scope", "renew", "release", "force-release", "nectar", "vote", "quorum", "uninstall", "status", "hives", "pace", "route", "usage", "upgrade", "migrate", "doctor", "telemetry", "version", "help"}
 
 // nearCommand returns the command closest to word within edit distance 2,
 // or "" when none is that close.
@@ -189,7 +196,9 @@ Commands:
   uninstall Print the plan to remove everything init installed; --apply executes it (clean tree required)
   status    Active claims, daemon state and per-ticket token use
   hives     Read-only view across your hives from a registry file: throcken hives status [--registry <file>] [--json]; cross-repo plans: throcken hives plan
-  pace      Show the agent pace set for this repo and how to apply it in each agent tool [--tool]
+  pace      Show the agent pace set for this repo and how to apply it in each agent tool [--tool]; throcken pace report scores each finished reset of your plans and shows each open window [--json]
+  route     Print which of your plans should take a job now, and why each other plan was skipped: throcken route --kind <k> [--exclude <id>]... [--json]
+  usage     Record how much of each plan is used, for throcken route: throcken usage read runs each plan's reader command, throcken usage set <plan> --window <name> --used <n> --reset <time> types one in
   rules     The standing-rules registry: throcken rules list|check|summary|explain|add [--repo <dir>]
   hook      Block an agent's tool call that breaks a rule, and audit the blocks: throcken hook pretooluse|audit|install
   launch    Check a worker brief against the launch template: throcken launch lint --kind <k> --brief <file>

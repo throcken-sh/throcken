@@ -334,7 +334,7 @@ const legacyRoot = ".waggle"
 // lastLegacyGate names the last release whose gate reads a control folder
 // under legacyRoot. A repository that has not moved pins that release for the
 // pull request that moves the folder.
-const lastLegacyGate = "v0.2"
+const lastLegacyGate = "v0.2.0"
 
 // baseControlDir returns the control folder of the base commit,
 // layout.ControlDir. A base that still holds a folder under legacyRoot is an
@@ -362,7 +362,7 @@ func baseControlDir(g gitRunner, baseOID string) (string, error) {
 	case current && legacy:
 		return "", fmt.Errorf("base: both %s/ and %s/ exist; run throcken migrate and remove %s/", layout.Root, legacyRoot, legacyRoot)
 	case legacy:
-		return "", fmt.Errorf("base: the control folder is still %s/, which this gate no longer reads; move it with throcken migrate while the gate is pinned to a %s release, then move the pin", legacyRoot, lastLegacyGate)
+		return "", fmt.Errorf("base: the control folder is still %s/, which this gate no longer reads; move it with throcken migrate while the gate is pinned to %s, then move the pin", legacyRoot, lastLegacyGate)
 	}
 	return layout.ControlDir, nil
 }
