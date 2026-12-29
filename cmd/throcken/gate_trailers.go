@@ -22,14 +22,6 @@ var trailerLine = regexp.MustCompile(`^([A-Za-z][A-Za-z0-9-]{0,63}):[ \t]*(.*)$`
 // intentKeys are the only trailers the gate reads, in report order.
 var intentKeys = []string{"Throcken-Ticket", "Throcken-Risk-Tier", "Throcken-Verdict"}
 
-// trailerPrefix starts every intent key. legacyTrailerPrefix is the same
-// prefix under the project's old name: pull requests opened before the rename
-// and the history on the default branch carry it, so it is still read.
-const (
-	trailerPrefix       = "Throcken-"
-	legacyTrailerPrefix = "Waggle-"
-)
-
 // trailerWarnings checks the Intent Packet trailers in the last paragraph of
 // a PR body against the tickets the commits bind and the tier the changed
 // paths require. It only warns; values are author text, so only canonical
@@ -43,8 +35,7 @@ func trailerWarnings(body string, bound []string, maxTier comb.RiskTier) []strin
 	for _, l := range lastParagraph(body) {
 		m := trailerLine.FindStringSubmatch(l)
 		for _, k := range intentKeys {
-			// The old key prefix is read as the new one (T-177).
-			if strings.EqualFold(m[1], k) || strings.EqualFold(m[1], legacyTrailerPrefix+strings.TrimPrefix(k, trailerPrefix)) {
+			if strings.EqualFold(m[1], k) {
 				vals[k] = append(vals[k], strings.Trim(m[2], " \t"))
 			}
 		}
