@@ -26,7 +26,7 @@ The required check keeps its name, `verify-leases-and-tiers`, so no branch rule 
 
 - **History.** Commits already on the default branch keep their meaning: scoring, release records and quorum still read a `Waggle-Ticket` trailer there.
 - **`throcken migrate`** reads the old folder, the old gate workflow, `waggle.yml` and `refs/waggle/*` in order to move them.
-- **The old folder stays protected.** A path under `.waggle/` is still a Tier 3 path, so nothing slips in under the old name.
+- **The old folder stays protected.** A path under `.waggle/` is still a Tier 3 path (the exact-case `.waggle/hive/` is its one Tier 2 part), so nothing slips in under the old name.
 
 Nothing else does. The gate no longer reads these on a pull request:
 
@@ -84,4 +84,4 @@ With both folders present and no tracked file left under `.waggle/`, it moves ea
 
 ## Open pull requests
 
-A pull request opened before the move keeps its claim, which is found after step 4. While the gate is pinned to v0.2.0 its `Waggle-Ticket` trailers still bind and an approve line can use either name. After the pin moves past v0.2.0, add a commit with a `Throcken-Ticket` trailer for each commit that carries only the old one (or rebuild the branch), use the `Throcken-` trailers in the description and post `throcken-approve <head>`. An approve line posted before the move no longer counts in any case, because the base changed after it; post a new one.
+A pull request opened before the move keeps its claim, which is found after step 4. While the gate is pinned to v0.2.0 its `Waggle-Ticket` trailers still bind and an approve line can use either name. After the pin moves past v0.2.0, the gate reads every commit of the branch on its own, so a new commit with a `Throcken-Ticket` trailer does not make up for an earlier commit that carries only `Waggle-Ticket`: the range still fails. Rewrite those commits instead and push the branch again. To change the trailer on each commit in place, run `git rebase --exec "git log -1 --format=%B | sed 's/^Waggle-Ticket:/Throcken-Ticket:/' | git commit --amend -q -F -" <base>` with the pull request's base branch as `<base>`. To keep one commit, run `git reset --soft <base>` and commit again with a `Throcken-Ticket` trailer. Both ways pass the gate (`TestGateLegacyCommitsRewritten`). Then use the `Throcken-` trailers in the description and post `throcken-approve <head>`. An approve line posted before the move no longer counts in any case, because the base changed after it; post a new one.

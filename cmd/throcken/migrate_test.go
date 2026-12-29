@@ -387,6 +387,40 @@ func TestGateIgnoresLegacyNames(t *testing.T) {
 	}
 }
 
+// A pull request opened before the rename, with commits that carry only a
+// Waggle-Ticket trailer, passes again once those commits are rewritten, not
+// when a new commit is added after them. docs/migrating.md gives both ways.
+func TestGateLegacyCommitsRewritten(t *testing.T) {
+	setup := func() gateRepo {
+		r := leaseRepo(t)
+		r.claim(31, "full", active, "docs")
+		r.write("docs/a.md", []byte("a\n"))
+		r.commit("add a\n\nSigned-off-by: A <a@example.com>\nWaggle-Ticket: T-031")
+		r.write("docs/b.md", []byte("b\n"))
+		r.commit("add b\n\nSigned-off-by: A <a@example.com>\nWaggle-Ticket: T-031")
+		if code, out := r.runWith(nil, "verify"); code != 1 {
+			t.Fatalf("old trailers: exit %d\n%s", code, out)
+		}
+		return r
+	}
+
+	t.Run("rewrite each commit in place", func(t *testing.T) {
+		r := setup()
+		r.git("rebase", "--exec", `git log -1 --format=%B | sed 's/^Waggle-Ticket:/Throcken-Ticket:/' | git commit --amend -q -F -`, "main")
+		if code, out := r.runWith(nil, "verify"); code != 0 {
+			t.Errorf("rewritten commits: exit %d\n%s", code, out)
+		}
+	})
+	t.Run("squash into one commit", func(t *testing.T) {
+		r := setup()
+		r.git("reset", "-q", "--soft", "main")
+		r.git("commit", "-q", "-m", "add a and b\n\nSigned-off-by: A <a@example.com>\nThrocken-Ticket: T-031")
+		if code, out := r.runWith(nil, "verify"); code != 0 {
+			t.Errorf("squashed commit: exit %d\n%s", code, out)
+		}
+	})
+}
+
 // TestMigrationPullRequest runs this gate on the pull request that moves a
 // repository: the base has the old folder, the head the new one. The gate
 // stops with an error that names the way out, whoever signs or approves,

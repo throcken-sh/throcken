@@ -84,3 +84,24 @@ func TestCanonicalDecision(t *testing.T) {
 		}
 	}
 }
+
+// History written before the rename carries a Waggle-Ticket trailer. The
+// ready list still counts it as merged on main (merged in quorum.go), though
+// the gate no longer binds it on a pull request.
+func TestQuorumMergedReadsLegacyTicketTrailer(t *testing.T) {
+	requireGit(t)
+	dir := t.TempDir()
+	git(t, dir, "init", "-q", "-b", "main")
+	commit := func(msg string) { git(t, dir, "commit", "-q", "--allow-empty", "-m", msg) }
+	commit("init")
+	commit("add w\n\nWaggle-Ticket: T-109")
+	commit("add v\n\nWaggle-Ticket: T-110, T-111")
+
+	r := &quorumRun{root: dir, git: &dispatch.Git{Dir: dir}, main: "main"}
+	merged := r.merged(context.Background())
+	for task, want := range map[string]bool{"T-109": true, "T-110": false, "T-111": false, "T-112": false} {
+		if got := merged(task); got != want {
+			t.Errorf("merged(%q) = %v, want %v", task, got, want)
+		}
+	}
+}
