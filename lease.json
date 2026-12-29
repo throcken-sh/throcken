@@ -8,11 +8,11 @@
     "cmd/throcken",
     "docs/gate.md",
     "docs/migrating.md",
-    "internal/forge/comments.go",
-    "site/content/cli.md"
+    "internal/dispatch",
+    "internal/nectar"
   ],
-  "claimed_at": "2026-12-29T01:02:08Z",
-  "expires_at": "2026-12-31T01:02:08Z",
+  "claimed_at": "2026-12-29T01:21:02Z",
+  "expires_at": "2026-12-31T01:21:02Z",
   "branches": [
     "t-177-drop-old-names"
   ]
