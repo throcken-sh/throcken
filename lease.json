@@ -8,11 +8,11 @@
     "cmd/throcken",
     "docs/gate.md",
     "docs/migrating.md",
-    "internal/dispatch",
-    "internal/nectar"
+    "internal",
+    "site/content/cli.md"
   ],
-  "claimed_at": "2026-12-29T01:21:02Z",
-  "expires_at": "2026-12-31T01:21:02Z",
+  "claimed_at": "2026-12-29T01:38:26Z",
+  "expires_at": "2026-12-31T01:38:26Z",
   "branches": [
     "t-177-drop-old-names"
   ]
