@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "ticket_id": "T-243",
+  "keeper_id": "paulternate",
+  "role": "builder",
+  "gate": "full",
+  "directories": [
+    "site/astro.config.mjs",
+    "site/content",
+    "site/scripts",
+    "site/src/pages"
+  ],
+  "claimed_at": "2026-12-31T00:07:46Z",
+  "expires_at": "2027-01-07T00:07:46Z",
+  "branches": [
+    "t-243-records",
+    "t-243-docs-two-layers"
+  ]
+}
