@@ -92,8 +92,9 @@ A pull request from a branch the claim does not list fails too, with `claim does
 Some changes need a person, whatever the claim says.
 
 - **Paths you protect.** You list them in `gate.protected_paths` and list your approvers in `gate.approvers`. A change to one fails the gate until a listed approver approves the pull request at its exact head commit and someone with write access re-runs the check. A push after the approval makes it stale.
-- **Your own pull request.** GitHub does not let you approve your own pull request, so you post a comment instead: `throcken-approve <head commit SHA>`.
+- **Your own pull request.** GitHub does not let you approve your own pull request, so you post a comment instead: `throcken-approve <head commit SHA>`, on a line by itself, with the full 40-character commit id. A short id does not count.
 - **Control paths.** Workflows under `.github/workflows/`, Throcken's own `.throcken/` config and a few others are fixed in the code. No claim can lease them and no approval passes them. Only an admin merge does, or the project owner's SSH signature on the head commit.
+- **The project's records.** `.throcken/hive/` is the one part of `.throcken/` that an approval does pass. No claim can lease it either, so a change there, such as a new entry in the decisions log, waits for the project owner's approval at the head commit and a re-run of the check.
 
 An agent can tell you that an approval is needed and what the head commit is. Giving the approval is yours. Keep approver credentials away from agents. The full rules are in [Approvers](/docs/gate/#6-approvers).
 
@@ -107,7 +108,7 @@ You tell an agent once not to force push. You write that down as a rule. From th
 
 Nobody types `throcken hook pretooluse`. Your agent tool calls it before each tool call. Each block is written to a log on your machine, and `throcken hook audit` counts them.
 
-To add a rule, tell your agent what went wrong and ask it to propose the rule. It can run `throcken rules add --dry-run`, which shows the change and writes nothing. The rules file lives under `.throcken/`, which no claim can lease, so the change reaches `main` only through the project owner. [Using the Harness commands](/docs/using-the-harness/) has the file format.
+To add a rule, tell your agent what went wrong and ask it to propose the rule. It can run `throcken rules add --dry-run`, which shows the change and writes nothing. The rules file lives under `.throcken/control/`, which no claim can lease, so the change reaches `main` only through the project owner. [Using the Harness commands](/docs/using-the-harness/) has the file format.
 
 ## After the merge
 
@@ -138,6 +139,6 @@ Everything else on this site can be run by an agent or by automation. These are 
 | `throcken usage set` | You type in a number that you read off your plan's own usage page. It is on `main` and not in a release yet. |
 | `throcken upgrade --apply`, `throcken migrate`, `throcken uninstall --apply` | They rewrite files the gate protects, and the pull request needs the project owner anyway. |
 
-Two things you type are not commands: the `throcken-approve <head commit SHA>` comment, and the settings on GitHub that require the check.
+Two things you type are not commands: the `throcken-approve <head commit SHA>` comment, with the full 40-character commit id, and the settings on GitHub that require the check.
 
 The full list of who runs each command is in the [CLI reference](/docs/cli/#who-runs-each-command).

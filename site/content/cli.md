@@ -44,7 +44,7 @@ Most commands are not typed by a person in daily use. This table says who or wha
 | `throcken claim`, in a gate-only setup with no coordinator | The gate does not check who wrote a claim, so the worker must not write its own. | [Claims and leases](/docs/claims-and-leases/#who-writes-a-claim) |
 | `throcken force-release` with `--oid` | It deletes a claim. Only the first login in `gate.approvers` may, from their own shell. | `internal/scaffold/templates/roles/queen.md` |
 | `throcken vote`, `throcken quorum open`, `close` and `veto` | Each signs with the person's SSH key. | [Quorum](/docs/quorum/) |
-| `throcken decide`, `throcken rules add` | An agent can prepare the entry. The file is under `.throcken/`, so the change merges only through the project owner. | [The gate](/docs/gate/#5-risk-tiers-and-protected-paths) |
+| `throcken decide`, `throcken rules add` | An agent can prepare the entry. The file is under `.throcken/`, so the change merges only through the project owner: an approval at the head commit for the decisions log under `.throcken/hive/`, a signature or an admin merge for the rules file. | [The gate](/docs/gate/#5-risk-tiers-and-protected-paths) |
 | `throcken usage set` | The person types in a number. | [Readings](/docs/using-the-harness/#readings) |
 | `throcken upgrade --apply`, `throcken migrate`, `throcken uninstall --apply`, `throcken nectar backfill --apply` | Maintenance that rewrites protected files or records. | The rows below |
 
@@ -65,6 +65,9 @@ Scaffold Throcken into the current directory.
 | Flag | Default | Meaning |
 | :--- | :--- | :--- |
 | `--gate-only` | off | Write only `.github/workflows/throcken-gate.yml`, a small `.throcken/control/config.yaml` and `.throcken/hive/DECISIONS.md`. |
+| `--mode` | asks, or `guard` | The gate mode to seed in the config: `guard`, `open` or `hold`. `guard` and `hold` fail the check on a finding. `open` reports findings as warnings and passes, for a solo repo. Without the flag, `init` asks on a terminal whether this is a solo repo and writes `guard` when there is no terminal. A config that already exists keeps its mode. |
+| `--claims` | off | Claims-only install for cooperative claims on issues and Backlog.md tasks: write `throcken.yml` (skipped where `.throcken/control/config.yaml` already exists), add a Claims section to `AGENTS.md` and create the labels `claimed` and `throcken-task`. It installs no gate, and it cannot be combined with any flag in this table except `--no-labels`. It ends by printing how to set up the `throcken sweep` timer. |
+| `--no-labels` | off | With `--claims`, do not create the labels. Print the `gh label create` commands instead. |
 | `--profile` | `cli` | Project profile (v0.1: `cli`). |
 | `--delivery` | `installed` | `installed` or `hosted`. |
 | `--forge` | `github` | Forge adapter (v0.1: `github`). |
@@ -74,7 +77,7 @@ Scaffold Throcken into the current directory.
 
 `--gate-only` refuses a build that has neither a clean commit stamp nor a release tag, because it pins the gate Action to that build.
 
-`init` takes no arguments. Exit codes: `0` done, `1` init failed (a refused build, a legacy layout, a bad marker, an I/O error or an unsupported `--runtime`; nothing is written), `2` usage (an unknown flag, a positional argument such as `throcken init foo`, or an invalid `--profile`, `--delivery`, `--forge` or `--comb-mode`, whose message lists the allowed values).
+`init` takes no arguments. Exit codes: `0` done, `1` init failed (a refused build, a legacy layout, a bad marker, an I/O error or an unsupported `--runtime`; nothing is written), `2` usage (an unknown flag, a positional argument such as `throcken init foo`, `--no-labels` without `--claims`, `--claims` with a flag it refuses, or an invalid `--profile`, `--delivery`, `--forge`, `--comb-mode` or `--mode`, whose message lists the allowed values).
 
 ### `throcken claim`
 

@@ -12,6 +12,8 @@ Most Throcken commands are run by an agent, by GitHub or by a hook, not typed by
 - **The guide is for you.** It covers what Throcken does, the setup you do once, what to say to your agent and what you will see. It shows conversations and outcomes, and only the few commands a person has to type.
 - **The reference is for technical readers and for agents.** It lists every command, flag, file, failure message and exit code.
 
+<span id="start-here"></span><span id="rules-and-plans"></span><span id="plan-work"></span>
+
 ## Guide
 
 - [Quick start](/docs/quick-start/): the setup you do once. Install, add the gate, require the check, connect your agent.
@@ -20,6 +22,8 @@ Most Throcken commands are run by an agent, by GitHub or by a hook, not typed by
 - [Project roles](/docs/hive/) describes who plans, implements and approves changes.
 - [The rules](/docs/rules/) covers how a recurring mistake becomes a check that blocks it.
 - [Roadmap](/docs/roadmap/) covers what works today and what is planned: model routing, usage pacing, failover and the self-updating timeline.
+
+<span id="run-the-gate"></span><span id="set-priorities"></span>
 
 ## Reference
 
