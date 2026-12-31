@@ -193,3 +193,4 @@ T-238 · rules.extra: confine each path to the repository · S · proposed · ha
 T-239 · migrate: refuse to write through a symlinked directory · S · proposed · harness hardening · product
 T-240 · usage read: tighten the checkout test for plan files · S · proposed · harness hardening · product
 T-241 · New animal on the site: homepage scene, head mark and icons · S · proposed · rebrand · docs
+T-243 · Docs in two layers: a guide for the person, a reference for agents and technical readers, with /llms.txt · M · proposed, the Keeper approved the outline (Oy item 527) · docs · docs
