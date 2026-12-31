@@ -2,7 +2,8 @@
 
 // Checks internal links in the built site (dist/). Every root-relative href/src must resolve to a
 // file in dist/, and every #fragment must match an id in the target page. Run after `npm run build`.
-// Exits 1 on any broken link. External links are not fetched.
+// Exits 1 on any broken link. External links are not fetched. The links in dist/llms.txt that point
+// at this site are checked the same way.
 
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -62,6 +63,25 @@ for (const page of pages) {
       errors.push(`${rel}: ${href} has no matching #${hash} in the target page`);
     }
   }
+}
+
+// llms.txt is the entry for agents. Its links are absolute, so check each one on this site
+// against dist/ as well. SITE_URL matches the origin the build used.
+const llms = join(dist, 'llms.txt');
+if (!existsSync(llms)) {
+  errors.push('/llms.txt: not built');
+} else {
+  const origin = (process.env.SITE_URL || 'https://throcken.dev').replace(/\/$/, '');
+  let own = 0;
+  for (const m of readFileSync(llms, 'utf8').matchAll(/\]\(([^)\s]+)\)/g)) {
+    if (!m[1].startsWith(origin + '/')) continue;
+    own++;
+    const [path, hash] = m[1].slice(origin.length).split('#');
+    const target = resolveTarget(path);
+    if (!target) errors.push(`/llms.txt: ${m[1]} does not resolve to a file in dist/`);
+    else if (hash && !idsOf(target).has(hash)) errors.push(`/llms.txt: ${m[1]} has no matching #${hash} in the target page`);
+  }
+  if (own === 0) errors.push('/llms.txt: no link to this site; is SITE_URL the origin the build used?');
 }
 
 if (errors.length > 0) {

@@ -3,6 +3,8 @@
 
 A **claim** is the record that a task is being worked on. A **lease** is the list of directories in it. The gate compares every commit in a PR with the claim of the task that commit names.
 
+This page is the full set of rules. For what a claim looks like from your side of the conversation, read [Working with your agent](/docs/working-with-your-agent/).
+
 ## An example
 
 A task may change `src/checkout/` and `src/payments/`. A pull request has four commits. Three stay inside those directories and pass. The fourth edits `infra/prod/database.tf`, so the check fails. It blocks the merge when it is required, until that commit is removed or the claim is widened.

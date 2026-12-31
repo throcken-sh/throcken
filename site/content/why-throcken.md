@@ -40,11 +40,7 @@ A trusted coordinator writes the claim before assigning the work.
 
 In the full Throcken setup, each contributor talks with their own coordinator. The contributor and the coordinator agree on the task. Today the coordinator writes the claim and starts a worker with `throcken dispatch`, which records the claim before the worker runs. **Planned:** the coordinator opening GitHub issues from the contributor's conversation. That is not built yet, and Throcken does not open issues today. The worker never writes its own claim.
 
-People can also skip the coordinator entirely. Open an issue by hand, write the claim yourself with `throcken claim`, and point any agent at it:
-
-```
-throcken claim T-123 --dirs internal/parser,docs --gate light --owner <your GitHub login> --branch t-123
-```
+People can also skip the coordinator entirely. Open an issue by hand, write the claim yourself with `throcken claim`, and point any agent at it. [Working with your agent](/docs/working-with-your-agent/#start-a-task) shows both ways, and [Run the gate by hand](/docs/by-hand/#write-a-claim) has the command.
 
 One honest caveat: the gate does not check who wrote a claim. Anyone who can push `refs/throcken/claims/*` can write one. So keep `throcken claim` and claim-writing credentials away from your worker agents. The [recipes](/docs/recipes/#who-writes-the-claim) show how for each tool.
 
@@ -115,4 +111,4 @@ These docs describe what the code does today, and the [gate spec](/docs/gate/) c
 
 It is not a sandbox and it does not stop an agent from writing a file. It stops the change from merging. The required check can be forged by a workflow or token with the right permissions, and an admin bypass merges without it. Every known limit is written down, with the tests that show it, in [the gate spec](/docs/gate/#10-limits-and-known-bypasses).
 
-Ready to try it? The [quick start](/docs/quick-start/) takes a repo to a required check in about ten minutes.
+Ready to try it? The [quick start](/docs/quick-start/) takes a repo to a required check in about ten minutes, and [Working with your agent](/docs/working-with-your-agent/) shows what daily use looks like.
