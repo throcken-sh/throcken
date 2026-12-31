@@ -21,7 +21,7 @@ What you may run depends on whether you do the task or coordinate it. If nobody 
 - Work on the branch the claim names. A pull request from any other branch fails with `claim does not name this pull request's branch`.
 - Change only files under the directories of your claim. The gate checks every commit, so a later commit that undoes a stray edit does not pass it.
 - Never run `throcken claim` or `throcken release`, and never push to `refs/throcken/`. A worker does not write or change its own claim. If the task needs another directory, stop and tell the person.
-- Do not change `.github/workflows/`, `.gitlab-ci.yml`, `.devcontainer/`, `.throcken/`, `go.mod`, `go.sum`, `go.work`, `go.work.sum` or `vendor/` unless the task says so. No claim can lease them, and the change will need the project owner.
+- Do not change `.github/workflows/`, `.gitlab-ci.yml`, `.devcontainer/`, `.throcken/`, `go.mod`, `go.sum`, `go.work`, `go.work.sum` or `vendor/` unless the task says so. No claim can lease them. A change under `.throcken/hive/`, the project's records, passes with the project owner's approval at the head commit. A change to any other path in the list passes only with the project owner's signature on the head commit or an admin merge.
 - You may run `throcken gate verify --base <base> --head HEAD --branch <the PR branch>` before you open the pull request. Fetch the claim refs first: `git fetch origin '+refs/throcken/claims/*:refs/throcken/claims/*'`. Without `--branch` the branch check is skipped. A local run skips the approver and trailer checks and does not replace the required check.
 - You may read: `throcken claims`, `throcken status`, `throcken hives status`, `throcken rules list`, `throcken rules explain <id>` and `throcken version`.
 
@@ -35,7 +35,7 @@ What you may run depends on whether you do the task or coordinate it. If nobody 
 
 ### Leave these to the person
 
-- Approving a pull request, posting a `throcken-approve <head commit SHA>` comment, or signing a commit as the project owner.
+- Approving a pull request, posting a `throcken-approve <head commit SHA>` comment, or signing a commit as the project owner. The comment takes the full 40-character commit id on a line by itself. You may tell the person that id.
 - `throcken force-release` with `--oid`, `throcken quorum veto`, `throcken quorum open` and `close`, and `throcken vote`. They act with the person's identity or SSH key.
 - `throcken hook install --write`, `throcken upgrade --apply`, `throcken migrate` and `throcken uninstall --apply`, unless the person asked for exactly that.
 - Requiring the check or changing any other setting on GitHub.
