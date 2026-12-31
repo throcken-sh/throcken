@@ -11,7 +11,7 @@ The parts below work on different scopes. Claims and the gate are per repository
 
 ### Claims and the merge gate (per repository; you can install this)
 
-Start at the [quick start](/docs/quick-start/).
+Start at the [quick start](/docs/quick-start/). [Working with your agent](/docs/working-with-your-agent/) shows daily use.
 
 - **Claims.** A claim records who holds a task, which directories it may change and which branches may submit it. It lives in git, so every agent and person sees the same record.
 - **The merge gate.** A required GitHub check reads every commit in a pull request and fails it if one leaves the claim. It runs on the pull requests of the Throcken repository, and ran on a second repository of ours until that project was paused.
@@ -24,7 +24,7 @@ Start at the [quick start](/docs/quick-start/).
 
 ### Rules that block a repeated mistake (you can install the commands)
 
-A mistake that happens twice becomes an entry in a registry and, where a check can catch it, a check that blocks it. `throcken rules`, `throcken hook`, `throcken launch lint` and `throcken newrepo check` are in the CLI. The [guide](/docs/using-the-harness/) starts from an empty repository. We run the private version of the same registry and launch check on our own projects.
+A mistake that happens twice becomes an entry in a registry and, where a check can catch it, a check that blocks it. `throcken rules`, `throcken hook`, `throcken launch lint` and `throcken newrepo check` are in the CLI. The [walk-through](/docs/using-the-harness/) starts from an empty repository. We run the private version of the same registry and launch check on our own projects.
 
 ### Using every plan you pay for (across all our repositories, not installable)
 
@@ -43,7 +43,7 @@ A mistake that happens twice becomes an entry in a registry and, where a check c
 ## Planned
 
 - **Claims and the gate in more of our own repositories.** Two of ours have the gate workflow today. The others use the launch check and the merge rules without per-task claims.
-- **The router in the CLI.** The first part is built. It is on `main` and not in a release yet. `throcken route` picks a plan for a job from a plan file and usage readings, and says why it skipped the others. `throcken usage` records the readings, from a reader script you write or a number you type in. No reader for any vendor ships, and most subscriptions have no supported way to read usage. `throcken pace report` scores each finished reset as hit target, ran out early, left unused or unmeasured. Starting the job and failover still exist only in our private setup. The [guide](/docs/using-the-harness/#route) shows both commands.
+- **The router in the CLI.** The first part is built. It is on `main` and not in a release yet. `throcken route` picks a plan for a job from a plan file and usage readings, and says why it skipped the others. `throcken usage` records the readings, from a reader script you write or a number you type in. No reader for any vendor ships, and most subscriptions have no supported way to read usage. `throcken pace report` scores each finished reset as hit target, ran out early, left unused or unmeasured. Starting the job and failover still exist only in our private setup. The [walk-through](/docs/using-the-harness/#route) shows both commands.
 - **Failover.** When a plan returns a limit, an auth error or a failed start, the run moves to the next eligible plan. It is written and tested, and it has not had to fire on a real outage yet. We will move it up this page after it has.
 - **Hitting the target.** The goal is to use each plan almost fully in the last minutes before it resets. Scoring exists. The first reset it recorded ran out days early, so this is still in progress.
 - **A timeline that re-ranks itself.** Today the order of milestones is set by a person. Planned: the order moves when work lands, stalls or is blocked, and a task that has stalled is flagged.

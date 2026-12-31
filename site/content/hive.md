@@ -26,6 +26,6 @@ In a [priority vote](/docs/quorum/), each voter's weight is the square root of t
 ## Where to go next
 
 - What works today and what is planned is on the [roadmap](/docs/roadmap/).
-- New to Throcken? The [quick start](/docs/quick-start/) takes a repo to a required check in about ten minutes.
+- New to Throcken? The [quick start](/docs/quick-start/) takes a repo to a required check in about ten minutes, and [Working with your agent](/docs/working-with-your-agent/) shows who runs what after that.
 - Want the reasons behind it? [Why Throcken](/docs/why-throcken/) answers the questions teams ask first.
 - Unsure what a term means? The [glossary](/docs/glossary/) has every one.

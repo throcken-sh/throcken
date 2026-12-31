@@ -3,6 +3,53 @@
 
 `throcken <command> [flags]`. Usage lines and flag help below are the ones defined in `cmd/throcken/`; `throcken <command> -h` prints the same for your build. [Using the Harness commands](/docs/using-the-harness/) walks through them in an empty repo. The commands you need for the gate are `init --gate-only`, `claim`, `release`, `gate` and `doctor`. Other commands manage project roles, worktrees and decisions.
 
+This page is reference. If you want to know what to say to your agent and what you will see, read [Working with your agent](/docs/working-with-your-agent/). If you are an agent, read [For agents](/docs/agents/) first.
+
+## Who runs each command
+
+Most commands are not typed by a person in daily use. This table says who or what runs each one, and where the repository says so. "Coordinator" is a session the person trusts to write claims. "Worker" is the agent that does the task.
+
+### Run by automation
+
+| Command | What runs it | Source |
+| :--- | :--- | :--- |
+| `throcken gate verify` | The gate workflow, on every pull request. | `internal/scaffold/templates/throcken-gate.yml.tmpl` |
+| `throcken rules check --if-configured` | A step of the same workflow. | `internal/scaffold/templates/throcken-gate.yml.tmpl` |
+| `throcken nectar gate-receipt` | The workflow's optional `gate-receipt` job, on a push to the default branch. | [The gate spec](/docs/gate/#14-release-records-written-by-the-gate-run) |
+| `throcken hook pretooluse` | The agent tool, before each tool call, once `hook install --write` has added the entry. | `cmd/throcken/hook_install.go` |
+| `throcken launch lint` | `throcken dispatch` runs the same lint before it claims a ticket. A launch script can call it too. | [Launch lint](/docs/using-the-harness/#launch-lint) |
+| `throcken sweep` | A timer on your own host. Nothing else runs it. | `cmd/throcken/init_claims.go`, `examples/sweep/` |
+| `throcken usage read` | A scheduler you set up, such as cron or launchd. | [Readings](/docs/using-the-harness/#readings) |
+
+### Run by an agent
+
+| Command | Which agent | Source |
+| :--- | :--- | :--- |
+| `throcken dispatch`, `throcken dispatch clean --host-record` | The coordinator. It brings every nonzero exit to the person. | `internal/scaffold/templates/roles/queen.md` |
+| `throcken dispatch clean <ticket>` | The coordinator, after the person approves. A reviewer's own worktree needs no approval. | `internal/scaffold/templates/roles/queen.md` |
+| `throcken claim <task> --dirs`, `throcken release` | The coordinator or a person. Never the worker. | [Who writes the claim](/docs/recipes/#who-writes-the-claim) |
+| `throcken force-release` without `--oid` | The coordinator may run this step, which only looks. | `internal/scaffold/templates/roles/queen.md` |
+| `throcken gate verify`, on a branch before its pull request | The worker, or a hook in the agent tool. | [Claude Code agent teams](/docs/recipes/claude-code-agent-teams/) |
+| `throcken claim <id>` for a Backlog.md task, under the cooperative claims section of `AGENTS.md` | The agent that takes the task. This claim is cooperative and the gate does not read it. | `internal/scaffold/templates/claims-agents.md.tmpl` |
+| `throcken next`, `throcken claims`, `throcken scope`, `throcken renew` | An agent or a person working under cooperative claims. | [Project commands](#project-commands) |
+| `throcken init --gate-only`, when the person asks for it | Any agent with a shell. | `INSTALL-AGENT.md` |
+| Read-only commands: `status`, `claims`, `hives status`, `rules list`, `rules explain`, `rules summary`, `hook audit`, `route`, `pace`, `nectar`, `nectar explain`, `quorum status`, `quorum verify`, `telemetry show`, `version` | Any agent or person. | They change no claim and no tracked file. |
+
+### Run by a person
+
+| Command | Why a person | Source |
+| :--- | :--- | :--- |
+| `throcken init`, `throcken doctor` | One-time setup. The gate mode is the person's decision. An agent can run them when asked. | [Quick start](/docs/quick-start/) |
+| `throcken hook install --write` | It changes what the agent tool may run. | [Register and audit it](/docs/using-the-harness/#register-and-audit-it) |
+| `throcken claim`, in a gate-only setup with no coordinator | The gate does not check who wrote a claim, so the worker must not write its own. | [Claims and leases](/docs/claims-and-leases/#who-writes-a-claim) |
+| `throcken force-release` with `--oid` | It deletes a claim. Only the first login in `gate.approvers` may, from their own shell. | `internal/scaffold/templates/roles/queen.md` |
+| `throcken vote`, `throcken quorum open`, `close` and `veto` | Each signs with the person's SSH key. | [Quorum](/docs/quorum/) |
+| `throcken decide`, `throcken rules add` | An agent can prepare the entry. The file is under `.throcken/`, so the change merges only through the project owner. | [The gate](/docs/gate/#5-risk-tiers-and-protected-paths) |
+| `throcken usage set` | The person types in a number. | [Readings](/docs/using-the-harness/#readings) |
+| `throcken upgrade --apply`, `throcken migrate`, `throcken uninstall --apply`, `throcken nectar backfill --apply` | Maintenance that rewrites protected files or records. | The rows below |
+
+A row in "Run by a person" does not mean an agent cannot type the command. It means a person should decide that it runs.
+
 ## Exit codes
 
 `throcken -h`, `--help` and `help` print the usage on stdout and exit `0`. `throcken -v` and `--version` print the same line as `throcken version` and exit `0`. With no command, or an unknown one, the CLI prints usage on stderr and exits `2`; an unknown command is named first, with a `did you mean` hint when it is within two edits of a real one. `throcken version` takes no arguments: `throcken version extra` prints `throcken version takes no arguments` on stderr and exits `2`.

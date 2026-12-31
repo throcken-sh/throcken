@@ -38,38 +38,33 @@ export default defineConfig({
       },
       customCss: ['./src/assets/brand/tokens.css', './src/styles/site.css'],
       sidebar: [
+        // Two layers. The guide is for the person: setup, what to say to an agent and
+        // what they will see. The reference is for technical readers and for agents.
         {
-          label: 'Start here',
+          label: 'Guide',
           items: [
             { label: 'Overview', slug: 'docs' },
             { label: 'Quick start', slug: 'docs/quick-start' },
+            { label: 'Working with your agent', slug: 'docs/working-with-your-agent' },
             { label: 'Why Throcken', slug: 'docs/why-throcken' },
-          ],
-        },
-        {
-          label: 'Rules and plans',
-          items: [
-            { label: 'Roadmap', slug: 'docs/roadmap' },
-            { label: 'The rules', slug: 'docs/rules' },
-            { label: 'Using the Harness commands', slug: 'docs/using-the-harness' },
-          ],
-        },
-        {
-          label: 'Claims and the gate',
-          items: [
             { label: 'Project roles', slug: 'docs/hive' },
-            { label: 'Claims and leases', slug: 'docs/claims-and-leases' },
-            { label: 'The gate', slug: 'docs/gate' },
-            { label: 'Reputation', slug: 'docs/nectar' },
-            { label: 'Quorum', slug: 'docs/quorum' },
+            { label: 'The rules', slug: 'docs/rules' },
+            { label: 'Roadmap', slug: 'docs/roadmap' },
           ],
         },
         {
           label: 'Reference',
           items: [
-            { label: 'Troubleshooting', slug: 'docs/troubleshooting' },
+            { label: 'For agents', slug: 'docs/agents' },
             { label: 'CLI', slug: 'docs/cli' },
+            { label: 'Run the gate by hand', slug: 'docs/by-hand' },
+            { label: 'Claims and leases', slug: 'docs/claims-and-leases' },
+            { label: 'The gate', slug: 'docs/gate' },
             { label: 'Configuration', slug: 'docs/config' },
+            { label: 'Using the Harness commands', slug: 'docs/using-the-harness' },
+            { label: 'Troubleshooting', slug: 'docs/troubleshooting' },
+            { label: 'Reputation', slug: 'docs/nectar' },
+            { label: 'Quorum', slug: 'docs/quorum' },
             { label: 'Glossary', slug: 'docs/glossary' },
           ],
         },

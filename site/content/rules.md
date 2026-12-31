@@ -30,7 +30,7 @@ A validator checks the registry in CI, so a rule cannot name a check that does n
 - **`throcken hook`:** blocks an agent's tool call that breaks a rule, and logs each block and bypass.
 - **`throcken newrepo check`:** checks a new project for a test gate, a config drift script, and tests for browser history and the keyboard's Done key.
 
-We run a private version of the registry and launch check on every one of our repositories: the same rules are checked before each launch, whichever repository it is for. The [guide](/docs/using-the-harness/) runs the CLI commands from an empty repository.
+We run a private version of the registry and launch check on every one of our repositories: the same rules are checked before each launch, whichever repository it is for. The [walk-through](/docs/using-the-harness/) runs the CLI commands from an empty repository. [Working with your agent](/docs/working-with-your-agent/#a-rule-blocks-a-command) shows what a block looks like from your side.
 
 ## Limits
 
